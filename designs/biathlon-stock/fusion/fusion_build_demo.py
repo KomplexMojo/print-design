@@ -41,7 +41,7 @@ DATUM = 1000.0  # mm
 OBSOLETE_PARAMS = ("chk_pillar_mag", "act_receiver_d", "sling_tab_r", "rel_len", "guard_div",
                    "block_top_len", "grip_toe", "rs_rib_x", "saddle_h", "block_bolt_x", "block_insert_depth",
                    "chk_slot_pillar", "chk_key_slot", "act_slot_x0", "act_slot_x1", "act_slot_w",
-                   "wrist_facet_w", "wrist_facet_h", "chk_belly_step", "chk_rel_travel", "chk_bolts_centred", "sling_head_h", "finger_clear", "blk_scoop_d", "chk_comb_length", "chk_pad_pocket", "guard_gusset_r", "collar_h", "nose_cap", "core_neck", "chk_gusset_bolt", "rail_w", "rail_h", "rail_y", "chk_rail_barrel", "chk_rail_web", "rail_x0", "rail_len", "rail_screw_inset", "rail_nut_depth", "chk_rail_nose", "anchor_y", "anchor_sleeve_d", "anchor_head_d", "anchor_head_h", "anchor_washer_d", "anchor_washer_t", "blk_win_web", "block_slot_r", "chk_block_top_flat", "collar_round", "rear_cap", "wrist_round", "heel_len", "rj_bolt_z", "rj_engage", "rj_nut_x0", "rj_seat_x", "rj_bolt_len", "chk_head_rear_joint", "chk_rj_head_window")
+                   "wrist_facet_w", "wrist_facet_h", "chk_belly_step", "chk_rel_travel", "chk_bolts_centred", "sling_head_h", "finger_clear", "blk_scoop_d", "chk_comb_length", "chk_pad_pocket", "guard_gusset_r", "collar_h", "nose_cap", "core_neck", "chk_gusset_bolt", "rail_w", "rail_h", "rail_y", "chk_rail_barrel", "chk_rail_web", "rail_x0", "rail_len", "rail_screw_inset", "rail_nut_depth", "chk_rail_nose", "anchor_y", "anchor_sleeve_d", "anchor_head_d", "anchor_head_h", "anchor_washer_d", "anchor_washer_t", "blk_win_web", "block_slot_r", "chk_block_top_flat", "collar_round", "rear_cap", "wrist_round", "heel_len", "cb_nut_depth", "chk_cb_tail", "chk_cb_wall_nut", "rj_bolt_z", "rj_engage", "rj_nut_x0", "rj_seat_x", "rj_bolt_len", "chk_head_rear_joint", "chk_rj_head_window")
 FUSE_BLOCK = False   # True joins the standing block into the main body (the printed part)
 FUSE_ACTION = False  # True joins the action cradle into the main body (the printed part); False keeps it apart for review
 
@@ -235,23 +235,27 @@ DEMO_PARAMS = [
     ("nut_slot_len", "mm", "nut_m + 2 * fit_slide", "[demo] slot length along the bolt: slide fit, so the nut drops down the slot (the flats stay snug so it cannot turn)"),
     ("bolt_tail", "mm", "8 mm", "[demo] bolt end past the nut slot"),
     ("rear_tongue_height", "mm", "24 mm", "[manual] bolted joint"),
-    ("rear_tongue_width", "mm", "20 mm", "[manual] cross-bolted joint: leaves 15 mm socket walls for the head counterbore and the nut pocket"),
+    ("rear_tongue_width", "mm", "30 mm", "[manual] cross-bolted joint: room for two drop-in nuts side by side in the tongue, 10 mm socket walls for the head counterbores"),
     ("rear_tongue_y", "mm", "-36 mm", "[manual] bolted joint: below the action inlet floor"),
-    # rear joint, cross bolts (Darren 2026-11-26, option C): two M6 bolts run side to side through the main body's
-    # socket walls and the tongue. Head (ISO 4762) on the side away from the face, nut (ISO 4032) in a hex pocket on
-    # the face side; both recessed. A 5 mm hex key reaches the heads from the side with the stock assembled.
-    ("cb_x1", "mm", "rear_split + 10 mm", "[demo] derived: rear cross bolt"),
-    ("cb_x2", "mm", "rear_split + rear_tongue_length - 10 mm", "[demo] derived: front cross bolt"),
-    ("cb_head_h", "mm", "6 mm", "[demo] ISO 4762 M6 head height"),
-    ("cb_cbore", "mm", "7 mm", "[demo] head counterbore depth from the side face"),
-    ("cb_cbore_d", "mm", "11 mm", "[demo] head counterbore diameter (head 10 mm)"),
-    ("cb_bolt_len", "mm", "40 mm", "[demo] ISO 4762 M6 x 40"),
-    ("cb_nut_depth", "mm", "body_width / 2 - (cb_bolt_len - (body_width / 2 - cb_cbore)) + nut_m", "[demo] derived: nut pocket depth, so the bolt end is flush with the nut's outer face"),
-    ("chk_cb_head", "mm", "cb_cbore - cb_head_h", "[demo] no-snag: cross bolt heads inside their counterbores"),
-    ("chk_cb_tail", "mm", "body_width / 2 - (cb_bolt_len - (body_width / 2 - cb_cbore)) - 1 mm", "[demo] no-snag: bolt end at least 1 mm under the face-side skin"),
-    ("chk_cb_wall_head", "mm", "body_width / 2 - cb_cbore - rear_tongue_width / 2 - fit_snug - min_wall", "[demo] socket wall under the head >= min_wall"),
-    ("chk_cb_wall_nut", "mm", "body_width / 2 - cb_nut_depth - rear_tongue_width / 2 - fit_snug - min_wall", "[demo] socket wall under the nut >= min_wall"),
-    ("chk_cb_pitch", "mm", "(cb_x2 - cb_x1) - cb_cbore_d - 4 mm", "[demo] web between the two head counterbores"),
+    # rear joint, cross bolts (Darren 2026-11-26, option C, revised): at each of two stations a short bolt comes in from
+    # each side through the main body's socket wall into its own hex nut, dropped into a slot in the tongue's top before
+    # the tongue goes into the socket (the socket roof then traps it). 4 bolts (DIN 7984 low head), 4 nuts (ISO 4032).
+    # Heads in counterbores on both sides; a 4 mm hex key reaches them with the stock assembled.
+    ("cb_x1", "mm", "rear_split + 10 mm", "[demo] derived: rear bolt station"),
+    ("cb_x2", "mm", "rear_split + rear_tongue_length - 10 mm", "[demo] derived: front bolt station"),
+    ("cb_head_h", "mm", "4 mm", "[demo] DIN 7984 M6 low head: height"),
+    ("cb_head_d", "mm", "10 mm", "[demo] DIN 7984 M6 low head: diameter"),
+    ("cb_cbore", "mm", "4.5 mm", "[demo] head counterbore depth from the side face"),
+    ("cb_cbore_d", "mm", "11 mm", "[demo] head counterbore diameter"),
+    ("cb_bolt_len", "mm", "16 mm", "[demo] DIN 7984 M6 x 16"),
+    ("cb_seat_z", "mm", "body_width / 2 - cb_cbore", "[demo] derived: head seat, distance from the centre plane"),
+    ("cb_nut_out_z", "mm", "cb_seat_z - cb_bolt_len + nut_m", "[demo] derived: outer face of each nut (it bears there when tightened); the bolt end is flush with the nut's inner face"),
+    ("cb_slot_z0", "mm", "cb_nut_out_z - nut_slot_len", "[demo] derived: inner wall of each drop-in nut slot"),
+    ("chk_cb_head", "mm", "cb_cbore - cb_head_h", "[demo] no-snag: bolt heads inside their counterbores"),
+    ("chk_cb_wall_head", "mm", "cb_seat_z - rear_tongue_width / 2 - fit_snug - 5 mm", "[demo] socket wall under each head >= 5 mm"),
+    ("chk_cb_tongue_wall", "mm", "rear_tongue_width / 2 - cb_nut_out_z - 5 mm", "[demo] tongue wall outside each nut slot >= 5 mm"),
+    ("chk_cb_web", "mm", "2 * cb_slot_z0 - min_wall", "[demo] web between the two nut slots at a station >= min_wall"),
+    ("chk_cb_pitch", "mm", "(cb_x2 - cb_x1) - nut_slot_af - min_wall", "[demo] tongue between the two stations' nut slots"),
     ("chk_rear_plate", "mm", "330 mm - (rear_split + rear_tongue_length + lop + hook_reach)", "[demo] rear stock (hook tip to tongue tip) fits the 340 mm plate with 5 mm margins"),
     # ---- no-snag rule (Darren 2026-11-24): every fastener head is recessed; each margin below must stay >= 0
     ("act_head_h", "mm", "6 mm", "[demo] action bolt head height"),
@@ -1206,8 +1210,8 @@ class Builder:
         tongue_socket(rear, "rear_split - fit_loose", "rear_split + rear_tongue_length", "rear_tongue_y",
                       "rear_tongue_height", "rear_tongue_width",
                       "rear_split - fit_loose", "rear_split + rear_tongue_length + fit_snug", "rear")
-        # cross bolts: through hole across the main body and the tongue, head counterbore on the side away
-        # from the face, hex nut pocket (flats vertical, so the nut cannot turn) on the face side
+        # cross bolts: one hole straight across main body and tongue at each station, a head counterbore on each side,
+        # and two drop-in hex nut slots in the tongue (open at its top, flats vertical so the nuts cannot turn)
         cbx = ("cb_x1", "cb_x2")
         sk = self.sketch("rear_cross_holes")
         for x in cbx:
@@ -1219,18 +1223,19 @@ class Builder:
         for x in cbx:
             self.circle(sk, x, "rear_tongue_y", "cb_cbore_d")
         self.done(sk)
-        self.extrude(main, self.profiles(sk), CUT, start="mag_side * (body_width / 2 + 1 mm)",
-                     dist="-mag_side * (cb_cbore + 1 mm)", name="rear_cross_cbores")
-        sk = self.sketch("rear_cross_nut_pockets")
+        for sgn in ("1", "-1"):
+            self.extrude(main, self.profiles(sk), CUT, start=f"{sgn} * (body_width / 2 + 1 mm)",
+                         dist=f"-{sgn} * (cb_cbore + 1 mm)", name="rear_cross_cbores")
+        sk = self.sketch("rear_cross_nut_slots")
         h, c2 = "nut_slot_af / 2", "nut_slot_af / 2 / (2 * cos(30 deg))"
+        ytop = "rear_tongue_y + rear_tongue_height / 2 + 1 mm"
         for x in cbx:
-            self.poly(sk, [(x, f"rear_tongue_y - 2 * {c2}"), (f"{x} + {h}", f"rear_tongue_y - {c2}"),
-                           (f"{x} + {h}", f"rear_tongue_y + {c2}"), (x, f"rear_tongue_y + 2 * {c2}"),
-                           (f"{x} - {h}", f"rear_tongue_y + {c2}"), (f"{x} - {h}", f"rear_tongue_y - {c2}")])
+            self.poly(sk, [(x, f"rear_tongue_y - 2 * {c2}"), (f"{x} + {h}", f"rear_tongue_y - {c2}"), (f"{x} + {h}", ytop),
+                           (f"{x} - {h}", ytop), (f"{x} - {h}", f"rear_tongue_y - {c2}")])
         self.done(sk)
-        self.extrude(main, self.profiles(sk), CUT,
-                     start="-mag_side * (body_width / 2 + 1 mm)", dist="mag_side * (cb_nut_depth + 1 mm)",
-                     name="rear_cross_nut_pockets")
+        for sgn in ("1", "-1"):
+            self.extrude(rear, self.profiles(sk), CUT, start=f"{sgn} * cb_slot_z0", dist=f"{sgn} * nut_slot_len",
+                         name="rear_cross_nut_slots")
 
         # front: forestock tongue into the main body; heads in a pocket under the forestock,
         # open at the bottom, min_wall below the mag slots and outside the marking surface
@@ -1283,27 +1288,25 @@ class Builder:
             self.done(sk)
             self.extrude(hw, self.profiles(sk), NEW, dist="nut_m", name=f"{label}_nuts")
 
-        sk = self.sketch("rear_cross_heads")
-        for x in cbx:
-            self.circle(sk, x, "rear_tongue_y", "joint_head_d")
-        self.done(sk)
-        self.extrude(hw, self.profiles(sk), NEW, start="mag_side * (body_width / 2 - cb_cbore)",
-                     dist="mag_side * cb_head_h", name="rear_cross_heads")
-        sk = self.sketch("rear_cross_shanks")
-        for x in cbx:
-            self.circle(sk, x, "rear_tongue_y", "bolt_d")
-        self.done(sk)
-        self.extrude(hw, self.profiles(sk), NEW, start="mag_side * (body_width / 2 - cb_cbore)",
-                     dist="-mag_side * cb_bolt_len", name="rear_cross_shanks")
-        sk = self.sketch("rear_cross_nuts")
-        h, c2 = "nut_af / 2", "nut_af / 2 / (2 * cos(30 deg))"
-        for x in cbx:
-            self.poly(sk, [(x, f"rear_tongue_y - 2 * {c2}"), (f"{x} + {h}", f"rear_tongue_y - {c2}"),
-                           (f"{x} + {h}", f"rear_tongue_y + {c2}"), (x, f"rear_tongue_y + 2 * {c2}"),
-                           (f"{x} - {h}", f"rear_tongue_y + {c2}"), (f"{x} - {h}", f"rear_tongue_y - {c2}")])
-        self.done(sk)
-        self.extrude(hw, self.profiles(sk), NEW, start="-mag_side * (body_width / 2 - cb_nut_depth + nut_m)",
-                     dist="-mag_side * nut_m", name="rear_cross_nuts")
+        for sgn in ("1", "-1"):
+            sk = self.sketch("rear_cross_heads")
+            for x in cbx:
+                self.circle(sk, x, "rear_tongue_y", "cb_head_d")
+            self.done(sk)
+            self.extrude(hw, self.profiles(sk), NEW, start=f"{sgn} * cb_seat_z", dist=f"{sgn} * cb_head_h", name="rear_cross_heads")
+            sk = self.sketch("rear_cross_shanks")
+            for x in cbx:
+                self.circle(sk, x, "rear_tongue_y", "bolt_d")
+            self.done(sk)
+            self.extrude(hw, self.profiles(sk), NEW, start=f"{sgn} * cb_seat_z", dist=f"-{sgn} * cb_bolt_len", name="rear_cross_shanks")
+            sk = self.sketch("rear_cross_nuts")
+            hh, cc = "nut_af / 2", "nut_af / 2 / (2 * cos(30 deg))"
+            for x in cbx:
+                self.poly(sk, [(x, f"rear_tongue_y - 2 * {cc}"), (f"{x} + {hh}", f"rear_tongue_y - {cc}"),
+                               (f"{x} + {hh}", f"rear_tongue_y + {cc}"), (x, f"rear_tongue_y + 2 * {cc}"),
+                               (f"{x} - {hh}", f"rear_tongue_y + {cc}"), (f"{x} - {hh}", f"rear_tongue_y - {cc}")])
+            self.done(sk)
+            self.extrude(hw, self.profiles(sk), NEW, start=f"{sgn} * cb_nut_out_z", dist=f"-{sgn} * nut_m", name="rear_cross_nuts")
         bolt("front", "fj_seat_x", -1, "fj_bolt_len", "front_tongue_y", fz)
         nuts("front", "fj_nut_x0", "front_tongue_y", fz)
 

@@ -503,10 +503,11 @@ Standing height (A) drives nothing by itself; the stock follows the rifle-fit me
   with a 14 mm rounded nose (`hook_tip_t`) and a flatter armpit hollow (`hook_radius` 90). The rear stock fits the
   plate (`chk_rear_plate`). Sketch of the options: project files `design/butt-options/butt-options-sketch.png`.
 - **Rear joint, option C.** The old axial studs had their nuts in the butt's front window and needed a socket along
-  the bolt, which the rib and plate post blocked. The tongue (now 20 mm wide) is held by two M6 x 40 ISO 4762 cross
-  bolts (`cb_x1`, `cb_x2`): head in a counterbore on the side away from the face, ISO 4032 nut in a hex pocket on
-  the face side. A 5 mm hex key reaches them from the side with the stock assembled. Checks: `chk_cb_head`,
-  `chk_cb_tail`, `chk_cb_wall_head`, `chk_cb_wall_nut`, `chk_cb_pitch`.
+  the bolt, which the rib and plate post blocked. Revised the same day (Darren): no pass-through bolt. At each of two
+  stations (`cb_x1`, `cb_x2`) a DIN 7984 M6 x 16 low-head bolt comes in from each side through the socket wall into
+  its own ISO 4032 nut, dropped into a slot in the top of the 30 mm tongue before assembly; the socket roof traps the
+  nuts. 4 bolts, 4 nuts, 4 mm hex key from either side with the stock assembled. Checks: `chk_cb_head`,
+  `chk_cb_wall_head`, `chk_cb_tongue_wall`, `chk_cb_web`, `chk_cb_pitch`.
 
 ## 11. Action cradle (2026-11-24)
 Darren's requirement: the stock must take a real barrelled action on its mounting screws, and a different action must
