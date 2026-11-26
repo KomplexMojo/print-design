@@ -514,6 +514,14 @@ Standing height (A) drives nothing by itself; the stock follows the rifle-fit me
   through the toe of the butt, below the rear window, with 1.5 mm rounded edges so the cord does not chafe.
   Checks: `chk_strap_hole_low`, `chk_strap_hole_win`.
 
+- **Harness bungee clamp** (Darren 2026-11-26, r46). The harness bungee cords come in on the harness side (opposite
+  the mags) through two holes behind the rear joint, one above the other on the stock, so they sit side by side like
+  backpack straps when the rifle is carried muzzle up. On the mag side each cord turns back into its own groove in a
+  recessed pocket, and a printed clamp plate (`bungee_clamp`) held by one DIN 7984 M5 x 10 screw into a heat-set insert
+  squeezes them (the cords stand 1.5 mm proud of the grooves). Everything follows `bungee_d`, PENDING Darren's
+  measurement (9 mm placeholder; he expects 8 to 10 mm). The clamp follows `mag_side`, so it swaps with handedness.
+  Checks: `chk_bclamp_*`.
+
 ## 11. Action cradle (2026-11-24)
 Darren's requirement: the stock must take a real barrelled action on its mounting screws, and a different action must
 not mean redoing the design. Everything that depends on the action now lives in one component, `action_cradle`.

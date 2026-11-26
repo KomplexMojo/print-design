@@ -41,7 +41,7 @@ DATUM = 1000.0  # mm
 OBSOLETE_PARAMS = ("chk_pillar_mag", "act_receiver_d", "sling_tab_r", "rel_len", "guard_div",
                    "block_top_len", "grip_toe", "rs_rib_x", "saddle_h", "block_bolt_x", "block_insert_depth",
                    "chk_slot_pillar", "chk_key_slot", "act_slot_x0", "act_slot_x1", "act_slot_w",
-                   "wrist_facet_w", "wrist_facet_h", "chk_belly_step", "chk_rel_travel", "chk_bolts_centred", "sling_head_h", "finger_clear", "blk_scoop_d", "chk_comb_length", "chk_pad_pocket", "guard_gusset_r", "collar_h", "nose_cap", "core_neck", "chk_gusset_bolt", "rail_w", "rail_h", "rail_y", "chk_rail_barrel", "chk_rail_web", "rail_x0", "rail_len", "rail_screw_inset", "rail_nut_depth", "chk_rail_nose", "anchor_y", "anchor_sleeve_d", "anchor_head_d", "anchor_head_h", "anchor_washer_d", "anchor_washer_t", "blk_win_web", "block_slot_r", "chk_block_top_flat", "collar_round", "rear_cap", "wrist_round", "heel_len", "cb_nut_depth", "chk_cb_tail", "chk_cb_wall_nut", "rj_bolt_z", "rj_engage", "rj_nut_x0", "rj_seat_x", "rj_bolt_len", "chk_head_rear_joint", "chk_rj_head_window")
+                   "wrist_facet_w", "wrist_facet_h", "chk_belly_step", "chk_rel_travel", "chk_bolts_centred", "sling_head_h", "finger_clear", "blk_scoop_d", "chk_comb_length", "chk_pad_pocket", "guard_gusset_r", "collar_h", "nose_cap", "core_neck", "chk_gusset_bolt", "rail_w", "rail_h", "rail_y", "chk_rail_barrel", "chk_rail_web", "rail_x0", "rail_len", "rail_screw_inset", "rail_nut_depth", "chk_rail_nose", "anchor_y", "anchor_sleeve_d", "anchor_head_d", "anchor_head_h", "anchor_washer_d", "anchor_washer_t", "blk_win_web", "block_slot_r", "chk_block_top_flat", "collar_round", "rear_cap", "wrist_round", "heel_len", "cb_nut_depth", "chk_cb_tail", "chk_cb_wall_nut", "bungee_pocket_w", "bungee_pocket_d", "chk_bungee_window", "chk_bungee_under", "chk_bungee_floor", "bclamp_bolt_y", "rj_bolt_z", "rj_engage", "rj_nut_x0", "rj_seat_x", "rj_bolt_len", "chk_head_rear_joint", "chk_rj_head_window")
 FUSE_BLOCK = False   # True joins the standing block into the main body (the printed part)
 FUSE_ACTION = False  # True joins the action cradle into the main body (the printed part); False keeps it apart for review
 
@@ -228,6 +228,38 @@ DEMO_PARAMS = [
     ("strap_hole_round", "mm", "1.5 mm", "[demo] round on both hole edges so the cord does not chafe"),
     ("chk_strap_hole_low", "mm", "(strap_hole_y - strap_hole_d / 2) - (hook_tip_y - tip_round) - 5 mm", "[demo] material under the bungee hole"),
     ("chk_strap_hole_win", "mm", "rs_win_low_y - (strap_hole_y + strap_hole_d / 2) - 5 mm", "[demo] material between the bungee hole and the rear window"),
+    # harness bungee clamp (Darren 2026-11-26): the harness bungee cords come in on the harness side (face side, opposite
+    # the mags) through two holes behind the rear joint. On the mag side each cord turns down into a groove in a
+    # recessed pocket and a printed clamp plate, held by one M5 low-head screw into a heat-set insert, squeezes them.
+    ("bungee_d", "mm", "9 mm", "[manual] PENDING MEASUREMENT: harness bungee cord diameter (Darren 2026-11-26: about 8 to 10 mm). Holes, grooves and clamp follow it"),
+    # carried on the back the stock hangs muzzle up, so "side by side" like backpack straps means one above the other here
+    ("bungee_hole_d", "mm", "bungee_d + 1 mm", "[demo] derived: bungee through-holes, 1 mm over the cord"),
+    ("bungee_pitch", "mm", "bungee_d + 10 mm", "[demo] vertical spacing of the two through-holes (side by side when the rifle is carried)"),
+    ("bungee_groove_w", "mm", "bungee_d + 0.5 mm", "[demo] cord groove width in the pocket floor"),
+    ("bungee_groove_d", "mm", "bungee_d - 1.5 mm", "[demo] derived: cord groove depth; the cord stands 1.5 mm proud, so the plate squeezes it"),
+    ("bclamp_w", "mm", "bungee_hole_d / 2 + 32 mm", "[demo] clamp pocket length along the stock: the holes at its front, about 20 mm of clamped cord behind them"),
+    ("bclamp_h", "mm", "bungee_pitch + bungee_d + 6 mm", "[demo] clamp pocket height"),
+    ("bclamp_x1", "mm", "rs_win_front_x + 5 mm + bclamp_w", "[demo] derived: front end of the clamp pocket, 5 mm of butt left to the front window behind it"),
+    ("bclamp_x0", "mm", "bclamp_x1 - bclamp_w", "[demo] derived: rear end of the clamp pocket"),
+    ("bungee_x", "mm", "bclamp_x1 - bungee_hole_d / 2 - 4 mm", "[demo] derived: the two through-holes, near the front of the pocket"),
+    ("bungee_y", "mm", "-44 mm", "[demo] centre height of the clamp (midway between the holes)"),
+    ("bclamp_top", "mm", "bungee_y + bclamp_h / 2", "[demo] derived: top of the clamp pocket"),
+    ("bclamp_r", "mm", "6 mm", "[demo] corner radius of the clamp pocket"),
+    ("bclamp_pocket_d", "mm", "7.5 mm", "[demo] clamp pocket depth from the mag-side skin"),
+    ("bclamp_t", "mm", "6 mm", "[demo] clamp plate thickness (printed, rigid)"),
+    ("bclamp_fit", "mm", "0.3 mm", "[demo] clamp plate clearance in its pocket, per side"),
+    ("bclamp_bolt_x", "mm", "bungee_x - 20 mm", "[demo] clamp screw, on the centre line between the two grooves"),
+    ("bclamp_cbore", "mm", "4 mm", "[demo] head counterbore depth in the clamp plate"),
+    ("bclamp_bolt_len", "mm", "10 mm", "[demo] DIN 7984 M5 x 10"),
+    ("bungee_round", "mm", "2 mm", "[demo] round on the hole and pocket rims so the cords do not chafe"),
+    ("chk_bclamp_window", "mm", "bclamp_x0 - rs_win_front_x - 5 mm", "[demo] material between the clamp pocket and the front window"),
+    ("chk_bclamp_under", "mm", "(bclamp_top - bclamp_h) - (wrist_heel_y + rs_low_slope * (bclamp_x1 - wrist_heel_x)) - 8 mm", "[demo] the clamp pocket stays clear of the underside and its edge round (the underside rises toward the joint, so check the front end)"),
+    ("chk_bclamp_top", "mm", "wrist_top - bclamp_top - 8 mm", "[demo] material above the clamp pocket"),
+    ("chk_bclamp_head", "mm", "bclamp_cbore - cap_head_h", "[demo] no-snag: clamp screw head inside the plate"),
+    ("chk_bclamp_flush", "mm", "bclamp_pocket_d - bclamp_t - 1 mm", "[demo] no-snag: clamped plate at least 1 mm under the skin"),
+    ("chk_bclamp_insert", "mm", "bungee_pitch / 2 - bungee_groove_w / 2 - insert_hole_d / 2 - 1.2 mm", "[demo] wall between the insert and each cord groove"),
+    ("chk_bclamp_groove_floor", "mm", "comb_width - bclamp_pocket_d - bungee_groove_d - 15 mm", "[demo] butt left behind the cord grooves"),
+    ("chk_bclamp_engage", "mm", "bclamp_bolt_len - (bclamp_t - bclamp_cbore) - 6 mm", "[demo] screw engages at least 6 mm of the insert"),
     ("rs_post_top_x", "mm", "-lop + plate_thickness + sqrt(buttplate_curve_radius * buttplate_curve_radius - (rs_win_top + buttplate_drop) * (rs_win_top + buttplate_drop)) - sqrt(buttplate_curve_radius * buttplate_curve_radius - buttplate_length * buttplate_length / 4)",
      "[demo] derived: the rear window follows the butt plate's curve, plate_thickness ahead of it (top end)"),
     ("rs_post_low_x", "mm", "-lop + plate_thickness + sqrt(buttplate_curve_radius * buttplate_curve_radius - (rs_win_low_y + buttplate_drop) * (rs_win_low_y + buttplate_drop)) - sqrt(buttplate_curve_radius * buttplate_curve_radius - buttplate_length * buttplate_length / 4)",
@@ -823,7 +855,7 @@ class Builder:
 
         occs = {}
         for key, label in (("rear", "rear_stock"), ("main", "main_body"), ("fore", "forestock"),
-                           ("action", "action_cradle"), ("block", "lower_unit"), ("bcover", "tpu_block_cover"), ("clamp", "sling_clamp"), ("grip", "tpu_grip"), ("pad", "tpu_prone_pad"), ("cap", "grip_cap")):
+                           ("action", "action_cradle"), ("block", "lower_unit"), ("bcover", "tpu_block_cover"), ("clamp", "sling_clamp"), ("bclamp", "bungee_clamp"), ("grip", "tpu_grip"), ("pad", "tpu_prone_pad"), ("cap", "grip_cap")):
             occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
             occ.component.name = label
             occs[key] = occ
@@ -1455,6 +1487,70 @@ class Builder:
                 rims.append(e)
         self.fillet(rear.component, [(rims, "strap_hole_round")], "strap_hole_round")
 
+        # harness bungee clamp: two through-holes from the harness side; on the mag side a recessed pocket with a cord
+        # groove running down from each hole, a heat-set insert between the grooves, and a clamp plate that covers them
+        skin = "cast_z + mag_side * (comb_width / 2 + 1 mm)"
+        floor = "cast_z + mag_side * (comb_width / 2 - bclamp_pocket_d)"
+        sk = self.sketch("bungee_holes")
+        for sg in ("+", "-"):
+            self.circle(sk, "bungee_x", f"bungee_y {sg} bungee_pitch / 2", "bungee_hole_d")
+        self.done(sk)
+        self.extrude(rear, self.profiles(sk), CUT, sym="2 * comb_width", name="bungee_holes")
+        bx0, bx1, by0, by1 = "bclamp_x0", "bclamp_x1", "bclamp_top - bclamp_h", "bclamp_top"
+        sk = self.sketch("bclamp_pocket")
+        self.rect(sk, bx0, bx1, by0, by1)
+        self.done(sk)
+        self.extrude(rear, sk.profiles.item(0), CUT, start=skin, dist="-mag_side * (bclamp_pocket_d + 1 mm)", name="bclamp_pocket")
+        self.corners(rear, [(bx0, by0, "bclamp_r"), (bx1, by0, "bclamp_r"), (bx0, by1, "bclamp_r"), (bx1, by1, "bclamp_r")], "bclamp_pocket")
+        sk = self.sketch("bungee_grooves")
+        for sg in ("+", "-"):
+            gy = f"bungee_y {sg} bungee_pitch / 2"
+            self.rect(sk, "bclamp_x0 + 4 mm", "bungee_x", f"{gy} - bungee_groove_w / 2", f"{gy} + bungee_groove_w / 2")
+        self.done(sk)
+        self.extrude(rear, self.profiles(sk), CUT, start=floor, dist="-mag_side * bungee_groove_d", name="bungee_grooves")
+        sk = self.sketch("bclamp_insert")
+        self.circle(sk, "bclamp_bolt_x", "bungee_y", "insert_hole_d")
+        self.done(sk)
+        self.extrude(rear, self.profiles(sk), CUT, start=floor, dist="-mag_side * insert_depth", name="bclamp_insert")
+        bx, by = (self.ev("bclamp_x0") + self.ev("bclamp_x1")) / 2, self.ev("bungee_y")
+        bw = self.ev("bclamp_w") / 2 + 0.05
+        ylo, yhi = self.ev(by0) - 0.05, self.ev(by1) + 0.05
+        zs = (self.ev("cast_z") + self.ev("comb_width") / 2, self.ev("cast_z") - self.ev("comb_width") / 2)
+        def bungee_rims(circles):
+            out = []
+            for e in body("rear").edges:
+                bb = e.boundingBox
+                if (abs(bb.minPoint.x - bx) < bw and abs(bb.maxPoint.x - bx) < bw and bb.minPoint.y > ylo and bb.maxPoint.y < yhi
+                        and any(abs(bb.minPoint.z - z) < 0.002 and abs(bb.maxPoint.z - z) < 0.002 for z in zs)
+                        and e.geometry.objectType.endswith("Circle3D") == circles):
+                    out.append(e)
+            return out
+        for label, circles in (("bungee_hole_rims", True), ("bclamp_pocket_rim", False)):
+            for rr_ in ("bungee_round", "bungee_round / 2"):     # a rim that will not take its round gets a smaller one
+                k = len(self.problems)
+                if self.fillet(rear.component, [(bungee_rims(circles), rr_)], label) is not None:
+                    break
+                if rr_ != "bungee_round / 2":
+                    del self.problems[k:]
+        # the clamp plate (printed, rigid), shown clamped: inner face on the pocket floor
+        bcl = occs["bclamp"]
+        sk = self.sketch("bclamp_plate")
+        self.rect(sk, f"{bx0} + bclamp_fit", f"{bx1} - bclamp_fit", f"{by0} + bclamp_fit", f"{by1} - bclamp_fit")
+        self.done(sk)
+        self.extrude(bcl, sk.profiles.item(0), NEW, start=floor, dist="mag_side * bclamp_t", name="bclamp_plate")
+        cr = "bclamp_r - bclamp_fit"
+        self.corners(bcl, [(f"{bx0} + bclamp_fit", f"{by0} + bclamp_fit", cr), (f"{bx1} - bclamp_fit", f"{by0} + bclamp_fit", cr),
+                           (f"{bx0} + bclamp_fit", f"{by1} - bclamp_fit", cr), (f"{bx1} - bclamp_fit", f"{by1} - bclamp_fit", cr)], "bclamp_plate")
+        sk = self.sketch("bclamp_bolt_hole")
+        self.circle(sk, "bclamp_bolt_x", "bungee_y", "5.5 mm")
+        self.done(sk)
+        self.extrude(bcl, self.profiles(sk), CUT, sym="2 * comb_width", name="bclamp_bolt_hole")
+        sk = self.sketch("bclamp_cbore")
+        self.circle(sk, "bclamp_bolt_x", "bungee_y", "cap_head_d + 1 mm")
+        self.done(sk)
+        self.extrude(bcl, self.profiles(sk), CUT, start=f"cast_z + mag_side * (comb_width / 2 - bclamp_pocket_d + bclamp_t)",
+                     dist="-mag_side * bclamp_cbore", name="bclamp_cbore")
+
         # ---- TPU prone hand pad: a 3 mm skin over the belly behind the hand stop. It sits in a
         # recess (so no edge can peel), wraps up both sides and snaps in with a dovetail keel.
         pad = occs["pad"]
@@ -1618,7 +1714,7 @@ class Builder:
         rigid, soft, dark = "Plastic - Matte (Gray)", "Plastic - Matte (Yellow)", "Plastic - Matte (Black)"
         # one colour for every rigid printed part, so the stock reads as one design; TPU and the small ASA parts differ
         names = {"rear": rigid, "main": rigid, "fore": rigid, "action": rigid, "block": rigid,
-                 "grip": soft, "pad": soft, "bcover": soft, "cap": dark, "clamp": dark}
+                 "grip": soft, "pad": soft, "bcover": soft, "cap": dark, "clamp": dark, "bclamp": dark}
         for key, name in names.items():
             a = lib.appearances.itemByName(name) if lib else None
             if a:
@@ -1637,7 +1733,7 @@ def report(design, occs, problems=(), log=print):
             size = [round((getattr(bb.maxPoint, a) - getattr(bb.minPoint, a)) * 10, 1) for a in "xyz"]
             log(f"{occ.component.name}: {b.name} valid={b.isValid} lumps={b.lumps.count} size_mm={size} "
                 f"vol_cm3={b.volume:.0f} faces={b.faces.count}")
-    for key in ("rear", "main", "fore", "block", "bcover", "clamp", "pad", "grip", "cap"):
+    for key in ("rear", "main", "fore", "block", "bcover", "clamp", "bclamp", "pad", "grip", "cap"):
         occ = occs[key]
         if not occ.component.bRepBodies.count:
             continue
