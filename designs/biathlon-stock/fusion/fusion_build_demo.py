@@ -41,7 +41,7 @@ DATUM = 1000.0  # mm
 OBSOLETE_PARAMS = ("chk_pillar_mag", "act_receiver_d", "sling_tab_r", "rel_len", "guard_div",
                    "block_top_len", "grip_toe", "rs_rib_x", "saddle_h", "block_bolt_x", "block_insert_depth",
                    "chk_slot_pillar", "chk_key_slot", "act_slot_x0", "act_slot_x1", "act_slot_w",
-                   "wrist_facet_w", "wrist_facet_h", "chk_belly_step", "chk_rel_travel", "chk_bolts_centred", "sling_head_h", "finger_clear", "blk_scoop_d", "chk_comb_length", "chk_pad_pocket", "guard_gusset_r", "collar_h", "nose_cap", "core_neck", "chk_gusset_bolt", "rail_w", "rail_h", "rail_y", "chk_rail_barrel", "chk_rail_web", "rail_x0", "rail_len", "rail_screw_inset", "rail_nut_depth", "chk_rail_nose", "anchor_y", "anchor_sleeve_d", "anchor_head_d", "anchor_head_h", "anchor_washer_d", "anchor_washer_t", "blk_win_web", "block_slot_r", "chk_block_top_flat", "collar_round", "rear_cap", "wrist_round", "heel_len")
+                   "wrist_facet_w", "wrist_facet_h", "chk_belly_step", "chk_rel_travel", "chk_bolts_centred", "sling_head_h", "finger_clear", "blk_scoop_d", "chk_comb_length", "chk_pad_pocket", "guard_gusset_r", "collar_h", "nose_cap", "core_neck", "chk_gusset_bolt", "rail_w", "rail_h", "rail_y", "chk_rail_barrel", "chk_rail_web", "rail_x0", "rail_len", "rail_screw_inset", "rail_nut_depth", "chk_rail_nose", "anchor_y", "anchor_sleeve_d", "anchor_head_d", "anchor_head_h", "anchor_washer_d", "anchor_washer_t", "blk_win_web", "block_slot_r", "chk_block_top_flat", "collar_round", "rear_cap", "wrist_round", "heel_len", "rj_bolt_z", "rj_engage", "rj_nut_x0", "rj_seat_x", "rj_bolt_len", "chk_head_rear_joint", "chk_rj_head_window")
 FUSE_BLOCK = False   # True joins the standing block into the main body (the printed part)
 FUSE_ACTION = False  # True joins the action cradle into the main body (the printed part); False keeps it apart for review
 
@@ -56,7 +56,9 @@ DEMO_PARAMS = [
     ("buttplate_drop", "mm", "60 mm", "[manual] locked: bore to butt-plate centre"),
     ("buttplate_curve_radius", "mm", "150 mm", "[manual] locked: curve of the butt plate"),
     ("hook_drop", "mm", "15 mm", "[manual] locked: butt-plate bottom to hook contact"),
-    ("hook_reach", "mm", "20 mm", "[manual] locked: hook tip behind the butt plate"),
+    ("hook_radius", "mm", "90 mm", "[manual] locked: hollow of the hook's top face (armpit contact); flatter than 40 so the 55 mm hook keeps its body"),
+    ("hook_tip_t", "mm", "14 mm", "[manual] locked: thickness of the hook's rounded nose"),
+    ("hook_reach", "mm", "55 mm", "[manual] locked: hook tip behind the butt plate (Darren 2026-11-26: 20 -> 55, matches a typical biathlon hook)"),
     # ---- grip sized to the hand (Darren 2026-11-25): only the TPU sleeve follows these; the rigid core is fixed
     ("grip_circumference", "mm", "PI * m_M", "[manual] fitted: grip girth = PI x M (largest dowel the fingertips just meet the palm around)"),
     ("prone_hand_length", "mm", "80 mm", "[manual] locked: no longer drives geometry"),
@@ -97,9 +99,9 @@ DEMO_PARAMS = [
     ("comb_length", "mm", "lop + bolt_clear_x - comb_rise", "[manual] derived: the comb starts behind the bolt's travel and the thumb, whatever the length of pull"),
     ("chk_wrist_socket", "mm", "wrist_top - (rear_tongue_y + rear_tongue_height / 2) - 5 mm", "[demo] 5 mm of wall between the bolt flat and the rear joint socket"),
     ("comb_front_r", "mm", "24 mm", "[demo] the comb turns down to the bolt flat in an S-curve of two of these rounds"),
-    ("heel_sweep", "mm", "35 mm", "[demo] the comb falls to the heel of the butt plate over this length"),
+    ("heel_sweep", "mm", "12 mm", "[demo] the comb runs level almost to the heel and turns down to it over this length (Darren 2026-11-26: was 35 mm)"),
     ("chk_comb_flat", "mm", "comb_length - heel_sweep - 80 mm", "[demo] USER-FITTED RANGE: at least 80 mm of level comb left for the cheek"),
-    ("heel_sweep_r", "mm", "60 mm", "[demo] round where the comb starts to fall toward the heel"),
+    ("heel_sweep_r", "mm", "15 mm", "[demo] round where the comb turns down to the heel"),
     ("hook_sweep_r", "mm", "20 mm", "[demo] round where the butt underside turns into the hook"),
     ("strut_round", "mm", "5 mm", "[demo] edge round of the butt's window rims, so the rib, strut and plate post are rounded bars"),
     ("hook_thickness", "mm", "30 mm", "[demo] butt face to the hook's underside corner"),
@@ -233,15 +235,24 @@ DEMO_PARAMS = [
     ("nut_slot_len", "mm", "nut_m + 2 * fit_slide", "[demo] slot length along the bolt: slide fit, so the nut drops down the slot (the flats stay snug so it cannot turn)"),
     ("bolt_tail", "mm", "8 mm", "[demo] bolt end past the nut slot"),
     ("rear_tongue_height", "mm", "24 mm", "[manual] bolted joint"),
-    ("rear_tongue_width", "mm", "34 mm", "[manual] bolted joint: both bolts inside the tongue"),
+    ("rear_tongue_width", "mm", "20 mm", "[manual] cross-bolted joint: leaves 15 mm socket walls for the head counterbore and the nut pocket"),
     ("rear_tongue_y", "mm", "-36 mm", "[manual] bolted joint: below the action inlet floor"),
-    ("rj_bolt_z", "mm", "9 mm", "[demo] rear bolts at +/- this"),
-    ("rj_engage", "mm", "6 mm", "[demo] main-body material between the tongue tip and the nuts"),
-    ("rj_nut_x0", "mm", "rear_split + rear_tongue_length + rj_engage", "[demo] derived"),
-    ("joint_cbore", "mm", "7 mm", "[demo] rear joint: the heads sit this deep in counterbores in the window wall (nothing proud to snag)"),
-    ("joint_head_h", "mm", "6.8 mm", "[demo] what sits in a joint counterbore: M6 nut (5.2) on an ISO 7089 washer (1.6)"),
-    ("rj_seat_x", "mm", "rs_win_front_x + joint_cbore", "[demo] derived: rear joint head seat"),
-    ("rj_bolt_len", "mm", "rj_nut_x0 + nut_slot_len + bolt_tail - rj_seat_x", "[demo] derived: rear fastener length under the head"),
+    # rear joint, cross bolts (Darren 2026-11-26, option C): two M6 bolts run side to side through the main body's
+    # socket walls and the tongue. Head (ISO 4762) on the side away from the face, nut (ISO 4032) in a hex pocket on
+    # the face side; both recessed. A 5 mm hex key reaches the heads from the side with the stock assembled.
+    ("cb_x1", "mm", "rear_split + 10 mm", "[demo] derived: rear cross bolt"),
+    ("cb_x2", "mm", "rear_split + rear_tongue_length - 10 mm", "[demo] derived: front cross bolt"),
+    ("cb_head_h", "mm", "6 mm", "[demo] ISO 4762 M6 head height"),
+    ("cb_cbore", "mm", "7 mm", "[demo] head counterbore depth from the side face"),
+    ("cb_cbore_d", "mm", "11 mm", "[demo] head counterbore diameter (head 10 mm)"),
+    ("cb_bolt_len", "mm", "40 mm", "[demo] ISO 4762 M6 x 40"),
+    ("cb_nut_depth", "mm", "body_width / 2 - (cb_bolt_len - (body_width / 2 - cb_cbore)) + nut_m", "[demo] derived: nut pocket depth, so the bolt end is flush with the nut's outer face"),
+    ("chk_cb_head", "mm", "cb_cbore - cb_head_h", "[demo] no-snag: cross bolt heads inside their counterbores"),
+    ("chk_cb_tail", "mm", "body_width / 2 - (cb_bolt_len - (body_width / 2 - cb_cbore)) - 1 mm", "[demo] no-snag: bolt end at least 1 mm under the face-side skin"),
+    ("chk_cb_wall_head", "mm", "body_width / 2 - cb_cbore - rear_tongue_width / 2 - fit_snug - min_wall", "[demo] socket wall under the head >= min_wall"),
+    ("chk_cb_wall_nut", "mm", "body_width / 2 - cb_nut_depth - rear_tongue_width / 2 - fit_snug - min_wall", "[demo] socket wall under the nut >= min_wall"),
+    ("chk_cb_pitch", "mm", "(cb_x2 - cb_x1) - cb_cbore_d - 4 mm", "[demo] web between the two head counterbores"),
+    ("chk_rear_plate", "mm", "330 mm - (rear_split + rear_tongue_length + lop + hook_reach)", "[demo] rear stock (hook tip to tongue tip) fits the 340 mm plate with 5 mm margins"),
     # ---- no-snag rule (Darren 2026-11-24): every fastener head is recessed; each margin below must stay >= 0
     ("act_head_h", "mm", "6 mm", "[demo] action bolt head height"),
     ("act_bolt_hole_d", "mm", "act_screw_d + 2 * fit_slide + hole_shrink", "[demo] derived: printed clearance hole for the 6 mm action bolt (the 6.84 mm reading was the hole in the wood stock)"),
@@ -252,7 +263,6 @@ DEMO_PARAMS = [
     ("chk_pillar_bolt", "mm", "act_pillar_id - act_screw_d - 0.5 mm", "[demo] the bolt passes through the pillar"),
     ("chk_bolt_clamp", "mm", "forend_depth - act_cbore - act_bed_r - 15 mm", "[demo] at least 15 mm of solid stock between the bolt head seat and the bed"),
     ("chk_head_action", "mm", "act_cbore - act_head_h", "[demo] no-snag: action bolt heads below the underside"),
-    ("chk_head_rear_joint", "mm", "joint_cbore - joint_head_h", "[demo] no-snag: rear joint heads inside their counterbores"),
     ("joint_cbore_d", "mm", "13.5 mm", "[demo] counterbore diameter for the joint fasteners: an M6 nut or head plus a thin-wall socket"),
     ("chk_head_front_joint", "mm", "joint_cbore - joint_head_h", "[demo] no-snag: front joint heads inside their counterbores"),
     ("cap_head_d", "mm", "8.5 mm", "[demo] M5 low-head cap screw: head diameter"),
@@ -285,7 +295,6 @@ DEMO_PARAMS = [
     ("chk_fj_tongue_floor", "mm", "forend_depth + front_tongue_y - front_tongue_height / 2 - min_wall",
      "[demo] socket floor under the front tongue >= min_wall"),
     ("chk_fj_pocket_hand", "mm", "handstop_position - (fj_head_x + fj_pocket_len)", "[demo] head pocket behind the hand stop"),
-    ("chk_rj_head_window", "mm", "(rs_win_top - (rear_tongue_y + joint_head_d / 2)) ", "[demo] rear heads fit under the window top"),
     # ---- TPU inserts (Darren 2026-11-24): surfaces shaped purely by the athlete's body are separate TPU parts
     ("tpu_wall", "mm", "4 mm", "[demo] TPU at the grip's front, between the core and the fingers"),
     # sleeve edges held down (Darren 2026-11-25, options A + B): the top edge tucks into the stock, and the front
@@ -846,7 +855,7 @@ class Builder:
             (f"{gb('wrist_under_y')} - wrist_ramp", "wrist_under_y"),             # 12 behind the grip
             ("wrist_heel_x", "wrist_heel_y"),                                     # 13
             ("-lop + hook_thickness", "hook_tip_y - tip_round"),                  # 14
-            ("-lop - hook_reach + hook_round", "hook_tip_y - hook_round"),        # 15
+            ("-lop - hook_reach", "hook_tip_y - hook_tip_t"),                    # 15 hook nose, bottom
             ("-lop - hook_reach", "hook_tip_y"),                                  # 16 hook tip
             ("-lop", "butt_bot_y"),                                               # 17 toe
         ]
@@ -875,7 +884,7 @@ class Builder:
 
         # ---- flowing profile: each outline corner gets its own radius (convex ones >= body_round)
         self.corners(rear, [(*P[0], "tip_round"), (*P[1], "heel_sweep_r"), (*P[2], "comb_front_r"), (*P[3], "comb_front_r"),
-                            (*P[14], "wrist_heel_r"), (*P[15], "hook_sweep_r"), (*P[18], "hook_round")], "rear")
+                            (*P[14], "wrist_heel_r"), (*P[15], "hook_sweep_r"), (*P[16], "hook_round"), (*P[17], "hook_round"), (*P[18], "hook_round")], "rear")
         self.corners(fore, [(*P[6], "tip_round"), (*P[7], "tip_round + body_round"),
                             (*P[9], "belly_sweep_r"), (*P[10], "belly_sweep_r")], "fore")
 
@@ -1197,14 +1206,31 @@ class Builder:
         tongue_socket(rear, "rear_split - fit_loose", "rear_split + rear_tongue_length", "rear_tongue_y",
                       "rear_tongue_height", "rear_tongue_width",
                       "rear_split - fit_loose", "rear_split + rear_tongue_length + fit_snug", "rear")
-        rz = ("rj_bolt_z", "-rj_bolt_z")
-        nut_slots("rear", "rj_nut_x0", "rear_tongue_y", rz, "5 mm", both)       # open right up through the bed, so the nut drops in
-        bolt_holes("rear", "rs_win_front_x - 1 mm", "rj_bolt_len + joint_cbore + 1 mm", "rear_tongue_y", rz, (rear, main))
-        sk = self.yz_sketch("rear_head_counterbores", "rs_win_front_x - 1 mm")
-        for z in rz:
-            self.circle(sk, f"-({z})", "rear_tongue_y", "joint_cbore_d")
+        # cross bolts: through hole across the main body and the tongue, head counterbore on the side away
+        # from the face, hex nut pocket (flats vertical, so the nut cannot turn) on the face side
+        cbx = ("cb_x1", "cb_x2")
+        sk = self.sketch("rear_cross_holes")
+        for x in cbx:
+            self.circle(sk, x, "rear_tongue_y", "hole_d_bolt")
         self.done(sk)
-        self.extrude(rear, self.profiles(sk), CUT, dist="joint_cbore + 1 mm", name="rear_head_counterbores")
+        for occ in (main, rear):
+            self.extrude(occ, self.profiles(sk), CUT, sym="body_width + 2 mm", name="rear_cross_holes")
+        sk = self.sketch("rear_cross_cbores")
+        for x in cbx:
+            self.circle(sk, x, "rear_tongue_y", "cb_cbore_d")
+        self.done(sk)
+        self.extrude(main, self.profiles(sk), CUT, start="mag_side * (body_width / 2 + 1 mm)",
+                     dist="-mag_side * (cb_cbore + 1 mm)", name="rear_cross_cbores")
+        sk = self.sketch("rear_cross_nut_pockets")
+        h, c2 = "nut_slot_af / 2", "nut_slot_af / 2 / (2 * cos(30 deg))"
+        for x in cbx:
+            self.poly(sk, [(x, f"rear_tongue_y - 2 * {c2}"), (f"{x} + {h}", f"rear_tongue_y - {c2}"),
+                           (f"{x} + {h}", f"rear_tongue_y + {c2}"), (x, f"rear_tongue_y + 2 * {c2}"),
+                           (f"{x} - {h}", f"rear_tongue_y + {c2}"), (f"{x} - {h}", f"rear_tongue_y - {c2}")])
+        self.done(sk)
+        self.extrude(main, self.profiles(sk), CUT,
+                     start="-mag_side * (body_width / 2 + 1 mm)", dist="mag_side * (cb_nut_depth + 1 mm)",
+                     name="rear_cross_nut_pockets")
 
         # front: forestock tongue into the main body; heads in a pocket under the forestock,
         # open at the bottom, min_wall below the mag slots and outside the marking surface
@@ -1257,8 +1283,27 @@ class Builder:
             self.done(sk)
             self.extrude(hw, self.profiles(sk), NEW, dist="nut_m", name=f"{label}_nuts")
 
-        bolt("rear", "rj_seat_x", 1, "rj_bolt_len", "rear_tongue_y", rz)
-        nuts("rear", "rj_nut_x0", "rear_tongue_y", rz)
+        sk = self.sketch("rear_cross_heads")
+        for x in cbx:
+            self.circle(sk, x, "rear_tongue_y", "joint_head_d")
+        self.done(sk)
+        self.extrude(hw, self.profiles(sk), NEW, start="mag_side * (body_width / 2 - cb_cbore)",
+                     dist="mag_side * cb_head_h", name="rear_cross_heads")
+        sk = self.sketch("rear_cross_shanks")
+        for x in cbx:
+            self.circle(sk, x, "rear_tongue_y", "bolt_d")
+        self.done(sk)
+        self.extrude(hw, self.profiles(sk), NEW, start="mag_side * (body_width / 2 - cb_cbore)",
+                     dist="-mag_side * cb_bolt_len", name="rear_cross_shanks")
+        sk = self.sketch("rear_cross_nuts")
+        h, c2 = "nut_af / 2", "nut_af / 2 / (2 * cos(30 deg))"
+        for x in cbx:
+            self.poly(sk, [(x, f"rear_tongue_y - 2 * {c2}"), (f"{x} + {h}", f"rear_tongue_y - {c2}"),
+                           (f"{x} + {h}", f"rear_tongue_y + {c2}"), (x, f"rear_tongue_y + 2 * {c2}"),
+                           (f"{x} - {h}", f"rear_tongue_y + {c2}"), (f"{x} - {h}", f"rear_tongue_y - {c2}")])
+        self.done(sk)
+        self.extrude(hw, self.profiles(sk), NEW, start="-mag_side * (body_width / 2 - cb_nut_depth + nut_m)",
+                     dist="-mag_side * nut_m", name="rear_cross_nuts")
         bolt("front", "fj_seat_x", -1, "fj_bolt_len", "front_tongue_y", fz)
         nuts("front", "fj_nut_x0", "front_tongue_y", fz)
 
@@ -1579,7 +1624,7 @@ def report(design, occs, problems=(), log=print):
            if up.item(i).name.startswith("chk_") and up.item(i).value < -1e-7]
     log("chk_* below zero: " + (", ".join(bad) if bad else "none"))
     for n in ("action_type", "act_bed_w", "act_screw_front_x", "act_screw_rear_x", "cradle_w",
-              "rj_bolt_len", "fj_bolt_len", "block_length", "block_position", "grip_round"):
+              "cb_bolt_len", "fj_bolt_len", "block_length", "block_position", "grip_round"):
         log(f"{n} = {up.itemByName(n).value * 10:.1f} mm")
     tl = design.timeline
     errs = [f"{tl.item(i).name}: {tl.item(i).errorOrWarningMessage}" for i in range(tl.count)

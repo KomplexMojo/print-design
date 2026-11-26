@@ -2,16 +2,16 @@
 
 Everything that is not printed, plus the printed parts for reference. Sizes come from the Fusion build
 (`fusion/fusion_build_demo.py`); the parameter that sets each size is named so the list can be re-checked after a change.
-Every fastener is a standard catalogue size. Checked 2026-11-24.
+Every fastener is a standard catalogue size. Checked 2026-11-26.
 
 ## Fasteners and hardware to buy
 
 | # | Item | Standard | Size | Qty | Where it goes | Set by |
 |---|---|---|---|---|---|---|
-| 1 | Threaded rod, cut to length | DIN 976-1, M6, A2 stainless | 150 mm long | 2 | Rear joint studs (butt to main body) | `rj_bolt_len` (146.7 mm; fits 145 to 153 mm) |
+| 1 | Socket head cap screw | ISO 4762, M6 x 40, A2 | head 10 mm wide, 6 mm high, 5 mm key | 2 | Rear joint cross bolts (butt to main body), heads on the side away from the face | `cb_bolt_len`, `cb_cbore` |
 | 2 | Threaded rod, cut to length | DIN 976-1, M6, A2 stainless | 60 mm long | 2 | Front joint studs (forestock to main body) | `fj_bolt_len` (fits 55 to 63 mm) |
-| 3 | Hex nut | ISO 4032, M6, A2 | 10 mm across flats, 5.2 mm thick | 8 | Joints: 4 captive in the main body's slots, 4 in the counterbores | `nut_af`, `nut_m` |
-| 4 | Plain washer | ISO 7089, M6, A2 | 12 mm outside, 1.6 mm thick | 4 | Under the 4 outer joint nuts | `joint_cbore_d` (13.5 mm counterbore) |
+| 3 | Hex nut | ISO 4032, M6, A2 | 10 mm across flats, 5.2 mm thick | 6 | Front joint: 2 captive in the main body's slots, 2 in the counterbores. Rear joint: 2 in hex pockets on the face side | `nut_af`, `nut_m`, `cb_nut_depth` |
+| 4 | Plain washer | ISO 7089, M6, A2 | 12 mm outside, 1.6 mm thick | 2 | Under the 2 outer front joint nuts | `joint_cbore_d` (13.5 mm counterbore) |
 | 5 | Low-head socket cap screw | DIN 7984, M5 x 12, A2 | head 8.5 mm wide, 3.5 mm high | 1 | Grip cap | `cap_head_d`, `cap_head_h`, `cap_cbore` |
 | 6 | Low-head socket cap screw | DIN 7984, M5 x 20, A2 | head 8.5 mm wide, 3.5 mm high | 1 | Sling clamp plate | `clamp_t`, `sling_tab_t`, `sling_nut_y` |
 | 7 | Hex nut | ISO 4032, M5, A2 | 8 mm across flats, 4.7 mm thick | 1 | Captive in the hand stop, for the sling bolt | `m5_nut_af`, `m5_nut_m` |
@@ -19,10 +19,13 @@ Every fastener is a standard catalogue size. Checked 2026-11-24.
 | 9 | Aluminium tube | 10 mm outside x 1.5 mm wall (7 mm bore) | cut to 38.4 mm | 2 | Bedding pillars for the action bolts | `act_pillar_d`, `act_pillar_id`, `act_pillar_len` |
 
 Notes:
-- **Items 1 and 2 are studs, not bolts.** A bolt that long cannot be inserted: the butt window and the forestock pocket
-  are shorter than the bolt. Thread the rod into the captive nut, slide the part on, then fit the washer and outer nut.
-  With a 5.2 mm nut on a 1.6 mm washer in a 7 mm counterbore, nothing stands proud (`chk_head_rear_joint`,
-  `chk_head_front_joint`). Tighten with a 10 mm thin-wall socket.
+- **Item 1 (rear joint, Darren 2026-11-26):** two cross bolts run side to side through the main body's socket walls and
+  the butt's tongue. Push the nut into its hex pocket on the face side, insert the bolt from the other side and tighten
+  with a 5 mm hex key; the stock stays assembled. Head 1 mm under the skin (`chk_cb_head`), bolt end 3 mm under the
+  skin (`chk_cb_tail`).
+- **Item 2 is a stud, not a bolt.** A bolt that long cannot be inserted: the forestock pocket is shorter than the bolt.
+  Thread the rod into the captive nut, slide the part on, then fit the washer and outer nut. With a 5.2 mm nut on a
+  1.6 mm washer in a 7 mm counterbore, nothing stands proud (`chk_head_front_joint`). Tighten with a 10 mm thin-wall socket.
 - **Item 9:** cut the pillars only after the action bolt counterbore depth is measured; the length depends on it.
 - **Item 8:** check the hole size against the insert maker's data sheet. 6.4 mm suits common M5 x 9.5 inserts.
 
