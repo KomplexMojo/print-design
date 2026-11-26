@@ -509,6 +509,11 @@ Standing height (A) drives nothing by itself; the stock follows the rifle-fit me
   nuts. 4 bolts, 4 nuts, 4 mm hex key from either side with the stock assembled. Checks: `chk_cb_head`,
   `chk_cb_wall_head`, `chk_cb_tongue_wall`, `chk_cb_web`, `chk_cb_pitch`.
 
+- **Prone-strap tie-off** (Darren 2026-11-26, r44). The prone strap runs from the hand stop under the grip and the
+  standing block to the back of the stock. Its bungee end ties through a 6 mm hole (`strap_hole_d`) side to side
+  through the toe of the butt, below the rear window, with 1.5 mm rounded edges so the cord does not chafe.
+  Checks: `chk_strap_hole_low`, `chk_strap_hole_win`.
+
 ## 11. Action cradle (2026-11-24)
 Darren's requirement: the stock must take a real barrelled action on its mounting screws, and a different action must
 not mean redoing the design. Everything that depends on the action now lives in one component, `action_cradle`.

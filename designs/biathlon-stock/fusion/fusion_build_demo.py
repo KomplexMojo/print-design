@@ -220,6 +220,14 @@ DEMO_PARAMS = [
     ("rs_rib1_x", "mm", "rs_win_rear_x + 0.26 * (rs_win_front_x - rs_win_rear_x)", "[demo] derived: rear rib centre at the window top"),
     ("rs_rib2_x", "mm", "rs_win_rear_x + 0.5 * (rs_win_front_x - rs_win_rear_x)", "[demo] derived: centre of the single rib at the window top"),
     ("rs_win_low_y", "mm", "butt_bot_y + frame_web", "[demo] derived: lowest window edge, above the toe"),
+    # prone strap tie-off (Darren 2026-11-26): the strap runs from the hand stop under the grip and the standing block to
+    # the back of the stock; its bungee end is tied through this hole in the toe of the butt
+    ("strap_hole_x", "mm", "-lop + 22 mm", "[demo] prone-strap bungee hole, behind the trigger (in the toe, below the rear window)"),
+    ("strap_hole_y", "mm", "butt_bot_y - 8 mm", "[demo] prone-strap bungee hole height"),
+    ("strap_hole_d", "mm", "6 mm", "[demo] prone-strap bungee hole: takes a 3 to 4 mm shock cord"),
+    ("strap_hole_round", "mm", "1.5 mm", "[demo] round on both hole edges so the cord does not chafe"),
+    ("chk_strap_hole_low", "mm", "(strap_hole_y - strap_hole_d / 2) - (hook_tip_y - tip_round) - 5 mm", "[demo] material under the bungee hole"),
+    ("chk_strap_hole_win", "mm", "rs_win_low_y - (strap_hole_y + strap_hole_d / 2) - 5 mm", "[demo] material between the bungee hole and the rear window"),
     ("rs_post_top_x", "mm", "-lop + plate_thickness + sqrt(buttplate_curve_radius * buttplate_curve_radius - (rs_win_top + buttplate_drop) * (rs_win_top + buttplate_drop)) - sqrt(buttplate_curve_radius * buttplate_curve_radius - buttplate_length * buttplate_length / 4)",
      "[demo] derived: the rear window follows the butt plate's curve, plate_thickness ahead of it (top end)"),
     ("rs_post_low_x", "mm", "-lop + plate_thickness + sqrt(buttplate_curve_radius * buttplate_curve_radius - (rs_win_low_y + buttplate_drop) * (rs_win_low_y + buttplate_drop)) - sqrt(buttplate_curve_radius * buttplate_curve_radius - buttplate_length * buttplate_length / 4)",
@@ -1432,6 +1440,20 @@ class Builder:
             self.circle(sk, f"harness_rear_position {sg} harness_pitch / 2", "harness_rear_y", "insert_hole_d")
         self.done(sk)
         self.extrude(rear, self.profiles(sk), CUT, dist="mag_side * insert_depth", name="harness_rear_inserts")
+
+        # prone-strap bungee tie-off: a small rounded hole side to side through the toe of the butt
+        sk = self.sketch("strap_hole")
+        self.circle(sk, "strap_hole_x", "strap_hole_y", "strap_hole_d")
+        self.done(sk)
+        self.extrude(rear, self.profiles(sk), CUT, sym="2 * comb_width", name="strap_hole")
+        hx, hy, hr = self.ev("strap_hole_x"), self.ev("strap_hole_y"), self.ev("strap_hole_d") / 2
+        rims = []
+        for e in body("rear").edges:
+            g = e.geometry
+            if g.objectType.endswith("Circle3D") and abs(g.radius - hr) < 0.01 \
+                    and abs(g.center.x - hx) < 0.01 and abs(g.center.y - hy) < 0.01:
+                rims.append(e)
+        self.fillet(rear.component, [(rims, "strap_hole_round")], "strap_hole_round")
 
         # ---- TPU prone hand pad: a 3 mm skin over the belly behind the hand stop. It sits in a
         # recess (so no edge can peel), wraps up both sides and snaps in with a dovetail keel.
