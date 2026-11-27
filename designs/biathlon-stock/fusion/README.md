@@ -567,10 +567,23 @@ not mean redoing the design. Everything that depends on the action now lives in 
   `bolt_notch_depth`) with a deeper step at its rear for the lever (`act_bolt_step_len`, `act_bolt_step_depth`). It is cut
   on the side given by `bolt_dir`, which comes from the rifle's bolt side in the fit record and is not a mirror of the
   shooter's handedness. All sizes are placeholders.
-- **Scan to come.** Darren will supply a 3D scan of the inlet; it then becomes the primary source for the cradle.
+- **Scan of the factory stock (2026-11-27, r47).** Darren scanned the stock his action fits. Registered on the bore
+  (the Ø30.0 receiver bed and the Ø27.96 barrel channel are concentric cylinders, fit residual under 0.05 mm) with the
+  trigger slot's front edge at +14. The scan is now the source for every inlet position; the r46 numbers above were
+  placeholders about 18 to 20 mm too far forward. r47 values: magazine well 56 to 116 with the release lever over its
+  rear 19 mm (`act_rel_zone`), so the standing block now ends at 73 and is 71 mm long; mounting bolts at 122.5 (front
+  end of the well) and 37.4 (just behind the cross key), 85.1 mm apart from Darren's calipers (far edges 92 mm, holes
+  6.92 mm); cross key 45 to 49.5; locating pin 131 (estimate); receiver front step 137; stock top 1.0 mm below the bore
+  (`act_wall_h` 14.1); trigger pocket −51 to 20 with a 16 mm wide rear nose to −63, floor 15 mm below the bed
+  (`act_trig_nose_*`); pocket ledge 44.5 mm below the bore (`act_trig_drop` 29.4, which also gives Darren's 43 mm from
+  the top); trigger slot −44 to 14; Fortner notch −71 to 2, floor 17.6 mm below the bore, no extra step. The rear bolt
+  now sits under the guard's rigid sweep, as on the factory stock, so its key hole runs from the main body's underside
+  through the sweep and heel (`chk_sweep_bolt` now checks it against the guard leg), and `belly_ramp` is 16 mm.
+  Not taken into r47 (Darren chose inlet only): the factory finger opening (58 × 30) and its thumb room behind the
+  action (the top falls to 52 mm below the bore within 37 mm). Files: project `design/scan-1827f/`.
 - **Adding an action.** Add a preset. Write a new cradle builder only if the receiver is not a round one on two vertical screws.
-- **Still needed**, all from the stock that fits the action: see the list in the project thread (positions from the
-  receiver's front step, pocket depths, cross key size, screw head size, barrel channel diameter).
+- **Still needed:** cross key size (scan suggests about 4.5 mm along the bore), screw head size and counterbore depth,
+  and whether there is a locating pin at all.
 
 ## Files
 | File | Purpose |

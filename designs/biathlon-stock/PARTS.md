@@ -33,8 +33,8 @@ Notes:
 
 | Item | Size | Qty | Status |
 |---|---|---|---|
-| Action mounting bolts | M6; length, head size and position pending measurement | 2 | Darren's existing bolts. The stock gives a 6.6 mm clearance hole (ISO 273 medium for M6) through the pillar, and a 13 mm wide, 8 mm deep counterbore. |
-| Steel cross key (recoil bearing) | 8 x 6 x 34 mm assumed, pending measurement | 1 | From the existing stock, or cut from key steel to the measured size. |
+| Action mounting bolts | M6, 85.1 mm apart (positions measured 2026-11-27); length and head size pending | 2 | Darren's existing bolts. The stock gives a 6.6 mm clearance hole (ISO 273 medium for M6) through the pillar, and a 13 mm wide, 8 mm deep counterbore. |
+| Steel cross key (recoil bearing) | about 4.5 mm along the bore (scan), 6 x 34 mm assumed, pending measurement | 1 | From the existing stock, or cut from key steel to the measured size. |
 | Sling | Biatar, tab 40 mm wide, 3.5 mm thick, 5.5 mm eyelet 17 mm from the tip | 1 | Measured. |
 
 ## Printed parts

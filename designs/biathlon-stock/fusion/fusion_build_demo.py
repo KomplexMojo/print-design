@@ -169,8 +169,8 @@ DEMO_PARAMS = [
      "[manual] restyle: derived, the block sits under the trigger guard (m_AJ is kept for reference only)"),
     ("chk_block_mag", "mm", "mag_well_x0 + act_rel_zone - blk_front_x - 2 mm",
      "[demo] the block and guard stay behind the magazine well, so the magazine drops free"),
-    ("chk_sweep_bolt", "mm", "act_screw_rear_x - (act_head_d + 3 mm) / 2 - blk_heel_x - 2 mm",
-     "[demo] the rigid sweep ends ahead of the rear bolt's key hole, which stays under the TPU sock"),
+    ("chk_sweep_bolt", "mm", "act_screw_rear_x - (act_head_d + 2 mm) / 2 - guard_front_x",
+     "[demo] scan r47: the rear bolt sits under the rigid sweep (as on the factory stock); its key hole stays ahead of the guard's front leg"),
     # ---- hand stop
     ("hs_rake", "mm", "14 mm", "[demo] hand-stop front face leans by this much"),
     ("sling_tab_w", "mm", "40 mm", "[demo] Biatar sling end tab width (Darren, measured 2026-11-24)"),
@@ -355,7 +355,7 @@ DEMO_PARAMS = [
     ("cap_t", "mm", "7 mm", "[demo] rigid cap under the grip that locks the TPU sleeve; thick enough to counterbore the screw head"),
     ("cap_screw_d", "mm", "5.5 mm", "[demo] M5 clearance hole in the cap"),
     ("stock_top_y", "mm", "-(act_bed_r - act_wall_h)", "[demo] derived: top edge of the stock beside the action, from the measured bed depth"),
-    ("act_trig_depth", "mm", "act_bed_r + act_trig_drop", "[demo] derived: bore to the trigger pocket floor (measured 31 mm below the bed)"),
+    ("act_trig_depth", "mm", "act_bed_r + act_trig_drop", "[demo] derived: bore to the trigger pocket floor (scan: 44.5 below the bore)"),
     ("cradle_w", "mm", "action_width + 2 * cradle_wall", "[demo] derived: width of the action cradle and of its pocket in the main body"),
     ("cradle_y", "mm", "-(bore_above_inlet_floor + cradle_floor)", "[demo] derived: underside of the action cradle"),
     ("act_bed_r", "mm", "act_bed_w / 2", "[demo] derived: bed radius, copied from the measured inlet of the existing stock"),
@@ -425,7 +425,7 @@ DEMO_PARAMS = [
      "[demo] the flare stays clear of the rear bolt counterbore (the front one is the same distance away)"),
     ("chk_flare_belly", "mm", "body_width / 2 - belly_w - (mag_well_width / 2 + fit_slide + mag_flare) - 1 mm",
      "[demo] the flare stays on the flat of the belly"),
-    ("belly_ramp", "mm", "30 mm", "[demo] length of the ramp from the wrist underside down to the belly, ahead of the guard opening"),
+    ("belly_ramp", "mm", "16 mm", "[demo] scan r47: shortened so the rear bolt (37.4) sits on the flat belly. Length of the ramp from the wrist underside down to the belly, ahead of the guard opening"),
     ("chk_ramp_bolt", "mm", "act_screw_rear_x - (act_head_d + 3 mm) / 2 - (rel_front_x + belly_ramp)", "[demo] the rear bolt counterbore sits on the flat belly, ahead of the ramp"),
     ("spine_d", "mm", "10 mm", "[demo] rigid front strip of the grip above the guard bar, so the TPU edge there is full thickness"),
     ("chk_pad_slots", "mm", "(mag_holder_top - mag_slot_h) - (-forend_fore_depth + pad_wrap) - 2 mm", "[demo] the pad stays below the mag slots"),
@@ -1112,6 +1112,8 @@ class Builder:
                 "mag_well_width + 2 * fit_slide", corners=True)
         through("trigger_pocket", "act_trig_x0", "act_trig_x1", "-act_trig_depth", "0 mm", "act_trig_w",
                 corners="pocket_r + (act_trig_w - trigger_slot_width) / 2")     # concentric with the opening's corners
+        through("trigger_nose", "act_trig_nose_x0", "act_trig_x0 + pocket_r", "-(act_bed_r + act_trig_nose_drop)", "0 mm",
+                "act_trig_nose_w", corners=True)        # narrow rear nose of the trigger pocket (scan r47)
         through("trigger_slot", "trigger_slot_x0", "trigger_slot_x1", "finger_hole_y1 - 1 mm", "-act_trig_depth + 1 mm", "trigger_slot_width",
                 comps=(main, blk), corners=True)
         through("bolt_notch", "bolt_notch_x - bolt_notch_length / 2", "bolt_notch_x + bolt_notch_length / 2",
@@ -1164,7 +1166,7 @@ class Builder:
             self.done(sk)
             self.extrude(main, sk.profiles.item(0), CUT, sym="mag_well_width + 2 * fit_slide + 2 * mag_flare", name="release_scoop")
         # the block runs under the rear mounting bolt: a hole through the frame for the bolt and key; the TPU cover hides it
-        drill("rear_bolt_access", gbm, "act_screw_rear_x", "act_head_d + 3 mm", "block_height", (blk,))
+        drill("rear_bolt_access", fd, "act_screw_rear_x", "act_head_d + 2 mm", "block_height", (blk,))   # through the sweep and heel (scan r47)
         drill("locating_pin", "-act_bed_r + 1 mm", "act_pin_x", "act_pin_d", "7 mm", (act,))
 
         # sling seat (Biatar / Larsen type sling): the flat end tab nests in a pocket under the hand stop that

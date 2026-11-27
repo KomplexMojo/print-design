@@ -1,0 +1,48 @@
+rear_stock: Body1 valid=True lumps=1 size_mm=[307.0, 183.6, 50.0] vol_cm3=649 faces=195
+main_body: Body1 valid=True lumps=1 size_mm=[323.0, 61.0, 50.0] vol_cm3=501 faces=181
+forestock: Body1 valid=True lumps=1 size_mm=[268.6, 74.0, 57.9] vol_cm3=505 faces=217
+action_cradle: Body1 valid=True lumps=1 size_mm=[242.0, 22.0, 42.0] vol_cm3=104 faces=46
+lower_unit: Body1 valid=True lumps=1 size_mm=[163.5, 79.0, 35.5] vol_cm3=140 faces=104
+tpu_block_cover: Body1 valid=True lumps=1 size_mm=[29.4, 28.0, 32.0] vol_cm3=12 faces=27
+sling_clamp: Body1 valid=True lumps=1 size_mm=[52.0, 7.0, 48.0] vol_cm3=15 faces=21
+bungee_clamp: Body1 valid=True lumps=1 size_mm=[36.4, 33.4, 6.0] vol_cm3=7 faces=13
+tpu_grip: Body1 valid=True lumps=1 size_mm=[47.9, 76.0, 36.0] vol_cm3=47 faces=33
+tpu_prone_pad: Body1 valid=True lumps=1 size_mm=[83.0, 14.0, 50.0] vol_cm3=21 faces=30
+grip_cap: Body1 valid=True lumps=1 size_mm=[41.5, 7.0, 36.0] vol_cm3=8 faces=13
+rear_stock: lowest point 163.6 mm below the bore
+main_body: lowest point 62.0 mm below the bore
+forestock: lowest point 75.0 mm below the bore
+lower_unit: lowest point 128.0 mm below the bore
+tpu_block_cover: lowest point 116.0 mm below the bore
+sling_clamp: lowest point 82.0 mm below the bore
+bungee_clamp: lowest point 60.7 mm below the bore
+tpu_prone_pad: lowest point 50.0 mm below the bore
+tpu_grip: lowest point 128.0 mm below the bore
+grip_cap: lowest point 135.0 mm below the bore
+(MC 3.1.6.4 a: forestock depth incl. shelf, mag and guard <= 140 mm; the standing block is part of the guard and counts; the butt hook does not)
+chk_* below zero: none
+action_type = 10.0 mm
+act_bed_w = 30.2 mm
+act_screw_front_x = 122.5 mm
+act_screw_rear_x = 37.4 mm
+cradle_w = 42.0 mm
+cb_bolt_len = 16.0 mm
+fj_bolt_len = 56.7 mm
+block_length = 71.0 mm
+block_position = 37.5 mm
+grip_round = 15.3 mm
+timeline problems: none
+skipped rounds: none
+BUILD DONE
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r47/01_left_side.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r47/02_right_side.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r47/03_top.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r47/04_bottom.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r47/05_iso_left_front.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r47/06_iso_right_rear.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r47/07_iso_left_below.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r47/07b_iso_right_above.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r47/08_exploded_left.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r47/09_exploded_right_below.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r47/10_exploded_left_side.png
+RENDER DONE
