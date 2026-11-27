@@ -92,8 +92,8 @@ ACTIONS = {
                    # one is just behind the cross key, ahead of the trigger pocket (Darren's photo)
                    "act_screw_front_x": "122.5 mm", "act_pin_x": "131 mm",
                    "act_key_x": "45 mm", "act_key_w": "4.5 mm", "act_screw_rear_x": "37.4 mm",
-                   # trigger pocket 26.2 wide -51..20, ledge 44.5 below the bore (29.4 below the bed, 43.5 below the top)
-                   "act_trig_x0": "-51 mm", "act_trig_x1": "20 mm", "act_wall_h": "14.1 mm", "act_trig_drop": "29.4 mm",
+                   # trigger pocket 26.2 wide -51..20, 1.2 mm off centre toward the bolt side (scan walls -14.3 / +11.9; Darren 2026-11-27), ledge 44.5 below the bore (29.4 below the bed, 43.5 below the top)
+                   "act_trig_x0": "-51 mm", "act_trig_x1": "20 mm", "act_trig_off": "1.2 mm", "act_wall_h": "14.1 mm", "act_trig_drop": "29.4 mm",
                    "act_trig_nose_x0": "-63 mm", "act_trig_nose_w": "16 mm", "act_trig_nose_drop": "14.9 mm",
                    "trigger_slot_x0": "-44 mm", "trigger_slot_x1": "14 mm", "trigger_slot_width": "20 mm",
                    "act_screw_d": "6 mm", "act_head_d": "10 mm", "act_pillar_d": "10 mm",
@@ -240,6 +240,7 @@ REGISTRY: list[P] = [
     _p("act_trig_x0", "mm", "-42 mm", "action", "trigger to the rear of the trigger pocket"),
     _p("act_trig_x1", "mm", "22 mm", "action", "trigger to the front of the trigger pocket"),
     _p("act_trig_w", "mm", "26.2 mm", "action", "trigger pocket width"),
+    _p("act_trig_off", "mm", "0 mm", "action", "trigger pocket centre offset from the bore centre plane, toward the bolt side"),
     _p("act_trig_nose_x0", "mm", "-63 mm", "action", "trigger to the rear end of the narrow nose behind the trigger pocket"),
     _p("act_trig_nose_w", "mm", "16 mm", "action", "width of that nose"),
     _p("act_trig_nose_drop", "mm", "14.9 mm", "action", "bottom of the receiver bed down to the nose floor"),

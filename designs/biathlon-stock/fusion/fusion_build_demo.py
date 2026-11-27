@@ -368,7 +368,7 @@ DEMO_PARAMS = [
     ("chk_trig_rear", "mm", "trigger_slot_x0 - (grip_front_x - grip_lean * (grip_top_y - finger_hole_y1))",
      "[demo] the trigger opening ends at the rear of the guard opening, just ahead of the grip front"),
     ("chk_trig_front", "mm", "rel_front_x - trigger_slot_x1", "[demo] the trigger opening stays inside the guard opening"),
-    ("chk_trig_pocket", "mm", "(act_trig_w - trigger_slot_width) / 2 - 2 mm", "[demo] the trigger opening is inside the trigger pocket"),
+    ("chk_trig_pocket", "mm", "(act_trig_w - trigger_slot_width) / 2 - act_trig_off - 1.5 mm", "[demo] the trigger opening is inside the off-centre trigger pocket, with at least a 1.5 mm ledge each side (factory stock: 1.6)"),
     ("chk_trig_floor", "mm", "-finger_hole_y1 - act_trig_depth - min_wall", "[demo] floor under the trigger pocket"),
     ("pad_t", "mm", "3 mm", "[demo] prone hand pad thickness"),
     ("pad_wrap", "mm", "14 mm", "[demo] the pad wraps this far up each side of the forend"),
@@ -1093,7 +1093,7 @@ class Builder:
         self.done(sk)
         self.extrude(act, sk.profiles.item(0), CUT, dist="action_front - action_rear", name="receiver_bed")
 
-        def through(name, x0, x1, y0, y1, width, dist=None, comps=None, corners=False):
+        def through(name, x0, x1, y0, y1, width, dist=None, comps=None, corners=False, off=None):
             corner_r = corners if isinstance(corners, str) else "pocket_r"
             sk = self.sketch(name)
             self.rect(sk, x0, x1, y0, y1)
@@ -1101,6 +1101,8 @@ class Builder:
             for occ in comps or both:
                 if dist:
                     f = self.extrude(occ, sk.profiles.item(0), CUT, dist=dist, name=name)
+                elif off:       # off-centre: the cut spans off - width/2 .. off + width/2 across the stock
+                    f = self.extrude(occ, sk.profiles.item(0), CUT, start=f"{off} - ({width}) / 2", dist=width, name=name)
                 else:
                     f = self.extrude(occ, sk.profiles.item(0), CUT, sym=width, name=name)
                 if corners:
@@ -1111,7 +1113,7 @@ class Builder:
         through("mag_well", "mag_well_x0 - fit_slide", "mag_well_x1 + fit_slide", f"{fd} - 1 mm", "0 mm",
                 "mag_well_width + 2 * fit_slide", corners=True)
         through("trigger_pocket", "act_trig_x0", "act_trig_x1", "-act_trig_depth", "0 mm", "act_trig_w",
-                corners="pocket_r + (act_trig_w - trigger_slot_width) / 2")     # concentric with the opening's corners
+                corners="pocket_r + (act_trig_w - trigger_slot_width) / 2", off="bolt_dir * act_trig_off")     # concentric with the opening's corners
         through("trigger_nose", "act_trig_nose_x0", "act_trig_x0 + pocket_r", "-(act_bed_r + act_trig_nose_drop)", "0 mm",
                 "act_trig_nose_w", corners=True)        # narrow rear nose of the trigger pocket (scan r47)
         through("trigger_slot", "trigger_slot_x0", "trigger_slot_x1", "finger_hole_y1 - 1 mm", "-act_trig_depth + 1 mm", "trigger_slot_width",

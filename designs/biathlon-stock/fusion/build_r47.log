@@ -1,8 +1,8 @@
 rear_stock: Body1 valid=True lumps=1 size_mm=[307.0, 183.6, 50.0] vol_cm3=649 faces=195
-main_body: Body1 valid=True lumps=1 size_mm=[323.0, 61.0, 50.0] vol_cm3=501 faces=181
+main_body: Body1 valid=True lumps=1 size_mm=[323.0, 61.0, 50.0] vol_cm3=501 faces=183
 forestock: Body1 valid=True lumps=1 size_mm=[268.6, 74.0, 57.9] vol_cm3=505 faces=217
-action_cradle: Body1 valid=True lumps=1 size_mm=[242.0, 22.0, 42.0] vol_cm3=104 faces=46
-lower_unit: Body1 valid=True lumps=1 size_mm=[163.5, 79.0, 35.5] vol_cm3=140 faces=104
+action_cradle: Body1 valid=True lumps=1 size_mm=[242.0, 22.0, 42.0] vol_cm3=105 faces=46
+lower_unit: Body1 valid=True lumps=1 size_mm=[163.5, 79.0, 35.5] vol_cm3=140 faces=105
 tpu_block_cover: Body1 valid=True lumps=1 size_mm=[29.4, 28.0, 32.0] vol_cm3=12 faces=27
 sling_clamp: Body1 valid=True lumps=1 size_mm=[52.0, 7.0, 48.0] vol_cm3=15 faces=21
 bungee_clamp: Body1 valid=True lumps=1 size_mm=[36.4, 33.4, 6.0] vol_cm3=7 faces=13
@@ -46,3 +46,4 @@ BUILD DONE
 /Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r47/09_exploded_right_below.png
 /Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r47/10_exploded_left_side.png
 RENDER DONE
+EXPORT DONE

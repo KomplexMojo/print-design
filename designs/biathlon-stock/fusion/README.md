@@ -574,7 +574,7 @@ not mean redoing the design. Everything that depends on the action now lives in 
   rear 19 mm (`act_rel_zone`), so the standing block now ends at 73 and is 71 mm long; mounting bolts at 122.5 (front
   end of the well) and 37.4 (just behind the cross key), 85.1 mm apart from Darren's calipers (far edges 92 mm, holes
   6.92 mm); cross key 45 to 49.5; locating pin 131 (estimate); receiver front step 137; stock top 1.0 mm below the bore
-  (`act_wall_h` 14.1); trigger pocket −51 to 20 with a 16 mm wide rear nose to −63, floor 15 mm below the bed
+  (`act_wall_h` 14.1); trigger pocket −51 to 20, its centre 1.2 mm toward the bolt side (`act_trig_off`; walls at −14.3 and +11.9, Darren 2026-11-27) while the slot, nose and stock outside stay centred, with a 16 mm wide rear nose to −63, floor 15 mm below the bed
   (`act_trig_nose_*`); pocket ledge 44.5 mm below the bore (`act_trig_drop` 29.4, which also gives Darren's 43 mm from
   the top); trigger slot −44 to 14; Fortner notch −71 to 2, floor 17.6 mm below the bore, no extra step. The rear bolt
   now sits under the guard's rigid sweep, as on the factory stock, so its key hole runs from the main body's underside
