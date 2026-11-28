@@ -7,6 +7,7 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
   then `Builder.build()`, which builds every component in order. `OBSOLETE_PARAMS` lists names to delete.
 - `stock_params.py`: the parameter registry and the action presets (`ACTIONS`). `PARAMETERS.md` is generated from it.
 - `fusion_render_views.py`: saves the standard views. `fusion_balance.py`: centre of gravity estimate.
+- `invariants.yaml`: the locked design invariants (unit tests for the geometry). `snapshot_diff.py`: soft visual diff.
 - `../PARTS.md`: every bought part. `../brief.md`: requirements. `../part.py`: the older build123d model (not current).
 
 ## How to change and check
@@ -17,7 +18,11 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
    minutes and can outlast the MCP timeout; it still finishes. Write stdout to a log file and wait for it.
 3. A build is good only if the report shows every body `valid=True lumps=1`, `chk_* below zero: none`,
    `timeline problems: none` and `skipped rounds: none`. Then look at the rendered views.
-4. `python3 make_param_table.py`, run `pytest` here, update `README.md` and `PARTS.md`, commit.
+4. Export with `fusion_export_bodies.py` (`STOCK_EXPORT_DIR` = `../exports/rNN`), then
+   `python3 invariants.py --export ../exports/rNN --report ../out/invariants-rNN.md`. Every check must pass before
+   a commit; a failure names the constraint it broke. Then `python3 snapshot_diff.py --candidate ../views-rNN` and
+   look at any flagged overlay (soft, never blocks). README §13.
+5. `python3 make_param_table.py`, run `pytest` here, update `README.md` and `PARTS.md`, commit.
 
 ## Rules that bite
 - A new parameter must be defined above every parameter that uses it. A unitless parameter cannot be evaluated

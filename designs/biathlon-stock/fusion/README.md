@@ -599,6 +599,31 @@ sleeve edges.
 - Texture: a fuzzy-skin modifier on the grip and the prone hand area in Bambu Studio. No CAD texture.
 - Weight: the solid fill adds a little mass, which helps toward the 3.5 kg minimum.
 
+## 13. Design invariants and snapshot diff (2026-11-28)
+Darren asked for unit tests for the design: changes must not move what is inviolable (trigger, magazine, action
+bed, bolt travel, IBU limits). Two layers:
+
+- **Hard: geometry invariants** (`invariants.yaml`, `invariants.py`, `test_invariants.py`). Locked reference
+  volumes and points, written as literal numbers from the 1827F scan, Darren's calipers, the parts list, the IBU
+  catalogue and the decided rules. They run on the exported bodies (`exports/rNN/`: one STL per component, each bought
+  part under `hardware/`, and `params.json`), so pytest needs no Fusion. Kinds: `keep_out` (no material inside),
+  `filled` (material present: must-contact, or a thin slab just past a wall that pins its position together with
+  a keep-out on the other side), `params` (locked values), `fits` (H2S volume) and `hardware` (bought parts clear of
+  the print and inside the local outline, i.e. no snag). Every failure prints the check id, the constraint
+  in words, the part and the bounding box of the intruding material. Mutation tests move a part 1 mm, block the
+  magazine, deepen the block or flip a side on purpose and check the right constraint fails.
+- **Soft: snapshot diff** (`snapshot_diff.py`, `test_snapshots.py`, `../views-golden/`). Compares the rendered
+  views to the approved golden set with SSIM and a changed-pixel share; above the threshold it warns and writes an
+  overlay per view (red removed, blue added). It never blocks a commit. Calibration: r46 against r47 (the 18 mm inlet
+  move) gives SSIM 0.976 and 1.1 % changed on the side views, against thresholds 0.985 and 0.4 %.
+
+After each build: run `fusion_export_bodies.py` (exports to `exports/rNN/`), then
+`python3 invariants.py --export ../exports/rNN --report ../out/invariants-rNN.md` and
+`python3 snapshot_diff.py --candidate ../views-rNN`. When Darren approves the new look,
+`snapshot_diff.py --candidate ../views-rNN --approve`. To change a locked value on purpose, edit `invariants.yaml`
+in the same commit and say why. Athlete-fitted positions (thumb room, harness) and the mag/bolt side mirrors read
+from `params.json`, so a new athlete's fit still passes.
+
 ## Files
 | File | Purpose |
 |---|---|
@@ -610,6 +635,10 @@ sleeve edges.
 | `make_param_table.py` | Regenerates `PARAMETERS.md` |
 | `PARAMETERS.md` | JSON field → Fusion name, unit, expression |
 | `test_stock_params.py` | Tests (no Fusion needed) |
+| `fusion_export_bodies.py` | Fusion script (read-only): one STL per component, bought parts under `hardware/`, `params.json` |
+| `invariants.yaml` / `invariants.py` | Locked design invariants and the checker (CLI writes a Markdown report) |
+| `test_invariants.py` | One pytest per invariant, plus mutation tests |
+| `snapshot_diff.py` / `test_snapshots.py` | Soft visual diff against `../views-golden/`, with overlays |
 | `samples/fit-sample.json` | Sample export from biathlon-fit-pwa 1.0.0 (placeholder values) |
 
 ## Running it
