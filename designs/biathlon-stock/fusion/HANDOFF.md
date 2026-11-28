@@ -45,6 +45,8 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
   the muzzle, at the measured position. No rail, no through-hole, no added part.
 - Behind the action the stock stays below the bolt for its 45 mm travel plus thumb room.
 - Butt: one thickness, two rounded windows, rounded struts, plate post follows the butt plate curve.
+  Exception (Darren 2026-11-28, next rebuild): below the toe the hook tapers smoothly to 10 mm wide so it fits
+  into the armpit; the plate face stays at comb_width (40 mm).
 - Spare-mag slots: 36 x 9.5 x 42 mm deep with rounded mouths, on the side away from the face. No indents opposite.
 - No snag: every fastener head or nut is recessed. Every bought part is a real catalogue size, listed in PARTS.md.
 - Every TPU part mounts on a rigid feature. No thumb shelf on the grip. Action bolt positions are explicit.
