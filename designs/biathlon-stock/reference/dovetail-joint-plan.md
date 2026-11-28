@@ -12,7 +12,7 @@ Darren's decision: printed dovetail interlocks carry the load at both joints (re
 ## Hidden bolt (one per joint)
 - An axial ISO 4762 M6 bolt (length set at rebuild) runs into a captive ISO 4032 M6 nut dropped into a slot in the main body. There's no heat-set insert.
 - Its head sits recessed inside the part with no exposed head (no-snag). A 5 mm hex key reaches it through an access hole that a printed plug or the TPU part covers.
-- **Rear:** the head sits in the butt's front window wall, or under the butt plate (see card).
+- **Rear (decided):** the head sits recessed in the butt's front window wall, reached directly with a hex key.
 - **Front:** it uses the existing head pocket under the forestock, behind the hand stop. The pocket gets a printed cover.
 
 ## Creep (PAHT-CF under constant load)
@@ -22,7 +22,7 @@ Darren's decision: printed dovetail interlocks carry the load at both joints (re
 - No plastic thread is under load.
 
 ## Changing the rear stock length
-Either print spacer plates that slide over the tail between the faces (with a longer bolt), or reprint the rear stock at the new length. See card.
+Decided: reprint the rear stock at the new length from the fit data. The joint stays one fixed size, with no spacers.
 
 ## Parts to buy (PARTS.md at rebuild)
 | Item | Standard | Qty |
