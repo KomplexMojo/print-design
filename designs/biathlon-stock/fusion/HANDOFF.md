@@ -27,15 +27,17 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
 - Rebuilds cost credits. Batch changes, one rebuild per request where possible.
 
 ## Decided. Do not revert
-- Only stock length, cheek height, hand stop, harness positions, spare-mag side and the grip (TPU sleeve only: girth M,
-  length J, palm swell G; plus thumb room N) follow the athlete. Everything
+- Only stock length, cheek height, hand stop, harness positions, spare-mag side and the grip (girth M, length J,
+  palm swell G; plus thumb room N) follow the athlete. Everything
   else is a fixed dimension, above all whatever meets the action and barrel.
-- Standing block: rigid heel plus a plain rectangular tongue; the TPU is a sock over front, top, bottom and sides.
-- Grip sleeve edges (r35): top edge tucked into a pocket in the stock (`sleeve_tuck`), front edges under a rigid lip
-  (`lip_t`, `lip_len`). Do not go back to plain butt joints between the sleeve and rigid parts.
-- Guard-to-block sweep (r33): the guard's front leg flows into the block top on a rigid concave sweep (`sweep_len`)
-  that ends at the heel front, where the sock starts. Not an L-shape. The sock keeps its full front, top, bottom and
-  sides on the tongue ahead of the sweep; never cut it back under a rigid top skin.
+- All rigid, no TPU (Darren 2026-11-28, next rebuild; replaces the r25 block sock, the r35 grip sleeve and the
+  "every TPU part mounts on a rigid feature" rule). The grip, standing block, prone hand area and butt plate are
+  solid surfaces of the rigid parts (PAHT-CF final, PLA/PETG prototypes), with the same outside shape the TPU
+  had, so the IBU depth and length of pull don't change. Grip texture comes from a fuzzy-skin modifier in the slicer,
+  not from CAD. Removed: `tpu_grip`, `tpu_block_cover`, `tpu_prone_pad`, `grip_cap` and their mounts (grip core,
+  sleeve tuck pocket and lip, tongue and detent groove, pad keel dovetail, cap screw and insert).
+- Guard-to-block sweep (r33): the guard's front leg flows into the block top on a smooth concave sweep (`sweep_len`).
+  Not an L-shape. The block is now one rigid piece from the heel to the front face.
 - Joints (Darren 2026-11-28, replaces the r43 rear cross bolts and the front M6 studs; built in the next rebuild): a printed
   tapered sliding dovetail carries the load at both joints, with one hidden, recessed axial ISO 4762 M6 bolt per joint
   into a captive ISO 4032 nut. It has a DIN 2093 disc spring for PAHT-CF creep, an EPDM cord seal, and is serviceable.
@@ -49,7 +51,7 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
   into the armpit; the plate face stays at comb_width (40 mm).
 - Spare-mag slots: 36 x 9.5 x 42 mm deep with rounded mouths, on the side away from the face. No indents opposite.
 - No snag: every fastener head or nut is recessed. Every bought part is a real catalogue size, listed in PARTS.md.
-- Every TPU part mounts on a rigid feature. No thumb shelf on the grip. Action bolt positions are explicit.
+- No thumb shelf on the grip. Action bolt positions are explicit.
 - IBU: 140 mm depth below the bore (block, guard and magazine count), cheek 40 mm, marking surface from 150 mm.
 
 ## Still open (waiting on Darren)

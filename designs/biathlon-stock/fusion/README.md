@@ -585,12 +585,26 @@ not mean redoing the design. Everything that depends on the action now lives in 
 - **Still needed:** cross key size (scan suggests about 4.5 mm along the bore), screw head size and counterbore depth,
   and whether there is a locating pin at all.
 
+## 12. All rigid, no TPU (decided 2026-11-28, next rebuild)
+Darren: no TPU anywhere. The TPU grip sleeve, standing-block sock, prone pad and the planned butt pad become part of
+the rigid segments (PAHT-CF final, PLA/PETG prototypes). This replaces §10's TPU inserts, the r25 sock and the r35
+sleeve edges.
+- The outside shapes stay the same and the rigid part fills the volume the TPU had. Grip girth, length and swell
+  (M, J, G) now size the rigid grip directly, and the block keeps `block_height`, so `chk_depth_grip` and the block
+  depth against `ibu_depth_max` are unchanged (block 116 mm below the bore at r47, against the 140 mm limit). There
+  was never a modelled butt pad, so `lop` is unchanged.
+- Removed with it: the `grip_core_*`, `tpu_wall`, `sleeve_tuck`, `lip_*`, `cap_*`, `pad_t`/`pad_wrap`/`keel_*` and
+  `detent_*` parameters, their `chk_` rows, the `tpu_grip`, `tpu_block_cover`, `tpu_prone_pad` and `grip_cap`
+  components, the grip M5 screw and its insert.
+- Texture: a fuzzy-skin modifier on the grip and the prone hand area in Bambu Studio. No CAD texture.
+- Weight: the solid fill adds a little mass, which helps toward the 3.5 kg minimum.
+
 ## Files
 | File | Purpose |
 |---|---|
 | `stock_params.py` | Registry and resolver (stdlib only), the parameter source for both models. CLI preview, `--csv` for ParameterIO, `params_from_fit()` for part.py |
 | `fusion_load_params.py` | Fusion script: create or update User Parameters from a fit record |
-| `fusion_build_demo.py` | Fusion script: skeleton, the three rigid components and the TPU inserts, fully parameter-driven |
+| `fusion_build_demo.py` | Fusion script: skeleton and the rigid components, fully parameter-driven (TPU inserts until the next rebuild) |
 | `fusion_render_views.py` | Fusion script: saves the review images (sides, top, bottom, isos, exploded) |
 | `fusion_balance.py` | Fusion script (read-only): mass and centre of gravity of the assembled rifle against the standing block |
 | `make_param_table.py` | Regenerates `PARAMETERS.md` |
