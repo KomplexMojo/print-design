@@ -1,4 +1,4 @@
-rear_stock: Body1 valid=True lumps=1 size_mm=[394.1, 196.7, 50.0] vol_cm3=449 faces=236
+rear_stock: Body1 valid=True lumps=1 size_mm=[392.1, 196.7, 50.0] vol_cm3=447 faces=247
 main_body: Body1 valid=True lumps=1 size_mm=[323.0, 61.0, 50.0] vol_cm3=521 faces=212
 forestock: Body1 valid=True lumps=1 size_mm=[283.6, 61.0, 57.5] vol_cm3=480 faces=249
 action_cradle: Body1 valid=True lumps=1 size_mm=[242.0, 22.0, 42.0] vol_cm3=105 faces=56
@@ -38,8 +38,21 @@ block_position = 37.50 mm
 grip_round = 15.31 mm
 barrel_r = 14.00 mm
 bolt_clear_x = -176.50 mm
-chk_rear_plate = 60.90 mm
+chk_rear_plate = 62.90 mm
 timeline problems: none
 skipped rounds: none
-notes: rear_round: 7 edges took 1/2 of the round; strut_round: 20 edges took 1/2 of the round
-BUILD DONE 702 s
+notes: rear_round: 2 edges took 1/2 of the round; strut_round: 14 edges took 1/2 of the round
+BUILD DONE 576 s
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r48/01_left_side.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r48/02_right_side.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r48/03_top.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r48/04_bottom.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r48/05_iso_left_front.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r48/06_iso_right_rear.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r48/07_iso_left_below.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r48/07b_iso_right_above.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r48/08_exploded_left.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r48/09_exploded_right_below.png
+/Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/views-r48/10_exploded_left_side.png
+EXPORT DONE /Users/darren/Documents/GitHub/print-design/designs/biathlon-stock/exports/r48 ['rear_stock', 'main_body', 'forestock', 'action_cradle', 'lower_unit', 'hand_stop', 'sling_clamp', 'cleat_cover', 'pocket_cover']
+ALL DONE

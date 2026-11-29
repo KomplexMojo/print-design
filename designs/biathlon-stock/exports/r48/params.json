@@ -880,7 +880,7 @@
   "chk_rear_plate": {
    "expression": "455 mm - ( rear_split + rear_tongue_length + lop_heel + hook_reach )",
    "unit": "mm",
-   "value_mm": 60.9038
+   "value_mm": 62.9038
   },
   "chk_rel_bolt": {
    "expression": "( mag_well_x0 - fit_slide - act_rel_len ) - ( act_screw_rear_x + act_cbore_d / 2 ) - 2 mm",
@@ -1473,9 +1473,9 @@
    "value_mm": 150.0
   },
   "hook_reach": {
-   "expression": "82 mm",
+   "expression": "80 mm",
    "unit": "mm",
-   "value_mm": 82.0
+   "value_mm": 80.0
   },
   "hook_round": {
    "expression": "6 mm",
@@ -2513,9 +2513,9 @@
    "value_mm": 60.0
   },
   "top_hook_reach": {
-   "expression": "44 mm",
+   "expression": "36 mm",
    "unit": "mm",
-   "value_mm": 44.0
+   "value_mm": 36.0
   },
   "top_hook_rise": {
    "expression": "4 mm",

@@ -632,8 +632,8 @@ Darren approved the batch on 2026-11-28. Issue numbers are on KomplexMojo/print-
   so its heel and toe sit `butt_sagitta` (20.1) further back: `lop_heel = lop + butt_sagitta` places them. `m_AA` is
   set to 355 in the build script; re-running the loader with an older record would reset it.
 - **Butt (#25, #36).** Body and struts 25 wide (`butt_w`), a plate flange 40 wide (`plate_w`) and 12 deep behind the
-  plate face, bevelled back to the body. Bottom hook reach 82, tapering to 10 at the tip (`hook_tip_w`), its hollow
-  flattened to R150 so it stays about 13 mm thick. New top hook, reach 44, 25 wide. Side rounds 4 (`butt_round`).
+  plate face, bevelled back to the body. Bottom hook reach 80 (82 measured; 2026-11-29 shortened with the top hook so the rear stock fits the plate on its side), tapering to 10 at the tip (`hook_tip_w`), its hollow
+  flattened to R150 so it stays about 13 mm thick. New top hook, reach 36 (44 measured), 25 wide. Side rounds 4 (`butt_round`).
 - **Joints (#24).** Printed tapered sliding dovetails at both joints: tail on the rear stock / forestock, socket in the
   main body, 60° flanks, 1:20 taper, 45 long, snug fit, 1.5 mm past the tip. One hidden ISO 4762 M6 per joint into a
   captive ISO 4032 nut, ISO 7089 washer + DIN 2093 disc spring under the head, 2 mm EPDM cord in a groove round each
@@ -660,9 +660,9 @@ Darren approved the batch on 2026-11-28. Issue numbers are on KomplexMojo/print-
 - **Hand stop (#29).** Its own component `hand_stop`, nested under the forend, located by a 32 x 26 x 3 tenon and held
   by two DIN 7984 M5 x 30 into heat-set inserts; heads under the sling tab and clamp.
 - **All rigid (#30).** See §12. The block is the heel under the guard plus the front part, cut from one rounded shape.
-- Checks: `../reference/r48-checks.md` (invariants 76/76, snapshot diff, bed fit, strength). The rear stock (394 x 197)
-  misses the H2S plate on its side by 1 mm and fits only standing on its underside; `invariants.py` now checks turned
-  and upright poses (`fits` with `allow_rotation`).
+- Checks: `../reference/r48-checks.md` (invariants 76/76, snapshot diff, bed fit, strength). The rear stock (392 x 197)
+  fits the H2S lying on its side, turned about 58° on the plate, with the hooks at 80 / 36; `invariants.py` now checks
+  turned and upright poses (`fits` with `allow_rotation`).
 
 ## Files
 | File | Purpose |

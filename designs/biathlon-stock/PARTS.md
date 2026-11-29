@@ -50,7 +50,7 @@ connectors, grip core, bungee clamp).
 
 | Component | Material | Notes |
 |---|---|---|
-| `rear_stock` | PAHT-CF | butt 25 mm wide, plate flange 40 mm, two hooks (bottom 82 mm, top 44 mm), dovetail tail, cord cleats. 394 x 197: does not fit the H2S plate on its side (1 mm over); fits only standing on its underside, with supports. Decision needed |
+| `rear_stock` | PAHT-CF | butt 25 mm wide, plate flange 40 mm, two hooks (bottom 80 mm, top 36 mm), dovetail tail, cord cleats. Prints lying on its side, turned on the plate (hooks shortened for this, Darren 2026-11-29) |
 | `main_body` | PAHT-CF | joined with `action_cradle` and `lower_unit` before printing; both dovetail sockets, the two captive nuts, six spare-round bores |
 | `action_cradle` | PAHT-CF | action-specific inlet, cross key seat, safety-lever notch |
 | `lower_unit` | PAHT-CF | solid grip (sized to the hand: M, J, G), trigger guard, solid standing block |

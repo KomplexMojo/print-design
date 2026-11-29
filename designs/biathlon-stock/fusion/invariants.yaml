@@ -411,4 +411,4 @@ groups:
     source: r48 (LOP 355 + 82 mm hook) - the rear stock is longer than 340 and prints diagonally
     build_volume: [340, 320, 340]
     allow_rotation: true
-    margin: 5
+    margin: 2                 # r48: 2 mm clear of the plate edge each side; the rear stock has 4.2 mm spare on its side

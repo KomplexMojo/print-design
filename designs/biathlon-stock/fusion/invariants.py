@@ -217,7 +217,7 @@ def check_params(mdl: Model, chk: dict) -> tuple[bool, str]:
 
 def check_fits(mdl: Model, chk: dict) -> tuple[bool, str]:
     """Every printed part fits the build volume. With allow_rotation, a part may lie on any of its three axes and turn
-    on the plate (1 degree steps, convex outline of its footprint), as a long part printed diagonally does."""
+    on the plate (0.25 degree steps, convex outline of its footprint), as a long part printed diagonally does."""
     vol = [float(v) for v in chk["build_volume"]]           # plate X, plate Y, height
     margin = float(chk.get("margin", 0.0))
     bad, notes = [], []
@@ -247,8 +247,8 @@ def _fits_rotated(pts: np.ndarray, vol: list, margin: float):
             continue
         foot = pts[:, [a, b]]
         foot = foot[ConvexHull(foot).vertices]
-        for deg in range(0, 180):
-            t = math.radians(deg)
+        for deg in np.arange(0, 180, 0.25):
+            t = math.radians(float(deg))
             rot = foot @ np.array([[math.cos(t), -math.sin(t)], [math.sin(t), math.cos(t)]])
             w, d = np.ptp(rot[:, 0]), np.ptp(rot[:, 1])
             if (w <= plate[0] and d <= plate[1]) or (w <= plate[1] and d <= plate[0]):

@@ -1,11 +1,22 @@
-# r48 checks (2026-11-28)
+# r48 checks (2026-11-28, hooks updated 2026-11-29)
+
+## Decisions on the open items (Darren, 2026-11-29)
+1. Rear stock bed fit: bottom hook 82 -> 80 and top hook 44 -> 36, so it prints lying on its side with no supports
+   (80 alone still missed by about 0.4 mm).
+2. Front bedding bolt head 0.75 mm into the magazine path: kept. Darren checks the mag drops free on the PLA cradle reprint.
+3. Safety lever on the bolt-handle side (`safety_side = bolt_dir`), as built.
+4. Bolt thread depth into the action: `act_thread_engage` stays 8, a placeholder until Darren measures it.
+5. Mag slot tilt toward the butt going in, as built.
+6. Spare rounds stay ahead of the action.
 
 Build: `fusion/build_r48.log`. Export: `exports/r48/`. Invariants report: `out/invariants-r48.md` (regenerate with
 `python3 fusion/invariants.py --export exports/r48 --report out/invariants-r48.md`).
 
 ## Build
 Every body valid with one lump, `chk_* below zero: none`, `timeline problems: none`, `skipped rounds: none`.
-Notes: 7 rear-stock side edges and 20 butt-window rim edges took half their round (2 mm and 2.5 mm) where tight.
+Notes: 2 rear-stock side edges and 14 butt-window rim edges took half their round (2 mm and 2.5 mm) where tight.
+(Rebuilt 2026-11-29 with the hooks at 80 / 36; one plate-rim edge that would not round with its tangent chain now
+rounds on its own.)
 
 ## Invariants: 76 of 76 pass
 Changed on purpose in `fusion/invariants.yaml` (each says why in its source line):
@@ -22,17 +33,17 @@ Changed on purpose in `fusion/invariants.yaml` (each says why in its source line
 - new `spare-round-bores` (#20).
 - harness: track 13.4 wide with 2.5 undercut, lips 5 (#13).
 - `hardware-recessed`: `outline_margin` 35 (the bedding bolt heads sit 30 mm up their counterbores).
-- `fits-h2s`: may turn a part on the plate or stand it on another face (`allow_rotation`).
+- `fits-h2s`: may turn a part on the plate (0.25° steps) or stand it on another face (`allow_rotation`), 2 mm margin.
 - `test_invariants.py`: mutation baseline r47 -> r48.
 
 ## Snapshot diff against views-golden (r47): warn only, not approved
-All 11 views changed (SSIM 0.66 to 0.76, 5 to 23 % of pixels), as expected for this many changes. Overlays in
+All 11 views changed (SSIM 0.66 to 0.76, 5 to 23 % of pixels; same after the hook change), as expected for this many changes. Overlays in
 `out/snapshots-r48/`. Approve with `snapshot_diff.py --candidate ../views-r48 --approve` once Darren accepts the look.
 
 ## Print-bed fit, Bambu H2S (340 x 320 x 340)
 | Part | Size (mm) | Fits |
 |---|---|---|
-| rear_stock | 394 x 197 x 50 | **Not on its side**: the best turn on the plate needs 341 x 320 (1 mm over, no margin). Fits only standing on its underside (197 high, footprint 394 x 50 turned 36°), which needs support under both hooks and the comb. |
+| rear_stock | 392 x 197 x 50 | **Yes, lying on its side**, turned about 58° (148°) on the plate: footprint 335.8 x 315.0, 4.2 mm spare each way, no supports. Needed the hooks at 80 / 36 (at 82 / 44 it missed by 1 mm). |
 | main_body (+ cradle, lower unit) | 323 x 135 x 50 | yes, on its side |
 | forestock | 284 x 61 x 58 | yes |
 | hand_stop, sling_clamp, covers | small | yes |
@@ -46,10 +57,10 @@ view runs along the layers.
 
 | Feature | Load | Critical section | Stress | Margin |
 |---|---|---|---|---|
-| Bottom hook (reach 82, tapers 25 to 10 wide) | 50 N at the tip, down | mid-reach: 17.5 wide x 13.7 high, M = 2.05 N·m | 3.7 MPa | x8 |
-| Bottom hook | 50 N at the tip, down | root at the plate: 25 x 24.6, M = 4.1 N·m | 1.6 MPa | x18 |
-| Bottom hook | 50 N at the tip, sideways | mid-reach, M = 2.05 N·m about Y | 2.9 MPa | x10 |
-| Top hook (reach 44, 25 wide) | 50 N at the tip | root: 25 x 18, M = 2.2 N·m | 1.6 MPa | x18 |
+| Bottom hook (reach 80, tapers 25 to 10 wide) | 50 N at the tip, down | mid-reach: 17.5 wide x 13.7 high, M = 2.0 N·m | 3.7 MPa | x8 |
+| Bottom hook | 50 N at the tip, down | root at the plate: 25 x 24.6, M = 4.0 N·m | 1.6 MPa | x19 |
+| Bottom hook | 50 N at the tip, sideways | mid-reach, M = 2.0 N·m about Y | 2.9 MPa | x10 |
+| Top hook (reach 36, 25 wide) | 50 N at the tip | root: 25 x 18, M = 1.8 N·m | 1.3 MPa | x22 |
 | Butt frame at the front window (25 wide struts) | 50 N at the bottom hook tip, 217 mm away (10.9 N·m) | comb beam 25 x 17 + lower strut 25 x 13.4, I = 1.5e6 mm^4 | 0.4 MPa | x70 |
 | Same, 5x shock (drop on the hook) | 54 N·m | as above | 2.0 MPa | x15 |
 | Harness T-slot lips (5 mm, 2 lips x 18 engaged) | rifle 4.5 kg x 5 shock = 221 N pulling the block out | lip roots in shear, 180 mm^2 | 1.2 MPa | x25 |

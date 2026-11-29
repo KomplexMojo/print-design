@@ -72,9 +72,9 @@ DEMO_PARAMS = [
     ("hook_drop", "mm", "15 mm", "[manual] locked: butt-plate bottom to hook contact"),
     ("hook_radius", "mm", "150 mm", "[manual] locked: hollow of the bottom hook's top face (armpit contact); 150 keeps the 82 mm hook about 13 mm thick (r48)"),
     ("hook_tip_t", "mm", "14 mm", "[manual] locked: thickness of the hook's rounded nose"),
-    ("hook_reach", "mm", "82 mm", "[manual] locked: bottom hook tip behind the butt plate (Darren 2026-11-28, #25: 55 -> 82, his factory hook reads 81.9)"),
+    ("hook_reach", "mm", "80 mm", "[manual] locked: bottom hook tip behind the butt plate (Darren 2026-11-28, #25: 55 -> 82, his factory hook reads 81.9; 80 so the rear stock fits the H2S on its side)"),
     ("hook_tip_w", "mm", "10 mm", "[demo] decided (Darren 2026-11-28, #25): the bottom hook tapers below the toe to this width at its tip, to fit the armpit"),
-    ("top_hook_reach", "mm", "44 mm", "[demo] decided (Darren 2026-11-28, #25): top hook tip behind the butt plate (factory 44.2)"),
+    ("top_hook_reach", "mm", "36 mm", "[demo] decided (Darren 2026-11-28, #25; 44 -> 36 on 2026-11-29 with the bottom hook at 80, so the rear stock fits the H2S on its side): top hook tip behind the butt plate"),
     ("top_hook_rise", "mm", "4 mm", "[demo] top hook: tip underside above the heel"),
     ("top_hook_t", "mm", "14 mm", "[demo] top hook: thickness of its rounded nose"),
     ("top_hook_radius", "mm", "60 mm", "[demo] top hook: hollow of its underside (shoulder contact)"),
@@ -812,6 +812,10 @@ class Builder:
         if self.fillet(comp, [(edges, r)], f"{name}_{depth}_{len(pts)}", chain=True) is not None:
             return []
         del self.problems[k:]
+        if len(pts) == 1:       # a lone edge whose tangent chain will not round may still round on its own
+            if self.fillet(comp, [(edges, r)], f"{name}_{depth}_1_solo") is not None:
+                return []
+            del self.problems[k:]
         if len(pts) == 1:
             return ["(%.0f, %.0f, %.0f)" % (pts[0].x * 10, pts[0].y * 10, pts[0].z * 10)]
         h = len(pts) // 2
