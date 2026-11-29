@@ -66,6 +66,9 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
 - Hand stop is its own printed part (tenon + two recessed M5 screws).
 - No snag: every fastener head or nut is recessed. Every bought part is a real catalogue size, listed in PARTS.md.
 - No thumb shelf on the grip. Action bolt positions are explicit.
+- Marking (Darren 2026-11-29, r49): name, club and a derived serial debossed 0.6 mm on the main body's mag side below
+  the flute, clear of the IBU marking surface. Name/club from the fit record (`MARKING` overrides); serial from
+  `stock_params.config_serial`. Bump `STOCK_REVISION` each revision. README §15.
 - IBU: 140 mm depth below the bore (block, guard and magazine count), cheek 40 mm, marking surface from 150 mm.
 
 ## Still open (waiting on Darren)

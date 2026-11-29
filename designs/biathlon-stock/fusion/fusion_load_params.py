@@ -13,6 +13,7 @@ Behaviour (idempotent, safe to re-run after every new measurement):
   4. Skips any parameter whose comment starts with "[manual]" (Darren's hand overrides).
   5. Never deletes. Reports "[fit]" parameters that are no longer in the registry.
   6. Prints a summary and every chk_* below zero (IBU or layout margin broken).
+  7. Stores client.name and client.club_nation as design attributes for the stock marking.
 Nothing is saved; save the document yourself when the result looks right.
 """
 
@@ -51,7 +52,12 @@ def _pick_file(ui):
 
 def load(design, path, sp, log=print):
     params = design.userParameters
-    res = sp.resolve(sp.load_fit(path), sp.printer_fits(sp.repo_root()))
+    doc = sp.load_fit(path)
+    res = sp.resolve(doc, sp.printer_fits(sp.repo_root()))
+    # Marking text (athlete name, club) is text, not a number, so it rides on design attributes; the build script
+    # reads them for the debossed marking and the serial (README §15).
+    for key, val in sp.marking_text(doc).items():
+        design.attributes.add(sp.MARK_ATTR_GROUP, key, val)
     created, updated, skipped, unchanged = [], [], [], []
 
     # Pass 1: make sure every name exists (literal value), so pass 2 expressions resolve.

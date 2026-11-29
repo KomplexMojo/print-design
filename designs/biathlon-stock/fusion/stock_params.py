@@ -26,6 +26,7 @@ so this module can evaluate every value and run the IBU checks before Fusion see
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
@@ -526,6 +527,38 @@ def printer_fits(repo_root: Path) -> dict:
             key = {"hole_shrink_mm": "hole_shrink"}.get(m.group(1), m.group(1))
             out[f"fit_{key}" if key != "hole_shrink" else key] = float(m.group(2))
     return out
+
+
+# ---------------------------------------------------------------------------- marking (name, club, serial)
+
+MARK_ATTR_GROUP = "biathlon_stock"     # Fusion design attributes that carry the marking text
+CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"   # base 32 without I, L, O, U: nothing to misread on a print
+
+
+def marking_text(doc: dict) -> dict:
+    """Athlete name and club from a fit record (client.name, client.club_nation). Empty strings when missing."""
+    client = doc.get("client") or {}
+    clean = lambda v: re.sub(r"\s+", " ", str(v or "")).strip()
+    return {"athlete_name": clean(client.get("name")), "athlete_club": clean(client.get("club_nation"))}
+
+
+def config_serial(values: dict, name: str, club: str, revision: str) -> str:
+    """Serial of one stock configuration: '<REV>-<6 chars>', e.g. 'R49-7K3M9Q'.
+
+    values: every user parameter as {name: value in Fusion internal units (cm, rad, unitless)}. chk_* rows are
+    derived margins and are left out. Values are rounded to 1e-6 (0.00001 mm), so the same geometry always gives
+    the same serial and any change of fit, action preset, design parameter, name, club or design revision gives a
+    new one. The hash is SHA-256 of a canonical JSON; its first 30 bits are written in Crockford base 32.
+    """
+    canon = json.dumps({
+        "revision": revision.strip().lower(),
+        "name": re.sub(r"\s+", " ", name).strip().upper(),
+        "club": re.sub(r"\s+", " ", club).strip().upper(),
+        "params": {k: round(float(v), 6) + 0.0 for k, v in sorted(values.items()) if not k.startswith("chk_")},
+    }, sort_keys=True, separators=(",", ":"))
+    n = int.from_bytes(hashlib.sha256(canon.encode("utf-8")).digest()[:4], "big") >> 2
+    code = "".join(CROCKFORD[(n >> (5 * i)) & 31] for i in range(5, -1, -1))
+    return f"{revision.strip().upper()}-{code}"
 
 
 def repo_root() -> Path:
