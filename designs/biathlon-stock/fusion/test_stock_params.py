@@ -113,3 +113,25 @@ def test_part_params_feed_part_py():
     assert out["front_tongue"] == (30, 28, 30, -34)
     assert out["mag_holder_count"] == 4 and isinstance(out["mag_holder_count"], int)
     assert set(out) == keys, f"part.py keys the loader does not supply: {keys - set(out)}"
+
+
+def test_marking_text_from_client():
+    doc = copy.deepcopy(SAMPLE)
+    doc["client"]["name"], doc["client"]["club_nation"] = "  Darren   Ditto ", "CNSC"
+    assert sp.marking_text(doc) == {"athlete_name": "Darren Ditto", "athlete_club": "CNSC"}
+    doc["client"]["club_nation"] = None
+    assert sp.marking_text(doc)["athlete_club"] == ""
+
+
+def test_config_serial_is_deterministic_and_unique():
+    vals = {"lop": 35.5, "cheek_to_eye": 4.5, "face_side": 1.0, "chk_depth": 0.3}
+    s = sp.config_serial(vals, "Darren Ditto", "CNSC", "r49")
+    assert re.fullmatch(r"R49-[0-9A-HJKMNP-TV-Z]{6}", s)
+    assert sp.config_serial(dict(reversed(list(vals.items()))), " darren  ditto", "cnsc", "R49") == s   # order, case, spaces
+    assert sp.config_serial({**vals, "chk_depth": 9.0}, "Darren Ditto", "CNSC", "r49") == s            # chk_* ignored
+    assert sp.config_serial({**vals, "lop": 35.5 + 1e-9}, "Darren Ditto", "CNSC", "r49") == s          # float noise
+    others = {sp.config_serial({**vals, "lop": 35.6}, "Darren Ditto", "CNSC", "r49"),
+              sp.config_serial(vals, "Other Athlete", "CNSC", "r49"),
+              sp.config_serial(vals, "Darren Ditto", "XYZ", "r49"),
+              sp.config_serial(vals, "Darren Ditto", "CNSC", "r50")}
+    assert s not in others and len(others) == 4

@@ -58,6 +58,13 @@ OBSOLETE_PARAMS = ("chk_pillar_mag", "act_receiver_d", "sling_tab_r", "rel_len",
                    "heel_sweep")
 FUSE_BLOCK = False   # True joins the standing block into the main body (the printed part)
 FUSE_ACTION = False  # True joins the action cradle into the main body (the printed part); False keeps it apart for review
+# Marking (Darren 2026-11-29): athlete name, club and a configuration serial, debossed on the main body's mag side
+# below the flute. Name and club come from the fit record (client.name / client.club_nation, stored by the loader as
+# design attributes); a non-empty value here overrides it, like a [manual] parameter. The serial is derived, never typed:
+# stock_params.config_serial(every user parameter, name, club, STOCK_REVISION). README §15.
+STOCK_REVISION = os.environ.get("STOCK_REVISION", "r49")
+MARKING = {"athlete_name": "Darren Ditto", "athlete_club": "CNSC"}   # prototype values; set to "" to use the fit record
+MARK_FONT = "Arial"
 
 # r2 values (PR 3) that differ from the r1 registry defaults: written as [manual] so the
 # loader leaves them alone on the next run. New demo-only shape parameters are [demo].
@@ -471,6 +478,18 @@ DEMO_PARAMS = [
     ("bcl_depth", "mm", "9 mm", "[demo] #37: cleat depth under the cover (cord runs through the centre of the stock)"),
     ("chk_bungee_win", "mm", "(bungee_x - bcl_well_d / 2 - snap_lip) - rs_win_front_x - 2 mm", "[demo] the cleat cover clears the front window"),
     ("chk_bungee_bolt", "mm", "bungee_pitch / 2 - bcl_well_d / 2 - hole_d_bolt / 2 - 2 mm", "[demo] wall between each cord well and the rear joint bolt"),
+    # ---- marking: name, club, serial (Darren 2026-11-29: main body, mag side, below the flute)
+    ("mark_side", "", "mag_side", "[demo] decided (Darren 2026-11-29): side of the marking, the spare-mag side"),
+    ("mark_depth", "mm", "0.6 mm", "[demo] deboss depth (3 layers at 0.2); debossed, so nothing stands proud to snag"),
+    ("mark_text_h", "mm", "6 mm", "[demo] letter height; bold sans, strokes about 1 mm for a 0.4 nozzle"),
+    ("mark_gap", "mm", "2.5 mm", "[demo] gap between the two lines"),
+    ("mark_x0", "mm", "20 mm", "[demo] rear end of the marking band, ahead of the guard's front leg"),
+    ("mark_x1", "mm", "flute_x1", "[demo] derived: front end of the marking band, with the flute"),
+    ("mark_top", "mm", "mag_holder_top - mag_slot_h - 3.5 mm", "[demo] derived: top of line 1, 3.5 below the flute"),
+    ("mark_bot", "mm", "mark_top - 2 * mark_text_h - mark_gap", "[demo] derived: bottom of line 2"),
+    ("chk_mark_ibu", "mm", "marking_start - mark_x1 - 5 mm", "[demo] MC 3.1.6.4 l: the name and serial stay off the IBU marking surface (its sticker area)"),
+    ("chk_mark_floor", "mm", "mark_bot - (-forend_depth + body_round + belly_h + 1 mm)", "[demo] line 2 stays on the flat, above the bottom round and belly facet"),
+    ("chk_mark_wall", "mm", "body_width / 2 - cradle_w / 2 - mark_depth - 3 mm", "[demo] at least 3 mm of side wall left behind the letters, beside the action pocket"),
 ]
 
 
@@ -1732,6 +1751,8 @@ class Builder:
             fl = self.extrude(main, sk.profiles.item(0), CUT, start=start, dist="flute_d + 1 mm", name=f"body_flute_{nm}")
             self.fillet_z_edges(main, fl, "mag_slot_r", f"body_flute_corners_{nm}")
 
+        self.marking(main, CUT)
+
         # harness module (Darren 2026-11-24, sizes #13): a raised boss on the forestock's side, one piece with it, with
         # the T-slot in it. Mouth toward the butt, stop toward the muzzle: carried muzzle up, the rifle's weight pulls
         # the harness block against the stop, so a loose nut cannot let the rifle slide off. The harness's fixed piece
@@ -1870,6 +1891,46 @@ class Builder:
         self.colour(occs)
         return occs
 
+    def marking(self, main, CUT):
+        """Debossed athlete name (line 1) and club + configuration serial (line 2) on the main body's flat below the
+        flute, mark_side. Viewed from -Z the XY sketch reads mirrored, so the text is flipped there."""
+        import stock_params
+        attrs = self.d.attributes
+        text = {}
+        for key, val in MARKING.items():
+            a = attrs.itemByName(stock_params.MARK_ATTR_GROUP, key)
+            text[key] = (val or (a.value if a else "")).strip()
+        up = self.d.userParameters
+        values = {up.item(i).name: up.item(i).value for i in range(up.count)}
+        serial = stock_params.config_serial(values, text["athlete_name"], text["athlete_club"], STOCK_REVISION)
+        attrs.add(stock_params.MARK_ATTR_GROUP, "serial", serial)
+        attrs.add(stock_params.MARK_ATTR_GROUP, "revision", STOCK_REVISION)
+        self.mark = {**text, "serial": serial, "revision": STOCK_REVISION}
+        lines = [text["athlete_name"].upper(), "  \u00b7  ".join(t for t in (text["athlete_club"].upper(), serial) if t)]
+        side = 1 if up.itemByName("mark_side").value > 0 else -1
+        start = "body_width / 2 - mark_depth" if side > 0 else "-(body_width / 2) - 1 mm"
+        x0, x1 = self.ev("mark_x0"), self.ev("mark_x1")
+        h, gap, top = self.ev("mark_text_h"), self.ev("mark_gap"), self.ev("mark_top")
+        P = adsk.core.Point3D.create
+        for i, line in enumerate(lines):
+            if not line:
+                continue
+            sk = self.sketch(f"marking_line_{i + 1}")
+            y1 = top - i * (h + gap)
+            inp = sk.sketchTexts.createInput2(line, h)
+            inp.setAsMultiLine(P(x0, y1 - h, 0), P(x1, y1, 0), adsk.core.HorizontalAlignments.CenterHorizontalAlignment,
+                               adsk.core.VerticalAlignments.MiddleVerticalAlignment, 0)
+            inp.fontName = MARK_FONT
+            inp.textStyle = adsk.fusion.TextStyles.TextStyleBold
+            inp.isHorizontalFlip = side < 0
+            st = sk.sketchTexts.add(inp)
+            self.done(sk)
+            bb = st.boundingBox
+            if bb.minPoint.x < x0 - 1e-4 or bb.maxPoint.x > x1 + 1e-4:
+                self.problems.append(f"marking line {i + 1} '{line}' is {(bb.maxPoint.x - bb.minPoint.x) * 10:.0f} mm long, "
+                                     f"over the {(x1 - x0) * 10:.0f} mm band")
+            self.extrude(main, st, CUT, start=start, dist="mark_depth + 1 mm", name=f"marking_line_{i + 1}")
+
     def colour(self, occs):
         app = adsk.core.Application.get()
         lib = app.materialLibraries.itemByName("Fusion Appearance Library")
@@ -1928,3 +1989,5 @@ def run(_context: str):
     b = Builder(design)
     occs = b.build()
     report(design, occs, b.problems, notes=b.notes + (["stale params left: " + ", ".join(b.stale)] if getattr(b, "stale", None) else []))
+    m = getattr(b, "mark", None)
+    print("marking: " + (f"{m['athlete_name']} | {m['athlete_club']} | serial {m['serial']} ({m['revision']})" if m else "none"))

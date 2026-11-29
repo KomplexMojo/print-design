@@ -2,7 +2,7 @@
 
 Everything that is not printed, plus the printed parts for reference. Sizes come from the Fusion build
 (`fusion/fusion_build_demo.py`); the parameter that sets each size is named so the list can be re-checked after a change.
-Every fastener is a standard catalogue size. Checked 2026-11-28 against r48.
+Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49 (2026-11-29) adds only the debossed name, club and serial, no bought part.
 
 ## Fasteners and hardware to buy
 

@@ -45,5 +45,7 @@ def run(_context: str):
     params = {p.name: {"expression": p.expression, "value_mm": round(p.value * 10, 4) if p.unit in ("mm", "cm") else p.value,
                        "unit": p.unit} for p in design.userParameters}
     with open(os.path.join(OUT_DIR, "params.json"), "w") as f:
-        json.dump({"document": app.activeDocument.name, "components": written, "params": params}, f, indent=1, sort_keys=True)
+        marking = {a.name: a.value for a in design.attributes.itemsByGroup("biathlon_stock")}
+        json.dump({"document": app.activeDocument.name, "components": written, "params": params, "marking": marking},
+                  f, indent=1, sort_keys=True)
     print("EXPORT DONE", OUT_DIR, written)
