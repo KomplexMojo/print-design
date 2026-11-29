@@ -1,0 +1,45 @@
+rear_stock: Body1 valid=True lumps=1 size_mm=[394.1, 196.7, 50.0] vol_cm3=449 faces=236
+main_body: Body1 valid=True lumps=1 size_mm=[323.0, 61.0, 50.0] vol_cm3=521 faces=212
+forestock: Body1 valid=True lumps=1 size_mm=[283.6, 61.0, 57.5] vol_cm3=480 faces=249
+action_cradle: Body1 valid=True lumps=1 size_mm=[242.0, 22.0, 42.0] vol_cm3=105 faces=56
+lower_unit: Body1 valid=True lumps=1 size_mm=[178.6, 86.0, 36.0] vol_cm3=210 faces=96
+hand_stop: Body1 valid=True lumps=1 size_mm=[66.0, 30.4, 48.0] vol_cm3=65 faces=41
+sling_clamp: Body1 valid=True lumps=1 size_mm=[52.0, 7.0, 48.0] vol_cm3=15 faces=21
+cleat_cover: Body1 valid=True lumps=1 size_mm=[13.9, 57.9, 3.0] vol_cm3=2 faces=24
+pocket_cover: Body1 valid=True lumps=1 size_mm=[37.4, 3.0, 19.4] vol_cm3=2 faces=24
+hardware_bought: 19 bodies
+rear_stock: lowest point 163.7 mm below the bore
+main_body: lowest point 62.0 mm below the bore
+forestock: lowest point 62.0 mm below the bore
+lower_unit: lowest point 135.0 mm below the bore
+hand_stop: lowest point 75.0 mm below the bore
+sling_clamp: lowest point 82.0 mm below the bore
+cleat_cover: lowest point 69.0 mm below the bore
+pocket_cover: lowest point 62.0 mm below the bore
+(MC 3.1.6.4 a: forestock depth incl. shelf, mag and guard <= 140 mm; the standing block is part of the guard and counts; the butt hook does not)
+chk_* below zero: none
+action_type = 10.00 mm
+lop = 355.00 mm
+lop_heel = 375.10 mm
+comb_top = -2.00 mm
+act_screw_front_x = 120.50 mm
+act_screw_rear_x = 35.40 mm
+act_cbore = 29.91 mm
+cradle_w = 42.00 mm
+rj_head_x = -197.45 mm
+rj_nut_x0 = -57.25 mm
+rj_bolt_len = 150.00 mm
+fj_head_x = 233.00 mm
+fj_nut_x1 = 162.80 mm
+fj_bolt_len = 80.00 mm
+bungee_x = -197.50 mm
+block_length = 71.00 mm
+block_position = 37.50 mm
+grip_round = 15.31 mm
+barrel_r = 14.00 mm
+bolt_clear_x = -176.50 mm
+chk_rear_plate = 60.90 mm
+timeline problems: none
+skipped rounds: none
+notes: rear_round: 7 edges took 1/2 of the round; strut_round: 20 edges took 1/2 of the round
+BUILD DONE 702 s

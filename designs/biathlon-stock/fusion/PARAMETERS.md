@@ -207,11 +207,11 @@ One parameter per numeric value in the JSON. S and T (sides) are not parameters;
 
 | Fusion name | JSON `cad_parameters` key | Unit | Expression | Sample | Status | IBU | Note |
 |---|---|---|---|---|---|---|---|
-| `fit_press` |  | mm | `0.10 mm` | 0.1 | fixed |  | per-side clearance, press |
+| `fit_press` |  | mm | `0.1 mm` | 0.1 | fixed |  | per-side clearance, press |
 | `fit_snug` |  | mm | `0.15 mm` | 0.15 | fixed |  | per-side clearance, snug (joint tongues) |
 | `fit_slide` |  | mm | `0.25 mm` | 0.25 | fixed |  | per-side clearance, slide (mag well) |
-| `fit_loose` |  | mm | `0.40 mm` | 0.4 | fixed |  | per-side clearance, loose (action inlet, bedding room) |
-| `hole_shrink` |  | mm | `0.10 mm` | 0.1 | fixed |  | small vertical holes print this much undersize (diameter) |
+| `fit_loose` |  | mm | `0.4 mm` | 0.4 | fixed |  | per-side clearance, loose (action inlet, bedding room) |
+| `hole_shrink` |  | mm | `0.1 mm` | 0.1 | fixed |  | small vertical holes print this much undersize (diameter) |
 
 ## 12. IBU limits
 

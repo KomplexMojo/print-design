@@ -41,7 +41,21 @@ DATUM = 1000.0  # mm
 OBSOLETE_PARAMS = ("chk_pillar_mag", "act_receiver_d", "sling_tab_r", "rel_len", "guard_div",
                    "block_top_len", "grip_toe", "rs_rib_x", "saddle_h", "block_bolt_x", "block_insert_depth",
                    "chk_slot_pillar", "chk_key_slot", "act_slot_x0", "act_slot_x1", "act_slot_w",
-                   "wrist_facet_w", "wrist_facet_h", "chk_belly_step", "chk_rel_travel", "chk_bolts_centred", "sling_head_h", "finger_clear", "blk_scoop_d", "chk_comb_length", "chk_pad_pocket", "guard_gusset_r", "collar_h", "nose_cap", "core_neck", "chk_gusset_bolt", "rail_w", "rail_h", "rail_y", "chk_rail_barrel", "chk_rail_web", "rail_x0", "rail_len", "rail_screw_inset", "rail_nut_depth", "chk_rail_nose", "anchor_y", "anchor_sleeve_d", "anchor_head_d", "anchor_head_h", "anchor_washer_d", "anchor_washer_t", "blk_win_web", "block_slot_r", "chk_block_top_flat", "collar_round", "rear_cap", "wrist_round", "heel_len", "cb_nut_depth", "chk_cb_tail", "chk_cb_wall_nut", "bungee_pocket_w", "bungee_pocket_d", "chk_bungee_window", "chk_bungee_under", "chk_bungee_floor", "bclamp_bolt_y", "rj_bolt_z", "rj_engage", "rj_nut_x0", "rj_seat_x", "rj_bolt_len", "chk_head_rear_joint", "chk_rj_head_window")
+                   "wrist_facet_w", "wrist_facet_h", "chk_belly_step", "chk_rel_travel", "chk_bolts_centred", "sling_head_h", "finger_clear", "blk_scoop_d", "chk_comb_length", "chk_pad_pocket", "guard_gusset_r", "collar_h", "nose_cap", "core_neck", "chk_gusset_bolt", "rail_w", "rail_h", "rail_y", "chk_rail_barrel", "chk_rail_web", "rail_x0", "rail_len", "rail_screw_inset", "rail_nut_depth", "chk_rail_nose", "anchor_y", "anchor_sleeve_d", "anchor_head_d", "anchor_head_h", "anchor_washer_d", "anchor_washer_t", "blk_win_web", "block_slot_r", "chk_block_top_flat", "collar_round", "rear_cap", "wrist_round", "heel_len", "cb_nut_depth", "chk_cb_tail", "chk_cb_wall_nut", "bungee_pocket_w", "bungee_pocket_d", "chk_bungee_window", "chk_bungee_under", "chk_bungee_floor", "bclamp_bolt_y", "rj_bolt_z", "rj_engage", "rj_seat_x", "chk_head_rear_joint", "chk_rj_head_window",
+                   # r48: rear cross bolts, front studs, bungee clamp, rear harness inserts, every TPU part (#24, #30, #37)
+                   "chk_cb_head", "chk_cb_wall_head", "chk_cb_tongue_wall", "chk_cb_web", "chk_cb_pitch", "cb_slot_z0", "cb_nut_out_z",
+                   "cb_seat_z", "cb_x1", "cb_x2", "cb_head_h", "cb_head_d", "cb_cbore", "cb_cbore_d", "cb_bolt_len",
+                   "chk_bclamp_window", "chk_bclamp_under", "chk_bclamp_top", "chk_bclamp_head", "chk_bclamp_flush",
+                   "chk_bclamp_insert", "chk_bclamp_groove_floor", "chk_bclamp_engage", "bclamp_bolt_x", "bclamp_cbore",
+                   "bclamp_bolt_len", "bclamp_t", "bclamp_fit", "bclamp_pocket_d", "bclamp_r", "bclamp_top", "bclamp_x0",
+                   "bclamp_x1", "bclamp_w", "bclamp_h", "bungee_groove_w", "bungee_groove_d",
+                   "chk_harness_rear_lo", "chk_harness_rear_hi", "harness_pitch", "harness_rear_y",
+                   "chk_head_front_joint", "chk_fj_seat_wall", "chk_front_bolt_joint", "fj_bolt_z", "fj_engage", "fj_nut_x0",
+                   "fj_seat_x", "joint_cbore_d", "joint_head_d", "joint_head_clear",
+                   "chk_sleeve_tuck_wall", "chk_grip_tpu_side", "chk_grip_tpu_back", "chk_pad_slots", "chk_head_cap",
+                   "tpu_wall", "sleeve_tuck", "lip_t", "lip_len", "grip_core_depth", "grip_core_width", "grip_core_round",
+                   "cap_t", "cap_cbore", "pad_t", "pad_wrap", "keel_w", "keel_flare", "keel_h", "spine_d", "detent_w", "detent_d",
+                   "heel_sweep")
 FUSE_BLOCK = False   # True joins the standing block into the main body (the printed part)
 FUSE_ACTION = False  # True joins the action cradle into the main body (the printed part); False keeps it apart for review
 
@@ -56,19 +70,35 @@ DEMO_PARAMS = [
     ("buttplate_drop", "mm", "60 mm", "[manual] locked: bore to butt-plate centre"),
     ("buttplate_curve_radius", "mm", "150 mm", "[manual] locked: curve of the butt plate"),
     ("hook_drop", "mm", "15 mm", "[manual] locked: butt-plate bottom to hook contact"),
-    ("hook_radius", "mm", "90 mm", "[manual] locked: hollow of the hook's top face (armpit contact); flatter than 40 so the 55 mm hook keeps its body"),
+    ("hook_radius", "mm", "150 mm", "[manual] locked: hollow of the bottom hook's top face (armpit contact); 150 keeps the 82 mm hook about 13 mm thick (r48)"),
     ("hook_tip_t", "mm", "14 mm", "[manual] locked: thickness of the hook's rounded nose"),
-    ("hook_reach", "mm", "55 mm", "[manual] locked: hook tip behind the butt plate (Darren 2026-11-26: 20 -> 55, matches a typical biathlon hook)"),
+    ("hook_reach", "mm", "82 mm", "[manual] locked: bottom hook tip behind the butt plate (Darren 2026-11-28, #25: 55 -> 82, his factory hook reads 81.9)"),
+    ("hook_tip_w", "mm", "10 mm", "[demo] decided (Darren 2026-11-28, #25): the bottom hook tapers below the toe to this width at its tip, to fit the armpit"),
+    ("top_hook_reach", "mm", "44 mm", "[demo] decided (Darren 2026-11-28, #25): top hook tip behind the butt plate (factory 44.2)"),
+    ("top_hook_rise", "mm", "4 mm", "[demo] top hook: tip underside above the heel"),
+    ("top_hook_t", "mm", "14 mm", "[demo] top hook: thickness of its rounded nose"),
+    ("top_hook_radius", "mm", "60 mm", "[demo] top hook: hollow of its underside (shoulder contact)"),
+    ("top_hook_root", "mm", "8 mm", "[demo] top hook: its top runs this far ahead of the heel before falling to the comb"),
+    ("top_hook_fall", "mm", "30 mm", "[demo] top hook: length of the fall from the hook top down to the comb"),
+    ("butt_w", "mm", "25 mm", "[demo] decided (Darren 2026-11-28, #36): butt body and struts width (factory 25)"),
+    ("plate_w", "mm", "40 mm", "[demo] decided (Darren 2026-11-28, #36): the butt plate face flares to this width at the shoulder"),
+    ("plate_flange", "mm", "plate_thickness - 2 mm", "[demo] depth of the plate_w flange behind the butt plate face (bevelled back to butt_w)"),
+    ("kink_r", "mm", "40 mm", "[demo] large round on the top-view kinks of the butt (joint flare, hook taper)"),
+    ("comb_width", "mm", "butt_w", "[manual] r48: comb (cheek) thickness = butt body width (IBU MC 3.1.6.4 b, <= 40)"),
+    ("butt_sagitta", "mm", "buttplate_curve_radius - sqrt(buttplate_curve_radius * buttplate_curve_radius - buttplate_length * buttplate_length / 4)", "[demo] derived: depth of the concave butt face"),
+    ("m_AA", "mm", "355 mm", "[fit] AA Current length of pull: 355 measured on Darren's factory 1827F, trigger blade to butt-plate centre (2026-11-28, #32)"),
+    ("lop_heel", "mm", "lop + butt_sagitta", "[demo] derived (r48): lop runs to the plate centre; the concave plate's heel and toe sit butt_sagitta further back"),
     # ---- grip sized to the hand (Darren 2026-11-25): only the TPU sleeve follows these; the rigid core is fixed
     ("grip_circumference", "mm", "PI * m_M", "[manual] fitted: grip girth = PI x M (largest dowel the fingertips just meet the palm around)"),
     ("prone_hand_length", "mm", "80 mm", "[manual] locked: no longer drives geometry"),
     ("mag_holder_count", "", "4", "[manual] locked: four spare magazines"),
     ("barrel_d", "mm", "22 mm", "[manual] locked: set by the action, not by the athlete"),
+    ("barrel_float", "mm", "3 mm", "[manual] r48 (#22, #9): barrel channel dia 28 (collar dia 24.2 x 10.1, barrel 18.05)"),
     ("chk_holder_joint", "mm", "mag_holder_start - front_split - 5 mm", "[manual] the spare-mag slots start ahead of the front joint"),
     ("chk_holder_hand", "mm", "0 mm", "[manual] superseded: the prone pad sits below the slots, so the two no longer compete"),
     ("chk_rail_handstop", "mm", "0 mm", "[manual] superseded by the chk_harness_* checks"),
     ("mag_side", "", "-face_side", "[demo] side of the spare-mag slots: +1 = shooter's right, -1 = left. Default is the side away from the face; set +1 or -1 to choose. The slots always sit in the same place along the forestock"),
-    ("sight_line_above_bore", "mm", "67 mm", "[manual] PENDING MEASUREMENT: derived as current comb height (AB, 20 mm) + the measured rear sight above the cheek rest (47.2 mm, Darren 2026-11-24). Confirm with bore centre to sight aperture centre"),
+    ("sight_line_above_bore", "mm", "45 mm", "[manual] measured (Darren 2026-11-28, #15): bore centre to rear sight aperture centre"),
     ("forend_tip", "mm", "455 mm", "[manual] locked: forestock length; the hand stop moves along it"),
     ("forend_depth", "mm", "62 mm", "[manual] restyle: 6 mm webs above and below the mag slots; IBU MC 3.1.6.4 a"),
     ("grip_depth", "mm", "40 mm * grip_circumference / 125.7 mm", "[manual] fitted: front to back, scales with the girth (40 mm at 125.7 mm); grows toward the palm, the front stays put"),
@@ -78,9 +108,10 @@ DEMO_PARAMS = [
     ("grip_angle_deg", "deg", "78 deg", "[manual] restyle: raked like current biathlon grips"),
     ("mag_holder_start", "mm", "222 mm", "[manual] r2 flush slots"),
     ("mag_holder_wall", "mm", "8 mm", "[manual] web between the spare-mag slots, re-spaced for the 36 mm slots"),
-    ("mag_holder_top", "mm", "-19 mm", "[manual] restyle: 6 mm web under the barrel channel"),
+    ("mag_holder_top", "mm", "-20 mm", "[manual] r48: 1 mm lower, so the Ø28 barrel channel keeps a 6 mm web over the slots"),
     ("min_wall", "mm", "6 mm", "[demo] thinnest structural web allowed in PAHT-CF"),
     # ---- body section
+    ("butt_round", "mm", "4 mm", "[demo] edge round on the rear stock's sides (r48: smaller, so the 10 mm hook tip keeps a flat)"),
     ("body_round", "mm", "6 mm", "[demo] edge round on the side faces of every rigid part"),
     ("belly_w", "mm", "10 mm", "[demo] belly facet under the forend: width taken off the bottom face"),
     ("belly_h", "mm", "5 mm", "[demo] belly facet: height taken off the side face (must stay under the step up to the wrist: chk_belly_step)"),
@@ -91,16 +122,15 @@ DEMO_PARAMS = [
     ("tip_rake", "mm", "6 mm", "[demo] forend nose leans back by this much"),
     ("tip_depth", "mm", "38 mm", "[demo] bore to the bottom of the forend nose"),
     ("comb_nose", "mm", "12 mm", "[demo] heel to comb, and comb to wrist ramps"),
-    ("bolt_thumb_room", "mm", "0.37 * m_N", "[manual] fitted: room for the thumb behind the bolt at the end of its travel = 0.37 x thumb length N (22 mm at N = 60, the earlier placeholder)"),
+    ("bolt_thumb_room", "mm", "26.5 mm", "[manual] measured (Darren 2026-11-28, #16): thumb room behind the fully retracted bolt, from his factory stock; the riser front face is raked back over comb_rise"),
     ("bolt_clear_x", "mm", "action_rear - act_bolt_travel - bolt_thumb_room", "[demo] derived: the stock stays below the bolt from the action's rear back to here"),
     ("wrist_top", "mm", "-(act_bed_w / 2 + 2 mm)", "[demo] derived: the flat behind the action sits 2 mm below the receiver's underside, so the bolt and the thumb pass over it"),
     ("comb_rise", "mm", "18 mm", "[demo] length of the ramp from the bolt flat up to the comb"),
     ("wrist_step", "mm", "10 mm", "[demo] length of the ramp from the bolt flat up to the stock top beside the action; it starts at the action's rear"),
-    ("comb_length", "mm", "lop + bolt_clear_x - comb_rise", "[manual] derived: the comb starts behind the bolt's travel and the thumb, whatever the length of pull"),
+    ("comb_length", "mm", "lop_heel + bolt_clear_x - comb_rise", "[manual] derived: the comb starts behind the bolt's travel and the thumb, whatever the length of pull"),
     ("chk_wrist_socket", "mm", "wrist_top - (rear_tongue_y + rear_tongue_height / 2) - 5 mm", "[demo] 5 mm of wall between the bolt flat and the rear joint socket"),
     ("comb_front_r", "mm", "24 mm", "[demo] the comb turns down to the bolt flat in an S-curve of two of these rounds"),
-    ("heel_sweep", "mm", "12 mm", "[demo] the comb runs level almost to the heel and turns down to it over this length (Darren 2026-11-26: was 35 mm)"),
-    ("chk_comb_flat", "mm", "comb_length - heel_sweep - 80 mm", "[demo] USER-FITTED RANGE: at least 80 mm of level comb left for the cheek"),
+    ("chk_comb_flat", "mm", "comb_length - top_hook_root - top_hook_fall - 80 mm", "[demo] USER-FITTED RANGE: at least 80 mm of level comb left for the cheek"),
     ("heel_sweep_r", "mm", "15 mm", "[demo] round where the comb turns down to the heel"),
     ("hook_sweep_r", "mm", "20 mm", "[demo] round where the butt underside turns into the hook"),
     ("strut_round", "mm", "5 mm", "[demo] edge round of the butt's window rims, so the rib, strut and plate post are rounded bars"),
@@ -146,10 +176,8 @@ DEMO_PARAMS = [
     ("plug_h", "mm", "5 mm", "[demo] lower unit: height of the plate that plugs into the stock underside"),
     ("plug_w", "mm", "30 mm", "[demo] lower unit: width of that plate (inside the flat of the underside)"),
     ("plug_x0", "mm", "rear_split + rear_tongue_length + 2 mm", "[demo] derived: the plate starts ahead of the rear joint socket"),
-    ("sweep_len", "mm", "16 mm", "[demo] DECIDED: the guard's front leg sweeps down into the block top over this length (rigid, concave, tangent to the sock top)"),
-    ("blk_heel_x", "mm", "guard_front_x + sweep_len", "[demo] derived: front face of the rigid heel and end of the sweep, where the TPU sock starts"),
-    ("detent_w", "mm", "4 mm", "[demo] cross groove under the block tongue; a rib inside the cover snaps into it"),
-    ("detent_d", "mm", "1.5 mm", "[demo] depth of that groove"),
+    ("sweep_len", "mm", "16 mm", "[demo] DECIDED: the guard's front leg sweeps down into the block top over this length (rigid, concave)"),
+    ("blk_heel_x", "mm", "guard_front_x + sweep_len", "[demo] derived: end of the guard-to-block sweep"),
     ("rail_taper_len", "mm", "18 mm", "[demo] the guard rail narrows over this length before it meets the grip"),
     ("rail_taper_w", "mm", "4 mm", "[demo] half-width the rail narrows to inside the grip"),
     ("chk_plug_floor", "mm", "-act_trig_depth - (finger_hole_y1 + plug_h) - 1.5 mm", "[demo] stock left between the trigger pocket floor and the lower unit's plate"),
@@ -169,8 +197,7 @@ DEMO_PARAMS = [
      "[manual] restyle: derived, the block sits under the trigger guard (m_AJ is kept for reference only)"),
     ("chk_block_mag", "mm", "mag_well_x0 + act_rel_zone - blk_front_x - 2 mm",
      "[demo] the block and guard stay behind the magazine well, so the magazine drops free"),
-    ("chk_sweep_bolt", "mm", "act_screw_rear_x - (act_head_d + 2 mm) / 2 - guard_front_x",
-     "[demo] scan r47: the rear bolt sits under the rigid sweep (as on the factory stock); its key hole stays ahead of the guard's front leg"),
+    ("chk_sweep_bolt", "mm", "act_screw_rear_x - (act_head_d + 2 mm) / 2 - guard_front_x", "[demo] scan r47: the rear bolt sits under the rigid sweep (as on the factory stock); its key hole stays ahead of the guard's front leg"),
     # ---- hand stop
     ("hs_rake", "mm", "14 mm", "[demo] hand-stop front face leans by this much"),
     ("sling_tab_w", "mm", "40 mm", "[demo] Biatar sling end tab width (Darren, measured 2026-11-24)"),
@@ -189,12 +216,24 @@ DEMO_PARAMS = [
     # ---- spare-mag slots
     ("mag_slot_len", "mm", "36 mm", "[demo] spare-mag holder slot length along the forestock (Darren, measured 2026-11-24)"),
     ("mag_slot_h", "mm", "9.5 mm", "[demo] spare-mag holder slot height (Darren, measured 2026-11-24)"),
-    ("mag_slot_r", "mm", "3 mm", "[demo] PLACEHOLDER: corner radius of the spare-mag slots"),
+    ("mag_slot_r", "mm", "4 mm", "[demo] decided (Darren 2026-11-28, #18): corner radius of the spare-mag slots, from the factory slot"),
     ("chk_slots_handstop", "mm", "forend_tip - tip_rake - 8 mm - (mag_holder_start + mag_holder_count * mag_slot_len + (mag_holder_count - 1) * mag_holder_wall)", "[demo] the row of slots ends before the forend nose"),
     ("mag_slot_depth", "mm", "42 mm", "[demo] spare-mag holder slot depth into the forestock (Darren, measured 2026-11-24)"),
+    ("mag_slot_tilt", "deg", "7 deg", "[demo] decided (Darren 2026-11-28, #18): the slot axis leans this far toward the butt going in, so the mag's base plate (7-8 degrees off square) sits flush"),
+    ("mtab_w", "mm", "8 mm", "[demo] mag retention tab (#19): width along the slot"),
+    ("mtab_d0", "mm", "10 mm", "[demo] mag retention tab: its free end, this deep from the mouth (along the slot axis)"),
+    ("mtab_len", "mm", "14 mm", "[demo] mag retention tab: free length (its root is deeper in the slot)"),
+    ("mtab_t", "mm", "1.6 mm", "[demo] mag retention tab: thickness"),
+    ("mtab_slit", "mm", "0.8 mm", "[demo] mag retention tab: slit that frees it on three sides"),
+    ("mtab_gap", "mm", "1 mm", "[demo] mag retention tab: room under it to flex"),
+    ("mnub_d", "mm", "1.8 mm", "[demo] decided (#10, #19): hemispherical nub for the mag's 2 x 1 mm indent"),
+    ("mnub_proud", "mm", "0.8 mm", "[demo] decided (#19): the nub stands this proud of the slot wall"),
+    ("mnub_depth", "mm", "14 mm", "[demo] decided (#10): indent centre about 14 mm in from the base-plate face (check at the test print)"),
+    ("chk_mtab_root", "mm", "mag_slot_depth - (mtab_d0 + mtab_len) - 8 mm", "[demo] the tab's root sits well inside the slot"),
+    ("chk_mnub_on_tab", "mm", "mtab_d0 + mtab_len - mnub_depth - mnub_d", "[demo] the nub sits on the tab, toward its free end"),
     ("mag_lead_r", "mm", "2.5 mm", "[demo] rounded lead-in round the mouth of each spare-mag slot (Darren 2026-11-24); the web between slots keeps a 3 mm flat"),
     ("harness_rail_y", "mm", "-10 mm", "[manual] harness rail inserts moved above the mag slots, which now reach to within 8 mm of the face side"),
-    ("chk_slot_wall", "mm", "body_width - mag_slot_depth - min_wall", "[demo] wall left on the face side behind the mag slots"),
+    ("chk_slot_wall", "mm", "body_width - mag_slot_depth * cos(mag_slot_tilt) - mag_slot_len / 2 * sin(mag_slot_tilt) - min_wall", "[demo] wall left on the face side behind the deepest corner of the tilted mag slots"),
     ("chk_rail_slots", "mm", "(harness_rail_y - insert_hole_d / 2) - mag_holder_top - 3 mm", "[demo] harness inserts clear above the mag slots"),
     ("chk_slot_channel", "mm", "-(barrel_d / 2 + barrel_float) - mag_holder_top - min_wall",
      "[demo] web between the barrel channel and the mag slots >= min_wall"),
@@ -207,22 +246,20 @@ DEMO_PARAMS = [
     ("rib_lean", "", "0.5", "[demo] ribs lean back by this much per mm of height (near square to the lower strut)"),
     ("win_round", "mm", "12 mm", "[demo] corner round of the butt windows; sharp-angled corners get half of it"),
     ("slim_cove", "mm", "7 mm", "[demo] cove where the slim frame meets the comb beam and the plate post"),
-    ("butt_sagitta", "mm", "buttplate_curve_radius - sqrt(buttplate_curve_radius * buttplate_curve_radius - buttplate_length * buttplate_length / 4)",
-     "[demo] derived: depth of the concave butt face"),
-    ("rs_low_slope", "", "(wrist_heel_y - (hook_tip_y - tip_round)) / (wrist_heel_x - (-lop + hook_thickness))",
+    ("rs_low_slope", "", "(wrist_heel_y - (hook_tip_y - tip_round)) / (wrist_heel_x - (-lop_heel + hook_thickness))",
      "[demo] derived: slope of the butt underside"),
     ("rs_web_v", "mm", "frame_web * sqrt(1 + rs_low_slope * rs_low_slope)", "[demo] derived: strut width measured vertically"),
     ("rs_strut_c", "mm", "wrist_heel_y + rs_web_v - rs_low_slope * wrist_heel_x", "[demo] derived: strut upper edge at x = 0"),
     ("rs_win_top", "mm", "comb_top - comb_beam_h", "[demo] derived: top of the windows"),
-    ("rs_win_rear_x", "mm", "-lop + butt_sagitta + plate_thickness", "[demo] derived: front face of the plate post"),
-    ("rs_win_front_x", "mm", "-lop + comb_length - frame_web", "[demo] derived: front of the front window"),
+    ("rs_win_rear_x", "mm", "-lop_heel + butt_sagitta + plate_thickness", "[demo] derived: front face of the plate post"),
+    ("rs_win_front_x", "mm", "-lop_heel + comb_length - frame_web", "[demo] derived: front of the front window"),
     ("chk_butt_windows", "mm", "(rs_win_front_x - rs_win_rear_x) - frame_rib - 2 * 30 mm", "[demo] room for the two windows in the butt"),
     ("rs_rib1_x", "mm", "rs_win_rear_x + 0.26 * (rs_win_front_x - rs_win_rear_x)", "[demo] derived: rear rib centre at the window top"),
     ("rs_rib2_x", "mm", "rs_win_rear_x + 0.5 * (rs_win_front_x - rs_win_rear_x)", "[demo] derived: centre of the single rib at the window top"),
     ("rs_win_low_y", "mm", "butt_bot_y + frame_web", "[demo] derived: lowest window edge, above the toe"),
     # prone strap tie-off (Darren 2026-11-26): the strap runs from the hand stop under the grip and the standing block to
     # the back of the stock; its bungee end is tied through this hole in the toe of the butt
-    ("strap_hole_x", "mm", "-lop + 22 mm", "[demo] prone-strap bungee hole, behind the trigger (in the toe, below the rear window)"),
+    ("strap_hole_x", "mm", "-lop_heel + 22 mm", "[demo] prone-strap bungee hole, behind the trigger (in the toe, below the rear window)"),
     ("strap_hole_y", "mm", "butt_bot_y - 8 mm", "[demo] prone-strap bungee hole height"),
     ("strap_hole_d", "mm", "6 mm", "[demo] prone-strap bungee hole: takes a 3 to 4 mm shock cord"),
     ("strap_hole_round", "mm", "1.5 mm", "[demo] round on both hole edges so the cord does not chafe"),
@@ -231,88 +268,82 @@ DEMO_PARAMS = [
     # harness bungee clamp (Darren 2026-11-26): the harness bungee cords come in on the harness side (face side, opposite
     # the mags) through two holes behind the rear joint. On the mag side each cord turns down into a groove in a
     # recessed pocket and a printed clamp plate, held by one M5 low-head screw into a heat-set insert, squeezes them.
-    ("bungee_d", "mm", "9 mm", "[manual] PENDING MEASUREMENT: harness bungee cord diameter (Darren 2026-11-26: about 8 to 10 mm). Holes, grooves and clamp follow it"),
     # carried on the back the stock hangs muzzle up, so "side by side" like backpack straps means one above the other here
-    ("bungee_hole_d", "mm", "bungee_d + 1 mm", "[demo] derived: bungee through-holes, 1 mm over the cord"),
-    ("bungee_pitch", "mm", "bungee_d + 10 mm", "[demo] vertical spacing of the two through-holes (side by side when the rifle is carried)"),
-    ("bungee_groove_w", "mm", "bungee_d + 0.5 mm", "[demo] cord groove width in the pocket floor"),
-    ("bungee_groove_d", "mm", "bungee_d - 1.5 mm", "[demo] derived: cord groove depth; the cord stands 1.5 mm proud, so the plate squeezes it"),
-    ("bclamp_w", "mm", "bungee_hole_d / 2 + 32 mm", "[demo] clamp pocket length along the stock: the holes at its front, about 20 mm of clamped cord behind them"),
-    ("bclamp_h", "mm", "bungee_pitch + bungee_d + 6 mm", "[demo] clamp pocket height"),
-    ("bclamp_x1", "mm", "rs_win_front_x + 5 mm + bclamp_w", "[demo] derived: front end of the clamp pocket, 5 mm of butt left to the front window behind it"),
-    ("bclamp_x0", "mm", "bclamp_x1 - bclamp_w", "[demo] derived: rear end of the clamp pocket"),
-    ("bungee_x", "mm", "bclamp_x1 - bungee_hole_d / 2 - 4 mm", "[demo] derived: the two through-holes, near the front of the pocket"),
-    ("bungee_y", "mm", "-44 mm", "[demo] centre height of the clamp (midway between the holes)"),
-    ("bclamp_top", "mm", "bungee_y + bclamp_h / 2", "[demo] derived: top of the clamp pocket"),
-    ("bclamp_r", "mm", "6 mm", "[demo] corner radius of the clamp pocket"),
-    ("bclamp_pocket_d", "mm", "7.5 mm", "[demo] clamp pocket depth from the mag-side skin"),
-    ("bclamp_t", "mm", "6 mm", "[demo] clamp plate thickness (printed, rigid)"),
-    ("bclamp_fit", "mm", "0.3 mm", "[demo] clamp plate clearance in its pocket, per side"),
-    ("bclamp_bolt_x", "mm", "bungee_x - 20 mm", "[demo] clamp screw, on the centre line between the two grooves"),
-    ("bclamp_cbore", "mm", "4 mm", "[demo] head counterbore depth in the clamp plate"),
-    ("bclamp_bolt_len", "mm", "10 mm", "[demo] DIN 7984 M5 x 10"),
-    ("bungee_round", "mm", "2 mm", "[demo] round on the hole and pocket rims so the cords do not chafe"),
-    ("chk_bclamp_window", "mm", "bclamp_x0 - rs_win_front_x - 5 mm", "[demo] material between the clamp pocket and the front window"),
-    ("chk_bclamp_under", "mm", "(bclamp_top - bclamp_h) - (wrist_heel_y + rs_low_slope * (bclamp_x1 - wrist_heel_x)) - 8 mm", "[demo] the clamp pocket stays clear of the underside and its edge round (the underside rises toward the joint, so check the front end)"),
-    ("chk_bclamp_top", "mm", "wrist_top - bclamp_top - 8 mm", "[demo] material above the clamp pocket"),
-    ("chk_bclamp_head", "mm", "bclamp_cbore - cap_head_h", "[demo] no-snag: clamp screw head inside the plate"),
-    ("chk_bclamp_flush", "mm", "bclamp_pocket_d - bclamp_t - 1 mm", "[demo] no-snag: clamped plate at least 1 mm under the skin"),
-    ("chk_bclamp_insert", "mm", "bungee_pitch / 2 - bungee_groove_w / 2 - insert_hole_d / 2 - 1.2 mm", "[demo] wall between the insert and each cord groove"),
-    ("chk_bclamp_groove_floor", "mm", "comb_width - bclamp_pocket_d - bungee_groove_d - 15 mm", "[demo] butt left behind the cord grooves"),
-    ("chk_bclamp_engage", "mm", "bclamp_bolt_len - (bclamp_t - bclamp_cbore) - 6 mm", "[demo] screw engages at least 6 mm of the insert"),
-    ("rs_post_top_x", "mm", "-lop + plate_thickness + sqrt(buttplate_curve_radius * buttplate_curve_radius - (rs_win_top + buttplate_drop) * (rs_win_top + buttplate_drop)) - sqrt(buttplate_curve_radius * buttplate_curve_radius - buttplate_length * buttplate_length / 4)",
+    ("rs_post_top_x", "mm", "-lop_heel + plate_thickness + sqrt(buttplate_curve_radius * buttplate_curve_radius - (rs_win_top + buttplate_drop) * (rs_win_top + buttplate_drop)) - sqrt(buttplate_curve_radius * buttplate_curve_radius - buttplate_length * buttplate_length / 4)",
      "[demo] derived: the rear window follows the butt plate's curve, plate_thickness ahead of it (top end)"),
-    ("rs_post_low_x", "mm", "-lop + plate_thickness + sqrt(buttplate_curve_radius * buttplate_curve_radius - (rs_win_low_y + buttplate_drop) * (rs_win_low_y + buttplate_drop)) - sqrt(buttplate_curve_radius * buttplate_curve_radius - buttplate_length * buttplate_length / 4)",
+    ("rs_post_low_x", "mm", "-lop_heel + plate_thickness + sqrt(buttplate_curve_radius * buttplate_curve_radius - (rs_win_low_y + buttplate_drop) * (rs_win_low_y + buttplate_drop)) - sqrt(buttplate_curve_radius * buttplate_curve_radius - buttplate_length * buttplate_length / 4)",
      "[demo] derived: same, bottom end"),
     ("rs_win_low_x", "mm", "wrist_heel_x + (rs_win_low_y - wrist_heel_y - rs_web_v) / rs_low_slope",
      "[demo] derived: where the window bottom meets the strut"),
     # ---- bolted tongue joints (Darren 2026-11-23): two fasteners per joint along X, hex nuts in the main body
-    ("joint_head_d", "mm", "10 mm", "[demo] M6 socket-head diameter"),
-    ("joint_head_clear", "mm", "1 mm", "[demo] clearance round the head in its cavity"),
     ("nut_af", "mm", "10 mm", "[demo] M6 hex nut across flats, ISO 4032"),
     ("nut_m", "mm", "5.2 mm", "[demo] M6 hex nut thickness, ISO 4032"),
     ("nut_slot_af", "mm", "nut_af + 2 * fit_snug", "[demo] slot across flats: snug, so the nut cannot turn"),
     ("nut_slot_len", "mm", "nut_m + 2 * fit_slide", "[demo] slot length along the bolt: slide fit, so the nut drops down the slot (the flats stay snug so it cannot turn)"),
     ("bolt_tail", "mm", "8 mm", "[demo] bolt end past the nut slot"),
-    ("rear_tongue_height", "mm", "24 mm", "[manual] bolted joint"),
-    ("rear_tongue_width", "mm", "30 mm", "[manual] cross-bolted joint: room for two drop-in nuts side by side in the tongue, 10 mm socket walls for the head counterbores"),
-    ("rear_tongue_y", "mm", "-36 mm", "[manual] bolted joint: below the action inlet floor"),
+    ("snap_t", "mm", "3 mm", "[demo] snap-in cover plates (front bolt pocket, bungee cleat): thickness, flush with the skin (ASA)"),
+    ("snap_fit", "mm", "0.15 mm", "[demo] snap cover clearance per side"),
+    ("snap_bead", "mm", "0.35 mm", "[demo] snap bead on the cover edge and matching undercut in the rebate"),
+    ("snap_lip", "mm", "1.5 mm", "[demo] rebate lip round the opening the cover closes"),
+    ("snap_r", "mm", "3 mm", "[demo] rebate and cover corner radius"),
+    ("rear_tongue_height", "mm", "16 mm", "[manual] dovetail tail height (60 degree flanks, #24)"),
+    ("rear_tongue_width", "mm", "32 mm", "[manual] dovetail tail width at its base (bottom); the top is narrower by 2 x height / tan(dt_angle)"),
+    ("rear_tongue_length", "mm", "45 mm", "[manual] dovetail tail length (>= 45 mm, #24)"),
+    ("front_tongue_length", "mm", "45 mm", "[manual] dovetail tail length (>= 45 mm, #24)"),
+    ("dt_angle", "deg", "60 deg", "[demo] decided (#24): dovetail flank angle to the base"),
+    ("dt_taper", "deg", "1.432 deg", "[demo] decided (#24): 1:20 taper on the tail width (1:40 per flank), so the tail wedges tight as the bolt pulls it home"),
+    ("dt_tip_gap", "mm", "1.5 mm", "[demo] socket runs this far past the tail tip, so the flanks wedge before the tip bottoms"),
+    ("seal_off", "mm", "1 mm", "[demo] EPDM seal groove: inner edge this far outside the tail"),
+    ("seal_w", "mm", "2.4 mm", "[demo] groove for the 2 mm EPDM cord"),
+    ("seal_depth", "mm", "1.5 mm", "[demo] groove depth: the 2 mm cord is squeezed 0.5 mm"),
+    ("bolt_head_d", "mm", "10 mm", "[demo] ISO 4762 M6 head diameter"),
+    ("bolt_head_h", "mm", "6 mm", "[demo] ISO 4762 M6 head height"),
+    ("washer_d", "mm", "12 mm", "[demo] ISO 7089 M6 washer outside diameter (an ISO 7093 18 mm washer does not pass the 25 mm butt)"),
+    ("washer_t", "mm", "1.6 mm", "[demo] ISO 7089 M6 washer thickness"),
+    ("disc_d", "mm", "12.5 mm", "[demo] DIN 2093 A 12.5 x 6.2 x 0.7 disc spring, outside diameter"),
+    ("disc_h", "mm", "1 mm", "[demo] DIN 2093 A 12.5 disc spring free height (0.7 thick)"),
+    ("stack_h", "mm", "bolt_head_h + disc_h + washer_t", "[demo] derived: head + disc spring + washer"),
+    ("rj_nut_x0", "mm", "rear_split + rear_tongue_length + dt_tip_gap + 4 mm + fit_slide", "[demo] derived: rear face of the rear joint's captive nut (in the trigger nose pocket, hidden under the action)"),
+    ("rj_bolt_len", "mm", "150 mm", "[demo] ISO 4762 M6 x 150 (A2): from the butt's front window wall to the nut"),
+    ("rj_head_x", "mm", "rj_nut_x0 + nut_m + 2 mm - rj_bolt_len + washer_t + disc_h", "[demo] derived: rear bolt head seat, recessed in the butt's front window wall"),
+    ("rj_cbore_d", "mm", "13.5 mm", "[demo] head recess in the window wall: takes the head, disc spring, washer and a 5 mm key"),
+    ("fj_head_wall", "mm", "18 mm", "[demo] forestock material between the joint face and the front bolt's head seat"),
+    ("fj_bolt_len", "mm", "80 mm", "[demo] ISO 4762 M6 x 80 (A2)"),
+    ("fj_nut_x1", "mm", "front_split + fj_head_wall + washer_t + disc_h - fj_bolt_len + 2 mm + nut_m", "[demo] derived: front face of the front joint's captive nut (slot opens up into the barrel channel)"),
+    ("fj_pocket_w", "mm", "disc_d + 3.5 mm", "[demo] head pocket width"),
+    ("chk_dt_rear_top", "mm", "rear_tongue_width - 2 * rear_tongue_height / tan(dt_angle) - 10 mm", "[demo] rear tail top >= 10 mm wide"),
+    ("chk_dt_front_top", "mm", "front_tongue_width - 2 * front_tongue_height / tan(dt_angle) - 10 mm", "[demo] front tail top >= 10 mm wide"),
+    ("chk_rj_nut_gap", "mm", "rj_nut_x0 - fit_slide - (rear_split + rear_tongue_length + dt_tip_gap) - 4 mm", "[demo] wall between the rear socket's end and the nut slot"),
+    ("chk_rj_nut_nose", "mm", "rj_nut_x0 - fit_slide - act_trig_nose_x0", "[demo] the rear nut slot opens into the trigger nose pocket (rear end)"),
+    ("chk_rj_nut_nose_f", "mm", "act_trig_x0 + pocket_r - (rj_nut_x0 - fit_slide + nut_slot_len)", "[demo] the rear nut slot opens into the trigger nose pocket (front end)"),
+    ("chk_fj_nut_gap", "mm", "(front_split - front_tongue_length - dt_tip_gap) - (fj_nut_x1 + fit_slide) - 4 mm", "[demo] wall between the front socket's end and the nut slot"),
+    ("chk_rj_seal_side", "mm", "body_width / 2 - (rear_tongue_width / 2 + sqrt(3) * (seal_off + seal_w)) - 2 mm", "[demo] rear seal groove inside the joint face"),
+    ("chk_rj_seal_low", "mm", "(rear_tongue_y - rear_tongue_height / 2 - seal_off - seal_w) - wrist_under_y - 2 mm", "[demo] rear seal groove above the wrist underside"),
+    ("chk_fj_seal_belly", "mm", "(front_tongue_y - front_tongue_height / 2 - seal_off - seal_w) - (-forend_depth + belly_h * (front_tongue_width / 2 + sqrt(3) * (seal_off + seal_w) - (body_width / 2 - belly_w)) / belly_w) - 1.5 mm", "[demo] front seal groove inside the faceted belly"),
+    ("chk_fj_pocket_slots", "mm", "(mag_holder_top - mag_slot_h - mtab_t - mtab_gap) - (front_tongue_y + disc_d / 2 + 1 mm) - min_wall", "[demo] head pocket keeps >= min_wall under the mag slots and their tabs"),
+    ("chk_fj_pocket_flat", "mm", "(body_width / 2 - belly_w) - fj_pocket_w / 2 - snap_lip - 2 mm", "[demo] the pocket cover sits on the flat underside"),
+    ("rear_tongue_y", "mm", "-40 mm", "[manual] dovetail tail centre height; the hidden bolt runs on this line"),
     # rear joint, cross bolts (Darren 2026-11-26, option C, revised): at each of two stations a short bolt comes in from
     # each side through the main body's socket wall into its own hex nut, dropped into a slot in the tongue's top before
     # the tongue goes into the socket (the socket roof then traps it). 4 bolts (DIN 7984 low head), 4 nuts (ISO 4032).
     # Heads in counterbores on both sides; a 4 mm hex key reaches them with the stock assembled.
-    ("cb_x1", "mm", "rear_split + 10 mm", "[demo] derived: rear bolt station"),
-    ("cb_x2", "mm", "rear_split + rear_tongue_length - 10 mm", "[demo] derived: front bolt station"),
-    ("cb_head_h", "mm", "4 mm", "[demo] DIN 7984 M6 low head: height"),
-    ("cb_head_d", "mm", "10 mm", "[demo] DIN 7984 M6 low head: diameter"),
-    ("cb_cbore", "mm", "4.5 mm", "[demo] head counterbore depth from the side face"),
-    ("cb_cbore_d", "mm", "11 mm", "[demo] head counterbore diameter"),
-    ("cb_bolt_len", "mm", "16 mm", "[demo] DIN 7984 M6 x 16"),
-    ("cb_seat_z", "mm", "body_width / 2 - cb_cbore", "[demo] derived: head seat, distance from the centre plane"),
-    ("cb_nut_out_z", "mm", "cb_seat_z - cb_bolt_len + nut_m", "[demo] derived: outer face of each nut (it bears there when tightened); the bolt end is flush with the nut's inner face"),
-    ("cb_slot_z0", "mm", "cb_nut_out_z - nut_slot_len", "[demo] derived: inner wall of each drop-in nut slot"),
-    ("chk_cb_head", "mm", "cb_cbore - cb_head_h", "[demo] no-snag: bolt heads inside their counterbores"),
-    ("chk_cb_wall_head", "mm", "cb_seat_z - rear_tongue_width / 2 - fit_snug - 5 mm", "[demo] socket wall under each head >= 5 mm"),
-    ("chk_cb_tongue_wall", "mm", "rear_tongue_width / 2 - cb_nut_out_z - 5 mm", "[demo] tongue wall outside each nut slot >= 5 mm"),
-    ("chk_cb_web", "mm", "2 * cb_slot_z0 - min_wall", "[demo] web between the two nut slots at a station >= min_wall"),
-    ("chk_cb_pitch", "mm", "(cb_x2 - cb_x1) - nut_slot_af - min_wall", "[demo] tongue between the two stations' nut slots"),
-    ("chk_rear_plate", "mm", "330 mm - (rear_split + rear_tongue_length + lop + hook_reach)", "[demo] rear stock (hook tip to tongue tip) fits the 340 mm plate with 5 mm margins"),
+    ("chk_rear_plate", "mm", "455 mm - (rear_split + rear_tongue_length + lop_heel + hook_reach)", "[demo] rear stock (hook tip to tail tip) against the H2S plate diagonal (467 mm less margins). It is longer than 340, so it prints diagonally; invariants.py fits checks the real outline"),
     # ---- no-snag rule (Darren 2026-11-24): every fastener head is recessed; each margin below must stay >= 0
-    ("act_head_h", "mm", "6 mm", "[demo] action bolt head height"),
+    ("act_head_h", "mm", "4.3 mm", "[demo] measured (#7): DIN 7984 M6 low head, 9.97 x 4.29"),
+    ("act_bolt_len", "mm", "25 mm", "[demo] measured (#7): DIN 7984 M6 x 25 bedding bolts"),
+    ("act_thread_engage", "mm", "8 mm", "[demo] PLACEHOLDER: bolt thread inside the action; sets the head seat height"),
+    ("act_cbore", "mm", "forend_depth - (act_bed_r + act_bolt_len - act_thread_engage)", "[demo] derived (#12): head seat depth from the underside, so the 25 mm bolt reaches the action"),
+    ("act_cbore_d", "mm", "act_head_d + 1 mm", "[demo] #12: head counterbore dia 11 for the 10 mm DIN 7984 head"),
     ("act_bolt_hole_d", "mm", "act_screw_d + 2 * fit_slide + hole_shrink", "[demo] derived: printed clearance hole for the 6 mm action bolt (the 6.84 mm reading was the hole in the wood stock)"),
     ("act_pillar_id", "mm", "7 mm", "[demo] bedding pillar bore: 10 x 1.5 mm aluminium tube"),
     ("act_pillar_bore_d", "mm", "act_pillar_d + 2 * fit_press", "[demo] derived: printed bore for the pillar, press fit and bedded in epoxy"),
-    ("act_pillar_len", "mm", "forend_depth - act_cbore - act_bed_r - 0.5 mm", "[demo] derived: pillar length, head seat to just under the receiver"),
+    ("act_pillar_len", "mm", "forend_depth - act_cbore - act_bed_r - 0.5 mm", "[demo] derived: rear pillar length, head seat to just under the receiver (no front pillar: it would break into the magazine well)"),
     ("chk_pillar_head", "mm", "act_pillar_d - act_head_d", "[demo] the bolt head bears on the pillar, not on plastic"),
     ("chk_pillar_bolt", "mm", "act_pillar_id - act_screw_d - 0.5 mm", "[demo] the bolt passes through the pillar"),
     ("chk_bolt_clamp", "mm", "forend_depth - act_cbore - act_bed_r - 15 mm", "[demo] at least 15 mm of solid stock between the bolt head seat and the bed"),
     ("chk_head_action", "mm", "act_cbore - act_head_h", "[demo] no-snag: action bolt heads below the underside"),
-    ("joint_cbore_d", "mm", "13.5 mm", "[demo] counterbore diameter for the joint fasteners: an M6 nut or head plus a thin-wall socket"),
-    ("chk_head_front_joint", "mm", "joint_cbore - joint_head_h", "[demo] no-snag: front joint heads inside their counterbores"),
     ("cap_head_d", "mm", "8.5 mm", "[demo] M5 low-head cap screw: head diameter"),
     ("cap_head_h", "mm", "3.5 mm", "[demo] M5 low-head cap screw: head height"),
-    ("cap_cbore", "mm", "4 mm", "[demo] counterbore depth for the grip cap screw"),
-    ("chk_head_cap", "mm", "cap_cbore - cap_head_h", "[demo] no-snag: grip cap screw head below the cap"),
     ("sling_tab_t", "mm", "3.5 mm", "[demo] Biatar sling: thickness of the tab where it meets the rifle (Darren, measured 2026-11-24)"),
     ("clamp_t", "mm", "7 mm", "[demo] sling clamp plate thickness (the extension under the hand stop that sandwiches the tab)"),
     ("clamp_cbore", "mm", "4 mm", "[demo] counterbore in the clamp plate for the M5 bolt head"),
@@ -322,37 +353,17 @@ DEMO_PARAMS = [
     ("chk_head_sling", "mm", "clamp_cbore - cap_head_h", "[demo] no-snag: sling bolt head inside the clamp plate"),
     ("chk_clamp_floor", "mm", "clamp_t - clamp_cbore - 2.5 mm", "[demo] clamp plate material under the bolt head"),
     ("chk_depth_clamp", "mm", "ibu_depth_max - (forend_fore_depth + handstop_height + clamp_t)", "[demo] MC 3.1.6.4 a: hand stop with the clamp plate"),
-    ("front_tongue_height", "mm", "20 mm", "[manual] restyle: bolted joint"),
-    ("front_tongue_y", "mm", "-46 mm", "[manual] restyle: head pocket leaves min_wall under the mag slots"),
-    ("fj_bolt_z", "mm", "10 mm", "[demo] front fasteners at +/- this (room for a counterbore each)"),
-    ("fj_engage", "mm", "6 mm", "[demo] main-body material between the tongue tip and the nuts"),
-    ("fj_head_wall", "mm", "14 mm", "[demo] forestock material between the tongue root and the head pocket (takes the counterbores)"),
-    ("front_tongue_width", "mm", "34 mm", "[manual] bolted joint: both fasteners inside the tongue"),
-    ("fj_pocket_len", "mm", "34 mm", "[demo] head pocket length (socket room)"),
-    ("fj_nut_x0", "mm", "front_split - front_tongue_length - fj_engage - nut_slot_len", "[demo] derived"),
-    ("fj_head_x", "mm", "front_split + fj_head_wall", "[demo] derived: head seat face"),
-    ("fj_seat_x", "mm", "fj_head_x - joint_cbore", "[demo] derived: front fastener seat, at the bottom of its counterbore"),
-    ("fj_bolt_len", "mm", "fj_seat_x - (fj_nut_x0 - bolt_tail)", "[demo] derived: front fastener length under the head"),
-    ("chk_fj_seat_wall", "mm", "fj_head_wall - joint_cbore - min_wall", "[demo] forestock left between the front counterbores and the tongue root"),
-    ("chk_fj_pocket_slots", "mm", "(mag_holder_top - mag_slot_h) - (front_tongue_y + joint_cbore_d / 2 + joint_head_clear) - min_wall",
-     "[demo] head pocket keeps >= min_wall under the mag slots"),
+    ("front_tongue_height", "mm", "16 mm", "[manual] dovetail tail height (60 degree flanks, #24)"),
+    ("front_tongue_y", "mm", "-46 mm", "[manual] dovetail tail centre height; the hidden bolt runs on this line"),
+    ("front_tongue_width", "mm", "30 mm", "[manual] dovetail tail width at its base (bottom)"),
+    ("fj_pocket_len", "mm", "34 mm", "[demo] head pocket length under the forestock (hex key room ahead of the head)"),
+    ("fj_head_x", "mm", "front_split + fj_head_wall", "[demo] derived: front bolt head seat (the pocket's rear face)"),
     ("chk_fj_tongue_floor", "mm", "forend_depth + front_tongue_y - front_tongue_height / 2 - min_wall",
      "[demo] socket floor under the front tongue >= min_wall"),
     ("chk_fj_pocket_hand", "mm", "handstop_position - (fj_head_x + fj_pocket_len)", "[demo] head pocket behind the hand stop"),
     # ---- TPU inserts (Darren 2026-11-24): surfaces shaped purely by the athlete's body are separate TPU parts
-    ("tpu_wall", "mm", "4 mm", "[demo] TPU at the grip's front, between the core and the fingers"),
     # sleeve edges held down (Darren 2026-11-25, options A + B): the top edge tucks into the stock, and the front
     # edges, where the sleeve meets the rigid front strip, tuck under a rigid lip
-    ("sleeve_tuck", "mm", "3 mm", "[demo] the grip sleeve's top edge runs this far up into a pocket in the stock (option A)"),
-    ("chk_sleeve_tuck_wall", "mm", "(rear_tongue_y - rear_tongue_height / 2) - (grip_top_y + sleeve_tuck) - 4 mm", "[demo] at least 4 mm of stock between the sleeve pocket and the rear joint socket above it"),
-    ("lip_t", "mm", "1.5 mm", "[demo] thickness of the rigid lip that covers the sleeve's front edges (option B)"),
-    ("lip_len", "mm", "3 mm", "[demo] how far the rigid lip overlaps the sleeve's front edges"),
-    ("grip_core_depth", "mm", "28 mm", "[demo] FIXED rigid grip core: front to back (the TPU sleeve takes the hand size)"),
-    ("grip_core_width", "mm", "26 mm", "[demo] FIXED rigid grip core: side to side"),
-    ("grip_core_round", "mm", "9 mm", "[demo] FIXED rigid grip core: corner round"),
-    ("chk_grip_tpu_side", "mm", "(grip_width - grip_core_width) / 2 - 2 mm", "[demo] USER-FITTED RANGE: at least 2 mm of TPU on each side of the core (M >= about 33.5 mm)"),
-    ("chk_grip_tpu_back", "mm", "grip_depth - tpu_wall - grip_core_depth - 2 mm", "[demo] USER-FITTED RANGE: at least 2 mm of TPU behind the core (M >= about 34 mm)"),
-    ("cap_t", "mm", "7 mm", "[demo] rigid cap under the grip that locks the TPU sleeve; thick enough to counterbore the screw head"),
     ("cap_screw_d", "mm", "5.5 mm", "[demo] M5 clearance hole in the cap"),
     ("stock_top_y", "mm", "-(act_bed_r - act_wall_h)", "[demo] derived: top edge of the stock beside the action, from the measured bed depth"),
     ("act_trig_depth", "mm", "act_bed_r + act_trig_drop", "[demo] derived: bore to the trigger pocket floor (scan: 44.5 below the bore)"),
@@ -370,25 +381,23 @@ DEMO_PARAMS = [
     ("chk_trig_front", "mm", "rel_front_x - trigger_slot_x1", "[demo] the trigger opening stays inside the guard opening"),
     ("chk_trig_pocket", "mm", "(act_trig_w - trigger_slot_width) / 2 - act_trig_off - 1.5 mm", "[demo] the trigger opening is inside the off-centre trigger pocket, with at least a 1.5 mm ledge each side (factory stock: 1.6)"),
     ("chk_trig_floor", "mm", "-finger_hole_y1 - act_trig_depth - min_wall", "[demo] floor under the trigger pocket"),
-    ("pad_t", "mm", "3 mm", "[demo] prone hand pad thickness"),
-    ("pad_wrap", "mm", "14 mm", "[demo] the pad wraps this far up each side of the forend"),
-    ("pad_x0", "mm", "fj_head_x + fj_pocket_len + 4 mm", "[demo] locked: the prone pad always starts just ahead of the front joint and runs to the hand stop, wherever that is"),
+    ("pad_x0", "mm", "fj_head_x + fj_pocket_len + 4 mm", "[demo] locked: the prone hand zone starts just ahead of the front joint's head pocket and runs to the hand stop"),
     ("chk_handstop_min", "mm", "handstop_position - pad_x0 - 40 mm", "[demo] USER-FITTED RANGE: furthest back the hand stop can sit"),
     ("chk_handstop_max", "mm", "forend_tip - tip_rake - 4 mm - tip_sweep_x", "[demo] USER-FITTED RANGE: furthest forward the hand stop can sit"),
-    ("harness_pitch", "mm", "20 mm", "[demo] PLACEHOLDER: spacing of the two inserts of each harness connector"),
-    ("harness_rear_y", "mm", "comb_top - 14 mm", "[demo] height of the rear harness connector, in the comb beam"),
     # ---- harness module (Darren 2026-11-24): a raised boss on the forestock's side, opposite the spare mags, printed
     # in one piece with the forestock, with a mini-rail (T-slot) in it. The mouth faces the butt and the stop faces
     # the muzzle: carried muzzle up, the rifle's weight pulls the harness block against the stop, so the rifle
     # cannot slide off even if the harness's nut comes loose.
-    ("mini_block_w", "mm", "13 mm", "[demo] PENDING MEASUREMENT: width of the harness's sliding block"),
-    ("mini_block_len", "mm", "18 mm", "[demo] PENDING MEASUREMENT: length of the sliding block"),
-    ("mini_block_t", "mm", "4 mm", "[demo] PENDING MEASUREMENT: thickness of the sliding block's foot"),
+    ("mini_block_w", "mm", "12.9 mm", "[demo] measured (Darren 2026-11-28, #13): width of the harness clamp block"),
+    ("mini_block_len", "mm", "18 mm", "[demo] measured (Darren 2026-11-28, #13): length of the harness clamp block"),
+    ("mini_block_t", "mm", "2.1 mm", "[demo] measured (Darren 2026-11-28, #13): flange about 2 mm thick, so the undercut is 2.5"),
+    ("harness_standoff", "mm", "52.2 mm", "[demo] measured (#13): clamp base to the harness pad underside; reference, nothing on the stock reaches that far out"),
     ("mini_neck_w", "mm", "10 mm", "[demo] PENDING MEASUREMENT: width of the block's neck (the slot's opening)"),
-    ("mini_lip_t", "mm", "3.5 mm", "[demo] thickness of the two printed lips the nut clamps on (the block's neck must be at least this tall)"),
+    ("mini_lip_t", "mm", "5 mm", "[demo] measured (Darren 2026-11-28, #13): the harness clamp grips a 5 mm lip"),
     ("mini_y", "mm", "(stock_top_y - 50 mm) / 2", "[demo] derived: the module is centred top to bottom on the side of the forestock (Darren 2026-11-24)"),
     ("mini_track_w", "mm", "mini_block_w + 2 * fit_slide", "[demo] derived: width of the track under the lips"),
     ("mini_track_h", "mm", "mini_block_t + 0.4 mm", "[demo] derived: height of the track under the lips"),
+    ("chk_mini_undercut", "mm", "mini_track_h - 2.5 mm", "[demo] #13: undercut under the 5 mm lip >= 2.5 for the 2 mm flange"),
     ("mini_entry_len", "mm", "mini_block_len + 3 mm", "[demo] derived: the open mouth ahead of the lips, where the block drops in"),
     ("mini_wall", "mm", "7 mm", "[demo] wall of the boss round the T-slot"),
     ("mini_boss_h", "mm", "mini_lip_t + mini_track_h", "[demo] derived: the boss stands this far off the side of the forestock; the T-slot's floor is the side's own surface"),
@@ -397,15 +406,10 @@ DEMO_PARAMS = [
     ("chk_harness_front_lo", "mm", "harness_front_position - mini_block_len / 2 - mini_entry_len - mini_wall - handstop_position", "[demo] USER-FITTED RANGE: the harness boss sits ahead of the prone pad"),
     ("chk_harness_front_hi", "mm", "forend_tip - tip_rake - tip_round - 2 mm - (harness_front_position + mini_block_len / 2 + 0.5 mm + mini_wall)", "[demo] USER-FITTED RANGE: the harness boss ends behind the forend's rounded nose"),
     ("chk_mini_lip", "mm", "(mini_track_w - mini_neck_w) / 2 - 1.5 mm", "[demo] each lip overhangs the block by at least 1.5 mm"),
-    ("chk_harness_rear_lo", "mm", "harness_rear_position - harness_pitch / 2 - (-lop + 25 mm)", "[demo] USER-FITTED RANGE: rear harness connector ahead of the butt plate"),
-    ("chk_harness_rear_hi", "mm", "(-lop + comb_length) - (harness_rear_position + harness_pitch / 2) - 5 mm", "[demo] USER-FITTED RANGE: rear harness connector behind the front of the comb"),
     ("chk_lop_min", "mm", "comb_length - 80 mm", "[demo] USER-FITTED RANGE: shortest stock the butt takes"),
-    ("keel_w", "mm", "8 mm", "[demo] pad keel width at its neck"),
-    ("keel_flare", "mm", "2 mm", "[demo] dovetail undercut per side"),
-    ("keel_h", "mm", "5 mm", "[demo] pad keel height"),
     ("forend_fore_depth", "mm", "50 mm", "[demo] bore to the forend underside ahead of the drop belly (the hand's forend)"),
-    ("belly_x0", "mm", "fj_head_x + 2 mm", "[demo] derived: the drop belly starts to rise just ahead of the joint's head seat"),
-    ("belly_x1", "mm", "fj_head_x + fj_pocket_len", "[demo] derived: the underside reaches forend_fore_depth at the end of the head pocket"),
+    ("belly_x0", "mm", "fj_head_x + fj_pocket_len + 8 mm", "[demo] derived: the drop belly starts to rise just ahead of the head pocket, so the pocket and its cover sit on the flat underside"),
+    ("belly_x1", "mm", "belly_x0 + 32 mm", "[demo] derived: the underside reaches forend_fore_depth here"),
     ("belly_sweep_r", "mm", "30 mm", "[demo] sweep radius at both ends of the drop-belly ramp"),
     ("wrist_under_y", "mm", "rear_tongue_y - rear_tongue_height / 2 - min_wall - 1 mm", "[demo] derived: wrist underside, min_wall below the rear joint socket"),
     ("grip_top_y", "mm", "wrist_under_y", "[demo] derived: the grip hangs from the wrist underside"),
@@ -415,20 +419,58 @@ DEMO_PARAMS = [
     ("mag_flare", "mm", "4 mm", "[demo] flare round the magazine well's bottom entry (45 degrees), so magazines guide in"),
     ("rel_scoop_r", "mm", "(act_rel_len * act_rel_len / 4 + act_rel_depth * act_rel_depth) / (2 * act_rel_depth)",
      "[demo] derived: radius of the release-lever scoop from its length and depth"),
-    ("chk_front_bolt_joint", "mm", "(fj_nut_x0 - bolt_tail) - (act_screw_front_x + (act_head_d + 3 mm) / 2) - 1 mm",
-     "[demo] the front mounting bolt stays behind the front joint's fasteners"),
-    ("chk_rel_bolt", "mm", "(mag_well_x0 - fit_slide - act_rel_len) - (act_screw_rear_x + (act_head_d + 3 mm) / 2) - 2 mm",
+    ("chk_rel_bolt", "mm", "(mag_well_x0 - fit_slide - act_rel_len) - (act_screw_rear_x + act_cbore_d / 2) - 2 mm",
      "[demo] the release scoop stays clear of the rear bolt counterbore"),
     ("chk_bolt_step_socket", "mm", "-(rear_tongue_y + rear_tongue_height / 2) - act_bolt_step_depth - 2 mm",
      "[demo] the bolt-handle step stays above the rear joint socket"),
-    ("chk_flare_bolts", "mm", "(mag_well_x0 - mag_flare) - (act_screw_rear_x + (act_head_d + 3 mm) / 2) - 2 mm",
-     "[demo] the flare stays clear of the rear bolt counterbore (the front one is the same distance away)"),
+    ("chk_flare_bolts", "mm", "(mag_well_x0 - mag_flare) - (act_screw_rear_x + act_cbore_d / 2) - 2 mm",
+     "[demo] the rear flare stays clear of the rear bolt counterbore"),
     ("chk_flare_belly", "mm", "body_width / 2 - belly_w - (mag_well_width / 2 + fit_slide + mag_flare) - 1 mm",
      "[demo] the flare stays on the flat of the belly"),
-    ("belly_ramp", "mm", "16 mm", "[demo] scan r47: shortened so the rear bolt (37.4) sits on the flat belly. Length of the ramp from the wrist underside down to the belly, ahead of the guard opening"),
-    ("chk_ramp_bolt", "mm", "act_screw_rear_x - (act_head_d + 3 mm) / 2 - (rel_front_x + belly_ramp)", "[demo] the rear bolt counterbore sits on the flat belly, ahead of the ramp"),
-    ("spine_d", "mm", "10 mm", "[demo] rigid front strip of the grip above the guard bar, so the TPU edge there is full thickness"),
-    ("chk_pad_slots", "mm", "(mag_holder_top - mag_slot_h) - (-forend_fore_depth + pad_wrap) - 2 mm", "[demo] the pad stays below the mag slots"),
+    ("belly_ramp", "mm", "15 mm", "[demo] r48: 16 -> 15 so the rear bolt (35.4) still sits on the flat belly. Length of the ramp from the wrist underside down to the belly, ahead of the guard opening"),
+    ("chk_ramp_bolt", "mm", "act_screw_rear_x - act_cbore_d / 2 - (rel_front_x + belly_ramp)", "[demo] the rear bolt counterbore sits on the flat belly, ahead of the ramp"),
+    ("cusp_r", "mm", "2 mm", "[demo] #23: round on the cusps where the front bolt counterbore meets the magazine well and its flare"),
+    ("safety_x", "mm", "action_rear + 86.6 mm", "[demo] measured (#35): safety lever centre, 86.6 forward of the action's rear (bolt closed)"),
+    ("safety_len", "mm", "18 mm", "[demo] #35: notch length along the bore (16 mm lever + 1 mm each end)"),
+    ("safety_d", "mm", "4.5 mm", "[demo] #35: notch depth into the side wall (lever 3.5 off the receiver + 1)"),
+    ("safety_drop", "mm", "act_bed_r + 6 mm", "[demo] #35: the notch runs down past the bed line to clear the lever's hook under the action"),
+    ("safety_side", "", "bolt_dir", "[demo] PLACEHOLDER: side of the safety lever (+1 right); assumed on the bolt side, confirm"),
+    ("chk_safety_trig", "mm", "safety_x - safety_len / 2 - act_trig_x0", "[demo] the safety notch lies over the trigger pocket"),
+    ("round_d", "mm", "5.7 mm", "[demo] .22 LR case diameter"),
+    ("round_bore_d", "mm", "round_d + 2 * fit_snug + hole_shrink", "[demo] #20: snug bore for a spare round"),
+    ("round_lip_d", "mm", "round_d - 0.15 mm", "[demo] #20: rim lip at the mouth grips the case"),
+    ("round_lip_h", "mm", "0.8 mm", "[demo] #20: rim lip height"),
+    ("round_depth", "mm", "22 mm", "[demo] #20: bore depth; about 4 mm of case and the rim stand proud to grip"),
+    ("round_x0", "mm", "136 mm", "[demo] #20: first row of spare-round bores, on the main body underside ahead of the action"),
+    ("round_dx", "mm", "9 mm", "[demo] #20: two rows of three (factory: six), row pitch"),
+    ("round_dz", "mm", "8.5 mm", "[demo] #20: bore pitch across the stock"),
+    ("chk_round_cbore", "mm", "round_x0 - round_bore_d / 2 - (act_screw_front_x + act_cbore_d / 2) - 3 mm", "[demo] spare rounds clear of the front bolt counterbore"),
+    ("chk_round_bolt", "mm", "(front_split + fj_head_wall + washer_t + disc_h - fj_bolt_len - 2 mm) - (round_x0 + round_dx + round_bore_d / 2) - 3 mm", "[demo] spare rounds clear of the front joint bolt's hole"),
+    ("chk_round_flat", "mm", "(body_width / 2 - belly_w) - (round_dz + round_bore_d / 2) - 1.5 mm", "[demo] spare rounds on the flat underside"),
+    ("chk_round_channel", "mm", "-barrel_r - (-forend_depth + round_depth) - min_wall", "[demo] spare-round bores stop below the barrel channel"),
+    ("hs_tenon_len", "mm", "32 mm", "[demo] #29: locating tenon on the hand stop's top, into a pocket in the forestock"),
+    ("hs_tenon_w", "mm", "26 mm", "[demo] #29: tenon width"),
+    ("hs_tenon_h", "mm", "3 mm", "[demo] #29: tenon height"),
+    ("hs_screw_len", "mm", "30 mm", "[demo] #29: DIN 7984 M5 x 30 into heat-set inserts in the forestock"),
+    ("hs_screw_x1", "mm", "handstop_position + 10 mm", "[demo] #29: rear hand-stop screw"),
+    ("hs_screw_x2", "mm", "handstop_position + 30 mm", "[demo] #29: front hand-stop screw"),
+    ("hs_screw_z2", "mm", "face_side * 9 mm", "[demo] #29: the front screw sits toward the face side, clear of the sling nut slot"),
+    ("hs_cbore", "mm", "4 mm", "[demo] #29: head counterbore from the sling seat floor (heads hidden under the sling tab and clamp)"),
+    ("chk_hs_screws", "mm", "(-forend_fore_depth - handstop_height + sling_seat_d + hs_cbore + hs_screw_len) + forend_fore_depth - 8 mm", "[demo] hand-stop screws reach at least 8 mm into the forestock inserts"),
+    ("chk_hs_sling", "mm", "(sling_hole_x - m5_nut_af / 2 - fit_snug) - (hs_screw_x1 + (cap_head_d + 1 mm) / 2) - 1.5 mm", "[demo] rear hand-stop screw clear of the sling nut slot"),
+    ("bungee_d", "mm", "8 mm", "[demo] measured (#17): harness bungee cord"),
+    ("bungee_hole_d", "mm", "9.5 mm", "[demo] #17: holes for the 8 mm cords"),
+    ("bungee_pitch", "mm", "28 mm", "[demo] measured (#17): hole centres, one above the other (factory)"),
+    ("bungee_x", "mm", "rs_win_front_x + 9 mm", "[demo] the cord holes, just ahead of the butt's front window"),
+    ("bungee_y", "mm", "rear_tongue_y", "[demo] the two cords straddle the rear joint bolt"),
+    ("bungee_round", "mm", "2 mm", "[demo] #17: rounded hole mouths"),
+    ("bcl_well_d", "mm", "10.5 mm", "[demo] #37: well inside the stock where each cord turns into its cleat"),
+    ("bcl_jaw", "mm", "6.5 mm", "[demo] #37: V-jam cleat jaw (narrow end, next to the well): the 8 mm cord wedges here under load"),
+    ("bcl_wide", "mm", "9.5 mm", "[demo] #37: cleat channel at its far end, where the free tail lies"),
+    ("bcl_len", "mm", "8 mm", "[demo] #37: cleat channel length beyond the well, away from the bolt"),
+    ("bcl_depth", "mm", "9 mm", "[demo] #37: cleat depth under the cover (cord runs through the centre of the stock)"),
+    ("chk_bungee_win", "mm", "(bungee_x - bcl_well_d / 2 - snap_lip) - rs_win_front_x - 2 mm", "[demo] the cleat cover clears the front window"),
+    ("chk_bungee_bolt", "mm", "bungee_pitch / 2 - bcl_well_d / 2 - hole_d_bolt / 2 - 2 mm", "[demo] wall between each cord well and the rear joint bolt"),
 ]
 
 
@@ -464,6 +506,7 @@ class Builder:
         self.root = design.rootComponent
         self.um = design.unitsManager
         self.problems = []
+        self.notes = []          # soft results: reported, but do not fail the build
 
     # ---------------------------------------------------------------- helpers
     def ev(self, expr):
@@ -671,7 +714,7 @@ class Builder:
             self.fillet(comp, [(edges, r)], f"{label}_corner_{i}")
 
     def round_faces(self, occ, half, r, name, zc="0 mm", facets=False, skip_x=(), skip_y=(), body=None, skip=None,
-                    half_max=None):
+                    half_max=None, chain=False):
         """Round the sharp edges of the side faces (normal along Z) that sit `half` from the
         centre plane zc. facets=True also takes the inclined belly-facet faces."""
         comp = occ.component
@@ -697,6 +740,8 @@ class Builder:
             for e in f.edges:
                 if e.tempId in picked or not self.sharp(e):
                     continue
+                if half_max and self.side_like(e):
+                    continue          # a top-view kink between two sides: round_kinks handles it
                 if skip and skip(e):
                     continue
                 ys = (e.startVertex.geometry.y, e.endVertex.geometry.y)
@@ -708,22 +753,96 @@ class Builder:
                 picked[e.tempId] = e
         mids = [self.mid(e) for e in picked.values()]
         n_before = len(self.problems)
-        f = self.fillet(comp, [(list(picked.values()), r)], name)
+        f = self.fillet(comp, [(list(picked.values()), r)], name, chain=chain)
         if f is None and len(mids) > 1:
-            # The set would not round as one feature: round the edges one at a time, so a single
-            # awkward edge does not leave the whole part square, and report the ones that fail.
+            # The set would not round as one feature: split it in halves until each part rounds, so a single
+            # awkward edge does not leave the whole part square, and report the ones that fail. Edges are found
+            # again by a point on them (a neighbour's round trims an edge but keeps its middle on it).
             del self.problems[n_before:]
-            bad = []
-            for i, m in enumerate(mids):
-                near = [e for e in (body or comp.bRepBodies.item(0)).edges
-                        if self.mid(e).distanceTo(m) < 0.005 and self.sharp(e)]
-                k = len(self.problems)
-                if not near or self.fillet(comp, [(near[:1], r)], f"{name}_{i}") is None:
-                    del self.problems[k:]
-                    bad.append("(%.0f, %.0f, %.0f)" % (m.x * 10, m.y * 10, m.z * 10))
+            bad = self.fillet_split(comp, mids, r, name)
+            if bad:                                  # those that will not take the round get a half or a quarter
+                for frac in ("2", "4"):
+                    pts = [p for p in mids if "(%.0f, %.0f, %.0f)" % (p.x * 10, p.y * 10, p.z * 10) in bad]
+                    still = self.fillet_split(comp, pts, f"({r}) / {frac}", f"{name}_{frac}")
+                    if len(still) < len(bad):
+                        self.notes.append(f"{name}: {len(bad) - len(still)} edges took 1/{frac} of the round")
+                    bad = still
+                    if not bad:
+                        break
             if bad:
                 self.problems.append(f"{name}: {len(bad)} of {len(mids)} edges left square at " + " ".join(bad))
         return f
+
+    def edges_at(self, comp, pts):
+        """The sharp edges of comp's bodies that pass through the given points."""
+        def on_edge(e, p):
+            ev = e.evaluator
+            ok, t = ev.getParameterAtPoint(p)
+            if not ok:
+                return False
+            ok, t0, t1 = ev.getParameterExtents()
+            if not (min(t0, t1) - 1e-6 <= t <= max(t0, t1) + 1e-6):
+                return False
+            ok, q = ev.getPointAtParameter(t)
+            return ok and q.distanceTo(p) < 0.002
+
+        out = []
+        for p in pts:
+            for b in comp.bRepBodies:
+                hit = None
+                for e in b.edges:
+                    bb = e.boundingBox
+                    if not (bb.minPoint.x - 0.01 <= p.x <= bb.maxPoint.x + 0.01 and bb.minPoint.y - 0.01 <= p.y <= bb.maxPoint.y + 0.01
+                            and bb.minPoint.z - 0.01 <= p.z <= bb.maxPoint.z + 0.01):
+                        continue
+                    if self.sharp(e) and on_edge(e, p):
+                        hit = e
+                        break
+                if hit:
+                    out.append(hit)
+                    break
+        return out
+
+    def fillet_split(self, comp, pts, r, name, depth=0):
+        """Round the edges through pts, halving the set on failure. Returns the points of edges left square."""
+        edges = self.edges_at(comp, pts)
+        if not edges:
+            return []           # no sharp edge passes through these points any more: a chain round took them
+        k = len(self.problems)
+        if self.fillet(comp, [(edges, r)], f"{name}_{depth}_{len(pts)}", chain=True) is not None:
+            return []
+        del self.problems[k:]
+        if len(pts) == 1:
+            return ["(%.0f, %.0f, %.0f)" % (pts[0].x * 10, pts[0].y * 10, pts[0].z * 10)]
+        h = len(pts) // 2
+        return self.fillet_split(comp, pts[:h], r, name, depth + 1) + self.fillet_split(comp, pts[h:], r, name, depth + 1)
+
+    def side_like(self, e):
+        """Both faces at this edge face sideways (normal along Z): a kink in the outline seen from above."""
+        if e.faces.count != 2:
+            return False
+        p = self.mid(e)
+        for f in e.faces:
+            ok, n = f.evaluator.getNormalAtPoint(p)
+            if not (ok and abs(n.z) > 0.9):
+                return False
+        return True
+
+    def round_kinks(self, occ, r, name, body=None):
+        """Round the top-view kinks of a part's sides (where a flat side meets a taper) with a large radius first, so
+        the edge rounds that follow run over smooth sides."""
+        b = body or occ.component.bRepBodies.item(0)
+        picked = [e for e in b.edges if self.sharp(e) and self.side_like(e)]
+        if not picked:
+            return None
+        pts = [self.mid(e) for e in picked]
+        for r_ in (r, f"({r}) / 4", "3 mm"):        # a kink that will not take the large round gets a smaller one
+            left = self.fillet_split(occ.component, pts, r_, name)
+            if not left:
+                return True
+            pts = [p for p in pts if "(%.0f, %.0f, %.0f)" % (p.x * 10, p.y * 10, p.z * 10) in left]
+        self.notes.append(f"{name}: kinks left sharp at " + " ".join(left))
+        return None
 
     @staticmethod
     def mid(e):
@@ -830,10 +949,21 @@ class Builder:
                 up.add(name, self.vi(expr), unit, comment)
             elif not p.comment.startswith("[manual]") or comment.startswith("[manual]") or p.comment.startswith(comment[:8]):
                 p.expression, p.comment = expr, comment
-        for name in OBSOLETE_PARAMS:          # left behind by earlier versions of this script
-            q = up.itemByName(name)
-            if q is not None:
-                q.deleteMe()  # after the loop above, so nothing still refers to it
+        left = [n for n in OBSOLETE_PARAMS if up.itemByName(n) is not None]   # left behind by earlier versions
+        for _ in range(6):                    # a name another obsolete one still refers to goes on a later pass
+            keep = []
+            for name in left:
+                q = up.itemByName(name)
+                try:
+                    if not q.deleteMe():
+                        keep.append(name)
+                except Exception:
+                    keep.append(name)
+            if not keep or len(keep) == len(left):
+                left = keep
+                break
+            left = keep
+        self.stale = left
 
     def clear(self):
         tl = self.d.timeline
@@ -848,14 +978,14 @@ class Builder:
         NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
         JOIN = adsk.fusion.FeatureOperations.JoinFeatureOperation
         CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
-        INTERSECT = adsk.fusion.FeatureOperations.IntersectFeatureOperation
         self.clear()
         self.params()
         root = self.root
 
         occs = {}
         for key, label in (("rear", "rear_stock"), ("main", "main_body"), ("fore", "forestock"),
-                           ("action", "action_cradle"), ("block", "lower_unit"), ("bcover", "tpu_block_cover"), ("clamp", "sling_clamp"), ("bclamp", "bungee_clamp"), ("grip", "tpu_grip"), ("pad", "tpu_prone_pad"), ("cap", "grip_cap")):
+                           ("action", "action_cradle"), ("block", "lower_unit"), ("hstop", "hand_stop"),
+                           ("clamp", "sling_clamp"), ("ccover", "cleat_cover"), ("pcover", "pocket_cover")):
             occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
             occ.component.name = label
             occs[key] = occ
@@ -876,101 +1006,159 @@ class Builder:
             sk._fz = (lambda z: z) if q.y > 0 else (lambda z: f"-({z})")
             return sk, (lambda x: x if q.x > 0 else f"-({x})"), down
 
+        def up(down, e):
+            """Extrude distance expression that goes up (+Y) from an xz_sketch."""
+            return f"-({e})" if down > 0 else f"({e})"
+
         def body(key, i=0):
             return occs[key].component.bRepBodies.item(i)
 
+        def last(key):
+            c = occs[key].component
+            return c.bRepBodies.item(c.bRepBodies.count - 1)
+
         # ---- skeleton: side outline + split lines (one sketch, three regions)
         fd, ffd = "-forend_depth", "-forend_fore_depth"
+        L = "lop_heel"                                # lop runs to the plate centre; the concave plate's ends sit behind it
+        heel_y = "(-buttplate_drop + buttplate_length / 2)"
+        th_top = f"{heel_y} + top_hook_rise + top_hook_t"
         sk = self.sketch("skeleton_outline")
         P = [
-            ("-lop", "-buttplate_drop + buttplate_length / 2"),                  # 0 heel
-            ("-lop + heel_sweep", "comb_top"),                                    # 1 comb starts to fall to the heel
-            ("-lop + comb_length", "comb_top"),                                   # 2 comb front
-            ("bolt_clear_x", "wrist_top"),                                        # 3 rear end of the bolt flat
-            ("action_rear", "wrist_top"),                                         # 4 bolt flat runs to the action's rear
-            ("action_rear + wrist_step", "stock_top_y"),                          # 5 ramp up beside the action (the bed is cut out of it)
-            ("forend_tip", "stock_top_y"),                                               # 5 nose top
-            ("forend_tip - tip_rake", "-tip_depth"),                              # 6 nose bottom
-            ("tip_sweep_x", ffd),                                                 # 7 underside turns up
-            ("belly_x1", ffd),                                                    # 8 drop-belly ramp, front
-            ("belly_x0", fd),                                                     # 9 drop-belly ramp, rear
-            ("rel_front_x + belly_ramp", fd),                                     # 10 ramp down from the wrist to the belly
-            ("rel_front_x", "finger_hole_y1"),                                    # 11 release window, top front
-            (f"{gb('wrist_under_y')} - wrist_ramp", "wrist_under_y"),             # 12 behind the grip
-            ("wrist_heel_x", "wrist_heel_y"),                                     # 13
-            ("-lop + hook_thickness", "hook_tip_y - tip_round"),                  # 14
-            ("-lop - hook_reach", "hook_tip_y - hook_tip_t"),                    # 15 hook nose, bottom
-            ("-lop - hook_reach", "hook_tip_y"),                                  # 16 hook tip
-            ("-lop", "butt_bot_y"),                                               # 17 toe
+            (f"-{L}", heel_y),                                                     # 0 heel: top end of the butt plate
+            (f"-{L} - top_hook_reach", f"{heel_y} + top_hook_rise"),               # 1 top hook tip, underside (#25)
+            (f"-{L} - top_hook_reach", th_top),                                    # 2 top hook nose, top
+            (f"-{L} + top_hook_root", th_top),                                     # 3 top hook top, front end
+            (f"-{L} + top_hook_root + top_hook_fall", "comb_top"),                 # 4 the comb starts
+            (f"-{L} + comb_length", "comb_top"),                                   # 5 comb front (riser top)
+            ("bolt_clear_x", "wrist_top"),                                         # 6 rear end of the bolt flat
+            ("action_rear", "wrist_top"),                                          # 7 bolt flat runs to the action's rear
+            ("action_rear + wrist_step", "stock_top_y"),                           # 8 ramp up beside the action
+            ("forend_tip", "stock_top_y"),                                         # 9 nose top
+            ("forend_tip - tip_rake", "-tip_depth"),                               # 10 nose bottom
+            ("tip_sweep_x", ffd),                                                  # 11 underside turns up
+            ("belly_x1", ffd),                                                     # 12 drop-belly ramp, front
+            ("belly_x0", fd),                                                      # 13 drop-belly ramp, rear
+            ("rel_front_x + belly_ramp", fd),                                      # 14 ramp down from the wrist to the belly
+            ("rel_front_x", "finger_hole_y1"),                                     # 15 guard opening, top front
+            (f"{gb('wrist_under_y')} - wrist_ramp", "wrist_under_y"),              # 16 behind the grip
+            ("wrist_heel_x", "wrist_heel_y"),                                      # 17
+            (f"-{L} + hook_thickness", "hook_tip_y - tip_round"),                  # 18
+            (f"-{L} - hook_reach", "hook_tip_y - hook_tip_t"),                     # 19 bottom hook nose, bottom
+            (f"-{L} - hook_reach", "hook_tip_y"),                                  # 20 bottom hook tip
+            (f"-{L}", "butt_bot_y"),                                               # 21 toe
         ]
-        self.poly(sk, P, arcs={17: "hook_radius", 18: "buttplate_curve_radius"})
+        self.poly(sk, P, arcs={0: "top_hook_radius", 20: "hook_radius", 21: "buttplate_curve_radius"})
         for xs in ("rear_split", "front_split"):
-            self.poly(sk, [(xs, "sight_line_above_bore + 50 mm"), (xs, "-ibu_depth_max - 60 mm")], closed=False)
+            self.poly(sk, [(xs, "sight_line_above_bore + 60 mm"), (xs, "-ibu_depth_max - 60 mm")], closed=False)
         self.done(sk)
         regions = sorted(self.profiles(sk), key=lambda pr: pr.boundingBox.minPoint.x)
         assert len(regions) == 3, f"expected 3 outline regions, got {len(regions)}"
         rear_pr, main_pr, fore_pr = regions
 
         self.extrude(rear, rear_pr, NEW, sym="body_width", name="rear_blank")
-        # the butt leaves the joint at the main body's width and narrows to the comb: no step between the parts
-        sk, fx, down = xz_sketch("butt_flare", "sight_line_above_bore + 20 mm")
-        far = "-lop - hook_reach - 20 mm"
+        # top view of the butt (#36): main-body width at the joint, narrowing to butt_w; the plate flange is added below
+        sk, fx, down = xz_sketch("butt_flare", "sight_line_above_bore + 40 mm")
+        far = f"-{L} - hook_reach - 20 mm"
         for op in ("+", "-"):
-            edge = f"cast_z {op} comb_width / 2"
             out = f"0 mm {op} (body_width / 2 + 2 mm)"
             self.poly(sk, [(fx("rear_split"), sk._fz(out)), (fx("rear_split"), sk._fz(f"0 mm {op} body_width / 2")),
-                           (fx("butt_flare_x"), sk._fz(edge)), (fx(far), sk._fz(edge)), (fx(far), sk._fz(out))])
+                           (fx("butt_flare_x"), sk._fz(f"cast_z {op} butt_w / 2")), (fx(far), sk._fz(f"cast_z {op} butt_w / 2")),
+                           (fx(far), sk._fz(out))])
         self.done(sk)
-        depth = "sight_line_above_bore + ibu_depth_max + 80 mm"
+        depth = "sight_line_above_bore + ibu_depth_max + 120 mm"
         self.extrude(rear, self.profiles(sk), CUT, dist=depth if down > 0 else f"-({depth})", name="butt_flare")
+        # bottom hook (#25): behind the plate it tapers from the butt width to hook_tip_w at its tip
+        sk, fx, down = xz_sketch("hook_taper", "butt_bot_y")
+        for op in ("+", "-"):
+            out = f"cast_z {op} (plate_w / 2 + 5 mm)"
+            self.poly(sk, [(fx(f"-{L}"), sk._fz(f"cast_z {op} butt_w / 2")), (fx(f"-{L} - hook_reach"), sk._fz(f"cast_z {op} hook_tip_w / 2")),
+                           (fx(far), sk._fz(f"cast_z {op} hook_tip_w / 2")), (fx(far), sk._fz(out)), (fx(f"-{L}"), sk._fz(out))])
+        self.done(sk)
+        self.extrude(rear, self.profiles(sk), CUT, dist="80 mm" if down > 0 else "-80 mm", name="hook_taper")
         self.extrude(main, main_pr, NEW, sym="body_width", name="main_blank")
         self.extrude(fore, fore_pr, NEW, sym="body_width", name="fore_blank")
 
-        # ---- flowing profile: each outline corner gets its own radius (convex ones >= body_round)
-        self.corners(rear, [(*P[0], "tip_round"), (*P[1], "heel_sweep_r"), (*P[2], "comb_front_r"), (*P[3], "comb_front_r"),
-                            (*P[14], "wrist_heel_r"), (*P[15], "hook_sweep_r"), (*P[16], "hook_round"), (*P[17], "hook_round"), (*P[18], "hook_round")], "rear")
-        self.corners(fore, [(*P[6], "tip_round"), (*P[7], "tip_round + body_round"),
-                            (*P[9], "belly_sweep_r"), (*P[10], "belly_sweep_r")], "fore")
+        # ---- flowing profile: each outline corner gets its own radius (convex ones >= the edge round)
+        self.corners(rear, [(*P[0], "tip_round"), (*P[1], "hook_round"), (*P[2], "hook_round"), (*P[3], "heel_sweep_r"),
+                            (*P[4], "heel_sweep_r"), (*P[5], "comb_front_r"), (*P[6], "comb_front_r"),
+                            (*P[17], "wrist_heel_r"), (*P[18], "hook_sweep_r"), (*P[19], "hook_round"), (*P[20], "hook_round"),
+                            (*P[21], "hook_round")], "rear")
+        # butt plate flange (#36): a band plate_flange deep that follows the plate curve, plate_w wide, bevelled back to
+        # the butt width, so the shoulder bears on a 40 mm plate while the butt and struts stay 25
+        sk = self.sketch("plate_flange")
+        tf = f"-{L} + plate_flange"
+        self.poly(sk, [(f"-{L}", "butt_bot_y"), (f"-{L}", heel_y), (tf, heel_y), (tf, "butt_bot_y")],
+                  arcs={0: "buttplate_curve_radius", 2: ("buttplate_curve_radius", -1)})
+        self.done(sk)
+        self.extrude(rear, sk.profiles.item(0), JOIN, sym="plate_w", name="plate_flange")
+        zf, xf_ = self.ev("cast_z + plate_w / 2"), self.ev(f"-{L}")
+        front_e = [e for e in body("rear").edges
+                   if all(abs(abs(v.geometry.z - self.ev("cast_z")) - self.ev("plate_w / 2")) < 1e-3 for v in (e.startVertex, e.endVertex))
+                   and self.mid(e).x > xf_ + self.ev("butt_sagitta + plate_flange / 2") and not self.z_edge(e)]
+        if front_e:
+            cf = rear.component.features.chamferFeatures
+            col = adsk.core.ObjectCollection.create()
+            for e in front_e:
+                col.add(e)
+            inp = cf.createInput2()
+            inp.chamferEdgeSets.addEqualDistanceChamferEdgeSet(col, self.vi("plate_w / 2 - butt_w / 2 - 0.5 mm"), False)
+            try:
+                cf.add(inp).name = "plate_flange_bevel"
+            except Exception as e:
+                self.notes.append(f"plate_flange_bevel: {str(e).splitlines()[0][:100]}")
+        else:
+            self.notes.append("plate_flange_bevel: edges not found")
+        self.round_kinks(rear, "kink_r", "rear_kinks")
+        self.corners(fore, [(*P[9], "tip_round"), (*P[10], "tip_round + body_round"),
+                            (*P[12], "belly_sweep_r"), (*P[13], "belly_sweep_r")], "fore")
 
-        # ---- faceted belly under the forend, then the hand stop, then the side rounds
+        # ---- faceted belly under the forend, then the side rounds
         self.belly(main, "main")
         self.belly(fore, "fore")
 
-        self.round_faces(rear, "comb_width / 2", "body_round", "rear_round", zc="cast_z", skip_x=("rear_split",),
-                         half_max="body_width / 2 + comb_cast")
+        self.round_faces(rear, "hook_tip_w / 2", "butt_round", "rear_round", zc="cast_z", skip_x=("rear_split",),
+                         half_max="body_width / 2 + comb_cast", chain=True)
         self.round_faces(main, "body_width / 2", "body_round", "main_round", facets=True, skip_x=("rear_split", "front_split"))
         self.round_faces(fore, "body_width / 2", "body_round", "fore_round", facets=True, skip_x=("front_split",))
+
+        # ---- hand stop (#29): its own printed part, nested under the forend at the fitted position, located by a
+        # tenon in a pocket and held by two recessed M5 screws into heat-set inserts. The sling seat, sling nut slot
+        # and the clamp plate are as before, now on this part.
+        hs = occs["hstop"]
         hp = "handstop_position"
         sk = self.sketch("hand_stop")
         hs_top, hs_bot = f"{ffd} + belly_h + 2 mm", f"{ffd} - handstop_height"
         self.poly(sk, [(hp, hs_top), (f"{hp} + handstop_length + hs_rake", hs_top), (f"{hp} + handstop_length + hs_rake", ffd),
                        (f"{hp} + handstop_length", hs_bot), (hp, hs_bot)])
         self.done(sk)
-        self.extrude(fore, sk.profiles.item(0), JOIN, sym="hs_width", name="hand_stop")
-
-        self.round_rear_face(fore, hp, "hs_width / 2", "hs_rear_r", "hand_stop_rear")
-        y_hull = self.ev(ffd)       # leave the junction with the forend's belly square; round the free edges below it
-        self.round_faces(fore, "hs_width / 2", "hs_round", "hand_stop_round", skip_y=(hs_top, hs_bot),
+        self.extrude(hs, sk.profiles.item(0), NEW, sym="hs_width", name="hand_stop")
+        self.round_rear_face(hs, hp, "hs_width / 2", "hs_rear_r", "hand_stop_rear")
+        y_hull = self.ev(ffd)       # the edges up against the forend stay square; round the free edges below it
+        self.round_faces(hs, "hs_width / 2", "hs_round", "hand_stop_round", skip_y=(hs_top, hs_bot),
                          skip=lambda e: max(e.startVertex.geometry.y, e.endVertex.geometry.y) > y_hull + 0.01)
+        self.combine((hs, body("hstop")), [(fore, body("fore"))], CUT, "hand_stop_nest")
+        tx0, tx1 = f"{hp} + 4 mm", f"{hp} + 4 mm + hs_tenon_len"
+        sk = self.sketch("hs_tenon")
+        self.rect(sk, tx0, tx1, f"{ffd} - 1 mm", f"{ffd} + hs_tenon_h")
+        self.done(sk)
+        self.extrude(hs, sk.profiles.item(0), JOIN, sym="hs_tenon_w", name="hs_tenon")
+        sk = self.sketch("hs_tenon_pocket")
+        self.rect(sk, f"{tx0} - fit_snug", f"{tx1} + fit_snug", f"{ffd} - 1 mm", f"{ffd} + hs_tenon_h + fit_snug")
+        self.done(sk)
+        self.extrude(fore, sk.profiles.item(0), CUT, sym="hs_tenon_w + 2 * fit_snug", name="hs_tenon_pocket")
 
-        # ---- trigger guard and standing block: ONE component (Darren 2026-11-24), like the 1827 F Comfort. The
-        # guard's bottom rail is the top of the block; the trigger opening is compact with rounded corners and
-        # a large radius where the rail flows into the grip front. A removable TPU cover, shaped to the athlete's
-        # hold, slips over the block from below (bottom, sides and ends) and a dovetail keel holds it on.
-        # The component is joined to the main body before printing (FUSE_BLOCK). No fasteners.
-        blk, bcov = occs["block"], occs["bcover"]
+        # ---- trigger guard and standing block: ONE rigid component (Darren 2026-11-24), all rigid from r48 (#30).
+        # The guard's bottom rail is the top of the block; the trigger opening is compact with rounded corners and a
+        # large radius where the rail flows into the grip front. Joined to the main body before printing (FUSE_BLOCK).
+        blk = occs["block"]
         gbm, fh0, y1, rf = "-guard_bottom", "finger_hole_y0", "finger_hole_y1", "rel_front_x"
-        bh, btop, ct = "-block_height", gbm, "cover_t"
+        bh, btop = "-block_height", gbm
         top_e = f"{y1} + 6 mm"                      # the leg's top is buried in the body
         rr, rc = "guard_rear_r", "guard_corner_r"
         sk = self.sketch("trigger_guard")
         rb = "guard_blend_r"
-        # DECIDED (Darren 2026-11-25, do not revert): the standing block's rigid part is a plain rectangular tongue
-        # and the TPU is a sock that slides over it from the front and covers front, top, bottom and sides. So the
-        # guard's outline stops at the block's top line: nothing rigid runs along the top of the block.
         # DECIDED (Darren 2026-11-25, do not revert): the front leg does not meet the block in an L. A rigid concave
-        # sweep runs from the leg's front face down into the block top, tangent to both, and ends at the heel front
-        # (blk_heel_x), where the sock's top carries on level. The sock is never cut back under rigid skin.
+        # sweep runs from the leg's front face down into the block top, tangent to both, and ends at blk_heel_x.
         k = self.ev("blk_front_rake") / self.ev("block_height - forend_depth")      # leg face lean (dx per dy)
         half_a = (math.pi / 2 - math.atan(k)) / 2                                      # half the corner angle
         dt = f"(blk_heel_x - ({lf(gbm)}))"                                             # tangent length from the corner
@@ -979,7 +1167,7 @@ class Builder:
         self.poly(sk, [(f"{rf} - {rc}", top_e), ("guard_front_x", top_e),
                        (lf(y_t), y_t), ("blk_heel_x", gbm),                                        # 2 -> 3: concave sweep into the block top
                        ("blk_rear_x + 6 mm", gbm), ("blk_rear_x + 6 mm", f"{gbm} - {rb}"),
-                       ("blk_rear_x", f"{gbm} - {rb}"), (f"blk_rear_x - {rb}", gbm),               # 6 -> 7: rail rolls into the heel's rear face
+                       ("blk_rear_x", f"{gbm} - {rb}"), (f"blk_rear_x - {rb}", gbm),               # 6 -> 7: rail rolls into the block's rear face
                        (f"{gf(gbm)} - 6 mm", gbm), (f"{gf(f'{fh0} + {rr}')} - 6 mm", f"{fh0} + {rr}"),
                        (gf(f"{fh0} + {rr}"), f"{fh0} + {rr}"), (f"{gf(fh0)} + {rr}", fh0),          # 10 -> 11: rail into grip
                        (f"{rf} - {rc}", fh0), (rf, f"{fh0} + {rc}"),                               # 12 -> 13: opening, front lower corner
@@ -988,10 +1176,9 @@ class Builder:
         self.done(sk)
         self.extrude(blk, sk.profiles.item(0), NEW, sym="guard_width", name="trigger_guard")
         x_heel, x_rear, y_top = self.ev("blk_heel_x"), self.ev("blk_rear_x"), self.ev(gbm)
-
         x_open = self.ev(rf)
 
-        def in_heel(e):         # edges buried in the heel, and the leg-front/sweep edges (rounded after the join)
+        def in_heel(e):         # edges buried in the block, and the leg-front/sweep edges (rounded after the join)
             a_, b_ = e.startVertex.geometry, e.endVertex.geometry
             if abs(a_.z - b_.z) > 1e-4:
                 return False
@@ -1002,24 +1189,17 @@ class Builder:
 
         self.round_faces(blk, "guard_width / 2", "guard_round", "guard_round", skip_y=(top_e,), skip=in_heel)
 
-        def block_profile(sk, inset, x_shift="0 mm", y_top=None, y_low=None):
-            lo = y_low or f"{bh} + {inset}"
-            self.poly(sk, [(f"blk_rear_x + {inset} + {x_shift}", y_top or btop), (f"blk_front_x - {inset}", y_top or btop),
-                           (f"blk_front_x - blk_front_rake - {inset}", lo), (f"blk_rear_x + blk_rake + {inset} + {x_shift}", lo)],
-                      arcs={3: "blk_scoop_r"})                                                     # finger scoop at the rear
-            self.done(sk)
-
-        def block_solid(occ, name, inset, width, corner_r, edge_r, top_corner=True, skip=None):
-            lo = f"{bh} + {inset}"
+        def block_solid(occ, name, width, corner_r, edge_r, skip=None):
+            lo = bh
             sk = self.sketch(name)
-            block_profile(sk, inset)
+            self.poly(sk, [("blk_rear_x", btop), ("blk_front_x", btop), ("blk_front_x - blk_front_rake", lo),
+                           ("blk_rear_x + blk_rake", lo)], arcs={3: "blk_scoop_r"})          # finger scoop at the rear
+            self.done(sk)
             self.extrude(occ, sk.profiles.item(0), NEW, sym=width, name=name)
-            b = occ.component.bRepBodies.item(occ.component.bRepBodies.count - 1)
-            self.corners(occ, [(f"blk_front_x - blk_front_rake - {inset}", lo, corner_r),
-                               (f"blk_rear_x + blk_rake + {inset}", lo, corner_r)]
-                         + ([(f"blk_front_x - {inset}", btop, "block_top_r")] if top_corner else []), name, body=b)
-            if edge_r:
-                self.round_faces(occ, f"({width}) / 2", edge_r, f"{name}_round", body=b, skip=skip)   # top edges too
+            b = last("block")
+            self.corners(occ, [("blk_front_x - blk_front_rake", lo, corner_r), ("blk_rear_x + blk_rake", lo, corner_r),
+                               ("blk_front_x", btop, "block_top_r")], name, body=b)
+            self.round_faces(occ, f"({width}) / 2", edge_r, f"{name}_round", body=b, skip=skip)
             return b
 
         # plate that plugs into the stock underside (the stock gets the matching pocket at the end)
@@ -1028,34 +1208,30 @@ class Builder:
         self.done(sk)
         self.extrude(blk, sk.profiles.item(0), JOIN, sym="plug_w", name="lower_plug")
 
-        # standing block. DECIDED (Darren 2026-11-25, do not revert): the rigid part is a heel at the rear and a
-        # plain rectangular tongue that sticks forward from it. The TPU cover is a sock: the whole block shape,
-        # hollowed to the tongue, closed at the front, on top, underneath and on both sides. It slides over the
-        # tongue from the front until it meets the heel, and a rib inside it snaps into the tongue's groove.
+        def top_edge(e):        # the block's top lies under the guard and sweep: square, so the join leaves no groove
+            a_, b_ = e.startVertex.geometry, e.endVertex.geometry
+            return abs(a_.y - y_top) < 1e-3 and abs(b_.y - y_top) < 1e-3
+
         def cut_box(occ, name, x0, x1, y0, y1_, bodies=None):
             sk = self.sketch(name)
             self.rect(sk, x0, x1, y0, y1_)
             self.done(sk)
             return self.extrude(occ, sk.profiles.item(0), CUT, sym="2 * body_width", name=name, bodies=bodies)
 
-        # heel and sock are cut from the same rounded shape, so they are flush where they meet
-        def top_edge(e):        # the heel's top lies under the guard and sweep: square, so the join leaves no groove.
-            a_, b_ = e.startVertex.geometry, e.endVertex.geometry           # edges ahead of the heel are cut away
+        def heel_edge(e):       # under the guard and sweep the top stays square, so the join leaves no groove
+            a_, b_ = e.startVertex.geometry, e.endVertex.geometry
             return (abs(a_.y - y_top) < 1e-3 and abs(b_.y - y_top) < 1e-3) or min(a_.x, b_.x) > x_heel - 0.01
 
-        heel = block_solid(blk, "block_heel", "0 mm", "block_width", "block_corner_r", "block_round", skip=top_edge)
+        # standing block (#30): rigid throughout, the outside shape the TPU sock had. Built as the heel under the guard
+        # (square top) and the front part ahead of the sweep (rounded all round), cut from the same rounded shape so
+        # they are flush, then joined.
+        heel = block_solid(blk, "block_heel", "block_width", "block_corner_r", "block_round", skip=heel_edge)
         cut_box(blk, "block_heel_front", "blk_heel_x", "blk_front_x + 10 mm", f"{bh} - 5 mm", f"{btop} + 5 mm", [heel])
-        sk = self.yz_sketch("block_tongue", "blk_heel_x")
-        tw, t_hi, t_lo = f"(block_width / 2 - {ct})", f"{btop} - {ct}", f"{bh} + {ct}"
-        self.rect(sk, f"-{tw}", tw, t_lo, t_hi)
-        self.done(sk)
-        self.extrude(blk, sk.profiles.item(0), NEW, dist=f"blk_front_x - blk_front_rake - {ct} - blk_heel_x", name="block_tongue")
-        tongue = blk.component.bRepBodies.item(blk.component.bRepBodies.count - 1)
-        cut_box(blk, "block_detent", "blk_heel_x + 8 mm", "blk_heel_x + 8 mm + detent_w", f"{t_lo} - 1 mm", f"{t_lo} + detent_d", [tongue])
+        front = block_solid(blk, "block_front", "block_width", "block_corner_r", "block_round")
+        cut_box(blk, "block_front_rear", "blk_rear_x - 10 mm", "blk_heel_x", f"{bh} - 5 mm", f"{btop} + 5 mm", [front])
         extra = [(blk, blk.component.bRepBodies.item(i)) for i in range(1, blk.component.bRepBodies.count)]
         self.combine((blk, body("block")), extra, JOIN, "lower_unit_join", keep=False)
-        # round the leg front and the sweep as one tangent chain on the joined part; it ends square on the heel front,
-        # where the sock's own edge round of the same radius carries on
+        # round the leg front and the sweep as one tangent chain on the joined part
         half_w, y_lid = self.ev("guard_width / 2"), self.ev(top_e)
         chain = []
         for e in body("block").edges:
@@ -1068,18 +1244,12 @@ class Builder:
                 chain.append(e)
         self.fillet(blk.component, [(chain, "guard_round")], "guard_sweep_round")
 
-        # TPU sock: its own part, customised and printed per athlete. It covers the front, top, bottom and both
-        # sides of the block, and hides the hole for the rear mounting bolt.
-        block_solid(bcov, "block_cover", "0 mm", "block_width", "block_corner_r", "block_round")
-        cut_box(bcov, "block_cover_rear", "blk_rear_x - 10 mm", "blk_heel_x", f"{bh} - 5 mm", f"{btop} + 5 mm")
-        self.combine((bcov, body("bcover")), [(blk, body("block"))], CUT, "block_cover_sleeve")
-
         # ---- action cradle: everything that depends on the action type lives in this one component.
         # The main body only has a pocket of fixed section (cradle_w wide, down to cradle_y).
         act = occs["action"]
         both = (main, act)
         sk = self.sketch("cradle_pocket")
-        self.rect(sk, "action_rear", "action_front", "cradle_y", "sight_line_above_bore")
+        self.rect(sk, "action_rear", "action_front", "cradle_y", "sight_line_above_bore + 60 mm")
         self.done(sk)
         self.extrude(main, sk.profiles.item(0), CUT, sym="cradle_w", name="cradle_pocket")
         sk = self.sketch("cradle_block")
@@ -1093,13 +1263,15 @@ class Builder:
         self.done(sk)
         self.extrude(act, sk.profiles.item(0), CUT, dist="action_front - action_rear", name="receiver_bed")
 
-        def through(name, x0, x1, y0, y1, width, dist=None, comps=None, corners=False, off=None):
+        def through(name, x0, x1, y0, y1, width, dist=None, comps=None, corners=False, off=None, start=None):
             corner_r = corners if isinstance(corners, str) else "pocket_r"
             sk = self.sketch(name)
             self.rect(sk, x0, x1, y0, y1)
             self.done(sk)
             for occ in comps or both:
-                if dist:
+                if start:
+                    f = self.extrude(occ, sk.profiles.item(0), CUT, start=start, dist=dist, name=name)
+                elif dist:
                     f = self.extrude(occ, sk.profiles.item(0), CUT, dist=dist, name=name)
                 elif off:       # off-centre: the cut spans off - width/2 .. off + width/2 across the stock
                     f = self.extrude(occ, sk.profiles.item(0), CUT, start=f"{off} - ({width}) / 2", dist=width, name=name)
@@ -1119,28 +1291,39 @@ class Builder:
         through("trigger_slot", "trigger_slot_x0", "trigger_slot_x1", "finger_hole_y1 - 1 mm", "-act_trig_depth + 1 mm", "trigger_slot_width",
                 comps=(main, blk), corners=True)
         through("bolt_notch", "bolt_notch_x - bolt_notch_length / 2", "bolt_notch_x + bolt_notch_length / 2",
-                "-bolt_notch_depth", "sight_line_above_bore", None, dist="bolt_dir * body_width")
+                "-bolt_notch_depth", "sight_line_above_bore + 60 mm", None, dist="bolt_dir * body_width")
         if self.ev("act_bolt_step_len") > 0.01:     # deeper step at the rear of the notch, for the handle's lever
             through("bolt_step", "bolt_notch_x - bolt_notch_length / 2", "bolt_notch_x - bolt_notch_length / 2 + act_bolt_step_len",
-                    "-act_bolt_step_depth", "sight_line_above_bore", None, dist="bolt_dir * body_width")
-        sk = self.sketch("cross_key_seat")
-        self.rect(sk, "act_key_x", "act_key_x + act_key_w", "-act_bed_r - act_key_d", "-act_bed_r + 4 mm")
+                    "-act_bolt_step_depth", "sight_line_above_bore + 60 mm", None, dist="bolt_dir * body_width")
+        # safety-lever notch (#35): a pocket in the cradle's inner side wall at the safety lever, from the wall top down
+        # past the bed line, so the lever and the hook that links it under the action clear. The action opening is unchanged.
+        through("safety_notch", "safety_x - safety_len / 2", "safety_x + safety_len / 2", "-safety_drop",
+                "sight_line_above_bore + 60 mm", None, comps=(act,), start="safety_side * (act_bed_r - 1 mm)",
+                dist="safety_side * (safety_d + 1 mm)", corners="2 mm")
+        # recoil abutment (#8, #21): the steel cross key (20.0 across x 5.41 along the bore, rounded ends) stands 4 mm
+        # proud of the curved bed; its seat is a round-ended slot under the bed
+        sk, fx, down = xz_sketch("cross_key_seat", "-act_bed_r - act_key_d")
+        kx0, kx1, kz = "act_key_x - fit_slide", "act_key_x + act_key_w + fit_slide", "act_key_len / 2 + fit_slide"
+        self.rect(sk, fx(kx0), fx(kx1), sk._fz(f"-({kz})"), sk._fz(kz))
         self.done(sk)
-        self.extrude(act, sk.profiles.item(0), CUT, sym="act_key_len", name="cross_key_seat")
+        f_key = self.extrude(act, sk.profiles.item(0), CUT, dist=up(down, "act_key_d + 6 mm"), name="cross_key_seat")
+        self.fillet_y_edges(act, f_key, "(act_key_w + 2 * fit_slide) / 2 - 0.05 mm", "cross_key_ends")
 
-        # mounting bolts: a stepped hole each. A bore for an aluminium bedding pillar runs from the bed down to
-        # the head seat, and only the bottom act_cbore is opened to head size. The bolt head bears on the
-        # pillar and the pillar on the receiver, metal to metal (Darren 2026-11-24)
-        def drill(name, y_expr, x_expr, d_expr, depth, comps):
+        # mounting bolts (#7, #12, #26): DIN 7984 M6 x 25. The head seat sits act_cbore up from the underside, so the
+        # 25 mm bolt reaches act_thread_engage into the action. The rear bolt runs in an aluminium bedding pillar from
+        # the bed down to the head seat (head on the pillar, metal to metal). The front hole has no pillar: the hole
+        # pair moved 2 mm back, and a 10 mm pillar there would break into the magazine well.
+        def drill(name, y_expr, x_expr, d_expr, depth, comps, z_expr="0 mm"):
             sk, fx, down = xz_sketch(name, y_expr)
-            self.circle(sk, fx(x_expr), "0 mm", d_expr)
+            self.circle(sk, fx(x_expr), sk._fz(z_expr), d_expr)
             self.done(sk)
             for occ in comps:
                 self.extrude(occ, sk.profiles.item(0), CUT, dist=depth if down > 0 else f"-({depth})", name=name)
 
-        for nm, x, under in (("front", "act_screw_front_x", fd), ("rear", "act_screw_rear_x", fd)):
-            drill(f"{nm}_pillar_bore", "0 mm", x, "act_pillar_bore_d", "ibu_depth_max", both)
-            drill(f"{nm}_screw_counterbore", f"{under} + act_cbore", x, "act_head_d + 3 mm", "act_cbore + 2 mm", (main,))
+        drill("front_bolt_bore", "0 mm", "act_screw_front_x", "act_bolt_hole_d", "ibu_depth_max", both)
+        drill("rear_pillar_bore", "0 mm", "act_screw_rear_x", "act_pillar_bore_d", "ibu_depth_max", both)
+        for nm, x in (("front", "act_screw_front_x"), ("rear", "act_screw_rear_x")):
+            drill(f"{nm}_screw_counterbore", f"{fd} + act_cbore", x, "act_cbore_d", "act_cbore + 2 mm", (main,))
         # flared magazine entry: a 45 degree funnel round the bottom of the well
         yb, x0, x1 = self.ev(fd), self.ev("mag_well_x0 - fit_slide") - 0.01, self.ev("mag_well_x1 + fit_slide") + 0.01
         zw = self.ev("mag_well_width / 2 + fit_slide") + 0.01
@@ -1160,20 +1343,60 @@ class Builder:
                 self.problems.append(f"mag_well_flare: {str(e).splitlines()[0][:120]}")
         else:
             self.problems.append("mag_well_flare: rim not found")
+        # #23: round the cusps where the front bolt counterbore breaks into the magazine well and its flare. The head
+        # seat (the counterbore's top) keeps its square edge.
+        cx0 = self.ev("act_screw_front_x - act_cbore_d / 2") - 0.05
+        cx1 = self.ev("mag_well_x1 + fit_slide + mag_flare") + 0.05
+        cz = self.ev("act_cbore_d / 2") + 0.05
+        cy0, cy1 = self.ev(fd) - 0.05, self.ev(f"{fd} + act_cbore") - 0.03
+        cusp = [e for e in body("main").edges
+                if self.sharp(e) and e.boundingBox.minPoint.x > cx0 and e.boundingBox.maxPoint.x < cx1
+                and abs(e.boundingBox.minPoint.z) < cz and abs(e.boundingBox.maxPoint.z) < cz
+                and e.boundingBox.minPoint.y > cy0 and e.boundingBox.maxPoint.y < cy1
+                and not e.geometry.objectType.endswith("Circle3D")]
+        for r_ in ("cusp_r", "cusp_r / 2", "cusp_r / 4"):
+            k_ = len(self.problems)
+            if self.fillet(main.component, [(cusp, r_)], "front_cbore_cusps") is not None:
+                if r_ != "cusp_r":
+                    self.notes.append(f"front_cbore_cusps took {r_} only")
+                break
+            del self.problems[k_:]
+            cusp = [e for e in body("main").edges
+                    if self.sharp(e) and e.boundingBox.minPoint.x > cx0 and e.boundingBox.maxPoint.x < cx1
+                    and abs(e.boundingBox.minPoint.z) < cz and abs(e.boundingBox.maxPoint.z) < cz
+                    and e.boundingBox.minPoint.y > cy0 and e.boundingBox.maxPoint.y < cy1
+                    and not e.geometry.objectType.endswith("Circle3D")]
+        else:
+            self.notes.append(f"front_cbore_cusps: not rounded ({len(cusp)} edges)")
         if self.ev("act_rel_len") > 0.01:
-            # scoop for the magazine-release lever: a rounded relief in the underside just behind the well,
-            # toward the trigger (Darren 2026-11-24)
             sk = self.sketch("release_scoop")
             self.poly(sk, [("mag_well_x0 - fit_slide", fd), ("mag_well_x0 - fit_slide - act_rel_len", fd)], arcs={0: "rel_scoop_r"})
             self.done(sk)
             self.extrude(main, sk.profiles.item(0), CUT, sym="mag_well_width + 2 * fit_slide + 2 * mag_flare", name="release_scoop")
-        # the block runs under the rear mounting bolt: a hole through the frame for the bolt and key; the TPU cover hides it
-        drill("rear_bolt_access", fd, "act_screw_rear_x", "act_head_d + 2 mm", "block_height", (blk,))   # through the sweep and heel (scan r47)
+        # the block runs under the rear mounting bolt: a hole through the sweep and block for the bolt and key
+        drill("rear_bolt_access", fd, "act_screw_rear_x", "act_head_d + 2 mm", "block_height", (blk,))
         drill("locating_pin", "-act_bed_r + 1 mm", "act_pin_x", "act_pin_d", "7 mm", (act,))
 
-        # sling seat (Biatar / Larsen type sling): the flat end tab nests in a pocket under the hand stop that
-        # is as wide as the tab, with a semicircular end for its round tip. It is open to the rear, where the
-        # sling leaves toward the arm, and a thumb screw goes through the eyelet into a heat-set insert.
+        # spare rounds (#11, #20): six .22 LR bores, two rows of three across the main body underside ahead of the
+        # action, snug, with a rim lip at the mouth that grips the case. No holder, no screw.
+        rz = ("-round_dz", "0 mm", "round_dz")
+        rx = ("round_x0", "round_x0 + round_dx")
+        sk, fx, down = xz_sketch("round_lips", f"{fd} - 1 mm")
+        for x_ in rx:
+            for z_ in rz:
+                self.circle(sk, fx(x_), sk._fz(z_), "round_lip_d")
+        self.done(sk)
+        self.extrude(main, self.profiles(sk), CUT, dist=up(down, "round_lip_h + 1 mm"), name="round_lips")
+        sk, fx, down = xz_sketch("round_bores", f"{fd} + round_lip_h")
+        for x_ in rx:
+            for z_ in rz:
+                self.circle(sk, fx(x_), sk._fz(z_), "round_bore_d")
+        self.done(sk)
+        self.extrude(main, self.profiles(sk), CUT, dist=up(down, "round_depth - round_lip_h"), name="round_bores")
+
+        # sling seat (Biatar / Larsen type sling) on the hand stop: the flat end tab nests in a pocket under the hand
+        # stop that is as wide as the tab, with a semicircular end for its round tip, open to the rear. One M5 bolt
+        # goes up through the clamp plate and the tab's eyelet into a captive hex nut in a slot in the hand stop.
         sk, fx, down = xz_sketch("sling_seat", hs_bot)
         xr, xc, r = f"{hp} - 1 mm", "sling_tip_x - sling_seat_r", "sling_seat_r"
         ring = [(fx(xr), f"-{r}"), (fx(xc), f"-{r}"), (fx(xc), r), (fx(xr), r)]
@@ -1181,10 +1404,7 @@ class Builder:
             ring = [(x, z[1:] if z.startswith("-") else f"-{z}") for x, z in ring]   # keep the arc bulging forward
         self.poly(sk, ring, arcs={1: r})
         self.done(sk)
-        self.extrude(fore, sk.profiles.item(0), CUT, dist="-(sling_seat_d)" if down > 0 else "sling_seat_d", name="sling_seat")
-        # sling clamp (Darren 2026-11-24): a separate plate under the hand stop sandwiches the tab in its seat.
-        # One M5 bolt goes up through the plate and the tab's eyelet into a captive hex nut that slides into a
-        # slot in the hand stop; the bolt head is recessed in the plate, so nothing stands proud.
+        self.extrude(hs, sk.profiles.item(0), CUT, dist="-(sling_seat_d)" if down > 0 else "sling_seat_d", name="sling_seat")
         clamp = occs["clamp"]
         cb = f"{hs_bot} - clamp_t"
         xf = f"{hp} + handstop_length - hs_rake * clamp_t / handstop_height"     # the front face carries on down
@@ -1194,7 +1414,6 @@ class Builder:
         self.extrude(clamp, sk.profiles.item(0), NEW, sym="hs_width", name="sling_clamp")
         self.corners(clamp, [(xf, cb, "clamp_t - 1 mm")], "sling_clamp")
         self.round_rear_face(clamp, hp, "hs_width / 2", "hs_rear_r", "sling_clamp_rear")
-        # the whole underside edge of the plate, followed round the rear curve
         cx_, cy_ = self.ev(hp), self.ev(cb)
         seed = [e for e in body("clamp").edges if self.z_edge(e)
                 and abs(self.z_edge(e)[0] - cx_) < 0.03 and abs(self.z_edge(e)[1] - cy_) < 0.03]
@@ -1203,11 +1422,20 @@ class Builder:
         self.rect(sk, "sling_hole_x - m5_nut_af / 2 - fit_snug", "sling_hole_x + m5_nut_af / 2 + fit_snug",
                   "sling_nut_y", "sling_nut_y + m5_nut_m + 2 * fit_snug")
         self.done(sk)
-        self.extrude(fore, sk.profiles.item(0), CUT, start="face_side * (m5_nut_af / 2 + 1 mm)", dist="-face_side * body_width",
+        self.extrude(hs, sk.profiles.item(0), CUT, start="face_side * (m5_nut_af / 2 + 1 mm)", dist="-face_side * body_width",
                      name="sling_nut_slot")
         drill("sling_bolt_hole", "sling_nut_y + m5_nut_m + 4 mm", "sling_hole_x", "cap_screw_d", "m5_nut_m + 4 mm + 6 mm + sling_tab_t + clamp_t + 1 mm",
-              (fore, clamp))
+              (hs, clamp))
         drill("sling_bolt_counterbore", f"{cb} + clamp_cbore", "sling_hole_x", "cap_head_d + 1 mm", "clamp_cbore + 1 mm", (clamp,))
+        # hand-stop screws (#29): DIN 7984 M5 from the sling seat floor up into heat-set inserts in the forestock; the
+        # heads sit in counterbores under the sling tab and the clamp plate
+        seat = f"{hs_bot} + sling_seat_d"
+        hss = (("hs_screw_x1", "0 mm"), ("hs_screw_x2", "hs_screw_z2"))
+        for i, (x_, z_) in enumerate(hss):
+            drill(f"hs_screw_hole_{i}", f"{ffd} + hs_tenon_h + 1 mm", x_, "cap_screw_d", f"{ffd} + hs_tenon_h + 2 mm - ({seat})", (hs,), z_)
+            drill(f"hs_screw_cbore_{i}", f"{seat} + hs_cbore", x_, "cap_head_d + 1 mm", "hs_cbore + 1 mm", (hs,), z_)
+            drill(f"hs_insert_{i}", f"{ffd} + hs_tenon_h + insert_depth + 3 mm", x_, "insert_hole_d",
+                  "hs_tenon_h + insert_depth + 4 mm", (fore,), z_)
 
         sk = self.yz_sketch("barrel_channel", "action_front")   # half-round, like the receiver bed
         self.poly(sk, [("-barrel_r", "5 mm"), ("-barrel_r", "0 mm"), ("barrel_r", "0 mm"), ("barrel_r", "5 mm")],
@@ -1216,156 +1444,167 @@ class Builder:
         for occ in (main, fore):
             self.extrude(occ, sk.profiles.item(0), CUT, dist="forend_tip + tip_round - action_front", name="barrel_channel")
 
-        # ---- joints (Darren 2026-11-23): each joint is a tongue that overlaps into a socket, locked
-        # by two fasteners running along the stock (X). Hex nuts sit in printed slots in the main body
-        # that match the nut's flats, so a nut cannot turn. Both nut slots open upward into the action
-        # inlet or barrel channel, so they are hidden under the action and barrel and need no cover.
-        def tongue_socket(carrier, x0, x1, y, h, w, sx0, sx1, label):
-            sk = self.sketch(f"{label}_tongue")
-            self.rect(sk, x0, x1, f"{y} - {h} / 2", f"{y} + {h} / 2")
-            self.done(sk)
-            self.extrude(carrier, sk.profiles.item(0), JOIN, sym=w, name=f"{label}_tongue")
-            sk = self.sketch(f"{label}_socket")
-            self.rect(sk, sx0, sx1, f"{y} - {h} / 2 - fit_snug", f"{y} + {h} / 2 + fit_snug")
-            self.done(sk)
-            self.extrude(main, sk.profiles.item(0), CUT, sym=f"{w} + 2 * fit_snug", name=f"{label}_socket")
+        # ---- joints (#24, Darren 2026-11-28): a printed, tapered sliding dovetail at each joint carries the load. The
+        # tail (on the rear stock / forestock) has 60 degree flanks, is wide at its base and narrows 1:20 along its
+        # length, so it wedges tight as one hidden axial ISO 4762 M6 bolt pulls it home into a captive ISO 4032 nut
+        # in the main body. A DIN 2093 disc spring under the head keeps the preload as PAHT-CF creeps. A 2 mm EPDM
+        # cord in a groove round the tail seals the joint face. One fixed joint size: the stock length changes by
+        # reprinting the rear stock.
+        def trap(sk, y, h, w, d):
+            """Dovetail section in a YZ sketch: base w at the bottom, flanks at dt_angle, every edge offset by d."""
+            bot = f"({w}) / 2 + ({d}) * (1 + cos(dt_angle)) / sin(dt_angle)"
+            top = f"({w}) / 2 - ({h}) / tan(dt_angle) + ({d}) * (1 - cos(dt_angle)) / sin(dt_angle)"
+            yb_, yt_ = f"{y} - ({h}) / 2 - ({d})", f"{y} + ({h}) / 2 + ({d})"
+            return self.poly(sk, [(f"-({bot})", yb_), (bot, yb_), (top, yt_), (f"-({top})", yt_)])
 
-        def nut_slots(label, x0, y, zs, top, comps=None):
+        tp = "tan(dt_taper)"
+
+        def dovetail(label, carrier, x_lo, length, grow, y, h, w):
+            """Tail on `carrier` from x_lo along +X; grow = True when it gets wider toward +X (front joint)."""
+            sk = self.yz_sketch(f"{label}_tail", x_lo)
+            d0 = f"-({length}) * {tp}" if grow else "0 mm"
+            trap(sk, y, h, w, d0)
+            self.done(sk)
+            self.extrude(carrier, sk.profiles.item(0), JOIN, dist=length, taper="dt_taper" if grow else "-dt_taper",
+                         name=f"{label}_tail")
+
+        def socket(label, x_lo, length, grow, y, h, w):
+            sk = self.yz_sketch(f"{label}_socket", x_lo)
+            d0 = f"fit_snug - ({length}) * {tp}" if grow else "fit_snug"
+            trap(sk, y, h, w, d0)
+            self.done(sk)
+            self.extrude(main, sk.profiles.item(0), CUT, dist=length, taper="dt_taper" if grow else "-dt_taper",
+                         name=f"{label}_socket")
+
+        def seal(label, x_face, inward, y, h, w):
+            sk = self.yz_sketch(f"{label}_seal", f"{x_face} - 0.5 mm" if inward > 0 else f"{x_face} - seal_depth")
+            trap(sk, y, h, w, "seal_off + seal_w")
+            trap(sk, y, h, w, "seal_off")
+            self.done(sk)
+            ring = [pr for pr in self.profiles(sk) if pr.profileLoops.count == 2]
+            self.extrude(main, ring, CUT, dist="seal_depth + 0.5 mm", name=f"{label}_seal_groove")
+
+        def nut_slot(label, x0, y, top, comps):
             """Hex pocket matched to the nut (flats vertical, so it cannot turn), opening up to `top`."""
-            sk = self.yz_sketch(f"{label}_nut_slots", x0)
+            sk = self.yz_sketch(f"{label}_nut_slot", x0)
             h, c2 = "nut_slot_af / 2", "nut_slot_af / 2 / (2 * cos(30 deg))"
-            for z in zs:
-                pts = [(z, f"{y} - 2 * {c2}"), (f"{z} + {h}", f"{y} - {c2}"), (f"{z} + {h}", top),
-                       (f"{z} - {h}", top), (f"{z} - {h}", f"{y} - {c2}")]
-                self.poly(sk, [(f"-({zz})", yy) for zz, yy in pts])
-            self.done(sk)
-            for occ in comps or (main,):
-                self.extrude(occ, self.profiles(sk), CUT, dist="nut_slot_len", name=f"{label}_nut_slots")
-
-        def bolt_holes(label, x0, length, y, zs, comps):
-            sk = self.yz_sketch(f"{label}_bolts", x0)
-            for z in zs:
-                self.circle(sk, f"-({z})", y, "hole_d_bolt")
+            self.poly(sk, [("0 mm", f"{y} - 2 * {c2}"), (h, f"{y} - {c2}"), (h, top), (f"-{h}", top), (f"-{h}", f"{y} - {c2}")])
             self.done(sk)
             for occ in comps:
-                self.extrude(occ, self.profiles(sk), CUT, dist=length, name=f"{label}_bolt_holes")
+                self.extrude(occ, sk.profiles.item(0), CUT, dist="nut_slot_len", name=f"{label}_nut_slot")
 
-        # rear: butt-stock tongue into the main body; heads in the butt's front window
-        tongue_socket(rear, "rear_split - fit_loose", "rear_split + rear_tongue_length", "rear_tongue_y",
-                      "rear_tongue_height", "rear_tongue_width",
-                      "rear_split - fit_loose", "rear_split + rear_tongue_length + fit_snug", "rear")
-        # cross bolts: one hole straight across main body and tongue at each station, a head counterbore on each side,
-        # and two drop-in hex nut slots in the tongue (open at its top, flats vertical so the nuts cannot turn)
-        cbx = ("cb_x1", "cb_x2")
-        sk = self.sketch("rear_cross_holes")
-        for x in cbx:
-            self.circle(sk, x, "rear_tongue_y", "hole_d_bolt")
-        self.done(sk)
-        for occ in (main, rear):
-            self.extrude(occ, self.profiles(sk), CUT, sym="body_width + 2 mm", name="rear_cross_holes")
-        sk = self.sketch("rear_cross_cbores")
-        for x in cbx:
-            self.circle(sk, x, "rear_tongue_y", "cb_cbore_d")
-        self.done(sk)
-        for sgn in ("1", "-1"):
-            self.extrude(main, self.profiles(sk), CUT, start=f"{sgn} * (body_width / 2 + 1 mm)",
-                         dist=f"-{sgn} * (cb_cbore + 1 mm)", name="rear_cross_cbores")
-        sk = self.sketch("rear_cross_nut_slots")
-        h, c2 = "nut_slot_af / 2", "nut_slot_af / 2 / (2 * cos(30 deg))"
-        ytop = "rear_tongue_y + rear_tongue_height / 2 + 1 mm"
-        for x in cbx:
-            self.poly(sk, [(x, f"rear_tongue_y - 2 * {c2}"), (f"{x} + {h}", f"rear_tongue_y - {c2}"), (f"{x} + {h}", ytop),
-                           (f"{x} - {h}", ytop), (f"{x} - {h}", f"rear_tongue_y - {c2}")])
-        self.done(sk)
-        for sgn in ("1", "-1"):
-            self.extrude(rear, self.profiles(sk), CUT, start=f"{sgn} * cb_slot_z0", dist=f"{sgn} * nut_slot_len",
-                         name="rear_cross_nut_slots")
-
-        # front: forestock tongue into the main body; heads in a pocket under the forestock,
-        # open at the bottom, min_wall below the mag slots and outside the marking surface
-        tongue_socket(fore, "front_split - front_tongue_length", "front_split + fit_loose", "front_tongue_y",
-                      "front_tongue_height", "front_tongue_width",
-                      "front_split - front_tongue_length - fit_snug", "front_split + fit_loose", "front")
-        fz = ("fj_bolt_z", "-fj_bolt_z")
-        nut_slots("front", "fj_nut_x0", "front_tongue_y", fz, "5 mm")           # open right up through the channel wall
-        bolt_holes("front", "fj_nut_x0 - bolt_tail", "fj_bolt_len + joint_cbore + 1 mm", "front_tongue_y", fz, (main, fore))
-        sk = self.yz_sketch("front_head_counterbores", "fj_seat_x")       # the fasteners sit below the pocket wall: nothing proud
-        for z in fz:
-            self.circle(sk, f"-({z})", "front_tongue_y", "joint_cbore_d")
-        self.done(sk)
-        self.extrude(fore, self.profiles(sk), CUT, dist="joint_cbore + 1 mm", name="front_head_counterbores")
-
-        # hardware bodies so the joints read in the model; not printed
-        hw = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
-        hw.component.name = "hardware_M6"
-        occs["hw"] = hw
-        # bedding pillars (aluminium tube), shown so the stepped holes read correctly; not printed
-        sk, fx, down = xz_sketch("bedding_pillars", f"{fd} + act_cbore")
-        for x in ("act_screw_front_x", "act_screw_rear_x"):
-            self.circle(sk, fx(x), "0 mm", "act_pillar_d")
-            self.circle(sk, fx(x), "0 mm", "act_pillar_id")
-        self.done(sk)
-        rings = [pr for pr in self.profiles(sk) if pr.profileLoops.count == 2]
-        self.extrude(hw, rings, NEW, dist="-(act_pillar_len)" if down > 0 else "act_pillar_len", name="bedding_pillars")
-
-        def bolt(label, seat, direction, length, y, zs):
-            head_x0 = f"{seat} - 6 mm" if direction > 0 else seat
-            sk = self.yz_sketch(f"{label}_bolt_heads", head_x0)
-            for z in zs:
-                self.circle(sk, f"-({z})", y, "joint_head_d")
+        def x_hole(label, x0, length, y, d, comps):
+            sk = self.yz_sketch(f"{label}", x0)
+            self.circle(sk, "0 mm", y, d)
             self.done(sk)
-            self.extrude(hw, self.profiles(sk), NEW, dist="6 mm", name=f"{label}_heads")
-            shank_x0 = seat if direction > 0 else f"{seat} - {length}"
-            sk = self.yz_sketch(f"{label}_bolt_shanks", shank_x0)
-            for z in zs:
-                self.circle(sk, f"-({z})", y, "bolt_d")
-            self.done(sk)
-            self.extrude(hw, self.profiles(sk), NEW, dist=length, name=f"{label}_shanks")
+            for occ in comps:
+                self.extrude(occ, sk.profiles.item(0), CUT, dist=length, name=label)
 
-        def nuts(label, x0, y, zs):
-            sk = self.yz_sketch(f"{label}_nuts", f"{x0} + fit_snug")
-            h, c2 = "nut_af / 2", "nut_af / 2 / (2 * cos(30 deg))"
-            for z in zs:
-                pts = [(z, f"{y} - 2 * {c2}"), (f"{z} + {h}", f"{y} - {c2}"), (f"{z} + {h}", f"{y} + {c2}"),
-                       (z, f"{y} + 2 * {c2}"), (f"{z} - {h}", f"{y} + {c2}"), (f"{z} - {h}", f"{y} - {c2}")]
-                self.poly(sk, [(f"-({zz})", yy) for zz, yy in pts])
-            self.done(sk)
-            self.extrude(hw, self.profiles(sk), NEW, dist="nut_m", name=f"{label}_nuts")
-
-        for sgn in ("1", "-1"):
-            sk = self.sketch("rear_cross_heads")
-            for x in cbx:
-                self.circle(sk, x, "rear_tongue_y", "cb_head_d")
-            self.done(sk)
-            self.extrude(hw, self.profiles(sk), NEW, start=f"{sgn} * cb_seat_z", dist=f"{sgn} * cb_head_h", name="rear_cross_heads")
-            sk = self.sketch("rear_cross_shanks")
-            for x in cbx:
-                self.circle(sk, x, "rear_tongue_y", "bolt_d")
-            self.done(sk)
-            self.extrude(hw, self.profiles(sk), NEW, start=f"{sgn} * cb_seat_z", dist=f"-{sgn} * cb_bolt_len", name="rear_cross_shanks")
-            sk = self.sketch("rear_cross_nuts")
-            hh, cc = "nut_af / 2", "nut_af / 2 / (2 * cos(30 deg))"
-            for x in cbx:
-                self.poly(sk, [(x, f"rear_tongue_y - 2 * {cc}"), (f"{x} + {hh}", f"rear_tongue_y - {cc}"),
-                               (f"{x} + {hh}", f"rear_tongue_y + {cc}"), (x, f"rear_tongue_y + 2 * {cc}"),
-                               (f"{x} - {hh}", f"rear_tongue_y + {cc}"), (f"{x} - {hh}", f"rear_tongue_y - {cc}")])
-            self.done(sk)
-            self.extrude(hw, self.profiles(sk), NEW, start=f"{sgn} * cb_nut_out_z", dist=f"-{sgn} * nut_m", name="rear_cross_nuts")
-        bolt("front", "fj_seat_x", -1, "fj_bolt_len", "front_tongue_y", fz)
-        nuts("front", "fj_nut_x0", "front_tongue_y", fz)
-
+        # rear joint: the rear stock's tail into the main body; the bolt head is recessed in the butt's front window
+        # wall (reached with a 5 mm key through the window) and the nut drops into a slot that opens into the trigger
+        # pocket's nose, hidden under the action
+        ry, rh, rw, rl = "rear_tongue_y", "rear_tongue_height", "rear_tongue_width", "rear_tongue_length"
+        dovetail("rear", rear, "rear_split - 1 mm", f"{rl} + 1 mm", False, ry, rh, rw)
+        socket("rear", "rear_split - 1 mm", f"{rl} + 1 mm + dt_tip_gap", False, ry, rh, rw)
+        seal("rear", "rear_split", 1, ry, rh, rw)
+        nut_slot("rear", "rj_nut_x0 - fit_slide", ry, "-(act_bed_r + act_trig_nose_drop) + 1 mm", (main,))
+        x_hole("rear_bolt_hole", "rj_head_x - 1 mm", "rj_bolt_len + 1 mm", ry, "hole_d_bolt", (rear, main))
+        x_hole("rear_bolt_recess", "rj_head_x - 30 mm", "30 mm", ry, "rj_cbore_d", (rear,))
+        # front joint: the forestock's tail into the main body; the head sits in a pocket under the forestock (closed by
+        # a snap-in cover) and the nut drops into a slot that opens up into the barrel channel
+        fy, fh, fw, fl = "front_tongue_y", "front_tongue_height", "front_tongue_width", "front_tongue_length"
+        dovetail("front", fore, f"front_split - {fl}", f"{fl} + 1 mm", True, fy, fh, fw)
+        socket("front", f"front_split - {fl} - dt_tip_gap", f"{fl} + 1 mm + dt_tip_gap", True, fy, fh, fw)
+        seal("front", "front_split", -1, fy, fh, fw)
+        nut_slot("front", "fj_nut_x1 - nut_m - fit_slide", fy, "5 mm", (main,))
+        x_hole("front_bolt_hole", "fj_head_x + washer_t + disc_h - fj_bolt_len - 2 mm", "fj_bolt_len + 3 mm", fy, "hole_d_bolt", (main, fore))
         sk = self.sketch("front_head_pocket")
-        self.rect(sk, "fj_head_x", "fj_head_x + fj_pocket_len", f"{fd} - 1 mm",
-                  "front_tongue_y + joint_cbore_d / 2 + joint_head_clear")
+        self.rect(sk, "fj_head_x", "fj_head_x + fj_pocket_len", f"{fd} - 1 mm", f"{fy} + disc_d / 2 + 1 mm")
         self.done(sk)
-        self.extrude(fore, sk.profiles.item(0), CUT, sym="2 * (fj_bolt_z + joint_cbore_d / 2 + joint_head_clear)",
-                     name="front_head_pocket")
+        f_pk = self.extrude(fore, sk.profiles.item(0), CUT, sym="fj_pocket_w", name="front_head_pocket")
+        self.fillet_y_edges(fore, f_pk, "3 mm", "front_head_pocket_corners")
 
-        # ---- rear stock: one thickness throughout (the slim frame and its coved pockets are gone), opened by
-        # two windows. The rear window follows the butt plate's curve, so the plate
-        # post is one even band; every window corner is a large round and every strut edge is rounded.
+        # snap-in covers (ASA): a plate flush in a rebate round an opening, with a bead on its edge that clicks into an
+        # undercut in the rebate wall. Prise out with a fingernail or a flat key at either end.
+        def snap_cover(host, cov, name, mk, a0, a1, b0, b1, inw, axis_fillet):
+            """mk(name) -> (sketch, fa, fb) on the skin plane; a/b are the model coordinates in that plane."""
+            def rect(sk, fa, fb, g):
+                self.rect(sk, fa(f"({a0}) - ({g})"), fa(f"({a1}) + ({g})"), fb(f"({b0}) - ({g})"), fb(f"({b1}) + ({g})"))
+            sk, fa, fb = mk(f"{name}_rebate")
+            rect(sk, fa, fb, "0 mm")
+            self.done(sk)
+            f = self.extrude(host, sk.profiles.item(0), CUT, start=f"-({inw}) * 1 mm", dist=f"({inw}) * (snap_t + 1 mm)",
+                             name=f"{name}_rebate")
+            axis_fillet(host, f, "snap_r", f"{name}_rebate_corners")
+            sk, fa, fb = mk(f"{name}_undercut")
+            rect(sk, fa, fb, "snap_bead")
+            self.done(sk)
+            self.extrude(host, sk.profiles.item(0), CUT, start=f"({inw}) * 1 mm", dist=f"({inw}) * 1 mm", name=f"{name}_undercut")
+            sk, fa, fb = mk(f"{name}_plate")
+            rect(sk, fa, fb, "-snap_fit")
+            self.done(sk)
+            f = self.extrude(cov, sk.profiles.item(0), NEW, dist=f"({inw}) * snap_t", name=f"{name}_plate")
+            axis_fillet(cov, f, "snap_r - snap_fit", f"{name}_plate_corners")
+            sk, fa, fb = mk(f"{name}_bead")
+            rect(sk, fa, fb, "snap_bead - snap_fit")
+            self.done(sk)
+            self.extrude(cov, sk.profiles.item(0), JOIN, start=f"({inw}) * 1.1 mm", dist=f"({inw}) * 0.8 mm",
+                         name=f"{name}_bead", bodies=[cov.component.bRepBodies.item(0)])
+
+        def under_sketch(name):
+            sk, fx, down = xz_sketch(name, fd)
+            under_sketch.inw = "-1" if down > 0 else "1"
+            return sk, fx, sk._fz
+
+        under_sketch(f"pocket_cover_probe")
+        snap_cover(fore, occs["pcover"], "pocket_cover", under_sketch, "fj_head_x - snap_lip", "fj_head_x + fj_pocket_len + snap_lip",
+                   "-(fj_pocket_w / 2 + snap_lip)", "fj_pocket_w / 2 + snap_lip", under_sketch.inw, self.fillet_y_edges)
+
+        # harness bungees (#14, #17, #37): two 8 mm cords, 28 c-c one above the other, come in through rounded holes on
+        # the harness side (opposite the mags), turn inside the stock and wedge in a V-jam cleat each, running away from
+        # the rear joint bolt between them. The cleats are closed by a flush snap-in cover on the mag side; the cord
+        # tails lie under it. Pull the tail to tighten, lift the cord out of the jaw to release. No screws, no knots.
+        skin_m = "cast_z + mag_side * butt_w / 2"
+        bx, by_, pit = "bungee_x", "bungee_y", "bungee_pitch / 2"
+        sk = self.sketch("bungee_holes")
+        for sg in ("+", "-"):
+            self.circle(sk, bx, f"{by_} {sg} {pit}", "bungee_hole_d")
+        self.done(sk)
+        self.extrude(rear, self.profiles(sk), CUT, start=f"cast_z - mag_side * (butt_w / 2 + 1 mm)",
+                     dist="mag_side * (butt_w / 2 + 3 mm)", name="bungee_holes")
+        sk = self.sketch("bungee_cleats")
+        for sg in ("+", "-"):
+            yc = f"{by_} {sg} {pit}"
+            self.circle(sk, bx, yc, "bcl_well_d")
+            ya, yz = f"{yc} {sg} (bcl_well_d / 2 - 0.5 mm)", f"{yc} {sg} (bcl_well_d / 2 + bcl_len)"
+            self.poly(sk, [(f"{bx} - bcl_jaw / 2", ya), (f"{bx} + bcl_jaw / 2", ya), (f"{bx} + bcl_wide / 2", yz), (f"{bx} - bcl_wide / 2", yz)])
+        self.done(sk)
+        self.extrude(rear, self.profiles(sk), CUT, start=f"cast_z + mag_side * (butt_w / 2 - snap_t)",
+                     dist="-mag_side * bcl_depth", name="bungee_cleats")
+        hx_, hr_ = self.ev(bx), self.ev("bungee_hole_d") / 2
+        hys = (self.ev(f"{by_} + {pit}"), self.ev(f"{by_} - {pit}"))
+        zface = self.ev("cast_z - mag_side * butt_w / 2")
+        rims = [e for e in body("rear").edges if e.geometry.objectType.endswith("Circle3D")
+                and abs(e.geometry.radius - hr_) < 0.01 and abs(e.geometry.center.x - hx_) < 0.01
+                and any(abs(e.geometry.center.y - h_) < 0.01 for h_ in hys) and abs(e.geometry.center.z - zface) < 0.01]
+        for r_ in ("bungee_round", "bungee_round / 2"):
+            k_ = len(self.problems)
+            if self.fillet(rear.component, [(rims, r_)], "bungee_hole_rims") is not None:
+                break
+            if r_ != "bungee_round / 2":
+                del self.problems[k_:]
+        skin_pl = self.offset_plane("cleat_cover_plane", skin_m)
+
+        def side_sketch(name):
+            return self.sketch(name, skin_pl), (lambda a: a), (lambda b: b)
+
+        cyh = "(bcl_well_d / 2 + bcl_len + snap_lip)"
+        snap_cover(rear, occs["ccover"], "cleat_cover", side_sketch, f"{bx} - bcl_well_d / 2 - snap_lip", f"{bx} + bcl_well_d / 2 + snap_lip",
+                   f"{by_} - {pit} - {cyh}", f"{by_} + {pit} + {cyh}", "-mag_side", self.fillet_z_edges)
+
+        # ---- rear stock: one thickness (butt_w) opened by two windows. The rear window follows the butt plate's curve,
+        # so the plate post is one even band; every window corner is a large round and every strut edge is rounded.
         top, low = "rs_win_top", "rs_win_low_y"
-        far = "-ibu_depth_max - 60 mm"
         r2a, r2b = "rs_rib2_x - frame_rib / 2", "rs_rib2_x + frame_rib / 2"
         plate_r = "buttplate_curve_radius"
         sk = self.sketch("butt_windows")
@@ -1374,7 +1613,7 @@ class Builder:
         self.poly(sk, w1, arcs={4: plate_r})
         self.poly(sk, w2)
         self.done(sk)
-        self.extrude(rear, self.profiles(sk), CUT, sym="2 * comb_width", name="butt_windows")
+        self.extrude(rear, self.profiles(sk), CUT, sym="2 * body_width", name="butt_windows")
         full, half_r = "win_round", "win_round / 2"
         for i, (pt, r) in enumerate(((w1[0], full), (w1[1], full), (w1[2], full), (w1[3], half_r), (w1[4], full),
                                      (w2[0], "win_round * 2 / 3"), (w2[1], "win_round * 2 / 3"), (w2[2], half_r))):
@@ -1387,34 +1626,89 @@ class Builder:
                     break
                 if rr_ != f"({r}) / 4":
                     del self.problems[k:]
-        # strut edges: the rim of both windows, on both sides, so the rib, strut and plate post read as rounded bars
         x_hi, y_hi, y_lo = self.ev("rs_win_front_x") + 0.05, self.ev(top) + 0.005, self.ev(low) - 0.005
+        x_lo = self.ev("rs_post_low_x") - 3
 
         def not_window(e):
             m = self.mid(e)
-            return not (m.x < x_hi and y_lo < m.y < y_hi)
+            return not (x_lo < m.x < x_hi and y_lo < m.y < y_hi)
 
-        self.round_faces(rear, "comb_width / 2", "strut_round", "strut_round", zc="cast_z", skip=not_window)
+        self.round_faces(rear, "butt_w / 2", "strut_round", "strut_round", zc="cast_z", skip=not_window, half_max="plate_w / 2",
+                         chain=True)
 
-        # ---- forestock: flush horizontal spare-mag slots on the away side, patterned by count
-        away = self.offset_plane("mag_side_plane", "mag_side * body_width / 2")
-        sk = self.sketch("mag_slot", away)
-        self.rect(sk, "mag_holder_start", "mag_holder_start + mag_slot_len",
-                  "mag_holder_top - mag_slot_h", "mag_holder_top")
+        # prone-strap bungee tie-off: a small rounded hole side to side through the toe of the butt
+        sk = self.sketch("strap_hole")
+        self.circle(sk, "strap_hole_x", "strap_hole_y", "strap_hole_d")
         self.done(sk)
-        slot = self.extrude(fore, sk.profiles.item(0), CUT, dist="-mag_side * mag_slot_depth", name="mag_slot")
-        forec = fore.component
-        ents = adsk.core.ObjectCollection.create()
-        ents.add(slot)
-        rounded = self.fillet_z_edges(fore, slot, "mag_slot_r", "mag_slot_corners")     # every corner rounded
-        if rounded:
-            ents.add(rounded)
-        pin = forec.features.rectangularPatternFeatures.createInput(
-            ents, forec.xConstructionAxis, self.vi("mag_holder_count"), self.vi("mag_slot_len + mag_holder_wall"),
-            adsk.fusion.PatternDistanceType.SpacingPatternDistanceType)
-        forec.features.rectangularPatternFeatures.add(pin).name = "mag_slots"
+        self.extrude(rear, self.profiles(sk), CUT, sym="2 * body_width", name="strap_hole")
+        hx, hy, hr = self.ev("strap_hole_x"), self.ev("strap_hole_y"), self.ev("strap_hole_d") / 2
+        rims = [e for e in body("rear").edges if e.geometry.objectType.endswith("Circle3D") and abs(e.geometry.radius - hr) < 0.01
+                and abs(e.geometry.center.x - hx) < 0.01 and abs(e.geometry.center.y - hy) < 0.01]
+        self.fillet(rear.component, [(rims, "strap_hole_round")], "strap_hole_round")
+
+        # ---- forestock: spare-mag slots on the away side (#18, #19). Each slot is straight, 36 x 9.5 with 4 mm corners,
+        # its axis leaning mag_slot_tilt toward the butt going in, so the mag's base plate (7-8 degrees off square to
+        # the body) sits flush. A tab cut free on three sides in the slot's lower long wall carries a hemispherical nub
+        # that clicks into the mag's indent.
+        s, ct_, st_ = "mag_side", "cos(mag_slot_tilt)", "sin(mag_slot_tilt)"
+
+        def slot_pt(xc, w, t):
+            """Model (x, z) of a point w along the slot (toward the muzzle) and t deep along its axis from the mouth centre."""
+            return (f"{xc} + ({w}) * {ct_} - ({t}) * {st_}",
+                    f"{s} * body_width / 2 - {s} * (({w}) * {st_} + ({t}) * {ct_})")
+
+        def slot_quad(name, y_expr, xc, w0, w1_, t0, t1):
+            sk, fx, down = xz_sketch(name, y_expr)
+            pts = [slot_pt(xc, w0, t0), slot_pt(xc, w1_, t0), slot_pt(xc, w1_, t1), slot_pt(xc, w0, t1)]
+            self.poly(sk, [(fx(x_), sk._fz(z_)) for x_, z_ in pts])
+            self.done(sk)
+            return sk, down
+
+        yb_s = "mag_holder_top - mag_slot_h"
+        tilt = self.um.evaluateExpression("mag_slot_tilt", "deg")          # radians
+        ax = (-math.sin(tilt), -self.ev("mag_side * 1 mm") * 10 * math.cos(tilt))
+        for i in range(round(self.d.userParameters.itemByName("mag_holder_count").value)):
+            xc = f"(mag_holder_start + mag_slot_len / 2 + {i} * (mag_slot_len + mag_holder_wall))"
+            sk, down = slot_quad(f"mag_slot_{i}", yb_s, xc, "-mag_slot_len / 2", "mag_slot_len / 2", "-6 mm", "mag_slot_depth")
+            f_sl = self.extrude(fore, sk.profiles.item(0), CUT, dist=up(down, "mag_slot_h"), name=f"mag_slot_{i}")
+            long_e = {}
+            for fc in f_sl.faces:
+                for e in fc.edges:
+                    g = e.geometry
+                    if g.curveType != adsk.core.Curve3DTypes.Line3DCurveType or not self.sharp(e):
+                        continue
+                    a_, b_ = g.startPoint, g.endPoint
+                    dx_, dz_ = b_.x - a_.x, b_.z - a_.z
+                    n_ = math.hypot(dx_, dz_)
+                    if abs(a_.y - b_.y) < 1e-4 and n_ > 1 and abs(dx_ * ax[1] - dz_ * ax[0]) / n_ < 0.01:
+                        long_e[e.tempId] = e
+            self.fillet(fore.component, [(list(long_e.values()), "mag_slot_r")], f"mag_slot_{i}_corners")
+            # retention tab (#19): relief under it and slits round three sides, then the tab itself, joined at its root
+            sk, down = slot_quad(f"mag_tab_relief_{i}", yb_s, xc, "-(mtab_w / 2 + mtab_slit)", "mtab_w / 2 + mtab_slit",
+                                 "mtab_d0 - mtab_slit", "mtab_d0 + mtab_len")
+            self.extrude(fore, sk.profiles.item(0), CUT, dist=up(down, "-(mtab_t + mtab_gap)"), name=f"mag_tab_relief_{i}")
+            sk, down = slot_quad(f"mag_tab_{i}", yb_s, xc, "-mtab_w / 2", "mtab_w / 2", "mtab_d0", "mtab_d0 + mtab_len + 1 mm")
+            self.extrude(fore, sk.profiles.item(0), JOIN, dist=up(down, "-mtab_t"), name=f"mag_tab_{i}", bodies=[body("fore")])
+            # nub (#10): a sphere of mnub_d, its centre just under the wall so it stands mnub_proud
+            nx, nz = slot_pt(xc, "0 mm", "mnub_depth")
+            ny = f"{yb_s} - (mnub_d / 2 - mnub_proud)"
+            pl = self.offset_plane(f"mag_nub_plane_{i}", nz)
+            sk = self.sketch(f"mag_nub_{i}", pl)
+            self.poly(sk, [(nx, f"{ny} - mnub_d / 2"), (nx, f"{ny} + mnub_d / 2")], arcs={0: "mnub_d / 2"})
+            self.done(sk)
+            axis_line = sk.sketchCurves.sketchLines.item(sk.sketchCurves.sketchLines.count - 1)
+            rv = fore.component.features.revolveFeatures
+            rin = rv.createInput(sk.profiles.item(0), axis_line, JOIN)
+            rin.setAngleExtent(False, self.vi("360 deg"))
+            rin.creationOccurrence = fore
+            rin.participantBodies = [body("fore").createForAssemblyContext(fore)]
+            try:
+                rv.add(rin).name = f"mag_nub_{i}"
+            except Exception as e:
+                self.problems.append(f"mag_nub_{i}: {str(e).splitlines()[0][:120]}")
         # lead-in: the mouth of every slot is rounded, so a magazine finds its way in and seats easily
-        mx0, mx1 = self.ev("mag_holder_start") - 0.05, self.ev("mag_holder_start + mag_holder_count * (mag_slot_len + mag_holder_wall)")
+        mx0 = self.ev("mag_holder_start - 6 mm")
+        mx1 = self.ev("mag_holder_start + mag_holder_count * (mag_slot_len + mag_holder_wall) + 6 mm")
         my0, my1 = self.ev("mag_holder_top - mag_slot_h") - 0.005, self.ev("mag_holder_top") + 0.005
         side_sign = self.ev("mag_side * 1 mm")
 
@@ -1434,11 +1728,11 @@ class Builder:
             fl = self.extrude(main, sk.profiles.item(0), CUT, start=start, dist="flute_d + 1 mm", name=f"body_flute_{nm}")
             self.fillet_z_edges(main, fl, "mag_slot_r", f"body_flute_corners_{nm}")
 
-        # harness module (Darren 2026-11-24): a raised boss on the forestock's side, one piece with it, with the
-        # T-slot in it. Mouth toward the butt, stop toward the muzzle: carried muzzle up, the rifle's weight pulls
-        # the harness block against the stop, so a loose nut cannot let the rifle slide off. The harness's block
-        # drops into the mouth, slides forward under the two lips until its neck meets the rounded end of the slot
-        # at harness_front_position, and the harness's nut clamps on the lips.
+        # harness module (Darren 2026-11-24, sizes #13): a raised boss on the forestock's side, one piece with it, with
+        # the T-slot in it. Mouth toward the butt, stop toward the muzzle: carried muzzle up, the rifle's weight pulls
+        # the harness block against the stop, so a loose nut cannot let the rifle slide off. The harness's fixed piece
+        # drops into the mouth, slides forward under the two 5 mm lips until its neck meets the rounded end of the
+        # slot at harness_front_position, and the nylock nut pulls the movable block down on the lips.
         hx, hy = "harness_front_position", "mini_y"
         x_stop = f"{hx} + mini_block_len / 2 + 0.5 mm"          # front end of the track
         x_lips = f"{hx} - mini_block_len / 2 - 1 mm"            # lips end here; the mouth is behind
@@ -1469,205 +1763,32 @@ class Builder:
         self.done(sk)
         self.extrude(fore, sk.profiles.item(0), CUT, dist="mag_side * (mini_lip_t + 0.1 mm)", name="harness_mouth")
 
-        # rear harness connector (user-fitted): two heat-set inserts on the butt's comb beam, PENDING the rear hardware
-        rear_face = self.offset_plane("harness_rear_plane", "cast_z - mag_side * comb_width / 2")
-        sk = self.sketch("harness_rear_inserts", rear_face)
-        for sg in ("-", "+"):
-            self.circle(sk, f"harness_rear_position {sg} harness_pitch / 2", "harness_rear_y", "insert_hole_d")
-        self.done(sk)
-        self.extrude(rear, self.profiles(sk), CUT, dist="mag_side * insert_depth", name="harness_rear_inserts")
-
-        # prone-strap bungee tie-off: a small rounded hole side to side through the toe of the butt
-        sk = self.sketch("strap_hole")
-        self.circle(sk, "strap_hole_x", "strap_hole_y", "strap_hole_d")
-        self.done(sk)
-        self.extrude(rear, self.profiles(sk), CUT, sym="2 * comb_width", name="strap_hole")
-        hx, hy, hr = self.ev("strap_hole_x"), self.ev("strap_hole_y"), self.ev("strap_hole_d") / 2
-        rims = []
-        for e in body("rear").edges:
-            g = e.geometry
-            if g.objectType.endswith("Circle3D") and abs(g.radius - hr) < 0.01 \
-                    and abs(g.center.x - hx) < 0.01 and abs(g.center.y - hy) < 0.01:
-                rims.append(e)
-        self.fillet(rear.component, [(rims, "strap_hole_round")], "strap_hole_round")
-
-        # harness bungee clamp: two through-holes from the harness side; on the mag side a recessed pocket with a cord
-        # groove running down from each hole, a heat-set insert between the grooves, and a clamp plate that covers them
-        skin = "cast_z + mag_side * (comb_width / 2 + 1 mm)"
-        floor = "cast_z + mag_side * (comb_width / 2 - bclamp_pocket_d)"
-        sk = self.sketch("bungee_holes")
-        for sg in ("+", "-"):
-            self.circle(sk, "bungee_x", f"bungee_y {sg} bungee_pitch / 2", "bungee_hole_d")
-        self.done(sk)
-        self.extrude(rear, self.profiles(sk), CUT, sym="2 * comb_width", name="bungee_holes")
-        bx0, bx1, by0, by1 = "bclamp_x0", "bclamp_x1", "bclamp_top - bclamp_h", "bclamp_top"
-        sk = self.sketch("bclamp_pocket")
-        self.rect(sk, bx0, bx1, by0, by1)
-        self.done(sk)
-        self.extrude(rear, sk.profiles.item(0), CUT, start=skin, dist="-mag_side * (bclamp_pocket_d + 1 mm)", name="bclamp_pocket")
-        self.corners(rear, [(bx0, by0, "bclamp_r"), (bx1, by0, "bclamp_r"), (bx0, by1, "bclamp_r"), (bx1, by1, "bclamp_r")], "bclamp_pocket")
-        sk = self.sketch("bungee_grooves")
-        for sg in ("+", "-"):
-            gy = f"bungee_y {sg} bungee_pitch / 2"
-            self.rect(sk, "bclamp_x0 + 4 mm", "bungee_x", f"{gy} - bungee_groove_w / 2", f"{gy} + bungee_groove_w / 2")
-        self.done(sk)
-        self.extrude(rear, self.profiles(sk), CUT, start=floor, dist="-mag_side * bungee_groove_d", name="bungee_grooves")
-        sk = self.sketch("bclamp_insert")
-        self.circle(sk, "bclamp_bolt_x", "bungee_y", "insert_hole_d")
-        self.done(sk)
-        self.extrude(rear, self.profiles(sk), CUT, start=floor, dist="-mag_side * insert_depth", name="bclamp_insert")
-        bx, by = (self.ev("bclamp_x0") + self.ev("bclamp_x1")) / 2, self.ev("bungee_y")
-        bw = self.ev("bclamp_w") / 2 + 0.05
-        ylo, yhi = self.ev(by0) - 0.05, self.ev(by1) + 0.05
-        zs = (self.ev("cast_z") + self.ev("comb_width") / 2, self.ev("cast_z") - self.ev("comb_width") / 2)
-        def bungee_rims(circles):
-            out = []
-            for e in body("rear").edges:
-                bb = e.boundingBox
-                if (abs(bb.minPoint.x - bx) < bw and abs(bb.maxPoint.x - bx) < bw and bb.minPoint.y > ylo and bb.maxPoint.y < yhi
-                        and any(abs(bb.minPoint.z - z) < 0.002 and abs(bb.maxPoint.z - z) < 0.002 for z in zs)
-                        and e.geometry.objectType.endswith("Circle3D") == circles):
-                    out.append(e)
-            return out
-        for label, circles in (("bungee_hole_rims", True), ("bclamp_pocket_rim", False)):
-            for rr_ in ("bungee_round", "bungee_round / 2"):     # a rim that will not take its round gets a smaller one
-                k = len(self.problems)
-                if self.fillet(rear.component, [(bungee_rims(circles), rr_)], label) is not None:
-                    break
-                if rr_ != "bungee_round / 2":
-                    del self.problems[k:]
-        # the clamp plate (printed, rigid), shown clamped: inner face on the pocket floor
-        bcl = occs["bclamp"]
-        sk = self.sketch("bclamp_plate")
-        self.rect(sk, f"{bx0} + bclamp_fit", f"{bx1} - bclamp_fit", f"{by0} + bclamp_fit", f"{by1} - bclamp_fit")
-        self.done(sk)
-        self.extrude(bcl, sk.profiles.item(0), NEW, start=floor, dist="mag_side * bclamp_t", name="bclamp_plate")
-        cr = "bclamp_r - bclamp_fit"
-        self.corners(bcl, [(f"{bx0} + bclamp_fit", f"{by0} + bclamp_fit", cr), (f"{bx1} - bclamp_fit", f"{by0} + bclamp_fit", cr),
-                           (f"{bx0} + bclamp_fit", f"{by1} - bclamp_fit", cr), (f"{bx1} - bclamp_fit", f"{by1} - bclamp_fit", cr)], "bclamp_plate")
-        sk = self.sketch("bclamp_bolt_hole")
-        self.circle(sk, "bclamp_bolt_x", "bungee_y", "5.5 mm")
-        self.done(sk)
-        self.extrude(bcl, self.profiles(sk), CUT, sym="2 * comb_width", name="bclamp_bolt_hole")
-        sk = self.sketch("bclamp_cbore")
-        self.circle(sk, "bclamp_bolt_x", "bungee_y", "cap_head_d + 1 mm")
-        self.done(sk)
-        self.extrude(bcl, self.profiles(sk), CUT, start=f"cast_z + mag_side * (comb_width / 2 - bclamp_pocket_d + bclamp_t)",
-                     dist="-mag_side * bclamp_cbore", name="bclamp_cbore")
-
-        # ---- TPU prone hand pad: a 3 mm skin over the belly behind the hand stop. It sits in a
-        # recess (so no edge can peel), wraps up both sides and snaps in with a dovetail keel.
-        pad = occs["pad"]
-        ptop = f"{ffd} + pad_wrap"
-        sk = self.sketch("pad_zone")
-        self.rect(sk, "pad_x0", hp, f"{fd} - 1 mm", ptop)
-        self.done(sk)
-        self.extrude(pad, sk.profiles.item(0), NEW, sym="2 * body_width", name="pad_zone")
-        self.combine((pad, body("pad")), [(fore, body("fore"))], INTERSECT, "pad_outer")
-        self.extrude(fore, sk.profiles.item(0), CUT, sym="2 * body_width", name="pad_recess")
-        sk = self.yz_sketch("pad_core", "pad_x0")
-        hw_, lo = "body_width / 2 - pad_t", f"{ffd} + pad_t"
-        self.poly(sk, [(f"-({hw_})", ptop), (hw_, ptop), (hw_, f"{lo} + belly_h"), (f"{hw_} - belly_w", lo),
-                       (f"-({hw_} - belly_w)", lo), (f"-({hw_})", f"{lo} + belly_h")])
-        self.done(sk)
-        self.extrude(fore, sk.profiles.item(0), JOIN, dist=f"{hp} - pad_x0", name="pad_core")
-        self.combine((pad, body("pad")), [(fore, body("fore"))], CUT, "pad_skin")
-        kx0 = "pad_x0 + pad_t"
-        sk = self.yz_sketch("pad_keel", kx0)
-        kn, kw = "keel_w / 2", "keel_w / 2 + keel_flare"
-        self.poly(sk, [(f"-({kn})", lo), (kn, lo), (kw, f"{lo} + keel_h"), (f"-({kw})", f"{lo} + keel_h")])
-        self.done(sk)
-        klen = f"{hp} - pad_t - ({kx0})"
-        self.extrude(fore, sk.profiles.item(0), CUT, dist=klen, name="pad_keel_groove")
-        self.extrude(pad, sk.profiles.item(0), JOIN, dist=klen, name="pad_keel")
-
-        # ---- TPU grip: the whole hand surface is a TPU sleeve over a rigid core. The sleeve slides on
-        # from below along the grip axis, is keyed by the core's section and the front spine (which also
-        # carries the trigger-guard bar), and is locked by a rigid cap screwed into the core.
-        grip, cap = occs["grip"], occs["cap"]
+        # ---- grip (#30): rigid, the outside shape the TPU sleeve had, sized to the hand (girth PI x M, length J,
+        # palm swell G / 20). Part of the lower unit; texture comes from a fuzzy-skin modifier in the slicer.
         gtop, gbot = "grip_top_y", "grip_top_y - grip_length"
-        gb2 = f"{gbot} + cap_t"
-
-        def grip_solid(occ, name, y_hi, y_lo):
-            sk = self.sketch(name)
-            self.poly(sk, [(gf(y_hi), y_hi), (gb(y_hi), y_hi), (gb(y_lo), y_lo), (gf(y_lo), y_lo)], arcs={1: "grip_back_r"})
-            self.done(sk)
-            self.extrude(occ, sk.profiles.item(0), NEW, start="grip_z0", dist="face_side * grip_width", name=name)
-            b = occ.component.bRepBodies.item(0)
-            long_edges = {}
-            for f in b.faces:
-                g = f.geometry
-                if g.surfaceType == adsk.core.SurfaceTypes.PlaneSurfaceType and abs(g.normal.z) > 0.99:
-                    for e in f.edges:
-                        if abs(e.startVertex.geometry.y - e.endVertex.geometry.y) > 0.1:
-                            long_edges[e.tempId] = e
-            self.fillet(occ.component, [(list(long_edges.values()), "grip_round")], f"{name}_girth")
-
-        grip_solid(grip, "grip_outer", f"{gtop} + sleeve_tuck", gb2)          # top edge tucked into the stock (A)
-        grip_solid(cap, "grip_cap", gb2, gbot)
-
-        # no thumb shelf: Darren chose a clean grip (2026-11-24)
-
-        # rigid core and front spine: part of the lower unit, trimmed to the grip's outer shape
-        def last():
-            return blk.component.bRepBodies.item(blk.component.bRepBodies.count - 1)
-
-        sk = self.sketch("grip_core")
-        ov = f"{gtop} + sleeve_tuck + 3 mm"
-        # FIXED core section (Darren 2026-11-25): the hand size goes into the TPU only
-        cb = "(tpu_wall + grip_core_depth)"
-        self.poly(sk, [(f"{gf(ov)} - tpu_wall", ov), (f"{gf(gb2)} - tpu_wall", gb2),
-                       (f"{gf(gb2)} - {cb}", gb2), (f"{gf(ov)} - {cb}", ov)])
+        gt3 = f"{gtop} + 3 mm"
+        sk = self.sketch("grip")
+        self.poly(sk, [(gf(gt3), gt3), (gb(gt3), gt3), (gb(gbot), gbot), (gf(gbot), gbot)], arcs={1: "grip_back_r"})
         self.done(sk)
-        self.extrude(blk, sk.profiles.item(0), NEW, start="grip_z0 + face_side * (grip_width - grip_core_width) / 2",
-                     dist="face_side * grip_core_width", name="grip_core")
+        self.extrude(blk, sk.profiles.item(0), NEW, start="grip_z0", dist="face_side * grip_width", name="grip")
+        g_b = last("block")
         long_edges = {}
-        for f in last().faces:
+        for f in g_b.faces:
             g = f.geometry
             if g.surfaceType == adsk.core.SurfaceTypes.PlaneSurfaceType and abs(g.normal.z) > 0.99:
                 for e in f.edges:
                     if abs(e.startVertex.geometry.y - e.endVertex.geometry.y) > 0.1:
                         long_edges[e.tempId] = e
-        self.fillet(blk.component, [(list(long_edges.values()), "grip_core_round")], "grip_core_girth")
-        sk = self.sketch("grip_spine")
-        self.poly(sk, [(gf(ov), ov), (gf(gbm), gbm), (f"{gf(gbm)} - spine_d", gbm), (f"{gf(ov)} - spine_d", ov)])
-        self.done(sk)
-        self.extrude(blk, sk.profiles.item(0), JOIN, start="grip_z0", dist="face_side * grip_width",
-                     name="grip_spine", bodies=[last()])
-        spine_body = last()
-        # rigid lip (B): a lip_t skin that runs lip_len behind the front strip and lip_len below it, so the sleeve's
-        # front edges sit in a rebate under rigid material instead of meeting it in a butt joint
-        sk = self.sketch("grip_lip")
-        yl = f"{gbm} - lip_len"
-        self.poly(sk, [(f"{gf(ov)} - spine_d", ov), (f"{gf(ov)} - spine_d - lip_len", ov),
-                       (f"{gf(yl)} - spine_d - lip_len", yl), (f"{gf(yl)} + 1 mm", yl),
-                       (f"{gf(gbm)} + 1 mm", gbm), (f"{gf(gbm)} - spine_d", gbm)])
-        self.done(sk)
-        self.extrude(blk, sk.profiles.item(0), NEW, start="grip_z0", dist="face_side * grip_width", name="grip_lip")
-        lip = last()
-        sk = self.sketch("grip_lip_inner")
-        ya, yb = f"{ov} + 2 mm", f"{yl} - 2 mm"
-        self.poly(sk, [(f"{gf(ya)} - lip_t", ya), (f"{gf(yb)} - lip_t", yb),
-                       (f"{gb(yb)} + lip_t", yb), (f"{gb(ya)} + lip_t", ya)])
-        self.done(sk)
-        self.extrude(blk, sk.profiles.item(0), NEW, start="grip_z0 + face_side * lip_t",
-                     dist="face_side * (grip_width - 2 * lip_t)", name="grip_lip_inner")
-        inner = last()
-        long_edges = {}
-        for f in inner.faces:
-            g = f.geometry
-            if g.surfaceType == adsk.core.SurfaceTypes.PlaneSurfaceType and abs(g.normal.z) > 0.99:
-                for e in f.edges:
-                    if abs(e.startVertex.geometry.y - e.endVertex.geometry.y) > 0.1:
-                        long_edges[e.tempId] = e
-        self.fillet(blk.component, [(list(long_edges.values()), "grip_round - lip_t")], "grip_lip_inner_girth")
-        self.combine((blk, lip), [(blk, inner)], CUT, "grip_lip_hollow", keep=False)
-        self.combine((blk, spine_body), [(blk, lip)], JOIN, "grip_lip_join", keep=False)
-        self.combine((blk, last()), [(grip, body("grip"))], INTERSECT, "grip_core_trim")
-        extra = [(blk, blk.component.bRepBodies.item(i)) for i in range(1, blk.component.bRepBodies.count)]
-        self.combine((blk, body("block")), extra, JOIN, "grip_core_join", keep=False)
+        self.fillet(blk.component, [(list(long_edges.values()), "grip_round")], "grip_girth")
+        y_gb = self.ev(gbot)
+        g_b = last("block")
+        bottom = [e for e in g_b.edges if abs(e.startVertex.geometry.y - y_gb) < 1e-3 and abs(e.endVertex.geometry.y - y_gb) < 1e-3]
+        k_ = len(self.problems)
+        if self.fillet(blk.component, [(bottom, "4 mm")], "grip_bottom_round") is None:
+            del self.problems[k_:]
+            self.notes.append("grip_bottom_round: left square")
         # the rail narrows toward the grip, so it runs into the grip's rounded front without shoulders. The wedges
-        # are trimmed to the grip's outer shape first, so they only take rail that stands outside the grip.
+        # are trimmed to the grip's shape first, so they only take rail that stands outside the grip.
         sk, fx, down = xz_sketch("rail_taper", f"{fh0} + guard_rear_r")
         xa, xe = f"({gf(fh0)} + guard_rear_r + rail_taper_len)", f"({gf(gbm)} - 6 mm)"
         for sgn in ("", "-"):
@@ -1676,34 +1797,67 @@ class Builder:
         self.done(sk)
         depth = "guard_rear_r + guard_bar + 1 mm"
         self.extrude(blk, self.profiles(sk), NEW, dist=depth if down > 0 else f"-({depth})", name="rail_taper")
-        for i in range(1, blk.component.bRepBodies.count):
-            self.combine((blk, blk.component.bRepBodies.item(i)), [(grip, body("grip"))], CUT, "rail_taper_trim")
-        wedges = [(blk, blk.component.bRepBodies.item(i)) for i in range(1, blk.component.bRepBodies.count)]
-        self.combine((blk, body("block")), wedges, CUT, "rail_taper_cut", keep=False)
-        self.combine((grip, body("grip")), [(blk, body("block"))], CUT, "grip_sleeve")
+        bc = blk.component.bRepBodies
+        for i in range(2, bc.count):
+            self.combine((blk, bc.item(i)), [(blk, bc.item(1))], CUT, "rail_taper_trim")
+        wedges = [(blk, bc.item(i)) for i in range(2, bc.count)]
+        self.combine((blk, bc.item(0)), wedges, CUT, "rail_taper_cut", keep=False)
+        self.combine((blk, bc.item(0)), [(blk, bc.item(1))], JOIN, "grip_join", keep=False)
         # the stock gets a pocket that matches everything the lower unit pushes up into it (plate, guard leg, grip top)
         self.combine((main, body("main")), [(blk, body("block"))], CUT, "lower_pocket")
-        self.combine((main, body("main")), [(grip, body("grip"))], CUT, "sleeve_tuck_pocket")    # (A)
 
-        # cap screw: M5 through the cap into a heat-set insert in the core
-        ybot = self.ev(gbot)
-        pl = self.offset_plane("cap_plane", gbot, root.xZConstructionPlane)
-        if abs(pl.geometry.origin.y - ybot) > 0.01:
-            pl.deleteMe()
-            pl = self.offset_plane("cap_plane", f"-({gbot})", root.xZConstructionPlane)
-        sk = self.sketch("cap_screw", pl)
-        q = sk.modelToSketchSpace(adsk.core.Point3D.create(1, ybot, 1))
-        cx = f"({gf(gbot)} - tpu_wall - grip_core_depth / 2)"           # centre of the fixed core
-        cz = "(-face_side * grip_offset)"
-        ex = cx if q.x > 0 else f"-{cx}"
-        ez = cz if q.y > 0 else f"-{cz}"
-        self.circle(sk, ex, ez, "cap_screw_d")
-        self.circle(sk, ex, ez, "insert_hole_d")
-        self.done(sk)
-        prs = sorted(self.profiles(sk), key=lambda pr: pr.areaProperties().area)
-        self.extrude(cap, prs[-1], CUT, sym="2 * cap_t + 2 mm", name="cap_screw_hole")
-        drill("cap_screw_counterbore", f"{gbot} + cap_cbore", cx, "cap_head_d + 1 mm", "cap_cbore + 1 mm", (cap,))
-        self.extrude(blk, prs, CUT, sym="2 * (cap_t + insert_depth)", name="cap_insert_hole")
+        # ---- bought parts, so the joints read in the model and the no-snag check can test them; not printed
+        hw = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+        hw.component.name = "hardware_bought"
+        occs["hw"] = hw
+
+        def hw_x(label, x0, length, y, d, d_in=None, z="0 mm"):
+            sk = self.yz_sketch(f"hw_{label}", x0)
+            self.circle(sk, f"-({z})", y, d)
+            if d_in:
+                self.circle(sk, f"-({z})", y, d_in)
+            self.done(sk)
+            prs = [pr for pr in self.profiles(sk) if pr.profileLoops.count == (2 if d_in else 1)]
+            self.extrude(hw, prs[:1], NEW, dist=length, name=f"hw_{label}")
+
+        def hw_y(label, y0, length, x, z, d, d_in=None):
+            sk, fx, down = xz_sketch(f"hw_{label}", y0)
+            self.circle(sk, fx(x), sk._fz(z), d)
+            if d_in:
+                self.circle(sk, fx(x), sk._fz(z), d_in)
+            self.done(sk)
+            prs = [pr for pr in self.profiles(sk) if pr.profileLoops.count == (2 if d_in else 1)]
+            self.extrude(hw, prs[:1], NEW, dist=up(down, length), name=f"hw_{label}")
+
+        def hw_nut(label, x0, y):
+            sk = self.yz_sketch(f"hw_{label}", x0)
+            h, c2 = "nut_af / 2", "nut_af / 2 / (2 * cos(30 deg))"
+            self.poly(sk, [("0 mm", f"{y} - 2 * {c2}"), (h, f"{y} - {c2}"), (h, f"{y} + {c2}"),
+                           ("0 mm", f"{y} + 2 * {c2}"), (f"-{h}", f"{y} + {c2}"), (f"-{h}", f"{y} - {c2}")])
+            self.done(sk)
+            self.extrude(hw, sk.profiles.item(0), NEW, dist="nut_m", name=f"hw_{label}")
+
+        # rear joint: seat at rj_head_x facing the window; washer, disc spring, head behind it
+        hw_x("rear_washer", "rj_head_x - washer_t", "washer_t", ry, "washer_d", "6.4 mm")
+        hw_x("rear_disc", "rj_head_x - washer_t - disc_h", "disc_h", ry, "disc_d", "6.2 mm")
+        hw_x("rear_head", "rj_head_x - stack_h", "bolt_head_h", ry, "bolt_head_d")
+        hw_x("rear_shank", "rj_head_x - washer_t - disc_h", "rj_bolt_len", ry, "bolt_d")
+        hw_nut("rear_nut", "rj_nut_x0", ry)
+        # front joint: seat at fj_head_x facing the pocket
+        hw_x("front_washer", "fj_head_x", "washer_t", fy, "washer_d", "6.4 mm")
+        hw_x("front_disc", "fj_head_x + washer_t", "disc_h", fy, "disc_d", "6.2 mm")
+        hw_x("front_head", "fj_head_x + washer_t + disc_h", "bolt_head_h", fy, "bolt_head_d")
+        hw_x("front_shank", "fj_head_x + washer_t + disc_h - fj_bolt_len", "fj_bolt_len", fy, "bolt_d")
+        hw_nut("front_nut", "fj_nut_x1 - nut_m", fy)
+        # bedding pillar (aluminium tube) under the rear action bolt, and the two DIN 7984 M6 x 25 bedding bolts
+        hw_y("rear_pillar", f"{fd} + act_cbore", "act_pillar_len", "act_screw_rear_x", "0 mm", "act_pillar_d", "act_pillar_id")
+        for nm, x in (("front", "act_screw_front_x"), ("rear", "act_screw_rear_x")):
+            hw_y(f"{nm}_bed_head", f"{fd} + act_cbore - act_head_h", "act_head_h", x, "0 mm", "act_head_d")
+            hw_y(f"{nm}_bed_shank", f"{fd} + act_cbore", "act_bolt_len - 0.5 mm", x, "0 mm", "act_screw_d")
+        # hand-stop screws: DIN 7984 M5 x 30 (head 8.5 x 3.5)
+        for i, (x_, z_) in enumerate(hss):
+            hw_y(f"hs_head_{i}", f"{seat} + hs_cbore - cap_head_h", "cap_head_h", x_, z_, "cap_head_d")
+            hw_y(f"hs_shank_{i}", f"{seat} + hs_cbore", "hs_screw_len", x_, z_, "5 mm")
 
         if FUSE_BLOCK:
             self.combine((main, body("main")), [(blk, body("block"))], JOIN, "lower_unit_fused", keep=False)
@@ -1715,10 +1869,10 @@ class Builder:
     def colour(self, occs):
         app = adsk.core.Application.get()
         lib = app.materialLibraries.itemByName("Fusion Appearance Library")
-        rigid, soft, dark = "Plastic - Matte (Gray)", "Plastic - Matte (Yellow)", "Plastic - Matte (Black)"
-        # one colour for every rigid printed part, so the stock reads as one design; TPU and the small ASA parts differ
-        names = {"rear": rigid, "main": rigid, "fore": rigid, "action": rigid, "block": rigid,
-                 "grip": soft, "pad": soft, "bcover": soft, "cap": dark, "clamp": dark, "bclamp": dark}
+        rigid, dark = "Plastic - Matte (Gray)", "Plastic - Matte (Black)"
+        # one colour for every rigid printed part, so the stock reads as one design; the small ASA parts differ
+        names = {"rear": rigid, "main": rigid, "fore": rigid, "action": rigid, "block": rigid, "hstop": rigid,
+                 "clamp": dark, "ccover": dark, "pcover": dark}
         for key, name in names.items():
             a = lib.appearances.itemByName(name) if lib else None
             if a:
@@ -1727,7 +1881,7 @@ class Builder:
         self.root.isConstructionFolderLightBulbOn = False
 
 
-def report(design, occs, problems=(), log=print):
+def report(design, occs, problems=(), log=print, notes=()):
     up = design.userParameters
     for key, occ in occs.items():
         if key == "hw":
@@ -1737,7 +1891,8 @@ def report(design, occs, problems=(), log=print):
             size = [round((getattr(bb.maxPoint, a) - getattr(bb.minPoint, a)) * 10, 1) for a in "xyz"]
             log(f"{occ.component.name}: {b.name} valid={b.isValid} lumps={b.lumps.count} size_mm={size} "
                 f"vol_cm3={b.volume:.0f} faces={b.faces.count}")
-    for key in ("rear", "main", "fore", "block", "bcover", "clamp", "bclamp", "pad", "grip", "cap"):
+    log(f"hardware_bought: {occs['hw'].component.bRepBodies.count} bodies")
+    for key in ("rear", "main", "fore", "block", "hstop", "clamp", "ccover", "pcover"):
         occ = occs[key]
         if not occ.component.bRepBodies.count:
             continue
@@ -1745,17 +1900,20 @@ def report(design, occs, problems=(), log=print):
         log(f"{occ.component.name}: lowest point {low:.1f} mm below the bore")
     log(f"(MC 3.1.6.4 a: forestock depth incl. shelf, mag and guard <= {up.itemByName('ibu_depth_max').value * 10:.0f} mm; "
         "the standing block is part of the guard and counts; the butt hook does not)")
-    bad = [up.item(i).name for i in range(up.count)
+    bad = [f"{up.item(i).name} ({up.item(i).value * 10:.2f})" for i in range(up.count)
            if up.item(i).name.startswith("chk_") and up.item(i).value < -1e-7]
     log("chk_* below zero: " + (", ".join(bad) if bad else "none"))
-    for n in ("action_type", "act_bed_w", "act_screw_front_x", "act_screw_rear_x", "cradle_w",
-              "cb_bolt_len", "fj_bolt_len", "block_length", "block_position", "grip_round"):
-        log(f"{n} = {up.itemByName(n).value * 10:.1f} mm")
+    for n in ("action_type", "lop", "lop_heel", "comb_top", "act_screw_front_x", "act_screw_rear_x", "act_cbore", "cradle_w",
+              "rj_head_x", "rj_nut_x0", "rj_bolt_len", "fj_head_x", "fj_nut_x1", "fj_bolt_len", "bungee_x", "block_length",
+              "block_position", "grip_round", "barrel_r", "bolt_clear_x", "chk_rear_plate"):
+        q = up.itemByName(n)
+        log(f"{n} = {q.value * 10:.2f} mm" if q else f"{n}: missing")
     tl = design.timeline
     errs = [f"{tl.item(i).name}: {tl.item(i).errorOrWarningMessage}" for i in range(tl.count)
             if tl.item(i).healthState != adsk.fusion.FeatureHealthStates.HealthyFeatureHealthState]
     log("timeline problems: " + ("; ".join(errs) if errs else "none"))
     log("skipped rounds: " + ("; ".join(problems) if problems else "none"))
+    log("notes: " + ("; ".join(notes) if notes else "none"))
 
 
 def run(_context: str):
@@ -1765,4 +1923,4 @@ def run(_context: str):
         raise RuntimeError("Run fusion_load_params.py first.")
     b = Builder(design)
     occs = b.build()
-    report(design, occs, b.problems)
+    report(design, occs, b.problems, notes=b.notes + (["stale params left: " + ", ".join(b.stale)] if getattr(b, "stale", None) else []))

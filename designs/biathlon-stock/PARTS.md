@@ -2,60 +2,76 @@
 
 Everything that is not printed, plus the printed parts for reference. Sizes come from the Fusion build
 (`fusion/fusion_build_demo.py`); the parameter that sets each size is named so the list can be re-checked after a change.
-Every fastener is a standard catalogue size. Checked 2026-11-26.
+Every fastener is a standard catalogue size. Checked 2026-11-28 against r48.
 
 ## Fasteners and hardware to buy
 
 | # | Item | Standard | Size | Qty | Where it goes | Set by |
 |---|---|---|---|---|---|---|
-| 1 | Low-head socket cap screw | DIN 7984, M6 x 16, A2 | head 10 mm wide, 4 mm high, 4 mm key | 4 | Rear joint (butt to main body): two from each side | `cb_bolt_len`, `cb_cbore` |
-| 2 | Threaded rod, cut to length | DIN 976-1, M6, A2 stainless | 60 mm long | 2 | Front joint studs (forestock to main body) | `fj_bolt_len` (fits 55 to 63 mm) |
-| 3 | Hex nut | ISO 4032, M6, A2 | 10 mm across flats, 5.2 mm thick | 8 | Front joint: 2 captive in the main body's slots, 2 in the counterbores. Rear joint: 4 dropped into slots in the butt's tongue | `nut_af`, `nut_m`, `cb_nut_out_z` |
-| 4 | Plain washer | ISO 7089, M6, A2 | 12 mm outside, 1.6 mm thick | 2 | Under the 2 outer front joint nuts | `joint_cbore_d` (13.5 mm counterbore) |
-| 5 | ~~Low-head socket cap screw~~ (removed next rebuild: no grip cap) | DIN 7984, M5 x 12, A2 | head 8.5 mm wide, 3.5 mm high | 1 | Grip cap | `cap_head_d`, `cap_head_h`, `cap_cbore` |
-| 6 | Low-head socket cap screw | DIN 7984, M5 x 20, A2 | head 8.5 mm wide, 3.5 mm high | 1 | Sling clamp plate | `clamp_t`, `sling_tab_t`, `sling_nut_y` |
-| 7 | Hex nut | ISO 4032, M5, A2 | 8 mm across flats, 4.7 mm thick | 1 | Captive in the hand stop, for the sling bolt | `m5_nut_af`, `m5_nut_m` |
-| 8 | Heat-set threaded insert, brass | M5, for a 6.4 mm hole, up to 9.5 mm long | | 3 (was 4; the grip core one goes next rebuild) | 2 in the butt (harness connectors), 1 in the bungee clamp pocket | `insert_hole_d`, `insert_depth` |
-| 10 | Low-head socket cap screw | DIN 7984, M5 x 10, A2 | head 8.5 mm wide, 3.5 mm high | 1 | Harness bungee clamp plate | `bclamp_bolt_len`, `bclamp_cbore` |
-| 9 | Aluminium tube | 10 mm outside x 1.5 mm wall (7 mm bore) | cut to 38.4 mm | 2 | Bedding pillars for the action bolts | `act_pillar_d`, `act_pillar_id`, `act_pillar_len` |
+| 1 | Low-head socket cap screw | DIN 7984, M6 x 25, A2 | head 10 x 4.3 mm, 4 mm key | 2 | Action bedding bolts (front and rear), from below | `act_bolt_len`, `act_cbore`, `act_cbore_d` |
+| 2 | Socket head cap screw | ISO 4762 (DIN 912), M6 x 150, A2 | head 10 x 6 mm, 5 mm key | 1 | Rear joint: from the butt's front window wall, along the bore, into the nut in the main body | `rj_bolt_len`, `rj_head_x` |
+| 3 | Socket head cap screw | ISO 4762, M6 x 80, A2 | head 10 x 6 mm, 5 mm key | 1 | Front joint: from the pocket under the forestock, back into the nut in the main body | `fj_bolt_len`, `fj_head_x` |
+| 4 | Hex nut | ISO 4032, M6, A2 | 10 mm across flats, 5.2 mm thick | 2 | Captive in the main body: rear one drops in from the trigger pocket nose, front one from the barrel channel | `nut_af`, `nut_m`, `rj_nut_x0`, `fj_nut_x1` |
+| 5 | Disc spring | DIN 2093 A 12.5 x 6.2 x 0.7 | 12.5 mm outside, 1.0 mm free height | 2 | Under each joint bolt head: keeps the preload as PAHT-CF creeps and with temperature | `disc_d`, `disc_h` |
+| 6 | Plain washer | ISO 7089, M6, A2 | 12 mm outside, 1.6 mm thick | 2 | Under each disc spring, on the joint bolt seats | `washer_d`, `washer_t` |
+| 7 | EPDM O-ring cord | 2 mm section | about 0.4 m | 1 | Seal groove round each dovetail on the main body's joint faces | `seal_w`, `seal_depth` |
+| 8 | Low-head socket cap screw | DIN 7984, M5 x 20, A2 | head 8.5 x 3.5 mm | 1 | Sling clamp plate | `clamp_t`, `sling_tab_t`, `sling_nut_y` |
+| 9 | Hex nut | ISO 4032, M5, A2 | 8 mm across flats, 4.7 mm thick | 1 | Captive in the hand stop, for the sling bolt | `m5_nut_af`, `m5_nut_m` |
+| 10 | Low-head socket cap screw | DIN 7984, M5 x 30, A2 | head 8.5 x 3.5 mm | 2 | Hand stop to forestock, from the sling seat floor (heads hidden under the sling tab and clamp) | `hs_screw_len`, `hs_cbore` |
+| 11 | Heat-set threaded insert, brass | M5, for a 6.4 mm hole, up to 10 mm long | | 2 | Forestock, above the hand stop tenon | `insert_hole_d`, `insert_depth` |
+| 12 | Aluminium tube | 10 mm outside x 1.5 mm wall (7 mm bore) | cut to 16.7 mm | 1 | Bedding pillar for the rear action bolt (no front pillar: it would break into the magazine well) | `act_pillar_d`, `act_pillar_id`, `act_pillar_len` |
 
 Notes:
-- **Item 1 (rear joint, Darren 2026-11-26):** drop the four nuts into the slots on top of the butt's tongue, slide the
-  tongue into the main body's socket (its roof traps the nuts), then fit two bolts from each side and tighten with a
-  4 mm hex key. Heads 0.5 mm under the skin (`chk_cb_head`).
-- **Item 2 is a stud, not a bolt.** A bolt that long cannot be inserted: the forestock pocket is shorter than the bolt.
-  Thread the rod into the captive nut, slide the part on, then fit the washer and outer nut. With a 5.2 mm nut on a
-  1.6 mm washer in a 7 mm counterbore, nothing stands proud (`chk_head_front_joint`). Tighten with a 10 mm thin-wall socket.
-- **Item 9:** cut the pillars only after the action bolt counterbore depth is measured; the length depends on it.
-- **Item 8:** check the hole size against the insert maker's data sheet. 6.4 mm suits common M5 x 9.5 inserts.
+- **Joints (#24).** Each joint is a printed sliding dovetail (60° flanks, 1:20 taper). Slide the tail home, then pull it
+  tight with the one hidden bolt: stack washer, disc spring and head on the seat. Low, steady preload: the taper does the
+  locking and the bolt only stops the tail backing out. The ISO 7093 18 mm washer in the plan does not pass the rear
+  bolt's recess in the 25 mm butt, so both joints use the ISO 7089 12 mm washer under the 12.5 mm disc spring.
+- **Rear bolt.** It is long (150 mm) because the head sits in the butt's front window wall, where a 5 mm key reaches it
+  through the window. Drop the nut into its slot in the trigger pocket nose before the action goes in.
+- **Front bolt.** The head pocket under the forestock is closed by the snap-in `pocket_cover`. Drop the nut into its
+  slot through the barrel channel before the barrel goes in.
+- **Item 12:** cut the pillar only after the counterbore is printed; its length is seat to just under the receiver.
+- **Item 11:** check the hole size against the insert maker's data sheet. 6.4 mm suits common M5 x 9.5 inserts.
+
+Removed in r48: 4 x DIN 7984 M6 x 16 (rear cross bolts), 2 x DIN 976 M6 rod (front studs), 6 of 8 ISO 4032 M6 nuts,
+the DIN 7984 M5 x 12 grip-cap screw, the DIN 7984 M5 x 10 bungee clamp screw, and 3 of the M5 inserts (rear harness
+connectors, grip core, bungee clamp).
 
 ## Parts reused from the rifle (not bought)
 
 | Item | Size | Qty | Status |
 |---|---|---|---|
-| Action mounting bolts | M6, 85.1 mm apart (positions measured 2026-11-27); length and head size pending | 2 | Darren's existing bolts. The stock gives a 6.6 mm clearance hole (ISO 273 medium for M6) through the pillar, and a 13 mm wide, 8 mm deep counterbore. |
-| Steel cross key (recoil bearing) | about 4.5 mm along the bore (scan), 6 x 34 mm assumed, pending measurement | 1 | From the existing stock, or cut from key steel to the measured size. |
+| Steel cross key (recoil abutment, 003300) | 20.0 across x 5.41 along the bore, rounded ends, stands 4 mm proud of the bed | 1 | Measured 2026-11-28 (#8). The seat is a round-ended slot 0.25 mm over size, 4.5 mm deep under the bed. |
 | Sling | Biatar, tab 40 mm wide, 3.5 mm thick, 5.5 mm eyelet 17 mm from the tip | 1 | Measured. |
+| Harness | clamp block 12.9 x 18.0, flange about 2 mm, grips a 5 mm lip; pad 52.2 mm off the clamp base | 1 | Measured 2026-11-28 (#13). Slides into the printed T-slot boss. |
+| Harness bungee cords | 8 mm | 2 | Measured (#17). Through the two 9.5 mm holes 28 mm apart, held by the printed V-jam cleats under `cleat_cover`. |
 
 ## Printed parts
 
 | Component | Material | Notes |
 |---|---|---|
-| `rear_stock` | PAHT-CF | butt, comb, hook |
-| `main_body` | PAHT-CF | joined with `action_cradle` and `lower_unit` before printing |
-| `action_cradle` | PAHT-CF | action-specific inlet |
+| `rear_stock` | PAHT-CF | butt 25 mm wide, plate flange 40 mm, two hooks (bottom 82 mm, top 44 mm), dovetail tail, cord cleats. 394 x 197: does not fit the H2S plate on its side (1 mm over); fits only standing on its underside, with supports. Decision needed |
+| `main_body` | PAHT-CF | joined with `action_cradle` and `lower_unit` before printing; both dovetail sockets, the two captive nuts, six spare-round bores |
+| `action_cradle` | PAHT-CF | action-specific inlet, cross key seat, safety-lever notch |
 | `lower_unit` | PAHT-CF | solid grip (sized to the hand: M, J, G), trigger guard, solid standing block |
-| `forestock` | PAHT-CF | |
+| `forestock` | PAHT-CF | dovetail tail, four tilted spare-mag slots with printed retention tabs, harness T-slot boss, front bolt pocket |
+| `hand_stop` | PAHT-CF | its own print (#29), located by a tenon, two M5 screws |
 | `sling_clamp` | ASA | |
+| `cleat_cover` | ASA | snap-in, flush, over the bungee cleats |
+| `pocket_cover` | ASA | snap-in, flush, over the front bolt pocket |
 
-No TPU parts (Darren 2026-11-28): the grip sleeve, block sock, prone pad and grip cap go in the next rebuild.
+No TPU parts (Darren 2026-11-28, built in r48). Grip and prone-hand texture: fuzzy skin in the slicer.
 
 ## Hole sizes in the printed parts
 
 | Hole | Size | Standard behind it |
 |---|---|---|
 | M6 clearance (joints, action bolts) | 6.6 mm | ISO 273 medium fit for M6 |
-| M5 clearance (grip cap, sling clamp) | 5.5 mm | ISO 273 medium fit for M5 |
+| M5 clearance (sling clamp, hand stop) | 5.5 mm | ISO 273 medium fit for M5 |
+| Action bolt head counterbore | 11 mm, seat 29.9 mm up from the underside | DIN 7984 M6 head 10 mm |
+| Joint bolt head recess (rear) | 13.5 mm | ISO 4762 M6 head 10 mm, 12.5 mm disc spring, 5 mm key |
 | Pillar bore | 10.2 mm | 10 mm tube plus press fit |
-| M6 nut slot | 10.3 mm across flats, 5.7 mm along the stud | ISO 4032 M6 nut plus fit |
+| M6 nut slot | 10.3 mm across flats, 5.7 mm along the bolt | ISO 4032 M6 nut plus fit |
 | M5 nut slot | 8.3 mm across flats, 5.0 mm thick | ISO 4032 M5 nut plus fit |
+| Spare-round bore | 6.1 mm, 22 deep, 5.55 mm lip at the mouth | .22 LR case 5.7 mm |
+| Bungee holes | 9.5 mm, rounded mouths | 8 mm cord |
