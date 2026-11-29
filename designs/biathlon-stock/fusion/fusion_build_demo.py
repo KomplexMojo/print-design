@@ -344,7 +344,7 @@ DEMO_PARAMS = [
     ("act_bolt_hole_d", "mm", "act_screw_d + 2 * fit_slide + hole_shrink", "[demo] derived: printed clearance hole for the 6 mm action bolt (the 6.84 mm reading was the hole in the wood stock)"),
     ("act_pillar_id", "mm", "7 mm", "[demo] bedding pillar bore: 10 x 1.5 mm aluminium tube"),
     ("act_pillar_bore_d", "mm", "act_pillar_d + 2 * fit_press", "[demo] derived: printed bore for the pillar, press fit and bedded in epoxy"),
-    ("act_pillar_len", "mm", "forend_depth - act_cbore - act_bed_r - 0.5 mm", "[demo] derived: rear pillar length, head seat to just under the receiver (no front pillar: it would break into the magazine well)"),
+    ("act_pillar_len", "mm", "forend_depth - act_cbore - bore_above_inlet_floor - cradle_floor", "[demo] derived (cradle fit 2026-11-29): rear pillar length, head seat up to the cradle's underside; the cradle itself has only the shank hole (no front pillar: it would break into the magazine well)"),
     ("chk_pillar_head", "mm", "act_pillar_d - act_head_d", "[demo] the bolt head bears on the pillar, not on plastic"),
     ("chk_pillar_bolt", "mm", "act_pillar_id - act_screw_d - 0.5 mm", "[demo] the bolt passes through the pillar"),
     ("chk_bolt_clamp", "mm", "forend_depth - act_cbore - act_bed_r - 15 mm", "[demo] at least 15 mm of solid stock between the bolt head seat and the bed"),
@@ -437,11 +437,11 @@ DEMO_PARAMS = [
     ("belly_ramp", "mm", "15 mm", "[demo] r48: 16 -> 15 so the rear bolt (35.4) still sits on the flat belly. Length of the ramp from the wrist underside down to the belly, ahead of the guard opening"),
     ("chk_ramp_bolt", "mm", "act_screw_rear_x - act_cbore_d / 2 - (rel_front_x + belly_ramp)", "[demo] the rear bolt counterbore sits on the flat belly, ahead of the ramp"),
     ("cusp_r", "mm", "2 mm", "[demo] #23: round on the cusps where the front bolt counterbore meets the magazine well and its flare"),
-    ("safety_x", "mm", "action_rear + 86.6 mm", "[demo] measured (#35): safety lever centre, 86.6 forward of the action's rear (bolt closed)"),
-    ("safety_len", "mm", "18 mm", "[demo] #35: notch length along the bore (16 mm lever + 1 mm each end)"),
+    ("safety_x", "mm", "bolt_notch_x + bolt_notch_length / 2 + 6 mm", "[demo] cradle fit 2026-11-29: safety lever centre about 6 mm ahead of the bolt-notch front end (PLA fit photo; the 86.6 reading put it 26 mm too far back, inside the bolt notch)"),
+    ("safety_len", "mm", "24 mm", "[demo] #35 + fit 2026-11-29: notch length along the bore (16 mm lever + 4 mm each end, margin for the photo estimate)"),
     ("safety_d", "mm", "4.5 mm", "[demo] #35: notch depth into the side wall (lever 3.5 off the receiver + 1)"),
     ("safety_drop", "mm", "act_bed_r + 6 mm", "[demo] #35: the notch runs down past the bed line to clear the lever's hook under the action"),
-    ("safety_side", "", "bolt_dir", "[demo] PLACEHOLDER: side of the safety lever (+1 right); assumed on the bolt side, confirm"),
+    ("safety_side", "", "bolt_dir", "[demo] side of the safety lever (+1 right): bolt side, confirmed by the PLA fit photo 2026-11-29"),
     ("chk_safety_trig", "mm", "safety_x - safety_len / 2 - act_trig_x0", "[demo] the safety notch lies over the trigger pocket"),
     ("round_d", "mm", "5.7 mm", "[demo] .22 LR case diameter"),
     ("round_bore_d", "mm", "round_d + 2 * fit_snug + hole_shrink", "[demo] #20: snug bore for a spare round"),
@@ -1313,7 +1313,9 @@ class Builder:
                 "act_trig_nose_w", corners=True)        # narrow rear nose of the trigger pocket (scan r47)
         through("trigger_slot", "trigger_slot_x0", "trigger_slot_x1", "finger_hole_y1 - 1 mm", "-act_trig_depth + 1 mm", "trigger_slot_width",
                 comps=(main, blk), corners=True)
-        through("bolt_notch", "bolt_notch_x - bolt_notch_length / 2", "bolt_notch_x + bolt_notch_length / 2",
+        # cradle fit 2026-11-29: like the factory stock, the bolt side stays open from the notch all the way back past
+        # the action's rear, so the bolt's rear end and the thumb pass when closing the bolt
+        through("bolt_notch", "action_rear - 1 mm", "bolt_notch_x + bolt_notch_length / 2",
                 "-bolt_notch_depth", "sight_line_above_bore + 60 mm", None, dist="bolt_dir * body_width")
         if self.ev("act_bolt_step_len") > 0.01:     # deeper step at the rear of the notch, for the handle's lever
             through("bolt_step", "bolt_notch_x - bolt_notch_length / 2", "bolt_notch_x - bolt_notch_length / 2 + act_bolt_step_len",
@@ -1344,7 +1346,9 @@ class Builder:
                 self.extrude(occ, sk.profiles.item(0), CUT, dist=depth if down > 0 else f"-({depth})", name=name)
 
         drill("front_bolt_bore", "0 mm", "act_screw_front_x", "act_bolt_hole_d", "ibu_depth_max", both)
-        drill("rear_pillar_bore", "0 mm", "act_screw_rear_x", "act_pillar_bore_d", "ibu_depth_max", both)
+        drill("rear_pillar_bore", "0 mm", "act_screw_rear_x", "act_pillar_bore_d", "ibu_depth_max", (main,))
+        # cradle fit 2026-11-29: the cradle has a shank hole only; the pillar stops at the cradle's underside
+        drill("rear_bolt_bore", "0 mm", "act_screw_rear_x", "act_bolt_hole_d", "ibu_depth_max", (act,))
         for nm, x in (("front", "act_screw_front_x"), ("rear", "act_screw_rear_x")):
             drill(f"{nm}_screw_counterbore", f"{fd} + act_cbore", x, "act_cbore_d", "act_cbore + 2 mm", (main,))
         # flared magazine entry: a 45 degree funnel round the bottom of the well
