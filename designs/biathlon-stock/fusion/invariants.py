@@ -216,13 +216,44 @@ def check_params(mdl: Model, chk: dict) -> tuple[bool, str]:
 
 
 def check_fits(mdl: Model, chk: dict) -> tuple[bool, str]:
-    vol = sorted(chk["build_volume"])
-    bad = []
+    """Every printed part fits the build volume. With allow_rotation, a part may lie on any of its three axes and turn
+    on the plate (0.25 degree steps, convex outline of its footprint), as a long part printed diagonally does."""
+    vol = [float(v) for v in chk["build_volume"]]           # plate X, plate Y, height
+    margin = float(chk.get("margin", 0.0))
+    bad, notes = [], []
     for name, mesh in mdl.meshes.items():
         size = sorted(float(s) for s in mesh.extents)
-        if any(s > v for s, v in zip(size, vol)):
+        if all(s <= v for s, v in zip(size, sorted(vol))):
+            continue
+        fit = None
+        if chk.get("allow_rotation"):
+            fit = _fits_rotated(np.asarray(mesh.vertices), vol, margin)
+        if fit:
+            notes.append(f"{name} fits only with its {fit[0].upper()} axis up, turned {fit[1]:.0f}° on the plate")
+        else:
             bad.append(f"{name} {'×'.join(f'{s:.0f}' for s in mesh.extents)}")
-    return (not bad), ("too big: " + "; ".join(bad) if bad else f"{len(mdl.meshes)} parts fit")
+    if bad:
+        return False, "too big: " + "; ".join(bad)
+    return True, f"{len(mdl.meshes)} parts fit" + (" (" + "; ".join(notes) + ")" if notes else "")
+
+
+def _fits_rotated(pts: np.ndarray, vol: list, margin: float):
+    """(axis that points up, plate angle) for the first pose whose footprint fits the plate, or None."""
+    from scipy.spatial import ConvexHull      # noqa: PLC0415 (only needed for the rotated check)
+    plate = (vol[0] - 2 * margin, vol[1] - 2 * margin)
+    for up, (a, b) in (("z", (0, 1)), ("y", (0, 2)), ("x", (1, 2))):
+        h = np.ptp(pts[:, "xyz".index(up)])
+        if h > vol[2]:
+            continue
+        foot = pts[:, [a, b]]
+        foot = foot[ConvexHull(foot).vertices]
+        for deg in np.arange(0, 180, 0.25):
+            t = math.radians(float(deg))
+            rot = foot @ np.array([[math.cos(t), -math.sin(t)], [math.sin(t), math.cos(t)]])
+            w, d = np.ptp(rot[:, 0]), np.ptp(rot[:, 1])
+            if (w <= plate[0] and d <= plate[1]) or (w <= plate[1] and d <= plate[0]):
+                return up, deg
+    return None
 
 
 def check_hardware(mdl: Model, chk: dict) -> tuple[bool, str]:

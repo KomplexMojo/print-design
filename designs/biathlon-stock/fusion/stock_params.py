@@ -88,10 +88,13 @@ ACTIONS = {
                    # receiver bed (dia 30.0 in the scan) ends at the front step, then the dia 28 barrel channel
                    "action_rear": "-105 mm", "action_front": "137 mm", "action_width": "32 mm",
                    # mounting bolts: 85.1 mm centre to centre (Darren's calipers 2026-11-27: far edges 92, holes 6.92).
-                   # Front hole sits at the front end of the magazine slot (its rounded end in the scan, 122.5); the rear
-                   # one is just behind the cross key, ahead of the trigger pocket (Darren's photo)
-                   "act_screw_front_x": "122.5 mm", "act_pin_x": "131 mm",
-                   "act_key_x": "45 mm", "act_key_w": "4.5 mm", "act_screw_rear_x": "37.4 mm",
+                   # r48 (PLA cradle test, #12 / #26): the pair moves 2 mm back so each hole centres on its thread
+                   # (front 122.5 -> 120.5, rear 37.4 -> 35.4); the pocket and magazine well stay where they are
+                   "act_screw_front_x": "120.5 mm", "act_pin_x": "131 mm",
+                   # steel cross key (recoil abutment, #8 / #21): 20.0 across x 5.41 along the bore, rounded ends,
+                   # stands 4 mm proud of the bed (seat 0.5 deeper)
+                   "act_key_x": "45 mm", "act_key_w": "5.41 mm", "act_key_len": "20 mm", "act_key_d": "4.5 mm",
+                   "act_screw_rear_x": "35.4 mm",
                    # trigger pocket 26.2 wide -51..20, 1.2 mm off centre toward the bolt side (scan walls -14.3 / +11.9; Darren 2026-11-27), ledge 44.5 below the bore (29.4 below the bed, 43.5 below the top)
                    "act_trig_x0": "-51 mm", "act_trig_x1": "20 mm", "act_trig_off": "1.2 mm", "act_wall_h": "14.1 mm", "act_trig_drop": "29.4 mm",
                    "act_trig_nose_x0": "-63 mm", "act_trig_nose_w": "16 mm", "act_trig_nose_drop": "14.9 mm",

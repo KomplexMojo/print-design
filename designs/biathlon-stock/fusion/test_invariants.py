@@ -22,7 +22,7 @@ m3d = pytest.importorskip("manifold3d")
 SPEC = inv.load_spec()
 CHECKS = list(inv.iter_checks(SPEC))
 EXPORT = Path(os.environ["STOCK_EXPORT_DIR"]) if os.environ.get("STOCK_EXPORT_DIR") else inv.newest_export()
-BASELINE = inv.DESIGN / "exports" / "r47"       # known-good export the mutation tests start from
+BASELINE = inv.DESIGN / "exports" / "r48"       # known-good export the mutation tests start from (r48: invariants updated for the sweep)
 
 
 @pytest.fixture(scope="module")
@@ -54,7 +54,7 @@ def test_every_check_names_its_constraint():
 @pytest.fixture(scope="module")
 def base():
     if not BASELINE.exists():
-        pytest.skip("baseline export r47 not present")
+        pytest.skip("baseline export r48 not present")
     return inv.Model.load(BASELINE, SPEC)
 
 
