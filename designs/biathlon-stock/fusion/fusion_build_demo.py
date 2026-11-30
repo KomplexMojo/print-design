@@ -155,7 +155,9 @@ DEMO_PARAMS = [
     ("grip_front_x", "mm", "-trigger_reach + 20 mm", "[demo] derived: grip front at its top; fixed, so the trigger reach and the rigid front strip never move with the hand"),
     ("grip_offset", "mm", "0 mm", "[demo] grip centre offset toward the away (palm) side"),
     ("butt_flare_len", "mm", "45 mm", "[demo] the butt is as wide as the main body at the rear joint and narrows to comb_width over this length, so there is no step at the joint"),
-    ("butt_flare_x", "mm", "rear_split - butt_flare_len", "[demo] derived: where the butt reaches comb_width"),
+    ("butt_flare_land", "mm", "8 mm", "[demo] r52 joint flow: the butt keeps the main-body width this far behind the rear joint before it narrows, so the taper's large kink round sits wholly on the rear stock and the sides run tangent across the joint"),
+    ("butt_flare_x", "mm", "rear_split - butt_flare_land - butt_flare_len", "[demo] derived: where the butt reaches comb_width"),
+    ("chk_flare_land", "mm", "butt_flare_land - kink_r * (body_width - butt_w) / (4 * butt_flare_len) - 1 mm", "[demo] r52: the kink round at the start of the butt taper stays behind the rear joint face"),
     ("flute_d", "mm", "1.5 mm", "[demo] depth of the side flutes that carry the spare-mag slot line along the main body and the forestock's face side"),
     ("flute_x0", "mm", "0 mm", "[demo] rear end of the main body's flutes (ahead of the bolt-handle notch)"),
     ("flute_x1", "mm", "marking_start - 10 mm", "[demo] derived: front end of the main body's flutes, short of the IBU marking surface"),
@@ -851,6 +853,74 @@ class Builder:
                 return False
         return True
 
+    def joint_grade_round(self, occ, name="rear_joint_round"):
+        """r52 joint flow: the rear stock's side edges between the rear joint and the end of the butt taper take
+        body_round at the joint (the main body's round, so the edge runs on across the seam) and ease linearly to
+        butt_round where the taper reaches butt_w. Each edge's radius at its two ends follows its x, so neighbouring
+        edges agree at every vertex, and the later butt_round chain carries on from the same radius. If Fusion will
+        not take it, the rear stock keeps the uniform butt_round (as r51) and the note says so."""
+        comp = occ.component
+        b = comp.bRepBodies.item(0)
+        R, r = self.ev("body_round"), self.ev("butt_round")
+        xs, xl, xf = self.ev("rear_split"), self.ev("rear_split - butt_flare_land"), self.ev("butt_flare_x")
+        half = (self.ev("body_width") - self.ev("butt_w")) / 2
+        t = self.ev("kink_r") * math.tan(math.atan(half / (xl - xf)) / 2)      # kink-round tangent length
+        xa, xb, x_end = xl - t, xf + t, xf - t - 0.01
+
+        def rad(x):
+            if x >= xa:
+                return R
+            if x <= xb:
+                return r
+            return r + (R - r) * (x - xb) / (xa - xb)
+
+        def sideways(f, p):
+            ok, n = f.evaluator.getNormalAtPoint(p)
+            return ok and abs(n.z) > 0.9
+
+        const, var = {}, []
+        for e in b.edges:
+            if e.faces.count != 2 or not self.sharp(e):
+                continue
+            a, c = e.startVertex.geometry.x, e.endVertex.geometry.x
+            if min(a, c) < x_end or (abs(a - xs) < 0.06 and abs(c - xs) < 0.06):
+                continue
+            p = self.mid(e)
+            s1, s2 = (sideways(f, p) for f in e.faces)
+            if s1 == s2:                     # need one side face and one top / bottom face
+                continue
+            ra, rc = rad(a), rad(c)
+            if abs(ra - rc) < 0.005:
+                const.setdefault(round(ra, 3), []).append(e)
+            else:
+                var.append((e, ra, rc))
+        if not const and not var:
+            self.notes.append(f"{name}: no edges found")
+            return None
+        fil = comp.features.filletFeatures
+        inp = fil.createInput()
+        for rv, edges in const.items():
+            col = adsk.core.ObjectCollection.create()
+            for e in edges:
+                col.add(e)
+            inp.edgeSetInputs.addConstantRadiusEdgeSet(col, adsk.core.ValueInput.createByReal(rv), False)
+        for e, ra, rc in var:
+            col = adsk.core.ObjectCollection.create()
+            col.add(e)
+            v0, v1 = adsk.core.ValueInput.createByReal(ra), adsk.core.ValueInput.createByReal(rc)
+            try:
+                inp.edgeSetInputs.addVariableRadiusEdgeSet(col, v0, v1, False)
+            except (AttributeError, TypeError):
+                inp.addVariableRadiusEdgeSet(col, v0, v1, [], [], False)
+        try:
+            f = fil.add(inp)
+            f.name = name
+            self.notes.append(f"{name}: {sum(len(v) for v in const.values())} constant + {len(var)} graded edges")
+            return f
+        except Exception as ex:
+            self.notes.append(f"{name}: not taken, rear stock keeps butt_round ({str(ex).splitlines()[0][:90]})")
+            return None
+
     def round_kinks(self, occ, r, name, body=None):
         """Round the top-view kinks of a part's sides (where a flat side meets a taper) with a large radius first, so
         the edge rounds that follow run over smooth sides."""
@@ -1085,6 +1155,7 @@ class Builder:
         for op in ("+", "-"):
             out = f"0 mm {op} (body_width / 2 + 2 mm)"
             self.poly(sk, [(fx("rear_split"), sk._fz(out)), (fx("rear_split"), sk._fz(f"0 mm {op} body_width / 2")),
+                           (fx("rear_split - butt_flare_land"), sk._fz(f"0 mm {op} body_width / 2")),
                            (fx("butt_flare_x"), sk._fz(f"cast_z {op} butt_w / 2")), (fx(far), sk._fz(f"cast_z {op} butt_w / 2")),
                            (fx(far), sk._fz(out))])
         self.done(sk)
@@ -1139,6 +1210,7 @@ class Builder:
         self.belly(main, "main")
         self.belly(fore, "fore")
 
+        self.joint_grade_round(rear)
         self.round_faces(rear, "hook_tip_w / 2", "butt_round", "rear_round", zc="cast_z", skip_x=("rear_split",),
                          half_max="body_width / 2 + comb_cast", chain=True)
         self.round_faces(main, "body_width / 2", "body_round", "main_round", facets=True, skip_x=("rear_split", "front_split"))

@@ -703,6 +703,15 @@ From Darren's PLA fit test of the r48/r49 cradle (photos in the project thread):
   its full travel on the r50 print).
 - The bolt notch's vertical corners are rounded 3 mm (the sharp corner where it meets the cradle wall chipped).
 
+### r52 (2026-11-30): joint flow
+- Front joint (forestock / main body) was already continuous: same width, top, belly facets and 6 mm edge rounds.
+- Rear joint: the butt taper started at the joint face (a top-view kink across the seam). It now keeps the main-body
+  width for `butt_flare_land` (8 mm) first, so the 40 mm kink round sits wholly on the rear stock
+  (`chk_flare_land`).
+- Rear joint: the rear stock's side-edge round eases from `body_round` (6, as the main body) at the joint to
+  `butt_round` (4) along the taper (`joint_grade_round`, a variable-radius fillet). If Fusion refuses it the build
+  notes it and the rear stock keeps a uniform 4 mm.
+
 ## Files
 | File | Purpose |
 |---|---|
