@@ -369,12 +369,27 @@ groups:
   checks:
   - id: spare-round-bores
     kind: keep_out
-    constraint: Six .22 LR bores, two rows of three, 22 deep in the main body underside ahead of the action (#11, #20)
-    source: Darren 2026-11-28 (6 holes, copy of the factory holder)
+    constraint: Ten .22 LR bores, two columns of five, in the marking side just behind the IBU surface, leaning 20 deg toward the trigger, open from 2.5 to 20 mm in (r56)
+    source: Darren 2026-11-30 (move the holder to the name/club side, 2 x 5, angled back toward the trigger); was six in the underside (#11, #20)
+    mirror_if: {param: mag_side, equals: 1}
     region: {union: [
-      {cyl: {axis: y, at: [136, -8.5], r: 2.9, span: [-61.0, -40.3]}}, {cyl: {axis: y, at: [136, 0], r: 2.9, span: [-61.0, -40.3]}},
-      {cyl: {axis: y, at: [136, 8.5], r: 2.9, span: [-61.0, -40.3]}}, {cyl: {axis: y, at: [145, -8.5], r: 2.9, span: [-61.0, -40.3]}},
-      {cyl: {axis: y, at: [145, 0], r: 2.9, span: [-61.0, -40.3]}}, {cyl: {axis: y, at: [145, 8.5], r: 2.9, span: [-61.0, -40.3]}}]}
+      {bore: {from: [136.64, -21.0, -22.65], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [136.64, -28.8, -22.65], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [136.64, -36.6, -22.65], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [136.64, -44.4, -22.65], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [136.64, -52.2, -22.65], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [144.64, -21.0, -22.65], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [144.64, -28.8, -22.65], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [144.64, -36.6, -22.65], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [144.64, -44.4, -22.65], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [144.64, -52.2, -22.65], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}}]}
+  - id: spare-rounds-underside-closed
+    kind: filled
+    constraint: The old underside spare-round bores are gone (main body underside solid at X 136-145)
+    source: Darren 2026-11-30 (r56)
+    min_fill: 0.98
+    parts: [main_body]
+    region: {box: {x: [134, 147], y: [-60, -42], z: [-10, 10]}}
 
 - name: harness
   checks:

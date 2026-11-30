@@ -38,7 +38,7 @@ import adsk.core
 import adsk.fusion
 
 DATUM = 1000.0  # mm
-OBSOLETE_PARAMS = ("hs_tenon_len", "hs_tenon_w", "hs_tenon_h", "hs_screw_len", "hs_screw_x1", "hs_screw_x2",
+OBSOLETE_PARAMS = ("round_dz", "chk_round_channel", "hs_tenon_len", "hs_tenon_w", "hs_tenon_h", "hs_screw_len", "hs_screw_x1", "hs_screw_x2",
                    "hs_screw_z2", "hs_cbore", "chk_hs_screws", "chk_hs_sling", "fj_head_wall", "fj_bolt_len", "fj_nut_x1", "fj_pocket_w", "chk_fj_nut_gap", "chk_fj_pocket_slots",
                    "chk_fj_pocket_flat", "fj_pocket_len", "fj_head_x", "chk_fj_pocket_hand", "chk_round_bolt", "rj_nut_x0", "rj_bolt_len", "rj_head_x", "chk_rj_nut_gap", "chk_rj_nut_nose", "chk_rj_nut_nose_f",
                    "chk_pillar_mag", "act_receiver_d", "sling_tab_r", "rel_len", "guard_div",
@@ -173,7 +173,21 @@ DEMO_PARAMS = [
     ("chk_flare_land", "mm", "butt_flare_land - kink_r * (body_width - butt_w) / (4 * butt_flare_len) - 1 mm", "[demo] r52: the kink round at the start of the butt taper stays behind the rear joint face"),
     ("flute_d", "mm", "1.5 mm", "[demo] depth of the side flutes that carry the spare-mag slot line along the main body and the forestock's face side"),
     ("flute_x0", "mm", "0 mm", "[demo] rear end of the main body's flutes (ahead of the bolt-handle notch)"),
-    ("flute_x1", "mm", "marking_start - 10 mm", "[demo] derived: front end of the main body's flutes, short of the IBU marking surface"),
+    # ---- spare rounds (Darren 2026-11-30, r56): two columns of five .22 LR bores in the side carrying the name and club
+    # (mark_side), just behind the IBU marking surface. Each bore leans round_tilt toward the trigger going in, so the
+    # rounds sit down into it when the rifle is carried muzzle up. Snug bore plus a rim lip at the mouth (#20).
+    ("round_d", "mm", "5.7 mm", "[demo] .22 LR case diameter"),
+    ("round_bore_d", "mm", "round_d + 2 * fit_snug + hole_shrink", "[demo] #20: snug bore for a spare round"),
+    ("round_lip_d", "mm", "round_d - 0.15 mm", "[demo] #20: rim lip at the mouth grips the case"),
+    ("round_lip_h", "mm", "0.8 mm", "[demo] #20: rim lip height (measured at the deep side of the slanted mouth)"),
+    ("round_depth", "mm", "21 mm", "[demo] r56: bore depth along its axis from the mouth centre; the rim and about 4 mm of case stand proud to grip"),
+    ("round_tilt", "deg", "20 deg", "[demo] r56 (Darren 2026-11-30): the bores lean this far toward the trigger going in"),
+    ("round_x0", "mm", "137.5 mm", "[demo] r56: mouth centre of the rear column on the side face"),
+    ("round_dx", "mm", "8 mm", "[demo] r56: column pitch along the stock (two columns)"),
+    ("round_y0", "mm", "-21 mm", "[demo] r56: centre of the top bore in each column"),
+    ("round_dy", "mm", "7.8 mm", "[demo] r56: bore pitch down each column (five per column); .22 LR rims (7 mm) stay apart"),
+    ("round_mouth_w", "mm", "round_bore_d / cos(round_tilt)", "[demo] derived: length of the slanted mouth along the stock"),
+    ("flute_x1", "mm", "round_x0 - round_mouth_w / 2 - 4 mm", "[demo] derived (r56): front end of the main body's flutes and the marking band, 4 mm short of the spare rounds"),
     ("chk_flute_mark", "mm", "marking_start - flute_x1 - 5 mm", "[demo] MC 3.1.6.4 l: the flutes stop before the marking surface"),
     ("grip_z0", "mm", "-face_side * (grip_offset + grip_width / 2)", "[demo] derived: away-side skin of the grip"),
     ("grip_round", "mm", "(2 * (grip_depth + grip_width) - grip_circumference) / (8 - 2 * PI)",
@@ -452,17 +466,12 @@ DEMO_PARAMS = [
     ("safety_drop", "mm", "act_bed_r + 6 mm", "[demo] #35: the notch runs down past the bed line to clear the lever's hook under the action"),
     ("safety_side", "", "bolt_dir", "[demo] side of the safety lever (+1 right): bolt side, confirmed by the PLA fit photo 2026-11-29"),
     ("chk_safety_trig", "mm", "safety_x - safety_len / 2 - act_trig_x0", "[demo] the safety notch lies over the trigger pocket"),
-    ("round_d", "mm", "5.7 mm", "[demo] .22 LR case diameter"),
-    ("round_bore_d", "mm", "round_d + 2 * fit_snug + hole_shrink", "[demo] #20: snug bore for a spare round"),
-    ("round_lip_d", "mm", "round_d - 0.15 mm", "[demo] #20: rim lip at the mouth grips the case"),
-    ("round_lip_h", "mm", "0.8 mm", "[demo] #20: rim lip height"),
-    ("round_depth", "mm", "22 mm", "[demo] #20: bore depth; about 4 mm of case and the rim stand proud to grip"),
-    ("round_x0", "mm", "136 mm", "[demo] #20: first row of spare-round bores, on the main body underside ahead of the action"),
-    ("round_dx", "mm", "9 mm", "[demo] #20: two rows of three (factory: six), row pitch"),
-    ("round_dz", "mm", "8.5 mm", "[demo] #20: bore pitch across the stock"),
-    ("chk_round_cbore", "mm", "round_x0 - round_bore_d / 2 - (act_screw_front_x + act_cbore_d / 2) - 3 mm", "[demo] spare rounds clear of the front bolt counterbore"),
-    ("chk_round_flat", "mm", "(body_width / 2 - belly_w) - (round_dz + round_bore_d / 2) - 1.5 mm", "[demo] spare rounds on the flat underside"),
-    ("chk_round_channel", "mm", "-barrel_r - (-forend_depth + round_depth) - min_wall", "[demo] spare-round bores stop below the barrel channel"),
+    ("chk_round_cbore", "mm", "round_x0 - round_depth * sin(round_tilt) - round_bore_d / 2 - (act_screw_front_x + act_cbore_d / 2) - 1 mm", "[demo] r56: the rear column's bore ends stay ahead of the front bolt counterbore and pillar"),
+    ("chk_round_ibu", "mm", "marking_start - (round_x0 + round_dx + round_mouth_w / 2) - 1 mm", "[demo] MC 3.1.6.4 l: the front column's mouths stay off the IBU marking surface"),
+    ("chk_round_flat", "mm", "(round_y0 - 4 * round_dy - round_bore_d / 2) - (-forend_depth + body_round)", "[demo] r56: the bottom bores open on the flat side, above the bottom round"),
+    ("chk_round_bed", "mm", "-act_bed_r - (round_y0 + round_bore_d / 2) - 2 mm", "[demo] r56: the top bores stay under the receiver bed and barrel channel"),
+    ("chk_round_web", "mm", "round_dy - round_bore_d - 1.5 mm", "[demo] r56: web between bores in a column"),
+    ("chk_round_depth", "mm", "body_width / 2 - round_depth * cos(round_tilt) - round_bore_d / 2 * sin(round_tilt) - 2 mm", "[demo] r56: the bores stop short of the centreline (locating pin, pillar)"),
     ("bungee_d", "mm", "8 mm", "[demo] measured (#17): harness bungee cord"),
     ("bungee_hole_d", "mm", "9.5 mm", "[demo] #17: holes for the 8 mm cords"),
     ("bungee_pitch", "mm", "28 mm", "[demo] measured (#17): hole centres, one above the other (factory)"),
@@ -525,7 +534,7 @@ DEMO_PARAMS = [
     ("chk_fjv_nut", "mm", "fjv_tip_y - (fjv_nut_y0 + nut_m) - 1 mm", "[demo] the bolt passes through the nut"),
     ("chk_fjv_channel", "mm", "-barrel_r - fjv_tip_y - 3 mm", "[demo] the bolt tip stays below the barrel channel"),
     ("chk_fjv_tail_tip", "mm", "fjv_x - rj_cbore_d / 2 - (front_split - front_tongue_length) - 3 mm", "[demo] the head recess stays on the tail"),
-    ("chk_fjv_rounds", "mm", "fjv_x - rj_cbore_d / 2 - (round_x0 + 2 * round_dx + round_bore_d / 2) - 3 mm", "[demo] spare-round bores clear of the head recess"),
+    ("chk_fjv_rounds", "mm", "fjv_x - rj_cbore_d / 2 - (round_x0 + round_dx + round_mouth_w / 2) - 3 mm", "[demo] spare-round bores clear of the head recess"),
     ("chk_fjv_flat", "mm", "(body_width / 2 - belly_w) - rj_cbore_d / 2 - 2 mm", "[demo] the head recess sits on the flat underside, inside the belly facets"),
     ("chk_mark_wall", "mm", "body_width / 2 - cradle_w / 2 - mark_depth - 3 mm", "[demo] at least 3 mm of side wall left behind the letters, beside the action pocket"),
 ]
@@ -1561,22 +1570,7 @@ class Builder:
         drill("rear_bolt_access", fd, "act_screw_rear_x", "act_head_d + 2 mm", "block_height", (blk,))
         drill("locating_pin", "-act_bed_r + 1 mm", "act_pin_x", "act_pin_d", "7 mm", (act,))
 
-        # spare rounds (#11, #20): six .22 LR bores, two rows of three across the main body underside ahead of the
-        # action, snug, with a rim lip at the mouth that grips the case. No holder, no screw.
-        rz = ("-round_dz", "0 mm", "round_dz")
-        rx = ("round_x0", "round_x0 + round_dx")
-        sk, fx, down = xz_sketch("round_lips", f"{fd} - 1 mm")
-        for x_ in rx:
-            for z_ in rz:
-                self.circle(sk, fx(x_), sk._fz(z_), "round_lip_d")
-        self.done(sk)
-        self.extrude(main, self.profiles(sk), CUT, dist=up(down, "round_lip_h + 1 mm"), name="round_lips")
-        sk, fx, down = xz_sketch("round_bores", f"{fd} + round_lip_h")
-        for x_ in rx:
-            for z_ in rz:
-                self.circle(sk, fx(x_), sk._fz(z_), "round_bore_d")
-        self.done(sk)
-        self.extrude(main, self.profiles(sk), CUT, dist=up(down, "round_depth - round_lip_h"), name="round_bores")
+        self.spare_rounds(main, act, CUT)
 
         # sling seat (Biatar / Larsen type sling) on the hand stop: the flat end tab nests in a pocket under the hand
         # stop that is as wide as the tab, with a semicircular end for its round tip, open to the rear. One M5 bolt
@@ -2067,6 +2061,78 @@ class Builder:
             self.combine((fore, body("fore")), [(hs, body("hstop"))], JOIN, "hand_stop_fused", keep=False)
         self.colour(occs)
         return occs
+
+    def spare_rounds(self, main, act, CUT):
+        """Spare rounds (Darren 2026-11-30, r56; was six bores in the underside, #11, #20): two columns of five .22 LR
+        bores in the main body's mark_side face, just behind the IBU marking surface. Every bore leans round_tilt toward
+        the trigger going in, so a round settles into it when the rifle is carried muzzle up. Snug bore with a rim lip
+        at the mouth that grips the case. No holder, no screw. The top bores pass under the receiver into the cradle."""
+        side = 1 if self.d.userParameters.itemByName("mark_side").value > 0 else -1
+        t = self.um.evaluateExpression("round_tilt", "deg")
+        d = (-math.sin(t), 0.0, -side * math.cos(t))                     # bore axis, going in
+        pl = None
+        for sgn in (1, -1):
+            inp = self.root.constructionPlanes.createInput()
+            inp.setByAngle(self.root.yConstructionAxis, self.vi(f"{sgn} * round_tilt"), self.root.xYConstructionPlane)
+            pl = self.root.constructionPlanes.add(inp)
+            n = pl.geometry.normal
+            if abs(n.x * d[0] + n.y * d[1] + n.z * d[2]) > 0.999:
+                break
+            pl.deleteMe()
+            pl = None
+        if pl is None:
+            raise RuntimeError("spare_rounds: no construction plane square to the bore axis")
+        pl.name = "round_axis_plane"
+        cands = {"0": 0.0, "1": 1.0, "-1": -1.0, "cos(round_tilt)": math.cos(t), "-cos(round_tilt)": -math.cos(t),
+                 "sin(round_tilt)": math.sin(t), "-sin(round_tilt)": -math.sin(t)}
+
+        def sym(v):
+            for k_, c in cands.items():
+                if abs(v - c) < 1e-6:
+                    return k_
+            raise RuntimeError(f"spare_rounds: coefficient {v} is not a tilt term")
+
+        def lin(coef, x, y, z):
+            terms = [f"({c}) * ({e})" for c, e in zip(coef, (x, y, z)) if c != "0"]
+            return " + ".join(terms) or "0 mm"
+
+        zs = f"{side} * body_width / 2"
+        P = adsk.core.Point3D.create
+        for col in range(2):
+            xm = f"round_x0 + {col} * round_dx"
+            sk = self.sketch(f"round_bores_{col}", pl)
+            o = sk.modelToSketchSpace(P(0, 0, 0))
+            if abs(o.x) > 1e-6 or abs(o.y) > 1e-6:
+                raise RuntimeError("spare_rounds: sketch origin is off the model origin")
+            ex = [sk.modelToSketchSpace(P(*v)) for v in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
+            cu, cv = [sym(e.x) for e in ex], [sym(e.y) for e in ex]
+            nv = sk.xDirection.crossProduct(sk.yDirection)
+            cn = [sym(nv.x), sym(nv.y), sym(nv.z)]
+            k = 1 if nv.x * d[0] + nv.y * d[1] + nv.z * d[2] > 0 else -1
+            h = lin(cn, xm, "0 mm", zs)
+            for r in range(5):
+                yc = f"round_y0 - {r} * round_dy"
+                self.circle(sk, lin(cu, xm, yc, zs), lin(cv, xm, yc, zs), "round_lip_d")
+                self.circle(sk, lin(cu, xm, yc, zs), lin(cv, xm, yc, zs), "round_bore_d")
+            self.done(sk)
+            a_lip = math.pi * (self.ev("round_lip_d") / 2) ** 2
+            idx = range(sk.profiles.count)
+            lips = [sk.profiles.item(i) for i in idx if abs(sk.profiles.item(i).areaProperties().area - a_lip) < 1e-4]
+            if len(lips) != 5 or sk.profiles.count != 10:
+                raise RuntimeError(f"spare_rounds: {sk.profiles.count} profiles, {len(lips)} lip discs")
+            lip_end = "round_lip_h + round_bore_d / 2 * tan(round_tilt)"     # a full lip ring even on the slant's deep side
+            # mouth: lip_d from 3 mm outside the side face to lip_end
+            self.extrude(main, lips, CUT, start=f"({h}) + ({-3 * k} mm)", dist=f"{k} * ({lip_end} + 3 mm)",
+                         name=f"round_mouths_{col}")
+            # bore: round_bore_d from lip_end to round_depth, in the main body and (top bores) the cradle
+            for occ in (main, act):
+                try:
+                    self.extrude(occ, self.profiles(sk), CUT, start=f"({h}) + {k} * ({lip_end})",
+                                 dist=f"{k} * (round_depth - ({lip_end}))", name=f"round_bores_{col}")
+                except Exception as e:
+                    if occ is main:
+                        raise
+                    self.notes.append(f"round_bores_{col}: no cut in the cradle ({str(e).splitlines()[0][:80]})")
 
     def marking(self, main, CUT):
         """Debossed athlete name (line 1) and club + configuration serial (line 2) on the main body's flat below the
