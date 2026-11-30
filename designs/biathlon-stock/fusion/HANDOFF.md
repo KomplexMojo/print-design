@@ -57,6 +57,8 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
   body, head bearing on the forestock tail, nut dropped in from the barrel channel. No pocket cover. Pillars: both
   bedding bolts and the grip bolt (the front one breaks ~0.5 mm into the mag well, as on the factory stock). ISO 7089 washers.
 - Lower unit and action cradle are separate components, joined to the main body for printing. No fasteners.
+- Standing block (Darren 2026-11-30, r54): guard + top 10 mm of the block are a fixed mount point; the block below
+  it is a variant chosen by `standing_block_type` (1 slab, 2 palm saddle), joined and printed as one piece.
 - Harness: a raised boss on the forestock side opposite the mags, with a T-slot, mouth toward the butt, stop toward
   the muzzle, at the measured position. No rail, no through-hole, no added part.
 - Behind the action the stock stays below the bolt for its 45 mm travel plus thumb room.
