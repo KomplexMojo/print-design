@@ -698,6 +698,11 @@ From Darren's PLA fit test of the r48/r49 cradle (photos in the project thread):
 - **Rear action bolt.** The cradle has a shank hole (`act_bolt_hole_d`) instead of the 10.2 pillar bore. The pillar
   stops at the cradle's underside (`act_pillar_len` ~9.1).
 
+### r51 (2026-11-30)
+- Safety notch front end 6 mm further forward (now -4 to +26 from the bolt-notch front; the lever could not swing
+  its full travel on the r50 print).
+- The bolt notch's vertical corners are rounded 3 mm (the sharp corner where it meets the cradle wall chipped).
+
 ## Files
 | File | Purpose |
 |---|---|

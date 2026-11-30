@@ -246,10 +246,10 @@ groups:
     region: {box: {x: [-50, -28.5], y: [-18.5, -18.0], z: [-22, -17]}}
   - id: safety-lever-notch
     kind: keep_out
-    constraint: Safety-lever notch in the cradle wall, 24 long x 4.5 deep, centred 6 ahead of the bolt-notch front, down past the bed line
+    constraint: Safety-lever notch in the cradle wall, 30 long x 4.5 deep, -4 to +26 from the bolt-notch front, down past the bed line
     source: Darren 2026-11-28 (#35); moved per PLA fit photo 2026-11-29; bolt side confirmed by photo
     mirror_if: {param: safety_side, equals: 1}
-    region: {box: {x: [-1.8, 17.8], y: [-20.8, -2], z: [-19.3, -15.4]}}     # inset 2.2 past the 2 mm corner rounds
+    region: {box: {x: [-1.8, 23.8], y: [-20.8, -2], z: [-19.3, -15.4]}}     # inset 2.2 past the 2 mm corner rounds
   - id: bolt-side-open-rear
     kind: keep_out
     constraint: Bolt side is open from the bolt notch back past the action rear, like the factory stock (bolt end and thumb pass)

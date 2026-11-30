@@ -437,8 +437,8 @@ DEMO_PARAMS = [
     ("belly_ramp", "mm", "15 mm", "[demo] r48: 16 -> 15 so the rear bolt (35.4) still sits on the flat belly. Length of the ramp from the wrist underside down to the belly, ahead of the guard opening"),
     ("chk_ramp_bolt", "mm", "act_screw_rear_x - act_cbore_d / 2 - (rel_front_x + belly_ramp)", "[demo] the rear bolt counterbore sits on the flat belly, ahead of the ramp"),
     ("cusp_r", "mm", "2 mm", "[demo] #23: round on the cusps where the front bolt counterbore meets the magazine well and its flare"),
-    ("safety_x", "mm", "bolt_notch_x + bolt_notch_length / 2 + 6 mm", "[demo] cradle fit 2026-11-29: safety lever centre about 6 mm ahead of the bolt-notch front end (PLA fit photo; the 86.6 reading put it 26 mm too far back, inside the bolt notch)"),
-    ("safety_len", "mm", "24 mm", "[demo] #35 + fit 2026-11-29: notch length along the bore (16 mm lever + 4 mm each end, margin for the photo estimate)"),
+    ("safety_x", "mm", "bolt_notch_x + bolt_notch_length / 2 + 9 mm", "[demo] cradle fit 2026-11-29/30 (r51: front end 6 mm further forward, the lever could not swing its full travel): safety lever centre about 6 mm ahead of the bolt-notch front end (PLA fit photo; the 86.6 reading put it 26 mm too far back, inside the bolt notch)"),
+    ("safety_len", "mm", "30 mm", "[demo] #35 + fit 2026-11-29/30 (rear end unchanged, front end +6): notch length along the bore (16 mm lever + 4 mm each end, margin for the photo estimate)"),
     ("safety_d", "mm", "4.5 mm", "[demo] #35: notch depth into the side wall (lever 3.5 off the receiver + 1)"),
     ("safety_drop", "mm", "act_bed_r + 6 mm", "[demo] #35: the notch runs down past the bed line to clear the lever's hook under the action"),
     ("safety_side", "", "bolt_dir", "[demo] side of the safety lever (+1 right): bolt side, confirmed by the PLA fit photo 2026-11-29"),
@@ -1325,6 +1325,40 @@ class Builder:
         through("safety_notch", "safety_x - safety_len / 2", "safety_x + safety_len / 2", "-safety_drop",
                 "sight_line_above_bore + 60 mm", None, comps=(act,), start="safety_side * (act_bed_r - 1 mm)",
                 dist="safety_side * (safety_d + 1 mm)", corners="2 mm")
+        # r51 (Darren 2026-11-30): round the sharp vertical corners where the bolt notch's front end meets the walls.
+        # One edge at a time, largest radius that fits (the outer skin beside the safety notch is thin).
+        xn = self.ev("bolt_notch_x + bolt_notch_length / 2")
+        bd = 1 if self.ev("bolt_dir * 1 mm") > 0 else -1
+
+        def notch_front_edges(occ):
+            out = []
+            for e in occ.component.bRepBodies.item(0).edges:
+                g = e.geometry
+                if g.curveType != adsk.core.Curve3DTypes.Line3DCurveType or not self.sharp(e):
+                    continue
+                a, c = g.startPoint, g.endPoint
+                if (abs(a.x - xn) < 1e-3 and abs(c.x - xn) < 1e-3 and abs(a.z - c.z) < 1e-4 and abs(a.y - c.y) > 0.05
+                        and a.z * bd > 0.01):
+                    out.append(e)
+            return out
+        for occ in (act,):      # cradle only: rounding the main body's 4 mm wall end there removed the whole wall
+            done = set()
+            for _ in range(8):
+                todo = [e for e in notch_front_edges(occ) if round(e.geometry.startPoint.z, 3) not in done]
+                if not todo:
+                    break
+                key = round(todo[0].geometry.startPoint.z, 3)
+                for r_ in ("3 mm", "1.5 mm", "0.6 mm"):
+                    k_ = len(self.problems)
+                    e_ = [e for e in notch_front_edges(occ) if round(e.geometry.startPoint.z, 3) == key][:1]
+                    if e_ and self.fillet(occ.component, [(e_, r_)], f"notch_front_round_{occ.component.name}") is not None:
+                        if r_ != "3 mm":
+                            self.notes.append(f"notch_front_round {occ.component.name} z={key}: {r_}")
+                        break
+                    del self.problems[k_:]
+                else:
+                    self.notes.append(f"notch_front_round {occ.component.name} z={key}: left sharp")
+                done.add(key)
         # recoil abutment (#8, #21): the steel cross key (20.0 across x 5.41 along the bore, rounded ends) stands 4 mm
         # proud of the curved bed; its seat is a round-ended slot under the bed
         sk, fx, down = xz_sketch("cross_key_seat", "-act_bed_r - act_key_d")
