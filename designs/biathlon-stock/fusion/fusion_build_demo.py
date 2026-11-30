@@ -38,7 +38,8 @@ import adsk.core
 import adsk.fusion
 
 DATUM = 1000.0  # mm
-OBSOLETE_PARAMS = ("fj_head_wall", "fj_bolt_len", "fj_nut_x1", "fj_pocket_w", "chk_fj_nut_gap", "chk_fj_pocket_slots",
+OBSOLETE_PARAMS = ("hs_tenon_len", "hs_tenon_w", "hs_tenon_h", "hs_screw_len", "hs_screw_x1", "hs_screw_x2",
+                   "hs_screw_z2", "hs_cbore", "chk_hs_screws", "chk_hs_sling", "fj_head_wall", "fj_bolt_len", "fj_nut_x1", "fj_pocket_w", "chk_fj_nut_gap", "chk_fj_pocket_slots",
                    "chk_fj_pocket_flat", "fj_pocket_len", "fj_head_x", "chk_fj_pocket_hand", "chk_round_bolt", "rj_nut_x0", "rj_bolt_len", "rj_head_x", "chk_rj_nut_gap", "chk_rj_nut_nose", "chk_rj_nut_nose_f",
                    "chk_pillar_mag", "act_receiver_d", "sling_tab_r", "rel_len", "guard_div",
                    "block_top_len", "grip_toe", "rs_rib_x", "saddle_h", "block_bolt_x", "block_insert_depth",
@@ -59,6 +60,7 @@ OBSOLETE_PARAMS = ("fj_head_wall", "fj_bolt_len", "fj_nut_x1", "fj_pocket_w", "c
                    "cap_t", "cap_cbore", "pad_t", "pad_wrap", "keel_w", "keel_flare", "keel_h", "spine_d", "detent_w", "detent_d",
                    "heel_sweep")
 FUSE_BLOCK = False   # True joins the standing block into the main body (the printed part)
+FUSE_HANDSTOP = False  # True joins the hand stop into the forestock (the printed part); False keeps it apart for review
 FUSE_ACTION = False  # True joins the action cradle into the main body (the printed part); False keeps it apart for review
 # Marking (Darren 2026-11-29): athlete name, club and a configuration serial, debossed on the main body's mag side
 # below the flute. Name and club come from the fit record (client.name / client.club_nation, stored by the loader as
@@ -461,16 +463,6 @@ DEMO_PARAMS = [
     ("chk_round_cbore", "mm", "round_x0 - round_bore_d / 2 - (act_screw_front_x + act_cbore_d / 2) - 3 mm", "[demo] spare rounds clear of the front bolt counterbore"),
     ("chk_round_flat", "mm", "(body_width / 2 - belly_w) - (round_dz + round_bore_d / 2) - 1.5 mm", "[demo] spare rounds on the flat underside"),
     ("chk_round_channel", "mm", "-barrel_r - (-forend_depth + round_depth) - min_wall", "[demo] spare-round bores stop below the barrel channel"),
-    ("hs_tenon_len", "mm", "32 mm", "[demo] #29: locating tenon on the hand stop's top, into a pocket in the forestock"),
-    ("hs_tenon_w", "mm", "26 mm", "[demo] #29: tenon width"),
-    ("hs_tenon_h", "mm", "3 mm", "[demo] #29: tenon height"),
-    ("hs_screw_len", "mm", "30 mm", "[demo] #29: DIN 7984 M5 x 30 into heat-set inserts in the forestock"),
-    ("hs_screw_x1", "mm", "handstop_position + 10 mm", "[demo] #29: rear hand-stop screw"),
-    ("hs_screw_x2", "mm", "handstop_position + 30 mm", "[demo] #29: front hand-stop screw"),
-    ("hs_screw_z2", "mm", "face_side * 9 mm", "[demo] #29: the front screw sits toward the face side, clear of the sling nut slot"),
-    ("hs_cbore", "mm", "4 mm", "[demo] #29: head counterbore from the sling seat floor (heads hidden under the sling tab and clamp)"),
-    ("chk_hs_screws", "mm", "(-forend_fore_depth - handstop_height + sling_seat_d + hs_cbore + hs_screw_len) + forend_fore_depth - 8 mm", "[demo] hand-stop screws reach at least 8 mm into the forestock inserts"),
-    ("chk_hs_sling", "mm", "(sling_hole_x - m5_nut_af / 2 - fit_snug) - (hs_screw_x1 + (cap_head_d + 1 mm) / 2) - 1.5 mm", "[demo] rear hand-stop screw clear of the sling nut slot"),
     ("bungee_d", "mm", "8 mm", "[demo] measured (#17): harness bungee cord"),
     ("bungee_hole_d", "mm", "9.5 mm", "[demo] #17: holes for the 8 mm cords"),
     ("bungee_pitch", "mm", "28 mm", "[demo] measured (#17): hole centres, one above the other (factory)"),
@@ -1260,9 +1252,9 @@ class Builder:
         self.round_faces(main, "body_width / 2", "body_round", "main_round", facets=True, skip_x=("rear_split", "front_split"))
         self.round_faces(fore, "body_width / 2", "body_round", "fore_round", facets=True, skip_x=("front_split",))
 
-        # ---- hand stop (#29): its own printed part, nested under the forend at the fitted position, located by a
-        # tenon in a pocket and held by two recessed M5 screws into heat-set inserts. The sling seat, sling nut slot
-        # and the clamp plate are as before, now on this part.
+        # ---- hand stop: its own component, nested under the forend at the fitted position and joined to the forestock
+        # before printing (FUSE_HANDSTOP), like the lower unit and the action cradle (Darren 2026-11-30: no tenon, no
+        # screws, no inserts). The sling seat, sling nut slot and the clamp plate are on this component.
         hs = occs["hstop"]
         hp = "handstop_position"
         sk = self.sketch("hand_stop")
@@ -1276,15 +1268,6 @@ class Builder:
         self.round_faces(hs, "hs_width / 2", "hs_round", "hand_stop_round", skip_y=(hs_top, hs_bot),
                          skip=lambda e: max(e.startVertex.geometry.y, e.endVertex.geometry.y) > y_hull + 0.01)
         self.combine((hs, body("hstop")), [(fore, body("fore"))], CUT, "hand_stop_nest")
-        tx0, tx1 = f"{hp} + 4 mm", f"{hp} + 4 mm + hs_tenon_len"
-        sk = self.sketch("hs_tenon")
-        self.rect(sk, tx0, tx1, f"{ffd} - 1 mm", f"{ffd} + hs_tenon_h")
-        self.done(sk)
-        self.extrude(hs, sk.profiles.item(0), JOIN, sym="hs_tenon_w", name="hs_tenon")
-        sk = self.sketch("hs_tenon_pocket")
-        self.rect(sk, f"{tx0} - fit_snug", f"{tx1} + fit_snug", f"{ffd} - 1 mm", f"{ffd} + hs_tenon_h + fit_snug")
-        self.done(sk)
-        self.extrude(fore, sk.profiles.item(0), CUT, sym="hs_tenon_w + 2 * fit_snug", name="hs_tenon_pocket")
 
         # ---- trigger guard and standing block: ONE rigid component (Darren 2026-11-24), all rigid from r48 (#30).
         # The guard's bottom rail is the top of the block; the trigger opening is compact with rounded corners and a
@@ -1628,15 +1611,6 @@ class Builder:
         drill("sling_bolt_hole", "sling_nut_y + m5_nut_m + 4 mm", "sling_hole_x", "cap_screw_d", "m5_nut_m + 4 mm + 6 mm + sling_tab_t + clamp_t + 1 mm",
               (hs, clamp))
         drill("sling_bolt_counterbore", f"{cb} + clamp_cbore", "sling_hole_x", "cap_head_d + 1 mm", "clamp_cbore + 1 mm", (clamp,))
-        # hand-stop screws (#29): DIN 7984 M5 from the sling seat floor up into heat-set inserts in the forestock; the
-        # heads sit in counterbores under the sling tab and the clamp plate
-        seat = f"{hs_bot} + sling_seat_d"
-        hss = (("hs_screw_x1", "0 mm"), ("hs_screw_x2", "hs_screw_z2"))
-        for i, (x_, z_) in enumerate(hss):
-            drill(f"hs_screw_hole_{i}", f"{ffd} + hs_tenon_h + 1 mm", x_, "cap_screw_d", f"{ffd} + hs_tenon_h + 2 mm - ({seat})", (hs,), z_)
-            drill(f"hs_screw_cbore_{i}", f"{seat} + hs_cbore", x_, "cap_head_d + 1 mm", "hs_cbore + 1 mm", (hs,), z_)
-            drill(f"hs_insert_{i}", f"{ffd} + hs_tenon_h + insert_depth + 3 mm", x_, "insert_hole_d",
-                  "hs_tenon_h + insert_depth + 4 mm", (fore,), z_)
 
         sk = self.yz_sketch("barrel_channel", "action_front")   # half-round, like the receiver bed
         self.poly(sk, [("-barrel_r", "5 mm"), ("-barrel_r", "0 mm"), ("barrel_r", "0 mm"), ("barrel_r", "5 mm")],
@@ -2084,15 +2058,13 @@ class Builder:
         for nm, x in (("front", "act_screw_front_x"), ("rear", "act_screw_rear_x")):
             hw_y(f"{nm}_bed_head", f"{fd} + act_cbore - act_head_h", "act_head_h", x, "0 mm", "act_head_d")
             hw_y(f"{nm}_bed_shank", f"{fd} + act_cbore", "act_bolt_len - 0.5 mm", x, "0 mm", "act_screw_d")
-        # hand-stop screws: DIN 7984 M5 x 30 (head 8.5 x 3.5)
-        for i, (x_, z_) in enumerate(hss):
-            hw_y(f"hs_head_{i}", f"{seat} + hs_cbore - cap_head_h", "cap_head_h", x_, z_, "cap_head_d")
-            hw_y(f"hs_shank_{i}", f"{seat} + hs_cbore", "hs_screw_len", x_, z_, "5 mm")
 
         if FUSE_BLOCK:
             self.combine((main, body("main")), [(blk, body("block"))], JOIN, "lower_unit_fused", keep=False)
         if FUSE_ACTION:
             self.combine((main, body("main")), [(act, body("action"))], JOIN, "action_cradle_fused", keep=False)
+        if FUSE_HANDSTOP:
+            self.combine((fore, body("fore")), [(hs, body("hstop"))], JOIN, "hand_stop_fused", keep=False)
         self.colour(occs)
         return occs
 
