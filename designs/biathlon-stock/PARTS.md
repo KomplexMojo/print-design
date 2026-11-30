@@ -2,16 +2,16 @@
 
 Everything that is not printed, plus the printed parts for reference. Sizes come from the Fusion build
 (`fusion/fusion_build_demo.py`); the parameter that sets each size is named so the list can be re-checked after a change.
-Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49 (2026-11-29) adds only the debossed name, club and serial, no bought part.
+Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49 (2026-11-29) adds only the debossed name, club and serial, no bought part. r53 (2026-11-30) replaces both joint bolts with ones a key reaches straight up from below, and adds a pillar at the grip bolt.
 
 ## Fasteners and hardware to buy
 
 | # | Item | Standard | Size | Qty | Where it goes | Set by |
 |---|---|---|---|---|---|---|
 | 1 | Low-head socket cap screw | DIN 7984, M6 x 25, A2 | head 10 x 4.3 mm (measured, #7), 4 mm key | 2 | Action bedding bolts (front and rear), from below | `act_bolt_len`, `act_cbore`, `act_cbore_d` |
-| 2 | Socket head cap screw | ISO 4762 (DIN 912), M6 x 150, A2 | head 10 x 6 mm, 5 mm key | 1 | Rear joint: from the butt's front window wall, along the bore, into the nut in the main body | `rj_bolt_len`, `rj_head_x` |
-| 3 | Socket head cap screw | ISO 4762, M6 x 80, A2 | head 10 x 6 mm, 5 mm key | 1 | Front joint: from the pocket under the forestock, back into the nut in the main body | `fj_bolt_len`, `fj_head_x` |
-| 4 | Hex nut | ISO 4032, M6, A2 | 10 mm across flats, 5.2 mm thick | 2 | Captive in the main body: rear one drops in from the trigger pocket nose, front one from the barrel channel | `nut_af`, `nut_m`, `rj_nut_x0`, `fj_nut_x1` |
+| 2 | Socket head cap screw | ISO 4762 (DIN 912), M6 x 100, A2 | head 10 x 6 mm, 5 mm key | 1 | Rear joint: straight up from the recess in the grip base, through the pillar and the dovetail tail, into the nut above it | `rjg_bolt_len`, `rjg_x`, `rjg_head_y` |
+| 3 | Low-head socket cap screw | DIN 7984, M6 x 30, A2 | head 10 x 4.3 mm, 4 mm key | 1 | Front joint: straight up from the recess in the main body's underside; the head bears on the forestock's tail and pulls it into the socket | `fjv_bolt_len`, `fjv_x`, `fjv_head_y` |
+| 4 | Hex nut | ISO 4032, M6, A2 | 10 mm across flats, 5.2 mm thick | 2 | Captive in the main body above each tail: rear one drops in from the action inlet (through the cradle floor), front one from the barrel channel | `nut_af`, `nut_m`, `rjg_nut_y0`, `fjv_nut_y0` |
 | 5 | Disc spring | DIN 2093 A 12.5 x 6.2 x 0.7 | 12.5 mm outside, 1.0 mm free height | 2 | Under each joint bolt head: keeps the preload as PAHT-CF creeps and with temperature | `disc_d`, `disc_h` |
 | 6 | Plain washer | ISO 7089, M6, A2 | 12 mm outside, 1.6 mm thick | 2 | Under each disc spring, on the joint bolt seats | `washer_d`, `washer_t` |
 | 7 | EPDM O-ring cord | 2 mm section | about 0.4 m | 1 | Seal groove round each dovetail on the main body's joint faces | `seal_w`, `seal_depth` |
@@ -19,17 +19,17 @@ Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49
 | 9 | Hex nut | ISO 4032, M5, A2 | 8 mm across flats, 4.7 mm thick | 1 | Captive in the hand stop, for the sling bolt | `m5_nut_af`, `m5_nut_m` |
 | 10 | Low-head socket cap screw | DIN 7984, M5 x 30, A2 | head 8.5 x 3.5 mm | 2 | Hand stop to forestock, from the sling seat floor (heads hidden under the sling tab and clamp) | `hs_screw_len`, `hs_cbore` |
 | 11 | Heat-set threaded insert, brass | M5, for a 6.4 mm hole, up to 10 mm long | | 2 | Forestock, above the hand stop tenon | `insert_hole_d`, `insert_depth` |
-| 12 | Aluminium tube | 10 mm outside x 1.5 mm wall (7 mm bore) | cut to 9.1 mm | 1 | Bedding pillar for the rear action bolt (no front pillar: it would break into the magazine well) | `act_pillar_d`, `act_pillar_id`, `act_pillar_len` |
+| 12 | Aluminium tube | 10 mm outside x 1.5 mm wall (7 mm bore) | cut to 9 mm and 73 mm | 2 | Pillars: the rear action bolt (9) and the rear joint bolt up the grip (73). No front bedding pillar: it would break into the magazine well (Darren 2026-11-30: three pillars) | `act_pillar_len`, `rjg_pillar_len` |
 
 Notes:
 - **Joints (#24).** Each joint is a printed sliding dovetail (60° flanks, 1:20 taper). Slide the tail home, then pull it
   tight with the one hidden bolt: stack washer, disc spring and head on the seat. Low, steady preload: the taper does the
   locking and the bolt only stops the tail backing out. The ISO 7093 18 mm washer in the plan does not pass the rear
   bolt's recess in the 25 mm butt, so both joints use the ISO 7089 12 mm washer under the 12.5 mm disc spring.
-- **Rear bolt.** It is long (150 mm) because the head sits in the butt's front window wall, where a 5 mm key reaches it
-  through the window. Drop the nut into its slot in the trigger pocket nose before the action goes in.
-- **Front bolt.** The head pocket under the forestock is closed by the snap-in `pocket_cover`. Drop the nut into its
-  slot through the barrel channel before the barrel goes in.
+- **Rear bolt (r53).** Press the pillar into its bore from the grip base. Drop the nut into its hex pocket through the
+  cradle floor before the action goes in. Slide the rear stock home, then a 5 mm key goes straight up into the grip base.
+- **Front bolt (r53).** Drop the nut into its hex pocket through the barrel channel before the barrel goes in. Slide the
+  forestock home, then a 4 mm key goes straight up into the recess under the main body. The snap-in `pocket_cover` is gone.
 - **Item 12:** cut the pillar only after the counterbore is printed; its length is head seat up to the cradle's underside (the cradle has a shank hole only).
 - **Item 11:** check the hole size against the insert maker's data sheet. 6.4 mm suits common M5 x 9.5 inserts.
 
@@ -58,7 +58,6 @@ connectors, grip core, bungee clamp).
 | `hand_stop` | PAHT-CF | its own print (#29), located by a tenon, two M5 screws |
 | `sling_clamp` | ASA | |
 | `cleat_cover` | ASA | snap-in, flush, over the bungee cleats |
-| `pocket_cover` | ASA | snap-in, flush, over the front bolt pocket |
 
 No TPU parts (Darren 2026-11-28, built in r48). Grip and prone-hand texture: fuzzy skin in the slicer.
 

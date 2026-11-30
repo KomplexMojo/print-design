@@ -712,6 +712,15 @@ From Darren's PLA fit test of the r48/r49 cradle (photos in the project thread):
   `butt_round` (4) along the taper (`joint_grade_round`, a variable-radius fillet). If Fusion refuses it the build
   notes it and the rear stock keeps a uniform 4 mm.
 
+### r53 (2026-11-30): joint bolts a key can reach
+- Rear joint: ISO 4762 M6 x 100 straight up from a recess in the grip base (`rjg_*`), through a 10 x 1.5 aluminium
+  pillar (`rjg_pillar_len`) to the dovetail tail, into an ISO 4032 nut in a hex pocket above the tail. The nut drops in
+  through the cradle floor; the receiver sits over it. Replaces the M6 x 150 from the butt window.
+- Front joint: DIN 7984 M6 x 30 straight up from a recess under the main body, 25 mm behind the joint (`fjv_*`). The
+  head (washer, disc spring) bears on the forestock tail and pulls it up into the converging socket flanks; the nut drops
+  in from the barrel channel. Replaces the axial M6 x 80; the head pocket and `pocket_cover` are gone. `pad_x0` and
+  `belly_x0` keep their r52 values as literals from `front_split`.
+
 ## Files
 | File | Purpose |
 |---|---|
