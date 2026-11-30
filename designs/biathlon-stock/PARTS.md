@@ -8,7 +8,7 @@ Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49
 
 | # | Item | Standard | Size | Qty | Where it goes | Set by |
 |---|---|---|---|---|---|---|
-| 1 | Low-head socket cap screw | DIN 7984, M6 x 25, A2 | head 10 x 4 mm, 4 mm key | 2 | Action bedding bolts (front and rear), from below | `act_bolt_len`, `act_cbore`, `act_cbore_d` |
+| 1 | Low-head socket cap screw | DIN 7984, M6 x 25, A2 | head 10 x 4.3 mm (measured, #7), 4 mm key | 2 | Action bedding bolts (front and rear), from below | `act_bolt_len`, `act_cbore`, `act_cbore_d` |
 | 2 | Socket head cap screw | ISO 4762 (DIN 912), M6 x 150, A2 | head 10 x 6 mm, 5 mm key | 1 | Rear joint: from the butt's front window wall, along the bore, into the nut in the main body | `rj_bolt_len`, `rj_head_x` |
 | 3 | Socket head cap screw | ISO 4762, M6 x 80, A2 | head 10 x 6 mm, 5 mm key | 1 | Front joint: from the pocket under the forestock, back into the nut in the main body | `fj_bolt_len`, `fj_head_x` |
 | 4 | Hex nut | ISO 4032, M6, A2 | 10 mm across flats, 5.2 mm thick | 2 | Captive in the main body: rear one drops in from the trigger pocket nose, front one from the barrel channel | `nut_af`, `nut_m`, `rj_nut_x0`, `fj_nut_x1` |
