@@ -330,7 +330,7 @@ DEMO_PARAMS = [
     ("act_head_h", "mm", "4.3 mm", "[demo] measured (#7): DIN 7984 M6 low head, 9.97 x 4.29"),
     ("act_bolt_len", "mm", "25 mm", "[demo] measured (#7): DIN 7984 M6 x 25 bedding bolts"),
     ("act_thread_engage", "mm", "8 mm", "[demo] PLACEHOLDER: bolt thread inside the action; sets the head seat height"),
-    ("act_pillar_len", "mm", "17 mm", "[demo] rear bedding pillar, whole-mm cut length (Darren 2026-11-30): from the head seat up through the cradle to the bed, so the action bears on it (r50's shank-only cradle hole reverted); it sets act_cbore"),
+    ("act_pillar_len", "mm", "17 mm", "[demo] bedding pillars (front and rear), whole-mm cut length (Darren 2026-11-30): from the head seat up through the cradle to the bed, so the action bears on it (r50's shank-only cradle hole reverted); it sets act_cbore"),
     ("act_cbore", "mm", "forend_depth - act_bed_w / 2 - act_pillar_len", "[demo] derived: head seat depth from the underside, set by the 17 mm pillar ending at the bed (29.905; #12 bolt reach was 29.91)"),
     ("act_cbore_d", "mm", "act_head_d + 1 mm", "[demo] #12: head counterbore dia 11 for the 10 mm DIN 7984 head"),
     ("act_bolt_hole_d", "mm", "act_screw_d + 2 * fit_slide + hole_shrink", "[demo] derived: printed clearance hole for the 6 mm action bolt (the 6.84 mm reading was the hole in the wood stock)"),
@@ -1467,8 +1467,8 @@ class Builder:
 
         # mounting bolts (#7, #12, #26): DIN 7984 M6 x 25. The head seat sits act_cbore up from the underside, so the
         # 25 mm bolt reaches act_thread_engage into the action. The rear bolt runs in an aluminium bedding pillar from
-        # the bed down to the head seat (head on the pillar, metal to metal). The front hole has no pillar: the hole
-        # pair moved 2 mm back, and a 10 mm pillar there would break into the magazine well.
+        # the bed down to the head seat (head on the pillar, metal to metal). Both holes get one (Darren 2026-11-30):
+        # the front pillar breaks about 0.5 mm into the magazine well's front wall, as on his factory stock.
         def drill(name, y_expr, x_expr, d_expr, depth, comps, z_expr="0 mm"):
             sk, fx, down = xz_sketch(name, y_expr)
             self.circle(sk, fx(x_expr), sk._fz(z_expr), d_expr)
@@ -1476,8 +1476,8 @@ class Builder:
             for occ in comps:
                 self.extrude(occ, sk.profiles.item(0), CUT, dist=depth if down > 0 else f"-({depth})", name=name)
 
-        drill("front_bolt_bore", "0 mm", "act_screw_front_x", "act_bolt_hole_d", "ibu_depth_max", both)
-        drill("rear_pillar_bore", "0 mm", "act_screw_rear_x", "act_pillar_bore_d", "ibu_depth_max", (main, act))
+        drill("front_pillar_bore", "0 mm", "act_screw_front_x", "act_pillar_bore_d", "ibu_depth_max", both)
+        drill("rear_pillar_bore", "0 mm", "act_screw_rear_x", "act_pillar_bore_d", "ibu_depth_max", both)
         # Darren 2026-11-30: the rear pillar runs up through the cradle to the bed again (r50's shank-only hole reverted)
         for nm, x in (("front", "act_screw_front_x"), ("rear", "act_screw_rear_x")):
             drill(f"{nm}_screw_counterbore", f"{fd} + act_cbore", x, "act_cbore_d", "act_cbore + 2 mm", (main,))
@@ -2034,8 +2034,9 @@ class Builder:
         self.poly(sk, [(fx(f"fjv_x + ({a})"), sk._fz(f"({b})")) for b, a in pts])
         self.done(sk)
         self.extrude(hw, sk.profiles.item(0), NEW, dist=up(down, "nut_m"), name="hw_front_nut")
-        # bedding pillar (aluminium tube) under the rear action bolt, and the two DIN 7984 M6 x 25 bedding bolts
-        hw_y("rear_pillar", f"{fd} + act_cbore", "act_pillar_len", "act_screw_rear_x", "0 mm", "act_pillar_d", "act_pillar_id")
+        # bedding pillars (aluminium tube) under both action bolts, and the two DIN 7984 M6 x 25 bedding bolts
+        for nm, x in (("front", "act_screw_front_x"), ("rear", "act_screw_rear_x")):
+            hw_y(f"{nm}_pillar", f"{fd} + act_cbore", "act_pillar_len", x, "0 mm", "act_pillar_d", "act_pillar_id")
         for nm, x in (("front", "act_screw_front_x"), ("rear", "act_screw_rear_x")):
             hw_y(f"{nm}_bed_head", f"{fd} + act_cbore - act_head_h", "act_head_h", x, "0 mm", "act_head_d")
             hw_y(f"{nm}_bed_shank", f"{fd} + act_cbore", "act_bolt_len - 0.5 mm", x, "0 mm", "act_screw_d")

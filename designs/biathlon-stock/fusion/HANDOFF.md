@@ -54,8 +54,8 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
   r53 (Darren 2026-11-30, replaces r48's M6 x 150 and M6 x 80, whose heads no key could reach): both bolts go straight up
   from below. Rear: ISO 4762 M6 x 100 from a recess in the grip base, through an aluminium pillar (10 x 1.5 tube) to the
   tail, into a nut above it dropped in through the cradle floor. Front: DIN 7984 M6 x 30 up from a recess under the main
-  body, head bearing on the forestock tail, nut dropped in from the barrel channel. No pocket cover. Pillars: rear
-  bedding bolt and grip bolt only (no room for a front bedding pillar beside the mag well). ISO 7089 washers.
+  body, head bearing on the forestock tail, nut dropped in from the barrel channel. No pocket cover. Pillars: both
+  bedding bolts and the grip bolt (the front one breaks ~0.5 mm into the mag well, as on the factory stock). ISO 7089 washers.
 - Lower unit and action cradle are separate components, joined to the main body for printing. No fasteners.
 - Harness: a raised boss on the forestock side opposite the mags, with a T-slot, mouth toward the butt, stop toward
   the muzzle, at the measured position. No rail, no through-hole, no added part.

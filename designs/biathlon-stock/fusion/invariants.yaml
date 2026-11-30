@@ -122,13 +122,14 @@ groups:
     region: {cyl: {axis: y, at: [35.4, 0], r: 6.0, r_in: 5.4, span: [-30, -20]}}
   - id: front-bolt-bore
     kind: keep_out
-    constraint: Front action bolt hole is at X 120.5 on the centreline (no pillar, #26)
-    source: Darren's calipers 2026-11-27 (85.1 c-c); r48 pair 2 mm back (#12, #26)
-    region: {cyl: {axis: y, at: [120.5, 0], r: 3.2, span: [-62.5, -1]}}
+    constraint: Front action bolt pillar bore (10.2) is at X 120.5 on the centreline, from the bed down
+    source: Darren's calipers 2026-11-27 (85.1 c-c); r48 pair 2 mm back (#12, #26); front pillar Darren 2026-11-30
+    region: {cyl: {axis: y, at: [120.5, 0], r: 4.95, span: [-62.5, -1]}}
   - id: front-bolt-position
     kind: filled
-    constraint: Stock surrounds the front bolt hole above the head seat (hole not moved or enlarged)
-    region: {cyl: {axis: y, at: [120.5, 0], r: 3.75, r_in: 3.45, span: [-30, -24]}}
+    constraint: Stock surrounds the front pillar bore (bore not moved or enlarged; the mag well opens its rear quarter)
+    min_fill: 0.6
+    region: {cyl: {axis: y, at: [120.5, 0], r: 6.0, r_in: 5.4, span: [-30, -16.5]}}
   - id: rear-bolt-counterbore
     kind: keep_out
     constraint: Rear bolt head recess dia 11 from the underside up to Y -32.1 (DIN 7984 M6 x 25 reaches the action)
@@ -151,11 +152,9 @@ groups:
     region: {cyl: {axis: y, at: [35.4, 0], r: 5.45, r_in: 5.2, span: [-31.9, -31.1]}}
   - id: front-bolt-head-seat
     kind: filled
-    constraint: Front bolt head seat is at Y -32.1 (head recessed 30 mm, nothing proud)
-    region: {union: [
-      {box: {x: [124.0, 125.4], y: [-31.9, -31.1], z: [-2, 2]}},
-      {box: {x: [119.5, 121.5], y: [-31.9, -31.1], z: [3.5, 5.0]}},
-      {box: {x: [119.5, 121.5], y: [-31.9, -31.1], z: [-5.0, -3.5]}}]}
+    constraint: Front bolt head seat is at Y -32.1 (the head bears on the pillar; a thin printed ledge round it, open to the mag well at the back)
+    min_fill: 0.6
+    region: {cyl: {axis: y, at: [120.5, 0], r: 5.45, r_in: 5.2, span: [-31.9, -31.1]}}
 
 - name: trigger
   checks:
@@ -225,7 +224,9 @@ groups:
     kind: filled
     constraint: Mag well front wall is at X 116.25 (above the front bolt's head seat)
     source: r48 - with the bolt pair 2 mm back (#26) the front head counterbore (dia 11 at 120.5) opens into the well below Y -32.1; its cusps are rounded (#23)
-    region: {box: {x: [116.5, 116.9], y: [-30, -20], z: [-5, 5]}}
+    region: {union: [
+      {box: {x: [116.5, 116.9], y: [-30, -20], z: [4.5, 7]}},
+      {box: {x: [116.5, 116.9], y: [-30, -20], z: [-7, -4.5]}}]}   # the front pillar bore opens the centre (2026-11-30)
   - id: mag-well-rear
     kind: filled
     constraint: Mag well rear wall is at X 55.75
