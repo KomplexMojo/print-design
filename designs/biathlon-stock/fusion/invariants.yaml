@@ -387,9 +387,10 @@ groups:
     kind: filled
     constraint: The old underside spare-round bores are gone (main body underside solid at X 136-145)
     source: Darren 2026-11-30 (r56)
+    mirror_if: {param: mag_side, equals: 1}
     min_fill: 0.98
     parts: [main_body]
-    region: {box: {x: [134, 147], y: [-60, -42], z: [-10, 10]}}
+    region: {box: {x: [134, 147], y: [-60, -42], z: [-3, 10]}}     # z from -3: the side bores end at about Z -4.2
 
 - name: harness
   checks:

@@ -650,7 +650,7 @@ Darren approved the batch on 2026-11-28. Issue numbers are on KomplexMojo/print-
 - **Spare mags (#10, #18, #19).** Slots stay 36 x 9.5 x 42 with 4 mm corners, now each built on its own with the axis
   tilted 7° toward the butt going in, so the base plate sits flush. Each has a tab cut free on three sides in its lower
   long wall with a 1.8 mm nub standing 0.8 proud, 14 mm in from the mouth, centred across the mag face.
-- **Spare rounds (#11, #20).** Six .22 LR bores, two rows of three, in the main body underside at X 136 and 145 (the
+- **Spare rounds (#11, #20; moved to the marking side in r56).** Six .22 LR bores, two rows of three, in the main body underside at X 136 and 145 (the
   forestock just behind the slots has the joint and its bolt, so the row sits ahead of the action instead). Snug, 22
   deep, rim lip at the mouth; about 4 mm of case and the rim stand proud to grip.
 - **Harness (#13, #14, #17, #37).** T-slot lip 5, undercut 2.5, track for the 12.9 x 18 block. Rear harness = the two
@@ -741,6 +741,17 @@ forestock, like the lower unit and the action cradle. Removed: the 32 x 26 x 3 t
 M5 x 30 screws, their counterbores and the two heat-set inserts (`hs_tenon_*`, `hs_screw_*`, `hs_cbore`,
 `chk_hs_screws`, `chk_hs_sling`, now in `OBSOLETE_PARAMS`). `FUSE_HANDSTOP` joins it into `forestock`. The
 sling seat, clamp plate, M5 sling bolt and captive nut are unchanged; `handstop_position` stays athlete-fitted.
+
+### r56 (2026-11-30): spare rounds on the marking side
+Darren worried the six underside bores would not hold the rounds. They move to the side carrying the name and club
+(`mark_side`, the mag side): two columns of five, top to bottom, at X 137.5 and 145.5 (mouth centres), Y -21 down at
+7.8 pitch, just behind the IBU marking surface (front mouths end 1.25 mm short of X 150). Every bore leans
+`round_tilt` 20° toward the trigger going in, so a round settles into it when the rifle is carried muzzle up. Snug
+6.1 bore, 21 deep along its axis, with the 5.55 rim lip at the mouth. The top bores pass under the receiver into the
+cradle floor. The marking band and the flutes now end 4 mm short of the rounds (`flute_x1`), so the text sits a
+little further back. The underside is solid again. Checks: `chk_round_ibu`, `chk_round_cbore`, `chk_round_flat`,
+`chk_round_bed`, `chk_round_web`, `chk_round_depth`; invariants `spare-round-bores` (slanted `bore` regions) and
+`spare-rounds-underside-closed`.
 
 ## Files
 | File | Purpose |
