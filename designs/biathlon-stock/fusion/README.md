@@ -721,6 +721,20 @@ From Darren's PLA fit test of the r48/r49 cradle (photos in the project thread):
   in from the barrel channel. Replaces the axial M6 x 80; the head pocket and `pocket_cover` are gone. `pad_x0` and
   `belly_x0` keep their r52 values as literals from `front_split`.
 
+### r54 (2026-11-30): standing block = fixed mount + selectable variant
+- Darren wants a range of standing blocks. The trigger guard, the sweep and the top `blk_mount_t` (10 mm) of the
+  block are now a FIXED mount point: 32 mm wide, flat sides, X 2 to 73, the same on every stock. Below the mount plane
+  (`blk_mount_y`) the block is a variant, joined to the mount and printed with it as one piece. No fasteners.
+- `standing_block_type` picks the variant (set `STANDING_BLOCK_TYPE` before the build; presets in `BLOCK_TYPES`):
+  1 = slab (the r53 block: 28 below the rail, 116 below the bore, 32 wide, flat bottom);
+  2 = palm saddle (Darren's pick, 2026-11-30): 36 below the rail (124 below the bore at its ends, 16 mm IBU margin),
+  flares from 32 at the mount plane to 42 at the bottom, and the bottom rises 6 mm mid-length as a concave saddle.
+- Variant parameters: `block_drop`, `blk_bottom_w`, `blk_saddle_sag` (derived `blk_saddle_r`), `blk_flare_r`.
+  Checks: `chk_blk_mount` (each variant reaches below the mount by at least its corner round) and `chk_blk_flare`
+  (flare at most about 1 in 4 per side). Still behind the magazine well (`chk_block_mag`) and inside IBU 140.
+- A new variant is one more `BLOCK_TYPES` entry, plus builder code only if its shape needs more than depth, flare
+  and saddle.
+
 ## Files
 | File | Purpose |
 |---|---|
