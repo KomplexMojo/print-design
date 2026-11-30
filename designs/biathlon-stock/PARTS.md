@@ -19,7 +19,7 @@ Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49
 | 9 | Hex nut | ISO 4032, M5, A2 | 8 mm across flats, 4.7 mm thick | 1 | Captive in the hand stop, for the sling bolt | `m5_nut_af`, `m5_nut_m` |
 | 10 | Low-head socket cap screw | DIN 7984, M5 x 30, A2 | head 8.5 x 3.5 mm | 2 | Hand stop to forestock, from the sling seat floor (heads hidden under the sling tab and clamp) | `hs_screw_len`, `hs_cbore` |
 | 11 | Heat-set threaded insert, brass | M5, for a 6.4 mm hole, up to 10 mm long | | 2 | Forestock, above the hand stop tenon | `insert_hole_d`, `insert_depth` |
-| 12 | Aluminium tube | 10 mm outside x 1.5 mm wall (7 mm bore) | cut to 9 mm and 73 mm | 2 | Pillars: the rear action bolt (9) and the rear joint bolt up the grip (73). No front bedding pillar: it would break into the magazine well (Darren 2026-11-30: three pillars) | `act_pillar_len`, `rjg_pillar_len` |
+| 12 | Aluminium tube | 10 mm outside x 1.5 mm wall (7 mm bore) | cut to 17 mm and 73 mm | 2 | Pillars: the rear action bolt (17, from the head seat up through the cradle to the action) and the rear joint bolt up the grip (73). No front bedding pillar: it would break into the magazine well (Darren 2026-11-30: three pillars) | `act_pillar_len`, `rjg_pillar_len` |
 
 Notes:
 - **Joints (#24).** Each joint is a printed sliding dovetail (60° flanks, 1:20 taper). Slide the tail home, then pull it
@@ -30,7 +30,7 @@ Notes:
   cradle floor before the action goes in. Slide the rear stock home, then a 5 mm key goes straight up into the grip base.
 - **Front bolt (r53).** Drop the nut into its hex pocket through the barrel channel before the barrel goes in. Slide the
   forestock home, then a 4 mm key goes straight up into the recess under the main body. The snap-in `pocket_cover` is gone.
-- **Item 12:** cut the pillar only after the counterbore is printed; its length is head seat up to the cradle's underside (the cradle has a shank hole only).
+- **Item 12:** the bedding pillar runs from the head seat up through the cradle and ends flush with the bed, so the action sits on it (Darren 2026-11-30, reverts r50's shank-only cradle hole).
 - **Item 11:** check the hole size against the insert maker's data sheet. 6.4 mm suits common M5 x 9.5 inserts.
 
 Removed in r48: 4 x DIN 7984 M6 x 16 (rear cross bolts), 2 x DIN 976 M6 rod (front studs), 6 of 8 ISO 4032 M6 nuts,

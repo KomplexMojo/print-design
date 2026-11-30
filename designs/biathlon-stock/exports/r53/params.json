@@ -12,7 +12,7 @@
  "document": "Biathlon Stock Prototype",
  "marking": {
   "revision": "r53",
-  "serial": "R53-NQH3VS"
+  "serial": "R53-NCZQX4"
  },
  "params": {
   "act_bed_r": {
@@ -51,9 +51,9 @@
    "value_mm": 45.0
   },
   "act_cbore": {
-   "expression": "forend_depth - act_pillar_len - bore_above_inlet_floor - cradle_floor",
+   "expression": "forend_depth - act_bed_w / 2 - act_pillar_len",
    "unit": "mm",
-   "value_mm": 30.0
+   "value_mm": 29.905
   },
   "act_cbore_d": {
    "expression": "act_head_d + 1 mm",
@@ -106,9 +106,9 @@
    "value_mm": 7.0
   },
   "act_pillar_len": {
-   "expression": "9 mm",
+   "expression": "17 mm",
    "unit": "mm",
-   "value_mm": 9.0
+   "value_mm": 17.0
   },
   "act_pin_d": {
    "expression": "4 mm",
@@ -583,7 +583,7 @@
   "chk_bolt_clamp": {
    "expression": "forend_depth - act_cbore - act_bed_r - 15 mm",
    "unit": "mm",
-   "value_mm": 1.905
+   "value_mm": 2.0
   },
   "chk_bolt_step_socket": {
    "expression": "-( rear_tongue_y + rear_tongue_height / 2 ) - act_bolt_step_depth - 2 mm",
@@ -758,7 +758,7 @@
   "chk_head_action": {
    "expression": "act_cbore - act_head_h",
    "unit": "mm",
-   "value_mm": 25.7
+   "value_mm": 25.605
   },
   "chk_head_sling": {
    "expression": "clamp_cbore - cap_head_h",

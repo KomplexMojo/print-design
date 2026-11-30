@@ -330,8 +330,8 @@ DEMO_PARAMS = [
     ("act_head_h", "mm", "4.3 mm", "[demo] measured (#7): DIN 7984 M6 low head, 9.97 x 4.29"),
     ("act_bolt_len", "mm", "25 mm", "[demo] measured (#7): DIN 7984 M6 x 25 bedding bolts"),
     ("act_thread_engage", "mm", "8 mm", "[demo] PLACEHOLDER: bolt thread inside the action; sets the head seat height"),
-    ("act_pillar_len", "mm", "9 mm", "[demo] rear bedding pillar, a whole-millimetre cut length (Darren 2026-11-30: no odd sizes on bought parts); it sets the head seat depth act_cbore"),
-    ("act_cbore", "mm", "forend_depth - act_pillar_len - bore_above_inlet_floor - cradle_floor", "[demo] derived: head seat depth from the underside, set by the 9 mm pillar (was 29.91 from the bolt reach, #12; now 30, the bolt reaches 0.09 mm less)"),
+    ("act_pillar_len", "mm", "17 mm", "[demo] rear bedding pillar, whole-mm cut length (Darren 2026-11-30): from the head seat up through the cradle to the bed, so the action bears on it (r50's shank-only cradle hole reverted); it sets act_cbore"),
+    ("act_cbore", "mm", "forend_depth - act_bed_w / 2 - act_pillar_len", "[demo] derived: head seat depth from the underside, set by the 17 mm pillar ending at the bed (29.905; #12 bolt reach was 29.91)"),
     ("act_cbore_d", "mm", "act_head_d + 1 mm", "[demo] #12: head counterbore dia 11 for the 10 mm DIN 7984 head"),
     ("act_bolt_hole_d", "mm", "act_screw_d + 2 * fit_slide + hole_shrink", "[demo] derived: printed clearance hole for the 6 mm action bolt (the 6.84 mm reading was the hole in the wood stock)"),
     ("act_pillar_id", "mm", "7 mm", "[demo] bedding pillar bore: 10 x 1.5 mm aluminium tube"),
@@ -1477,9 +1477,8 @@ class Builder:
                 self.extrude(occ, sk.profiles.item(0), CUT, dist=depth if down > 0 else f"-({depth})", name=name)
 
         drill("front_bolt_bore", "0 mm", "act_screw_front_x", "act_bolt_hole_d", "ibu_depth_max", both)
-        drill("rear_pillar_bore", "0 mm", "act_screw_rear_x", "act_pillar_bore_d", "ibu_depth_max", (main,))
-        # cradle fit 2026-11-29: the cradle has a shank hole only; the pillar stops at the cradle's underside
-        drill("rear_bolt_bore", "0 mm", "act_screw_rear_x", "act_bolt_hole_d", "ibu_depth_max", (act,))
+        drill("rear_pillar_bore", "0 mm", "act_screw_rear_x", "act_pillar_bore_d", "ibu_depth_max", (main, act))
+        # Darren 2026-11-30: the rear pillar runs up through the cradle to the bed again (r50's shank-only hole reverted)
         for nm, x in (("front", "act_screw_front_x"), ("rear", "act_screw_rear_x")):
             drill(f"{nm}_screw_counterbore", f"{fd} + act_cbore", x, "act_cbore_d", "act_cbore + 2 mm", (main,))
         # flared magazine entry: a 45 degree funnel round the bottom of the well

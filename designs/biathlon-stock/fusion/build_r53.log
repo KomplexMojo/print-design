@@ -1,5 +1,5 @@
 rear_stock: Body1 valid=True lumps=1 size_mm=[392.1, 196.7, 50.0] vol_cm3=460 faces=245
-main_body: Body1 valid=True lumps=1 size_mm=[323.0, 61.0, 50.0] vol_cm3=518 faces=690
+main_body: Body1 valid=True lumps=1 size_mm=[323.0, 61.0, 50.0] vol_cm3=518 faces=668
 forestock: Body1 valid=True lumps=1 size_mm=[283.6, 61.0, 57.5] vol_cm3=494 faces=217
 action_cradle: Body1 valid=True lumps=1 size_mm=[242.0, 22.0, 42.0] vol_cm3=96 faces=63
 lower_unit: Body1 valid=True lumps=1 size_mm=[178.6, 86.0, 36.0] vol_cm3=203 faces=99
@@ -13,7 +13,7 @@ forestock: lowest point 62.0 mm below the bore
 lower_unit: lowest point 135.0 mm below the bore
 hand_stop: lowest point 75.0 mm below the bore
 sling_clamp: lowest point 82.0 mm below the bore
-cleat_cover: lowest point 68.9 mm below the bore
+cleat_cover: lowest point 69.0 mm below the bore
 (MC 3.1.6.4 a: forestock depth incl. shelf, mag and guard <= 140 mm; the standing block is part of the guard and counts; the butt hook does not)
 chk_* below zero: none
 action_type = 10.00 mm
@@ -22,7 +22,7 @@ lop_heel = 375.10 mm
 comb_top = -2.00 mm
 act_screw_front_x = 120.50 mm
 act_screw_rear_x = 35.40 mm
-act_cbore = 30.00 mm
+act_cbore = 29.91 mm
 cradle_w = 42.00 mm
 rjg_x = -79.22 mm
 rjg_nut_y0 = -29.35 mm
@@ -40,8 +40,8 @@ chk_rear_plate = 62.90 mm
 timeline problems: none
 skipped rounds: none
 notes: rear_joint_round: 14 constant + 6 graded edges; rear_round: 1 edges took 1/2 of the round; strut_round: 14 edges took 1/2 of the round
-marking: Darren Ditto | CNSC | serial R53-NQH3VS (r53)
-FUSION_BUILD_DEMO DONE 241 s
+marking: Darren Ditto | CNSC | serial R53-NCZQX4 (r53)
+FUSION_BUILD_DEMO DONE 160 s
 /Users/darren/Documents/GitHub/print-design/.claude/worktrees/cradle-fit/designs/biathlon-stock/views-r53/01_left_side.png
 /Users/darren/Documents/GitHub/print-design/.claude/worktrees/cradle-fit/designs/biathlon-stock/views-r53/02_right_side.png
 /Users/darren/Documents/GitHub/print-design/.claude/worktrees/cradle-fit/designs/biathlon-stock/views-r53/03_top.png
@@ -53,7 +53,7 @@ FUSION_BUILD_DEMO DONE 241 s
 /Users/darren/Documents/GitHub/print-design/.claude/worktrees/cradle-fit/designs/biathlon-stock/views-r53/08_exploded_left.png
 /Users/darren/Documents/GitHub/print-design/.claude/worktrees/cradle-fit/designs/biathlon-stock/views-r53/09_exploded_right_below.png
 /Users/darren/Documents/GitHub/print-design/.claude/worktrees/cradle-fit/designs/biathlon-stock/views-r53/10_exploded_left_side.png
-FUSION_RENDER_VIEWS DONE 249 s
+FUSION_RENDER_VIEWS DONE 168 s
 EXPORT DONE /Users/darren/Documents/GitHub/print-design/.claude/worktrees/cradle-fit/designs/biathlon-stock/exports/r53 ['rear_stock', 'main_body', 'forestock', 'action_cradle', 'lower_unit', 'hand_stop', 'sling_clamp', 'cleat_cover']
-FUSION_EXPORT_BODIES DONE 272 s
+FUSION_EXPORT_BODIES DONE 190 s
 ALL DONE

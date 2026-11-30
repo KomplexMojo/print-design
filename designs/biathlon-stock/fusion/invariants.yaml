@@ -108,14 +108,14 @@ groups:
     region: {cyl: {axis: y, at: [35.4, 0], r: 4.95, span: [-62.5, -23.5]}}
   - id: rear-bolt-bore-cradle
     kind: keep_out
-    constraint: Rear action bolt passes the cradle in a shank hole (pillar stops at the cradle underside)
-    source: Darren PLA fit 2026-11-29
-    region: {cyl: {axis: y, at: [35.4, 0], r: 3.2, span: [-22.5, -1]}}
-  - id: rear-bolt-cradle-shank
+    constraint: Rear bedding pillar bore runs up through the cradle to the bed (the action bears on the pillar)
+    source: Darren 2026-11-30 (reverts the r50 shank-only cradle hole)
+    region: {cyl: {axis: y, at: [35.4, 0], r: 4.95, span: [-22.5, -15.6]}}
+  - id: rear-bolt-cradle-pillar
     kind: filled
-    constraint: Cradle hole at the rear bolt is shank size, not head size
-    source: Darren PLA fit 2026-11-29
-    region: {cyl: {axis: y, at: [35.4, 0], r: 4.8, r_in: 3.6, span: [-22, -16]}}
+    constraint: Cradle hole at the rear bolt is pillar size (10.2), not larger
+    source: Darren 2026-11-30
+    region: {cyl: {axis: y, at: [35.4, 0], r: 6.5, r_in: 5.4, span: [-22, -16.5]}}
   - id: rear-bolt-position
     kind: filled
     constraint: Stock surrounds the rear bolt bore above the head seat (bore not moved or enlarged)
