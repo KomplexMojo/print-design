@@ -19,7 +19,7 @@ Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49
 | 9 | Hex nut | ISO 4032, M5, A2 | 8 mm across flats, 4.7 mm thick | 1 | Captive in the hand stop, for the sling bolt | `m5_nut_af`, `m5_nut_m` |
 | 10 | Low-head socket cap screw | DIN 7984, M5 x 30, A2 | head 8.5 x 3.5 mm | 2 | Hand stop to forestock, from the sling seat floor (heads hidden under the sling tab and clamp) | `hs_screw_len`, `hs_cbore` |
 | 11 | Heat-set threaded insert, brass | M5, for a 6.4 mm hole, up to 10 mm long | | 2 | Forestock, above the hand stop tenon | `insert_hole_d`, `insert_depth` |
-| 12 | Aluminium tube | 10 mm outside x 1.5 mm wall (7 mm bore) | cut to 16.7 mm | 1 | Bedding pillar for the rear action bolt (no front pillar: it would break into the magazine well) | `act_pillar_d`, `act_pillar_id`, `act_pillar_len` |
+| 12 | Aluminium tube | 10 mm outside x 1.5 mm wall (7 mm bore) | cut to 9.1 mm | 1 | Bedding pillar for the rear action bolt (no front pillar: it would break into the magazine well) | `act_pillar_d`, `act_pillar_id`, `act_pillar_len` |
 
 Notes:
 - **Joints (#24).** Each joint is a printed sliding dovetail (60° flanks, 1:20 taper). Slide the tail home, then pull it
@@ -30,7 +30,7 @@ Notes:
   through the window. Drop the nut into its slot in the trigger pocket nose before the action goes in.
 - **Front bolt.** The head pocket under the forestock is closed by the snap-in `pocket_cover`. Drop the nut into its
   slot through the barrel channel before the barrel goes in.
-- **Item 12:** cut the pillar only after the counterbore is printed; its length is seat to just under the receiver.
+- **Item 12:** cut the pillar only after the counterbore is printed; its length is head seat up to the cradle's underside (the cradle has a shank hole only).
 - **Item 11:** check the hole size against the insert maker's data sheet. 6.4 mm suits common M5 x 9.5 inserts.
 
 Removed in r48: 4 x DIN 7984 M6 x 16 (rear cross bolts), 2 x DIN 976 M6 rod (front studs), 6 of 8 ISO 4032 M6 nuts,
