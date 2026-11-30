@@ -67,6 +67,15 @@ FUSE_ACTION = False  # True joins the action cradle into the main body (the prin
 STOCK_REVISION = os.environ.get("STOCK_REVISION", "r49")
 MARKING = {"athlete_name": "Darren Ditto", "athlete_club": "CNSC"}   # prototype values; set to "" to use the fit record
 MARK_FONT = "Arial"
+# Standing block (Darren 2026-11-30): the guard and the top blk_mount_t of the block are a FIXED mount point, the same
+# for every stock. Below the mount plane the block is a selectable variant, joined to the mount and printed with it as
+# one piece (no fasteners). STANDING_BLOCK_TYPE picks the preset; each preset only sets the variant parameters below.
+BLOCK_TYPES = {
+    1: {"label": "slab", "block_drop": "28 mm", "blk_bottom_w": "guard_width", "blk_saddle_sag": "0 mm"},
+    2: {"label": "palm saddle", "block_drop": "36 mm", "blk_bottom_w": "42 mm", "blk_saddle_sag": "6 mm"},
+}
+STANDING_BLOCK_TYPE = int(os.environ.get("STANDING_BLOCK_TYPE", "2"))
+_BT = BLOCK_TYPES[STANDING_BLOCK_TYPE]
 
 # r2 values (PR 3) that differ from the r1 registry defaults: written as [manual] so the
 # loader leaves them alone on the next run. New demo-only shape parameters are [demo].
@@ -181,7 +190,8 @@ DEMO_PARAMS = [
     ("guard_corner_r", "mm", "8 mm", "[demo] radius of the other corners of the trigger opening"),
     ("blk_tuck", "mm", "12 mm", "[demo] the block starts this far behind the front of the trigger opening, clear of the hand on the grip"),
     ("blk_scoop_r", "mm", "400 mm", "[demo] the block's rear face is near flat; the rail's quarter-round carries the curve"),
-    ("block_drop", "mm", "28 mm", "[demo] thickness of the standing block below the guard rail (compact, Darren 2026-11-24)"),
+    ("standing_block_type", "", str(STANDING_BLOCK_TYPE), "[demo] standing block variant on the fixed mount: 1 = slab, 2 = palm saddle (Darren 2026-11-30); set STANDING_BLOCK_TYPE before the build"),
+    ("block_drop", "mm", _BT["block_drop"], "[demo] variant: block depth below the guard rail at its front and rear ends"),
     ("block_height", "mm", "guard_bottom + block_drop", "[manual] derived: bore to the bottom of the standing block; IBU MC 3.1.6.4 a"),
     ("block_top_r", "mm", "8 mm", "[demo] round of the block's top front corner (must exceed block_round)"),
     ("plug_h", "mm", "5 mm", "[demo] lower unit: height of the plate that plugs into the stock underside"),
@@ -202,6 +212,15 @@ DEMO_PARAMS = [
     ("block_width", "mm", "guard_width", "[demo] derived: the block is exactly as wide as the guard, so their sides are one flush surface with no ledge"),
     ("block_round", "mm", "guard_round", "[demo] derived: the cover's edge round equals the rigid frame's, so cover and frame are flush everywhere"),
     ("block_corner_r", "mm", "14 mm", "[demo] round of the block's bottom corners"),
+    ("blk_mount_t", "mm", "10 mm", "[demo] FIXED mount point (Darren 2026-11-30): the block's top this far below the guard rail is the same for every variant"),
+    ("blk_mount_y", "mm", "guard_bottom + blk_mount_t", "[demo] derived: bore to the mount plane, where a variant may start to change shape"),
+    ("blk_bottom_w", "mm", _BT["blk_bottom_w"], "[demo] variant: block width at its lowest point; flares from block_width at the mount plane"),
+    ("blk_saddle_sag", "mm", _BT["blk_saddle_sag"], "[demo] variant: the bottom rises this much mid-length, a concave saddle for the support hand; 0 = flat"),
+    ("blk_saddle_r", "mm", "((blk_front_x - blk_front_rake - blk_rear_x - blk_rake) * (blk_front_x - blk_front_rake - blk_rear_x - blk_rake) / 4 + blk_saddle_sag * blk_saddle_sag) / (2 * blk_saddle_sag + 0.001 mm)",
+     "[demo] derived: radius of the saddle arc (unused when flat)"),
+    ("blk_flare_r", "mm", "20 mm", "[demo] round where the flare leaves the mount's flat sides"),
+    ("chk_blk_mount", "mm", "block_height - blk_saddle_sag - blk_mount_y - block_corner_r", "[demo] every variant reaches below the mount plane by at least its corner round"),
+    ("chk_blk_flare", "mm", "(block_height - blk_mount_y) / 2 - (blk_bottom_w - block_width)", "[demo] the flare leans at most about 1 in 4 per side, so it prints without support and stays smooth"),
     ("block_length", "mm", "blk_front_x - blk_rear_x",
      "[manual] restyle: derived, the block spans from the finger clearance to the guard front"),
     ("block_position", "mm", "(blk_front_x + blk_rear_x) / 2",
@@ -1310,16 +1329,41 @@ class Builder:
         self.round_faces(blk, "guard_width / 2", "guard_round", "guard_round", skip_y=(top_e,), skip=in_heel)
 
         def block_solid(occ, name, width, corner_r, edge_r, skip=None):
+            # Fixed mount (top blk_mount_t, block_width wide, flat sides) plus the selected variant below it. Built as
+            # one shape so mount and variant are flush; the variant only changes what lies below the mount plane.
             lo = bh
+            flare = self.ev("blk_bottom_w - block_width") > 1e-3
+            arcs = {3: "blk_scoop_r"}                                                 # finger scoop at the rear
+            if self.ev("blk_saddle_sag") > 1e-3:
+                arcs[2] = "blk_saddle_r"                                              # concave palm saddle
             sk = self.sketch(name)
             self.poly(sk, [("blk_rear_x", btop), ("blk_front_x", btop), ("blk_front_x - blk_front_rake", lo),
-                           ("blk_rear_x + blk_rake", lo)], arcs={3: "blk_scoop_r"})          # finger scoop at the rear
+                           ("blk_rear_x + blk_rake", lo)], arcs=arcs)
             self.done(sk)
-            self.extrude(occ, sk.profiles.item(0), NEW, sym=width, name=name)
+            self.extrude(occ, sk.profiles.item(0), NEW, sym="blk_bottom_w" if flare else width, name=name)
             b = last("block")
             self.corners(occ, [("blk_front_x - blk_front_rake", lo, corner_r), ("blk_rear_x + blk_rake", lo, corner_r),
                                ("blk_front_x", btop, "block_top_r")], name, body=b)
-            self.round_faces(occ, f"({width}) / 2", edge_r, f"{name}_round", body=b, skip=skip)
+            if not flare:
+                self.round_faces(occ, f"({width}) / 2", edge_r, f"{name}_round", body=b, skip=skip)
+                return b
+            # flare: above the mount plane the sides stay at block_width; below it they lean out to blk_bottom_w
+            ym, yb, yt = "-blk_mount_y", "-block_height - 6 mm", f"{btop} + 6 mm"
+            w2, b2 = f"({width}) / 2", "blk_bottom_w / 2"
+            z_ext = f"{w2} + ({b2} - {w2}) * (block_height + 6 mm - blk_mount_y) / (block_height - blk_mount_y)"
+            sk = self.yz_sketch(f"{name}_flare", "blk_rear_x - 15 mm")              # sketch x = -Z
+            for sg in ("1", "-1"):
+                self.poly(sk, [(f"{sg} * ({w2})", yt), (f"{sg} * ({w2})", ym), (f"{sg} * ({z_ext})", yb),
+                               (f"{sg} * ({b2} + 10 mm)", yb), (f"{sg} * ({b2} + 10 mm)", yt)])
+            self.done(sk)
+            self.extrude(occ, self.profiles(sk), CUT, dist="block_length + 30 mm", name=f"{name}_flare", bodies=[b])
+            ym_v, w2_v = self.ev(ym), self.ev(w2)
+            kinks = [e for e in b.edges
+                     if all(abs(v.y - ym_v) < 1e-3 and abs(abs(v.z) - w2_v) < 1e-3 for v in (e.startVertex.geometry,
+                                                                                             e.endVertex.geometry))
+                     and self.sharp(e)]
+            self.fillet(occ.component, [(kinks, "blk_flare_r")], f"{name}_flare_round")
+            self.round_faces(occ, w2, edge_r, f"{name}_round", body=b, skip=skip, half_max=b2, chain=True)
             return b
 
         # plate that plugs into the stock underside (the stock gets the matching pocket at the end)
