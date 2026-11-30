@@ -30,6 +30,9 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
   as millimetres (`mag_side * 1 mm`).
 - A convex profile corner needs a radius of 0 or at least the edge round. A round needs a face taller than itself.
 - Frame: X forward along the bore, 0 at the trigger. Y up, 0 on the bore. Z to the shooter's right.
+- Bought parts get round sizes (Darren 2026-11-30). A pillar, tube, rod or anything cut to length is a whole millimetre
+  (32, not 31.234): make the cut length the parameter and derive the printed geometry from it, never the other way round.
+  Bolts are catalogue lengths. Fit clearances stay as calculated; they are printed, not bought.
 - Rebuilds cost credits. Batch changes, one rebuild per request where possible.
 
 ## Decided. Do not revert
@@ -48,8 +51,11 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
   tapered sliding dovetail carries the load at both joints, with one hidden, recessed axial ISO 4762 M6 bolt per joint
   into a captive ISO 4032 nut. It has a DIN 2093 disc spring for PAHT-CF creep, an EPDM cord seal, and is serviceable.
   The rear stock length must stay changeable (reprint it). Plan: designs/biathlon-stock/reference/dovetail-joint-plan.md.
-  r48: rear bolt M6 x 150 from the butt's front window wall, front M6 x 80 from the pocket under the forestock; ISO 7089
-  washers (the 18 mm ISO 7093 does not pass the 25 mm butt).
+  r53 (Darren 2026-11-30, replaces r48's M6 x 150 and M6 x 80, whose heads no key could reach): both bolts go straight up
+  from below. Rear: ISO 4762 M6 x 100 from a recess in the grip base, through an aluminium pillar (10 x 1.5 tube) to the
+  tail, into a nut above it dropped in through the cradle floor. Front: DIN 7984 M6 x 30 up from a recess under the main
+  body, head bearing on the forestock tail, nut dropped in from the barrel channel. No pocket cover. Pillars: both
+  bedding bolts and the grip bolt (the front one breaks ~0.5 mm into the mag well, as on the factory stock). ISO 7089 washers.
 - Lower unit and action cradle are separate components, joined to the main body for printing. No fasteners.
 - Harness: a raised boss on the forestock side opposite the mags, with a T-slot, mouth toward the butt, stop toward
   the muzzle, at the measured position. No rail, no through-hole, no added part.
