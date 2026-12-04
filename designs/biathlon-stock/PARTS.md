@@ -49,8 +49,8 @@ Removed in r55: 2 x DIN 7984 M5 x 30 (hand stop screws) and the last 2 M5 heat-s
 
 | Component | Material | Notes |
 |---|---|---|
-| `rear_stock` | PAHT-CF | butt 25 mm wide, plate flange 40 mm, two hooks (bottom 80 mm, top 36 mm), dovetail tail, cord cleats. Prints lying on its side, turned on the plate (hooks shortened for this, Darren 2026-11-29) |
-| `main_body` | PAHT-CF | joined with `action_cradle` and `lower_unit` before printing; both dovetail sockets, the two captive nuts, ten spare-round bores (2 x 5, marking side) |
+| `rear_stock` | PAHT-CF | r58: swept-fork butt (`butt_type` 2): solid core, open belly, one teardrop window, 20 mm lower arm. Butt 25 mm wide, plate flange 40 mm, two hooks (bottom 80 mm, top 36 mm), dovetail tail, cord cleats, six spare-round bores in one row on the comb, side away from the cheek. Prints lying on its side, turned on the plate (hooks shortened for this, Darren 2026-11-29). The r42-r57 skeleton butt is kept in the model as the hidden `rear_stock_skeleton` (not exported) |
+| `main_body` | PAHT-CF | joined with `action_cradle` and `lower_unit` before printing; both dovetail sockets, the two captive nuts (r58: no spare-round bores; they moved to the butt comb) |
 | `action_cradle` | PAHT-CF | action-specific inlet, cross key seat, safety-lever notch |
 | `lower_unit` | PAHT-CF | solid grip (sized to the hand: M, J, G), trigger guard, solid standing block |
 | `forestock` | PAHT-CF | joined with `hand_stop` before printing; dovetail tail, four tilted spare-mag slots with printed retention tabs, harness T-slot boss, front bolt pocket |
@@ -71,5 +71,5 @@ No TPU parts (Darren 2026-11-28, built in r48). Grip and prone-hand texture: fuz
 | Pillar bore | 10.2 mm | 10 mm tube plus press fit |
 | M6 nut slot | 10.3 mm across flats, 5.7 mm along the bolt | ISO 4032 M6 nut plus fit |
 | M5 nut slot | 8.3 mm across flats, 5.0 mm thick | ISO 4032 M5 nut plus fit |
-| Spare-round bore | 6.1 mm, 21 deep along a 20° slant, 5.55 mm lip at the mouth | .22 LR case 5.7 mm |
+| Spare-round bore (r58: six in a row in the butt comb, 10 mm pitch) | 6.1 mm, 21 deep along a 20° slant, 5.55 mm lip at the mouth | .22 LR case 5.7 mm |
 | Bungee holes | 9.5 mm, rounded mouths | 8 mm cord |

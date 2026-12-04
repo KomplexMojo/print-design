@@ -753,6 +753,43 @@ little further back. The underside is solid again. Checks: `chk_round_ibu`, `chk
 `chk_round_bed`, `chk_round_web`, `chk_round_depth`; invariants `spare-round-bores` (slanted `bore` regions) and
 `spare-rounds-underside-closed`.
 
+### r57 (2026-11-30): spare rounds in one column
+The r56 2 x 5 became one column of six, 17 deep, top to bottom (`round_dy` 7.25). Superseded by r58.
+
+## 17. Swept-fork butt and comb spare rounds (Darren 2026-12-04, r58)
+Concept B ("Swept Fork", project file `design/solid-core-butt/concept-B.png`). `butt_type` picks the visible rear
+stock: 1 = the skeleton butt (r42-r57, unchanged), 2 = swept fork (default). Set `BUTT_TYPE` before the build. Both
+are built every time from the same features (joint tail, flare, hooks, plate flange, rounds, strap hole, rear bolt
+hole); the other one is a hidden component (`rear_stock_skeleton` here), so it can be compared or swapped in. The
+export, the renders and `fusion_balance.py` skip hidden components, so `rear_stock` is always the visible butt.
+
+- **Same as the skeleton:** rear joint, top line (bolt flat, comb, top hook), butt plate and its 40 mm flange, both
+  hooks (80 / 36, taper to 10), `butt_w` 25, LOP 355, strap hole.
+- **Solid core:** the underside runs from the wrist heel (-130, -52) nearly level to (`fork_core_x`, `fork_core_y`) =
+  (-240, -70). The lower arm then sweeps down on one arc into the hook root (-345, -158). The arc is tangent to the core
+  line, so its radius is derived (`fork_arm_r`, 134 mm at LOP 355). Below the core, ahead of the arm, is open belly.
+- **One teardrop window:** tip forward at `fork_tip_x` (-286) on the arm's inner edge, top edge up under the comb to the
+  plate post (`fork_comb_h` 22 below the comb top), rear edge `plate_thickness` ahead of the curved plate face, lower
+  edge concentric with the arm, `fork_arm_t` (20) inside it, down to `fork_win_low_y` (-115). Corners: tip 15,
+  top 12, foot 8; rims `strut_round`, outside `butt_round`.
+- **Checks:** `chk_fork_arm` (arm >= 16), `chk_fork_post` (post >= `plate_thickness` at the window foot; exact at the
+  top corner), `chk_fork_core` (core >= 35 deep at the fork node), `chk_fork_tip`, `chk_fork_strap_wall` (strap hole
+  >= 5 from the arm underside), `chk_fork_strap_win`, `chk_fork_bungee_win`, `chk_fork_bungee_under`.
+- **Moved:** the harness bungee holes, cleats and cover. At the skeleton's place (X -197.5) the cleat cover would break
+  through the fork's higher core underside, so on the fork they sit at `bungee_x_fork` (X -276), behind the spare
+  rounds and ahead of the window. The skeleton keeps `bungee_x_skel`. The strap hole did not move.
+- **Mass:** rear stock 532 cm³ modelled (r56 skeleton 460), about +76 cm³ for the solid core and the spare rounds.
+
+**Spare rounds in the comb** (Darren 2026-12-04, replaces the r56/r57 main-body column): one horizontal row of six
+.22 LR bores in the comb of the swept fork, on the side away from the cheek (`round_side` = -`face_side`: a
+left-handed shooter's cheek is on the right, so the rounds are on the left). Mouth centres X -202 to -252 at
+`round_pitch` 10, row 15 mm below the comb top. Bore as r56: 6.1 snug, 21 deep, 5.55 rim lip. Each bore leans 20°
+going in toward the butt plate (the same direction as r56 in the world, so a round settles in when the rifle is carried
+muzzle up; leaning toward the trigger here would let it fall out). Checks: `chk_round_wall` (4.2 mm to the cheek side),
+`chk_round_top`, `chk_round_comb`, `chk_round_bungee`, `chk_round_window`, `chk_round_rims`. The main body is solid
+again and the flutes and marking band run to `marking_start - 10 mm` as before r56. Invariants `spare-round-bores`
+(rear stock) and `spare-rounds-main-body-closed`.
+
 ## Files
 | File | Purpose |
 |---|---|
