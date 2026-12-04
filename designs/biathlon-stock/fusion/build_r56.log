@@ -1,0 +1,59 @@
+rear_stock: Body1 valid=True lumps=1 size_mm=[392.1, 196.7, 50.0] vol_cm3=460 faces=245
+main_body: Body1 valid=True lumps=1 size_mm=[323.0, 61.0, 50.0] vol_cm3=516 faces=698
+forestock: Body1 valid=True lumps=1 size_mm=[283.6, 61.0, 57.5] vol_cm3=498 faces=208
+action_cradle: Body1 valid=True lumps=1 size_mm=[242.0, 22.0, 42.0] vol_cm3=95 faces=66
+lower_unit: Body1 valid=True lumps=1 size_mm=[178.8, 86.0, 38.8] vol_cm3=215 faces=118
+hand_stop: Body1 valid=True lumps=1 size_mm=[66.0, 30.4, 48.0] vol_cm3=64 faces=30
+sling_clamp: Body1 valid=True lumps=1 size_mm=[52.0, 7.0, 48.0] vol_cm3=15 faces=21
+cleat_cover: Body1 valid=True lumps=1 size_mm=[13.9, 57.9, 3.0] vol_cm3=2 faces=24
+hardware_bought: 17 bodies
+rear_stock: lowest point 163.7 mm below the bore
+main_body: lowest point 62.0 mm below the bore
+forestock: lowest point 62.0 mm below the bore
+lower_unit: lowest point 135.0 mm below the bore
+hand_stop: lowest point 75.0 mm below the bore
+sling_clamp: lowest point 82.0 mm below the bore
+cleat_cover: lowest point 69.0 mm below the bore
+(MC 3.1.6.4 a: forestock depth incl. shelf, mag and guard <= 140 mm; the standing block is part of the guard and counts; the butt hook does not)
+chk_* below zero: none
+action_type = 10.00 mm
+lop = 355.00 mm
+lop_heel = 375.10 mm
+comb_top = -2.00 mm
+act_screw_front_x = 120.50 mm
+act_screw_rear_x = 35.40 mm
+act_cbore = 29.91 mm
+cradle_w = 42.00 mm
+rjg_x = -79.22 mm
+rjg_nut_y0 = -29.35 mm
+rjg_head_y = -123.13 mm
+fjv_x = 190.00 mm
+fjv_nut_y0 = -35.35 mm
+fjv_head_y = -56.10 mm
+bungee_x = -197.50 mm
+block_length = 71.00 mm
+block_position = 37.50 mm
+grip_round = 15.31 mm
+barrel_r = 14.00 mm
+bolt_clear_x = -176.50 mm
+chk_rear_plate = 62.90 mm
+timeline problems: none
+skipped rounds: none
+notes: rear_joint_round: 14 constant + 6 graded edges; rear_round: 1 edges took 1/2 of the round; strut_round: 14 edges took 1/2 of the round
+marking: Darren Ditto | CNSC | serial R56-DERJD7 (r56)
+FUSION_BUILD_DEMO DONE 197 s
+/Users/darren/Documents/GitHub/print-design/.claude/worktrees/spare-rounds/designs/biathlon-stock/views-r56/01_left_side.png
+/Users/darren/Documents/GitHub/print-design/.claude/worktrees/spare-rounds/designs/biathlon-stock/views-r56/02_right_side.png
+/Users/darren/Documents/GitHub/print-design/.claude/worktrees/spare-rounds/designs/biathlon-stock/views-r56/03_top.png
+/Users/darren/Documents/GitHub/print-design/.claude/worktrees/spare-rounds/designs/biathlon-stock/views-r56/04_bottom.png
+/Users/darren/Documents/GitHub/print-design/.claude/worktrees/spare-rounds/designs/biathlon-stock/views-r56/05_iso_left_front.png
+/Users/darren/Documents/GitHub/print-design/.claude/worktrees/spare-rounds/designs/biathlon-stock/views-r56/06_iso_right_rear.png
+/Users/darren/Documents/GitHub/print-design/.claude/worktrees/spare-rounds/designs/biathlon-stock/views-r56/07_iso_left_below.png
+/Users/darren/Documents/GitHub/print-design/.claude/worktrees/spare-rounds/designs/biathlon-stock/views-r56/07b_iso_right_above.png
+/Users/darren/Documents/GitHub/print-design/.claude/worktrees/spare-rounds/designs/biathlon-stock/views-r56/08_exploded_left.png
+/Users/darren/Documents/GitHub/print-design/.claude/worktrees/spare-rounds/designs/biathlon-stock/views-r56/09_exploded_right_below.png
+/Users/darren/Documents/GitHub/print-design/.claude/worktrees/spare-rounds/designs/biathlon-stock/views-r56/10_exploded_left_side.png
+FUSION_RENDER_VIEWS DONE 204 s
+EXPORT DONE /Users/darren/Documents/GitHub/print-design/.claude/worktrees/spare-rounds/designs/biathlon-stock/exports/r56 ['rear_stock', 'main_body', 'forestock', 'action_cradle', 'lower_unit', 'hand_stop', 'sling_clamp', 'cleat_cover']
+FUSION_EXPORT_BODIES DONE 224 s
+ALL DONE
