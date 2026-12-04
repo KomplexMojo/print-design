@@ -1,0 +1,333 @@
+"""Design invariants: hard pass/fail geometry checks on the exported stock bodies (no Fusion needed).
+
+The locked reference volumes and points live in invariants.yaml. Each check names the constraint it protects,
+so a failure says what broke, not just that something moved.
+
+    python3 invariants.py                    # newest designs/biathlon-stock/exports/r*/, report to stdout
+    python3 invariants.py --export ../exports/r48 --report ../out/invariants-r48.md
+
+Check kinds (all coordinates in the design frame, mm: X forward along the bore with 0 at the trigger,
+Y up with 0 on the bore, Z to the shooter's right):
+  keep_out  no material inside the region (at most max_mm3 of overlap, for mesh tessellation)
+  filled    the region is at least min_fill solid (must-contact, or an exact surface position when it is a thin
+            slab just inside a wall that a keep_out on the other side pins from outside)
+  params    exported parameter values equal the locked numbers
+  fits      every printed part fits the printer's build volume in some axis order
+  hardware  every bought part sits clear of the printed material and inside the local outline (no snag)
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+HERE = Path(__file__).parent
+DESIGN = HERE.parent
+SPEC = HERE / "invariants.yaml"
+
+try:
+    import manifold3d as m3d
+    import trimesh
+except ImportError as e:  # pragma: no cover
+    raise SystemExit(f"invariants need trimesh and manifold3d: pip install trimesh manifold3d ({e})")
+
+
+# ---------------------------------------------------------------- loading
+
+
+def newest_export(root: Path = DESIGN / "exports") -> Path:
+    revs = sorted((int(m.group(1)), p) for p in root.glob("r*") if (m := re.fullmatch(r"r(\d+)", p.name)))
+    if not revs:
+        raise FileNotFoundError(f"no exports/r*/ under {root}; run fusion_export_bodies.py after the build")
+    return revs[-1][1]
+
+
+def to_manifold(mesh: "trimesh.Trimesh") -> "m3d.Manifold":
+    m = m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(mesh.vertices, np.float32),
+                              tri_verts=np.asarray(mesh.faces, np.uint32)))
+    if m.status() != m3d.Error.NoError:
+        raise ValueError(f"mesh is not a closed solid ({m.status()})")
+    return m
+
+
+@dataclass
+class Model:
+    export: Path
+    parts: dict = field(default_factory=dict)        # name -> Manifold
+    meshes: dict = field(default_factory=dict)       # name -> trimesh
+    hardware: dict = field(default_factory=dict)
+    params: dict = field(default_factory=dict)
+
+    @classmethod
+    def load(cls, export: Path, spec: dict) -> "Model":
+        mdl = cls(Path(export))
+        skip = set(spec.get("ignore_parts", []))
+        for f in sorted(mdl.export.glob("*.stl")):
+            if f.stem in skip:
+                continue
+            mesh = trimesh.load(f, force="mesh")
+            mdl.meshes[f.stem] = mesh
+            mdl.parts[f.stem] = to_manifold(mesh)
+        for f in sorted((mdl.export / "hardware").glob("*.stl")):
+            mdl.hardware[f.stem] = trimesh.load(f, force="mesh")
+        pj = mdl.export / "params.json"
+        if pj.exists():
+            mdl.params = json.loads(pj.read_text())["params"]
+        if not mdl.parts:
+            raise FileNotFoundError(f"no part STLs in {mdl.export}")
+        return mdl
+
+    def value(self, ref):
+        """A number, or {param: name} / {param: name, plus: n} for athlete-fitted positions."""
+        if isinstance(ref, (int, float)):
+            return float(ref)
+        if isinstance(ref, dict) and "param" in ref:
+            p = self.params.get(ref["param"])
+            if p is None:
+                raise KeyError(f"parameter {ref['param']} is not in params.json")
+            return float(p["value_mm"]) + float(ref.get("plus", 0))
+        raise ValueError(f"bad number {ref!r}")
+
+
+# ---------------------------------------------------------------- regions
+
+SEG = 96
+
+
+def region(mdl: Model, r: dict) -> "m3d.Manifold":
+    """box: {x: [a, b], y: [a, b], z: [a, b]}; cyl: {axis: x|y|z, at: [u, v], r, span: [a, b]};
+    ring: cyl with r_in; union: [regions...]."""
+    v = mdl.value
+    if "union" in r:
+        out = None
+        for sub in r["union"]:
+            s = region(mdl, sub)
+            out = s if out is None else out + s
+        return out
+    if "box" in r:
+        b = r["box"]
+        lo = [min(v(b[k][0]), v(b[k][1])) for k in "xyz"]
+        hi = [max(v(b[k][0]), v(b[k][1])) for k in "xyz"]
+        return m3d.Manifold.cube([h - l for l, h in zip(lo, hi)]).translate(lo)
+    if "cyl" in r:
+        c = r["cyl"]
+        a, b = sorted((v(c["span"][0]), v(c["span"][1])))
+        rad = v(c["r"])
+        # circumscribed polygon so a keep-out cylinder is never smaller than its nominal radius
+        rad_poly = rad / math.cos(math.pi / SEG)
+        body = m3d.Manifold.cylinder(b - a, rad_poly, rad_poly, SEG)
+        if "r_in" in c:
+            body = body - m3d.Manifold.cylinder(b - a + 2, v(c["r_in"]), v(c["r_in"]), SEG).translate([0, 0, -1])
+        u, w = (v(c["at"][0]), v(c["at"][1]))
+        axis = c["axis"]
+        if axis == "z":                      # at = [x, y]
+            return body.translate([u, w, a])
+        if axis == "x":                      # at = [y, z]: cylinder z -> x
+            return body.rotate([0, 90, 0]).translate([a, u, w])
+        if axis == "y":                      # at = [x, z]: cylinder z -> y
+            return body.rotate([-90, 0, 0]).translate([u, a, w])
+        raise ValueError(f"bad axis {axis}")
+    raise ValueError(f"unknown region {r}")
+
+
+def bbox_text(m: "m3d.Manifold") -> str:
+    lo, hi = np.array(m.bounding_box()[:3]), np.array(m.bounding_box()[3:])
+    return "X {:.1f}..{:.1f}  Y {:.1f}..{:.1f}  Z {:.1f}..{:.1f}".format(lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])
+
+
+# ---------------------------------------------------------------- checks
+
+
+@dataclass
+class Result:
+    id: str
+    group: str
+    constraint: str
+    ok: bool
+    detail: str
+    source: str = ""
+    skipped: bool = False
+
+
+def check_region(mdl: Model, chk: dict) -> "m3d.Manifold":
+    reg = region(mdl, chk["region"])
+    if chk.get("_dx"):
+        reg = reg.translate([chk["_dx"], 0, 0])
+    m = chk.get("mirror_if")
+    if m and mdl.params.get(m["param"]) and float(mdl.params[m["param"]]["value_mm"]) == float(m["equals"]):
+        reg = reg.mirror([0, 0, 1])
+    return reg
+
+
+def _parts_for(mdl: Model, chk: dict):
+    want = chk.get("parts")
+    if want is None:
+        return dict(mdl.parts)
+    return {k: mdl.parts[k] for k in want if k in mdl.parts}
+
+
+def check_keep_out(mdl: Model, chk: dict) -> tuple[bool, str]:
+    reg = check_region(mdl, chk)
+    limit = float(chk.get("max_mm3", 0.5))
+    hits = []
+    for name, part in _parts_for(mdl, chk).items():
+        inter = part ^ reg
+        vol = inter.volume()
+        if vol > limit:
+            hits.append(f"{name} {vol:.1f} mm³ at {bbox_text(inter)}")
+    if hits:
+        return False, "material inside: " + "; ".join(hits)
+    return True, "clear"
+
+
+def check_filled(mdl: Model, chk: dict) -> tuple[bool, str]:
+    reg = check_region(mdl, chk)
+    parts = list(_parts_for(mdl, chk).values())
+    solid = parts[0]
+    for p in parts[1:]:
+        solid = solid + p
+    need = float(chk.get("min_fill", 0.95))
+    fill = (solid ^ reg).volume() / reg.volume()
+    if fill < need:
+        return False, f"only {fill:.0%} solid (needs {need:.0%}) in {bbox_text(reg)}"
+    return True, f"{fill:.0%} solid"
+
+
+def check_params(mdl: Model, chk: dict) -> tuple[bool, str]:
+    if not mdl.params:
+        return False, "params.json missing from the export"
+    bad = []
+    tol = float(chk.get("tol", 0.005))
+    for name, want in chk["values"].items():
+        p = mdl.params.get(name)
+        if p is None:
+            bad.append(f"{name} missing")
+        elif abs(float(p["value_mm"]) - float(want)) > tol:
+            bad.append(f"{name} = {p['value_mm']} (locked {want})")
+    return (not bad), ("; ".join(bad) if bad else f"{len(chk['values'])} values match")
+
+
+def check_fits(mdl: Model, chk: dict) -> tuple[bool, str]:
+    vol = sorted(chk["build_volume"])
+    bad = []
+    for name, mesh in mdl.meshes.items():
+        size = sorted(float(s) for s in mesh.extents)
+        if any(s > v for s, v in zip(size, vol)):
+            bad.append(f"{name} {'×'.join(f'{s:.0f}' for s in mesh.extents)}")
+    return (not bad), ("too big: " + "; ".join(bad) if bad else f"{len(mdl.meshes)} parts fit")
+
+
+def check_hardware(mdl: Model, chk: dict) -> tuple[bool, str]:
+    if not mdl.hardware:
+        return False, "no hardware/ STLs in the export"
+    limit = float(chk.get("max_mm3", 2.0))
+    margin = float(chk.get("outline_margin", 15.0))
+    tol = float(chk.get("outline_tol", 0.3))
+    allmesh = trimesh.util.concatenate(list(mdl.meshes.values()))
+    solid = None
+    for p in mdl.parts.values():
+        solid = p if solid is None else solid + p
+    bad = []
+    for name, hw in mdl.hardware.items():
+        hm = to_manifold(hw)
+        vol = (hm ^ solid).volume()
+        if vol > limit:
+            bad.append(f"{name} overlaps the print by {vol:.1f} mm³")
+        lo, hi = hw.bounds[0] - margin, hw.bounds[1] + margin
+        near = allmesh.vertices[np.all((allmesh.vertices >= lo) & (allmesh.vertices <= hi), axis=1)]
+        if len(near) < 4:
+            bad.append(f"{name} has no printed part around it")
+            continue
+        hull = trimesh.convex.convex_hull(near)
+        d = _hull_outside(hull, hw.vertices)
+        if d > tol:
+            bad.append(f"{name} stands {d:.1f} mm proud of the outline ({bbox_text(hm)})")
+    return (not bad), ("; ".join(bad) if bad else f"{len(mdl.hardware)} parts recessed and clear")
+
+
+def _hull_outside(hull: "trimesh.Trimesh", pts: np.ndarray) -> float:
+    """Largest distance of any point outside a convex hull (0 if all inside), from its face planes."""
+    n = hull.face_normals
+    o = hull.triangles[:, 0, :]
+    d = np.einsum("pk,fk->pf", pts, n) - np.einsum("fk,fk->f", o, n)
+    return float(max(0.0, d.max(axis=1).max()))
+
+
+KINDS = {"keep_out": check_keep_out, "filled": check_filled, "params": check_params, "fits": check_fits,
+         "hardware": check_hardware}
+
+
+def load_spec(path: Path = SPEC) -> dict:
+    return yaml.safe_load(path.read_text())
+
+
+def iter_checks(spec: dict):
+    """Each check, with a pattern {dx, count} expanded into numbered copies (id-1, id-2, ...)."""
+    for group in spec["groups"]:
+        for chk in group["checks"]:
+            pat = chk.get("pattern")
+            if not pat:
+                yield group, chk
+                continue
+            for i in range(int(pat["count"])):
+                yield group, dict(chk, id=f"{chk['id']}-{i + 1}", _dx=i * float(pat["dx"]),
+                                  constraint=f"{chk['constraint']} (slot {i + 1})")
+
+
+def run_check(mdl: Model, group: dict, chk: dict) -> Result:
+    need = chk.get("needs_parts") or chk.get("parts") or []
+    missing = [p for p in need if p not in mdl.parts]
+    base = dict(id=chk["id"], group=group["name"], constraint=chk["constraint"], source=chk.get("source", ""))
+    if missing and chk.get("needs_parts"):
+        return Result(ok=True, skipped=True, detail=f"skipped: {', '.join(missing)} not in this export", **base)
+    ok, detail = KINDS[chk["kind"]](mdl, chk)
+    return Result(ok=ok, detail=detail, **base)
+
+
+def run_all(export: Path | None = None, spec: dict | None = None) -> list[Result]:
+    spec = spec or load_spec()
+    mdl = Model.load(export or newest_export(), spec)
+    return [run_check(mdl, g, c) for g, c in iter_checks(spec)]
+
+
+def report(results: list[Result], export: Path) -> str:
+    fails = [r for r in results if not r.ok]
+    lines = [f"# Design invariants: {export.name}", "",
+             f"**{'PASS' if not fails else 'FAIL'}**: {len(results) - len(fails)} of {len(results)} checks pass.", ""]
+    if fails:
+        lines += ["## Broken constraints", ""]
+        for r in fails:
+            lines.append(f"- **{r.id}** ({r.group}): {r.constraint}. {r.detail}")
+        lines.append("")
+    lines += ["## All checks", "", "| | Check | Constraint | Result |", "|---|---|---|---|"]
+    for r in results:
+        mark = "skip" if r.skipped else ("ok" if r.ok else "FAIL")
+        lines.append(f"| {mark} | {r.id} | {r.constraint} | {r.detail} |")
+    return "\n".join(lines) + "\n"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--export", type=Path, help="folder with the part STLs, hardware/ and params.json")
+    ap.add_argument("--report", type=Path, help="write the Markdown report here")
+    a = ap.parse_args(argv)
+    export = a.export or newest_export()
+    res = run_all(export)
+    text = report(res, export)
+    if a.report:
+        a.report.parent.mkdir(parents=True, exist_ok=True)
+        a.report.write_text(text)
+    print(text)
+    return 0 if all(r.ok for r in res) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
