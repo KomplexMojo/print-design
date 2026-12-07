@@ -43,7 +43,7 @@ Removed in r55: 2 x DIN 7984 M5 x 30 (hand stop screws) and the last 2 M5 heat-s
 | Steel cross key (recoil abutment, 003300) | 20.0 across x 5.41 along the bore, rounded ends, stands 4 mm proud of the bed | 1 | Measured 2026-11-28 (#8). The seat is a round-ended slot 0.25 mm over size, 4.5 mm deep under the bed. |
 | Sling | Biatar, tab 40 mm wide, 3.5 mm thick, 5.5 mm eyelet 17 mm from the tip | 1 | Measured. |
 | Harness | clamp block 12.9 x 18.0, flange about 2 mm, grips a 5 mm lip; pad 52.2 mm off the clamp base | 1 | Measured 2026-11-28 (#13). Slides into the printed T-slot boss. |
-| Harness bungee cords | 8 mm | 2 | Measured (#17). Through the two 9.5 mm holes 28 mm apart, held by the printed V-jam cleats under `cleat_cover`. |
+| Harness bungee cords | 8 mm | 2 | Measured (#17). Through the two 9.5 mm holes 28 mm apart, held by the printed V-jam cleats under `cleat_cover` (r60: tails point to the butt, down when carried). |
 
 ## Printed parts
 
@@ -55,7 +55,7 @@ Removed in r55: 2 x DIN 7984 M5 x 30 (hand stop screws) and the last 2 M5 heat-s
 | `lower_unit` | PAHT-CF | solid grip (sized to the hand: M, J, G), trigger guard, solid standing block |
 | `forestock` | PAHT-CF | joined with `hand_stop` before printing; dovetail tail, four tilted spare-mag slots with printed retention tabs, harness T-slot boss, front bolt pocket |
 | `hand_stop` | PAHT-CF | own component at the fitted position, joined to `forestock` before printing (r55); r59: the old sling clamp plate is part of it; carries the sling slot (tab slides in from the rear), grommet channel, bolt recess and captive M5 nut |
-| `cleat_cover` | ASA | snap-in, flush, over the bungee cleats |
+| `cleat_cover` | ASA | r60: clip-in, flush, over the bungee cleats. Two hook tabs at the butt end go under a lip; a flexing latch bar at the front end clicks its ramped bead under the front lip. Release: a key or cartridge tip in the slot behind the bar. Print it outer face down. |
 
 No TPU parts (Darren 2026-11-28, built in r48). Grip and prone-hand texture: fuzzy skin in the slicer.
 

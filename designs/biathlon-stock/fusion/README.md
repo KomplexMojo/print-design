@@ -656,7 +656,7 @@ Darren approved the batch on 2026-11-28. Issue numbers are on KomplexMojo/print-
 - **Harness (#13, #14, #17, #37).** T-slot lip 5, undercut 2.5, track for the 12.9 x 18 block. Rear harness = the two
   8 mm bungees only: 9.5 holes 28 c-c with rounded mouths on the harness side, each cord turning into a V-jam cleat
   inside the butt (jaw 6.5 at the well, 9.5 at the tail end, running away from the joint bolt), under a flush snap-in
-  `cleat_cover` on the mag side. Rear harness inserts and the M5 clamp are gone.
+  `cleat_cover` on the mag side (r60: cleats point to the butt, clip-in cover, §19). Rear harness inserts and the M5 clamp are gone.
 - **Hand stop (#29).** Its own component `hand_stop`, nested under the forend. (r55: the tenon, screws and inserts are
   gone; it is joined to the forestock for printing.)
 - **All rigid (#30).** See §12. The block is the heel under the guard plus the front part, cut from one rounded shape.
@@ -816,6 +816,24 @@ through the eyelet, into a captive ISO 4032 nut whose height follows the bolt le
   (`chk_slots_handstop`). The 222 was the r2 position, never a constraint. Slot invariants moved 20 mm forward.
 - Open: Larsen and Anschütz tab sizes are placeholders (old Biatar 40 x 3.5, 5.5 hole 17 from the tip; grommet 12 x 5.5
   assumed) until Darren measures them.
+
+## 19. Bungee cleats point down, clip-in cover (Darren 2026-12-07, r60)
+
+Darren: the bungee ends should come down, not sideways, and the cleat cover had no way to be fixed on.
+
+- **Down = toward the butt plate** when the rifle is carried muzzle up. Both V-jam cleats now run from their wells
+  toward the butt (`bcl_len` along -X), side by side, so the tails hang down. Cords still enter through the two 9.5
+  holes, 28 c-c, on the harness side.
+- **Moved (swept fork):** `bungee_x_fork` -276 -> -265 (`fork_core_x - 25`) so the longer cover clears the window tip;
+  `bungee_y_fork` -40 -> -46 (`round_y0 - 29`) so it stays 4 mm under the spare rounds. The hidden skeleton keeps
+  `bungee_y_skel` (= `rear_tongue_y`) and moves to `rs_win_front_x + 20`.
+- **Clip-in cover** (`clip_cover`, replaces the flat snap plate and `snap_bead`): two hook tabs on the butt end go under
+  a `clip_lip_t` lip; the front end is a `clip_bar_w` bar with a `clip_slot_w` release slot behind it and a ramped
+  (`clip_ramp`) bead that clicks under the front lip. Fit: tabs in first, press the front down. Remove: key or
+  cartridge tip in the slot, lever the bar toward the butt, lift.
+- Checks: `chk_clip_depth`, `chk_fork_bungee_win`, `chk_fork_bungee_under` (now at the cover's front end),
+  `chk_round_bungee` (now vertical, cover below the bores), `chk_bungee_win` (skeleton).
+- Option sketch: project files `design/bungee-cleat-r60/cleat-options.png`. Rejected: one M3 screw; cords out the underside.
 
 ## Files
 | File | Purpose |

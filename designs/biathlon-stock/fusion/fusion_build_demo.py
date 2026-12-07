@@ -38,7 +38,7 @@ import adsk.core
 import adsk.fusion
 
 DATUM = 1000.0  # mm
-OBSOLETE_PARAMS = ("round_dz", "round_dx", "chk_round_bed", "round_dy", "chk_round_cbore", "chk_round_action", "chk_round_ibu",
+OBSOLETE_PARAMS = ("snap_bead", "round_dz", "round_dx", "chk_round_bed", "round_dy", "chk_round_cbore", "chk_round_action", "chk_round_ibu",
                    "chk_round_flat", "chk_round_channel", "chk_round_web", "chk_round_depth", "chk_fjv_rounds", "hs_tenon_len", "hs_tenon_w", "hs_tenon_h", "hs_screw_len", "hs_screw_x1", "hs_screw_x2",
                    "hs_screw_z2", "hs_cbore", "clamp_t", "clamp_cbore", "chk_clamp_floor", "chk_depth_clamp", "sling_seat_d", "sling_seat_r", "chk_hs_screws", "chk_hs_sling", "fj_head_wall", "fj_bolt_len", "fj_nut_x1", "fj_pocket_w", "chk_fj_nut_gap", "chk_fj_pocket_slots",
                    "chk_fj_pocket_flat", "fj_pocket_len", "fj_head_x", "chk_fj_pocket_hand", "chk_round_bolt", "rj_nut_x0", "rj_bolt_len", "rj_head_x", "chk_rj_nut_gap", "chk_rj_nut_nose", "chk_rj_nut_nose_f",
@@ -414,11 +414,22 @@ DEMO_PARAMS = [
     ("nut_slot_af", "mm", "nut_af + 2 * fit_snug", "[demo] slot across flats: snug, so the nut cannot turn"),
     ("nut_slot_len", "mm", "nut_m + 2 * fit_slide", "[demo] slot length along the bolt: slide fit, so the nut drops down the slot (the flats stay snug so it cannot turn)"),
     ("bolt_tail", "mm", "8 mm", "[demo] bolt end past the nut slot"),
-    ("snap_t", "mm", "3 mm", "[demo] snap-in cover plates (front bolt pocket, bungee cleat): thickness, flush with the skin (ASA)"),
+    ("snap_t", "mm", "3 mm", "[demo] bungee cleat cover: thickness, flush with the skin (ASA)"),
     ("snap_fit", "mm", "0.15 mm", "[demo] snap cover clearance per side"),
-    ("snap_bead", "mm", "0.35 mm", "[demo] snap bead on the cover edge and matching undercut in the rebate"),
     ("snap_lip", "mm", "1.5 mm", "[demo] rebate lip round the opening the cover closes"),
     ("snap_r", "mm", "3 mm", "[demo] rebate and cover corner radius"),
+    # r60 (Darren 2026-12-07): the bungee cleat cover clips in. Two tabs on its butt end hook under a lip of the
+    # rebate; a flexing bar on its front end (a release slot behind it) carries a ramped bead that clicks under a lip
+    # in the front wall. Push a key or a cartridge tip into the slot to bend the bar back and lift the cover out.
+    ("clip_lip_t", "mm", "1.6 mm", "[demo] r60: skin lip over the cover's hook tab and latch bead (the undercuts start this deep)"),
+    ("clip_tab_t", "mm", "1.1 mm", "[demo] r60: hook tab and latch bead thickness (they sit snap_fit under the lip)"),
+    ("clip_tab_len", "mm", "2.5 mm", "[demo] r60: hook tab reach under the butt-end lip"),
+    ("clip_end", "mm", "6 mm", "[demo] r60: the tab, bead and their undercuts stop this far from the cover's ends"),
+    ("clip_bar_w", "mm", "2.5 mm", "[demo] r60: latch bar width (it bends toward the slot)"),
+    ("clip_slot_w", "mm", "2 mm", "[demo] r60: release slot behind the latch bar, takes a key or a cartridge tip"),
+    ("clip_bead", "mm", "0.6 mm", "[demo] r60: latch bead reach under the front lip"),
+    ("clip_ramp", "deg", "30 deg", "[demo] r60: lead-in on the latch bead, so pressing the cover home bends the bar"),
+    ("chk_clip_depth", "mm", "snap_t - (clip_lip_t + snap_fit + clip_tab_t) - 0.1 mm", "[demo] r60: tab and bead fit inside the cover thickness"),
     ("rear_tongue_height", "mm", "16 mm", "[manual] dovetail tail height (60 degree flanks, #24)"),
     ("rear_tongue_width", "mm", "32 mm", "[manual] dovetail tail width at its base (bottom); the top is narrower by 2 x height / tan(dt_angle)"),
     ("rear_tongue_length", "mm", "45 mm", "[manual] dovetail tail length (>= 45 mm, #24)"),
@@ -560,25 +571,32 @@ DEMO_PARAMS = [
     ("bungee_d", "mm", "8 mm", "[demo] measured (#17): harness bungee cord"),
     ("bungee_hole_d", "mm", "9.5 mm", "[demo] #17: holes for the 8 mm cords"),
     ("bungee_pitch", "mm", "28 mm", "[demo] measured (#17): hole centres, one above the other (factory)"),
-    ("bungee_x_skel", "mm", "rs_win_front_x + 9 mm", "[demo] skeleton butt: the cord holes, just ahead of the butt's front window"),
-    ("bungee_x_fork", "mm", "fork_core_x - 36 mm", "[demo] r58 swept fork: the cord holes in the solid core, where it is deep enough for the cleats (at the skeleton's place the cleat cover would break through the core underside)"),
+    ("bungee_x_skel", "mm", "rs_win_front_x + 20 mm", "[demo] skeleton butt: the cord holes, ahead of the butt's front window (r60: the cleats run back toward it)"),
+    ("bungee_x_fork", "mm", "fork_core_x - 25 mm", "[demo] r58 swept fork: the cord holes in the solid core, where it is deep enough for the cleats; r60: 11 mm forward so the butt-pointing cleats clear the window tip"),
     ("bungee_x", "mm", "bungee_x_fork" if BUTT_TYPE == 2 else "bungee_x_skel", "[demo] derived: the cord holes of the visible butt"),
-    ("bungee_y", "mm", "rear_tongue_y", "[demo] the two cords straddle the rear joint bolt"),
+    ("bungee_y_skel", "mm", "rear_tongue_y", "[demo] skeleton butt: the two cords straddle the rear joint line"),
+    ("bungee_y_fork", "mm", "round_y0 - 29 mm", "[demo] r60 swept fork: cord pair centre, low enough that the cover stays 4 mm under the spare rounds"),
+    ("bungee_y", "mm", "bungee_y_fork" if BUTT_TYPE == 2 else "bungee_y_skel", "[demo] derived: the cord pair centre of the visible butt"),
     ("bungee_round", "mm", "2 mm", "[demo] #17: rounded hole mouths"),
     ("bcl_well_d", "mm", "10.5 mm", "[demo] #37: well inside the stock where each cord turns into its cleat"),
     ("bcl_jaw", "mm", "6.5 mm", "[demo] #37: V-jam cleat jaw (narrow end, next to the well): the 8 mm cord wedges here under load"),
     ("bcl_wide", "mm", "9.5 mm", "[demo] #37: cleat channel at its far end, where the free tail lies"),
-    ("bcl_len", "mm", "8 mm", "[demo] #37: cleat channel length beyond the well, away from the bolt"),
+    ("bcl_len", "mm", "8 mm", "[demo] #37: cleat channel length beyond the well; r60: toward the butt plate (down when carried muzzle up)"),
     ("bcl_depth", "mm", "9 mm", "[demo] #37: cleat depth under the cover (cord runs through the centre of the stock)"),
-    ("chk_bungee_win", "mm", "(bungee_x_skel - bcl_well_d / 2 - snap_lip) - rs_win_front_x - 2 mm", "[demo] skeleton butt: the cleat cover clears the front window"),
-    ("chk_fork_bungee_win", "mm", "(bungee_x_fork - bcl_well_d / 2 - snap_lip) - fork_tip_x - 2 mm", "[demo] r58 swept fork: the cleat cover clears the window tip"),
-    ("chk_fork_bungee_under", "mm", "(bungee_y - bungee_pitch / 2 - bcl_well_d / 2 - bcl_len - snap_lip) - (fork_cy + sqrt(fork_arm_r ^ 2 - (bungee_x_fork - fork_cx) ^ 2)) - butt_round - 1 mm",
-     "[demo] r58 swept fork: the cleat cover stays on the flat side, above the rounded core underside"),
+    # r60: cleat cover outline round the cord pair (well centre x, pair centre y): back to the butt-end undercut,
+    # forward to the front undercut, up and down to the rebate edge
+    ("bcv_back", "mm", "bcl_well_d / 2 + bcl_len + snap_lip + clip_tab_len", "[demo] derived r60: cover rebate + hook undercut, behind the well centre"),
+    ("bcv_front", "mm", "bcl_well_d / 2 + snap_lip + clip_slot_w + clip_bar_w + clip_bead + snap_fit", "[demo] derived r60: cover rebate + latch undercut, ahead of the well centre"),
+    ("bcv_half", "mm", "bungee_pitch / 2 + bcl_well_d / 2 + snap_lip", "[demo] derived r60: half height of the cover rebate"),
+    ("chk_bungee_win", "mm", "(bungee_x_skel - bcv_back) - rs_win_front_x - 0.5 mm", "[demo] skeleton butt: the cleat cover clears the front window"),
+    ("chk_fork_bungee_win", "mm", "(bungee_x_fork - bcv_back) - fork_tip_x - 0.5 mm", "[demo] r58 swept fork: the cleat cover clears the window tip (the tip itself is rounded 15 mm back)"),
+    ("chk_fork_bungee_under", "mm", "(bungee_y_fork - bcv_half) - (fork_cy + sqrt(fork_arm_r ^ 2 - (bungee_x_fork + bcv_front - fork_cx) ^ 2)) - butt_round - 0.5 mm",
+     "[demo] r58 swept fork: the cleat cover stays on the flat side, above the rounded core underside (r60: at its front end, where the arm is highest)"),
     ("chk_round_wall", "mm", "butt_w - round_depth * cos(round_tilt) - round_bore_d / 2 * sin(round_tilt) - 4 mm", "[demo] r58: at least 4 mm of wall between the bore ends and the cheek side"),
     ("chk_round_top", "mm", "comb_top - (round_y0 + round_bore_d / 2) - 4 mm", "[demo] r58: at least 4 mm of comb above the bores"),
     ("chk_round_comb", "mm", "(-lop_heel + comb_length) - (round_x0 + round_mouth_w / 2) - 2 mm", "[demo] r58: the front mouth stays behind the comb front, on the full-depth comb"),
-    ("chk_round_bungee", "mm", "(round_x0 - (round_count - 1) * round_pitch - round_mouth_w / 2 - round_depth * sin(round_tilt)) - (bungee_x_fork + bcl_well_d / 2 + snap_lip + snap_bead) - 4 mm",
-     "[demo] r58: at least 4 mm between the rear bore and the bungee cleat cover"),
+    ("chk_round_bungee", "mm", "(round_y0 - round_bore_d / 2) - (bungee_y_fork + bcv_half) - 4 mm",
+     "[demo] r60: at least 4 mm between the spare-round bores and the bungee cleat cover below them"),
     ("chk_round_window", "mm", "(round_x0 - (round_count - 1) * round_pitch - round_mouth_w / 2 - round_depth * sin(round_tilt)) - fork_tip_x - 4 mm", "[demo] r58: the bores stay clear of the fork window"),
     ("chk_round_rims", "mm", "round_pitch - 7.06 mm", "[demo] .22 LR rims (7.06 max) do not touch"),
     ("chk_bungee_bolt", "mm", "bungee_pitch / 2 - bcl_well_d / 2 - hole_d_bolt / 2 - 2 mm", "[demo] wall between each cord well and the rear joint bolt"),
@@ -1799,46 +1817,37 @@ class Builder:
         seal("front", "front_split", -1, fy, fh, fw)
         # r53: the front joint bolt goes straight up from the underside (cut below, with the rear one)
 
-        # snap-in covers (ASA): a plate flush in a rebate round an opening, with a bead on its edge that clicks into an
-        # undercut in the rebate wall. Prise out with a fingernail or a flat key at either end.
-        def snap_cover(host, cov, name, mk, a0, a1, b0, b1, inw, axis_fillet):
-            """mk(name) -> (sketch, fa, fb) on the skin plane; a/b are the model coordinates in that plane."""
-            def rect(sk, fa, fb, g):
-                self.rect(sk, fa(f"({a0}) - ({g})"), fa(f"({a1}) + ({g})"), fb(f"({b0}) - ({g})"), fb(f"({b1}) + ({g})"))
-            sk, fa, fb = mk(f"{name}_rebate")
-            rect(sk, fa, fb, "0 mm")
-            self.done(sk)
-            f = self.extrude(host, sk.profiles.item(0), CUT, start=f"-({inw}) * 1 mm", dist=f"({inw}) * (snap_t + 1 mm)",
-                             name=f"{name}_rebate")
-            axis_fillet(host, f, "snap_r", f"{name}_rebate_corners")
-            sk, fa, fb = mk(f"{name}_undercut")
-            rect(sk, fa, fb, "snap_bead")
-            self.done(sk)
-            self.extrude(host, sk.profiles.item(0), CUT, start=f"({inw}) * 1 mm", dist=f"({inw}) * 1 mm", name=f"{name}_undercut")
-            if cov is None:          # host only (the hidden butt): rebate and undercut, no cover plate
-                return
-            sk, fa, fb = mk(f"{name}_plate")
-            rect(sk, fa, fb, "-snap_fit")
-            self.done(sk)
-            f = self.extrude(cov, sk.profiles.item(0), NEW, dist=f"({inw}) * snap_t", name=f"{name}_plate")
-            axis_fillet(cov, f, "snap_r - snap_fit", f"{name}_plate_corners")
-            sk, fa, fb = mk(f"{name}_bead")
-            rect(sk, fa, fb, "snap_bead - snap_fit")
-            self.done(sk)
-            self.extrude(cov, sk.profiles.item(0), JOIN, start=f"({inw}) * 1.1 mm", dist=f"({inw}) * 0.8 mm",
-                         name=f"{name}_bead", bodies=[cov.component.bRepBodies.item(0)])
-
-        def under_sketch(name):
-            sk, fx, down = xz_sketch(name, fd)
-            under_sketch.inw = "-1" if down > 0 else "1"
-            return sk, fx, sk._fz
-
-
         skin_m = "cast_z + mag_side * butt_w / 2"
         skin_pl = self.offset_plane("cleat_cover_plane", skin_m)
 
-        def side_sketch(name):
-            return self.sketch(name, skin_pl), (lambda a: a), (lambda b: b)
+        def clip_cover(host, cov, name, xb, xf, y0, y1, inw):
+            """r60 clip-in cover on the side skin plane (sketch x, y = model X, Y; inw = inward Z sign).
+            Rebate [xb, xf] x [y0, y1], snap_t deep. Behind xb an undercut takes the cover's hook tab; ahead of xf
+            an undercut takes the latch bead on the cover's front bar. Both undercuts lie under a clip_lip_t lip."""
+            def box(nm, occ, a0, a1, b0, b1, op, start, dist, bodies=None, taper=None):
+                sk = self.sketch(nm, skin_pl)
+                self.rect(sk, a0, a1, b0, b1)
+                self.done(sk)
+                return self.extrude(occ, sk.profiles.item(0), op, start=start and f"({inw}) * ({start})",
+                                    dist=f"({inw}) * ({dist})", name=nm, bodies=bodies, taper=taper)
+            yi0, yi1 = f"{y0} + clip_end", f"{y1} - clip_end"
+            f = box(f"{name}_rebate", host, xb, xf, y0, y1, CUT, "-1 mm", "snap_t + 1 mm")
+            self.fillet_z_edges(host, f, "snap_r", f"{name}_rebate_corners")
+            box(f"{name}_hook_undercut", host, f"{xb} - clip_tab_len", f"{xb} + 1 mm", yi0, yi1, CUT, "clip_lip_t", "snap_t - clip_lip_t")
+            box(f"{name}_latch_undercut", host, f"{xf} - 1 mm", f"{xf} + clip_bead + snap_fit", yi0, yi1, CUT, "clip_lip_t", "snap_t - clip_lip_t")
+            if cov is None:          # host only (the hidden butt): rebate and undercuts, no cover
+                return
+            f = box(f"{name}_plate", cov, f"{xb} + snap_fit", f"{xf} - snap_fit", f"{y0} + snap_fit", f"{y1} - snap_fit",
+                    NEW, None, "snap_t")
+            self.fillet_z_edges(cov, f, "snap_r - snap_fit", f"{name}_plate_corners")
+            body = [cov.component.bRepBodies.item(0)]
+            fy0, fy1 = f"{yi0} + snap_fit", f"{yi1} - snap_fit"
+            box(f"{name}_hook_tab", cov, f"{xb} - clip_tab_len + snap_fit", f"{xb} + 1 mm", fy0, fy1, JOIN,
+                "clip_lip_t + snap_fit", "clip_tab_t", bodies=body)
+            box(f"{name}_latch_bead", cov, f"{xf} - snap_fit - 1 mm", f"{xf} - snap_fit + clip_bead", fy0, fy1, JOIN,
+                "clip_lip_t + snap_fit", "clip_tab_t", bodies=body, taper="-clip_ramp")
+            box(f"{name}_release_slot", cov, f"{xf} - snap_fit - clip_bar_w - clip_slot_w", f"{xf} - snap_fit - clip_bar_w",
+                f"{y0} + snap_r", f"{y1} - snap_r", CUT, "-1 mm", "snap_t + 2 mm", bodies=body)
 
         def rear_round_window(occ, corners_, x_lo, x_hi, y_lo, y_hi, label):
             """Round each window corner (a corner that will not take its round gets a smaller one), then round the
@@ -1867,7 +1876,10 @@ class Builder:
             # are closed by a flush snap-in cover on the mag side; the cord tails lie under it. Pull the tail to tighten,
             # lift the cord out of the jaw to release. No screws, no knots. r58: each butt has its own cord position
             # (bungee_x_skel ahead of the skeleton's front window, bungee_x_fork in the fork's solid core).
-            bx, by_, pit = ("bungee_x_fork" if kind == 2 else "bungee_x_skel"), "bungee_y", "bungee_pitch / 2"
+            # r60 (Darren 2026-12-07): both cleats point toward the butt plate, so carried muzzle up the tails hang
+            # down; the cover clips in (clip_cover) instead of a flat snap plate.
+            bx, pit = ("bungee_x_fork", "bungee_pitch / 2") if kind == 2 else ("bungee_x_skel", "bungee_pitch / 2")
+            by_ = "bungee_y_fork" if kind == 2 else "bungee_y_skel"
             tag = "" if occ is rear else "_alt"
             sk = self.sketch(f"bungee_holes{tag}")
             for sg in ("+", "-"):
@@ -1879,8 +1891,8 @@ class Builder:
             for sg in ("+", "-"):
                 yc = f"{by_} {sg} {pit}"
                 self.circle(sk, bx, yc, "bcl_well_d")
-                ya, yz = f"{yc} {sg} (bcl_well_d / 2 - 0.5 mm)", f"{yc} {sg} (bcl_well_d / 2 + bcl_len)"
-                self.poly(sk, [(f"{bx} - bcl_jaw / 2", ya), (f"{bx} + bcl_jaw / 2", ya), (f"{bx} + bcl_wide / 2", yz), (f"{bx} - bcl_wide / 2", yz)])
+                xa, xz = f"{bx} - (bcl_well_d / 2 - 0.5 mm)", f"{bx} - (bcl_well_d / 2 + bcl_len)"
+                self.poly(sk, [(xa, f"{yc} - bcl_jaw / 2"), (xa, f"{yc} + bcl_jaw / 2"), (xz, f"{yc} + bcl_wide / 2"), (xz, f"{yc} - bcl_wide / 2")])
             self.done(sk)
             self.extrude(occ, self.profiles(sk), CUT, start=f"cast_z + mag_side * (butt_w / 2 - snap_t)",
                          dist="-mag_side * bcl_depth", name="bungee_cleats")
@@ -1896,10 +1908,9 @@ class Builder:
                     break
                 if r_ != "bungee_round / 2":
                     del self.problems[k_:]
-            cyh = "(bcl_well_d / 2 + bcl_len + snap_lip)"
-            snap_cover(occ, occs["ccover"] if occ is rear else None, f"cleat_cover{tag}", side_sketch,
-                       f"{bx} - bcl_well_d / 2 - snap_lip", f"{bx} + bcl_well_d / 2 + snap_lip",
-                       f"{by_} - {pit} - {cyh}", f"{by_} + {pit} + {cyh}", "-mag_side", self.fillet_z_edges)
+            clip_cover(occ, occs["ccover"] if occ is rear else None, f"cleat_cover{tag}",
+                       f"{bx} - (bcl_well_d / 2 + bcl_len + snap_lip)", f"{bx} + (bcl_well_d / 2 + snap_lip + clip_slot_w + clip_bar_w)",
+                       f"{by_} - bcv_half", f"{by_} + bcv_half", "-mag_side")
 
             if kind == 1:
                 # ---- skeleton butt: one thickness (butt_w) opened by two windows. The rear window follows the butt
