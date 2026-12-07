@@ -305,7 +305,15 @@ DEMO_PARAMS = [
     ("mag_slot_h", "mm", "9.5 mm", "[demo] spare-mag holder slot height (Darren, measured 2026-11-24)"),
     ("mag_slot_r", "mm", "4 mm", "[demo] decided (Darren 2026-11-28, #18): corner radius of the spare-mag slots, from the factory slot"),
     ("chk_slots_handstop", "mm", "forend_tip - tip_rake - 8 mm - (mag_holder_start + mag_holder_count * mag_slot_len + (mag_holder_count - 1) * mag_holder_wall)", "[demo] the row of slots ends before the forend nose"),
-    ("mag_slot_depth", "mm", "42 mm", "[demo] spare-mag holder slot depth into the forestock (Darren, measured 2026-11-24)"),
+    ("mag_slot_depth", "mm", "42 mm", "[demo] spare-mag holder slot depth from its mouth (Darren, measured 2026-11-24); r59: the mouth is on the raised pad, so it reaches mag_pad_h less deep into the forestock"),
+    ("mag_pad_h", "mm", "5 mm", "[demo] r59 (Darren 2026-12-07): raised pad round the whole row of spare-mag slots, this proud of the forestock side"),
+    ("mag_pad_margin", "mm", "6 mm", "[demo] r59: pad border above and below the row of slots"),
+    ("mag_pad_end", "mm", "5 mm", "[demo] r59: pad border at the two ends of the row (shorter: the rear end must stay clear of the front joint)"),
+    ("mag_pad_r", "mm", "8 mm", "[demo] r59: pad corner radius seen from the side"),
+    ("mag_pad_round", "mm", "2 mm", "[demo] r59: round on the pad's outer edge"),
+    ("mag_pad_fillet", "mm", "1.5 mm", "[demo] r59: concave blend where the pad meets the forestock side"),
+    ("chk_mag_pad_joint", "mm", "mag_holder_start - mag_pad_end - mag_pad_fillet - front_split - 0.5 mm", "[demo] the pad and its blend stay ahead of the front joint face"),
+    ("mag_mouth_z", "mm", "body_width / 2 + mag_pad_h", "[demo] derived: slot mouths lie on the pad face, this far from the centre plane"),
     ("mag_slot_tilt", "deg", "7 deg", "[demo] decided (Darren 2026-11-28, #18): the slot axis leans this far toward the butt going in, so the mag's base plate (7-8 degrees off square) sits flush"),
     ("mtab_w", "mm", "8 mm", "[demo] mag retention tab (#19): width along the slot"),
     ("mtab_d0", "mm", "10 mm", "[demo] mag retention tab: its free end, this deep from the mouth (along the slot axis)"),
@@ -319,8 +327,9 @@ DEMO_PARAMS = [
     ("chk_mtab_root", "mm", "mag_slot_depth - (mtab_d0 + mtab_len) - 8 mm", "[demo] the tab's root sits well inside the slot"),
     ("chk_mnub_on_tab", "mm", "mtab_d0 + mtab_len - mnub_depth - mnub_d", "[demo] the nub sits on the tab, toward its free end"),
     ("mag_lead_r", "mm", "2.5 mm", "[demo] rounded lead-in round the mouth of each spare-mag slot (Darren 2026-11-24); the web between slots keeps a 3 mm flat"),
+    ("chk_mag_pad_lead", "mm", "mag_pad_end - mag_pad_round - mag_lead_r", "[demo] room on the pad's end border for its edge round and the slot lead-in"),
     ("harness_rail_y", "mm", "-10 mm", "[manual] harness rail inserts moved above the mag slots, which now reach to within 8 mm of the face side"),
-    ("chk_slot_wall", "mm", "body_width - mag_slot_depth * cos(mag_slot_tilt) - mag_slot_len / 2 * sin(mag_slot_tilt) - min_wall", "[demo] wall left on the face side behind the deepest corner of the tilted mag slots"),
+    ("chk_slot_wall", "mm", "body_width + mag_pad_h - mag_slot_depth * cos(mag_slot_tilt) - mag_slot_len / 2 * sin(mag_slot_tilt) - min_wall", "[demo] wall left on the face side behind the deepest corner of the tilted mag slots"),
     ("chk_rail_slots", "mm", "(harness_rail_y - insert_hole_d / 2) - mag_holder_top - 3 mm", "[demo] harness inserts clear above the mag slots"),
     ("chk_slot_channel", "mm", "-(barrel_d / 2 + barrel_float) - mag_holder_top - min_wall",
      "[demo] web between the barrel channel and the mag slots >= min_wall"),
@@ -1946,7 +1955,7 @@ class Builder:
         def slot_pt(xc, w, t):
             """Model (x, z) of a point w along the slot (toward the muzzle) and t deep along its axis from the mouth centre."""
             return (f"{xc} + ({w}) * {ct_} - ({t}) * {st_}",
-                    f"{s} * body_width / 2 - {s} * (({w}) * {st_} + ({t}) * {ct_})")
+                    f"{s} * mag_mouth_z - {s} * (({w}) * {st_} + ({t}) * {ct_})")
 
         def slot_quad(name, y_expr, xc, w0, w1_, t0, t1):
             sk, fx, down = xz_sketch(name, y_expr)
@@ -1956,6 +1965,26 @@ class Builder:
             return sk, down
 
         yb_s = "mag_holder_top - mag_slot_h"
+        # raised pad (Darren 2026-12-07, r59): one rounded pad, mag_pad_h proud, round the whole row; the slot mouths
+        # are on its face, so the slots reach mag_pad_h less deep into the forestock and the mags sit the same.
+        px0, px1 = "mag_holder_start - mag_pad_end", \
+            "mag_holder_start + mag_holder_count * mag_slot_len + (mag_holder_count - 1) * mag_holder_wall + mag_pad_end"
+        py0, py1 = f"{yb_s} - mag_pad_margin", "mag_holder_top + mag_pad_margin"
+        sk = self.sketch("mag_pad")
+        self.rect(sk, px0, px1, py0, py1)
+        self.done(sk)
+        f_pad = self.extrude(fore, sk.profiles.item(0), JOIN, start="mag_side * (body_width / 2 - 1 mm)",
+                             dist="mag_side * (mag_pad_h + 1 mm)", name="mag_pad", bodies=[body("fore")])
+        self.fillet_z_edges(fore, f_pad, "mag_pad_r", "mag_pad_corners")
+        side_sign = self.ev("mag_side * 1 mm")
+        bx0, bx1, by0, by1 = self.ev(px0) - 0.1, self.ev(px1) + 0.1, self.ev(py0) - 0.1, self.ev(py1) + 0.1
+
+        def off_pad(e):
+            m = self.mid(e)
+            return not (m.z * side_sign > 0 and bx0 < m.x < bx1 and by0 < m.y < by1)
+
+        self.round_faces(fore, "mag_mouth_z", "mag_pad_round", "mag_pad_round", skip=off_pad)
+        self.round_faces(fore, "body_width / 2", "mag_pad_fillet", "mag_pad_blend", skip=off_pad)
         tilt = self.um.evaluateExpression("mag_slot_tilt", "deg")          # radians
         ax = (-math.sin(tilt), -self.ev("mag_side * 1 mm") * 10 * math.cos(tilt))
         for i in range(round(self.d.userParameters.itemByName("mag_holder_count").value)):
@@ -2001,13 +2030,11 @@ class Builder:
         mx0 = self.ev("mag_holder_start - 6 mm")
         mx1 = self.ev("mag_holder_start + mag_holder_count * (mag_slot_len + mag_holder_wall) + 6 mm")
         my0, my1 = self.ev("mag_holder_top - mag_slot_h") - 0.005, self.ev("mag_holder_top") + 0.005
-        side_sign = self.ev("mag_side * 1 mm")
-
         def not_slot_mouth(e):
             m = self.mid(e)
             return not (m.z * side_sign > 0 and mx0 < m.x < mx1 and my0 < m.y < my1)
 
-        self.round_faces(fore, "body_width / 2", "mag_lead_r", "mag_slot_lead_in", skip=not_slot_mouth)
+        self.round_faces(fore, "mag_mouth_z", "mag_lead_r", "mag_slot_lead_in", skip=not_slot_mouth)
 
         face = self.offset_plane("flute_side_plane", "-mag_side * body_width / 2")     # the side opposite the slots
         # flutes: shallow recesses on both sides of the main body, on the line of the spare-mag slots. They stop

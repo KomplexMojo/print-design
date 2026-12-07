@@ -321,49 +321,55 @@ groups:
   checks:
   - id: mag-slot-clear
     kind: keep_out
-    constraint: Spare-mag slot 36 x 9.5 x 42 deep, 4 mm corners, axis tilted 7° toward the butt, row from X 222 at 44 pitch, mag side
+    constraint: Spare-mag slot 36 x 9.5 x 42 deep from its mouth on the 5 mm pad (r59), 4 mm corners, axis tilted 7° toward the butt, row from X 222 at 44 pitch, mag side
     source: Darren 2026-11-24 (measured); #18 (r 4, 7° tilt, 2026-11-28); slots 1 mm lower in r48 (dia 28 channel)
     pattern: {dx: 44, count: 4}
     mirror_if: {param: mag_side, equals: 1}
     parts: [forestock]
     region: {union: [
-      {box: {x: [221.92, 252.95], y: [-25.3, -24.2], z: [-23, 14.75]}},
-      {box: {x: [226.0, 248.85], y: [-28.5, -20.3], z: [-23.5, 15.25]}}]}
+      {box: {x: [221.92, 252.95], y: [-25.3, -24.2], z: [-28, 9.75]}},
+      {box: {x: [226.0, 248.85], y: [-28.5, -20.3], z: [-28.5, 10.25]}}]}
   - id: mag-slot-depth
     kind: filled
     constraint: Spare-mag slot bottom is 42 deep along its tilted axis
     pattern: {dx: 44, count: 4}
     mirror_if: {param: mag_side, equals: 1}
-    region: {box: {x: [232.9, 236.9], y: [-26, -23.5], z: [17.05, 17.45]}}
+    region: {box: {x: [232.9, 236.9], y: [-26, -23.5], z: [12.05, 12.45]}}
   - id: mag-slot-length
     kind: filled
     constraint: Spare-mag slot ends are 36 apart (measured square to the tilted axis)
     pattern: {dx: 44, count: 4}
     mirror_if: {param: mag_side, equals: 1}
     region: {union: [
-      {box: {x: [219.0, 219.4], y: [-26, -23.5], z: [-8.3, -6.4]}},
-      {box: {x: [255.9, 256.3], y: [-26, -23.5], z: [-3.9, -2.0]}}]}
+      {box: {x: [219.0, 219.4], y: [-26, -23.5], z: [-13.3, -11.4]}},
+      {box: {x: [255.9, 256.3], y: [-26, -23.5], z: [-8.9, -7]}}]}
   - id: mag-slot-height
     kind: filled
     constraint: Spare-mag slot is 9.5 high (Y -29.5 to -20)
     pattern: {dx: 44, count: 4}
     mirror_if: {param: mag_side, equals: 1}
     region: {union: [
-      {box: {x: [233, 239], y: [-19.8, -19.4], z: [4, 9]}},
-      {box: {x: [233, 239], y: [-29.9, -29.6], z: [4, 9]}}]}
+      {box: {x: [233, 239], y: [-19.8, -19.4], z: [-1, 4]}},
+      {box: {x: [233, 239], y: [-29.9, -29.6], z: [-1, 4]}}]}
   - id: mag-tab-free
     kind: keep_out
     constraint: Each slot's retention tab is cut free underneath, so it can flex (#19)
     pattern: {dx: 44, count: 4}
     mirror_if: {param: mag_side, equals: 1}
-    region: {box: {x: [235.1, 240.75], y: [-31.95, -31.25], z: [-13.75, -2.5]}}
+    region: {box: {x: [235.1, 240.75], y: [-31.95, -31.25], z: [-18.75, -7.5]}}
   - id: mag-nub
     kind: filled
     constraint: Each slot has the 1.8 mm nub standing 0.8 proud, about 14 mm in from the mouth (#10, #19)
     pattern: {dx: 44, count: 4}
     mirror_if: {param: mag_side, equals: 1}
     min_fill: 0.5
-    region: {box: {x: [238.0, 238.6], y: [-29.4, -29.0], z: [-11.4, -10.8]}}
+    region: {box: {x: [238.0, 238.6], y: [-29.4, -29.0], z: [-16.4, -15.8]}}
+  - id: mag-pad
+    kind: filled
+    constraint: A 5 mm raised pad runs round the whole row of spare-mag slots, so the mags reach 5 mm less deep into the forestock (r59, Darren 2026-12-07)
+    mirror_if: {param: mag_side, equals: 1}
+    parts: [forestock]
+    region: {box: {x: [230, 380], y: [-17.5, -15.5], z: [-29.5, -25.5]}}
 
 - name: spare rounds
   checks:
