@@ -150,7 +150,7 @@ DEMO_PARAMS = [
     ("grip_length", "mm", "m_J", "[manual] fitted: grip length = hand breadth J; IBU 140 mm depth caps it (chk_depth_grip)"),
     ("grip_swell", "mm", "m_G / 20", "[manual] fitted: palm swell depth on the grip's back = palm length G / 20 (starting rule, tune after the first print)"),
     ("grip_angle_deg", "deg", "78 deg", "[manual] restyle: raked like current biathlon grips"),
-    ("mag_holder_start", "mm", "222 mm", "[manual] r2 flush slots"),
+    ("mag_holder_start", "mm", "242 mm", "[manual] r59 (Darren 2026-12-07): row moved 20 mm forward, away from the front joint seam (was 222 since r2)"),
     ("mag_holder_wall", "mm", "8 mm", "[manual] web between the spare-mag slots, re-spaced for the 36 mm slots"),
     ("mag_holder_top", "mm", "-20 mm", "[manual] r48: 1 mm lower, so the Ø28 barrel channel keeps a 6 mm web over the slots"),
     ("min_wall", "mm", "6 mm", "[demo] thinnest structural web allowed in PAHT-CF"),

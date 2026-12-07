@@ -73,7 +73,7 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
   tapering to 10 mm wide below the toe; top hook reach 36 (2026-11-29: shortened from 82 / 44 so the rear stock fits
   the H2S lying on its side).
 - Length of pull (`lop`, 355) runs to the butt-plate centre; `lop_heel` places the concave plate's heel and toe.
-- Spare-mag slots: 36 x 9.5 x 42 mm deep, 4 mm corners, rounded mouths, axis tilted 7° toward the butt (base plate
+- Spare-mag slots (r59: mouths on a 5 mm raised pad round the whole row, Darren 2026-12-07): 36 x 9.5 x 42 mm deep from the mouth, row from X 242 (r59, 20 mm forward of the seam), 4 mm corners, rounded mouths, axis tilted 7° toward the butt (base plate
   flush), a printed flex tab with a nub in each; on the side away from the face. No indents opposite.
 - Rear harness = the two 8 mm bungees only, through 9.5 holes 28 c-c into hidden V-jam cleats under a snap cover. No
   screws, no inserts.

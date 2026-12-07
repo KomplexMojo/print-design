@@ -806,6 +806,14 @@ through the eyelet, into a captive ISO 4032 nut whose height follows the bolt le
   (`belly_x1 = handstop_position - prone_hand_length`, `prone_hand_length = m_J`, form letter C) and keeps its 32 mm
   length (`belly_x0 = belly_x1 - 32 mm`), so it moves with the hand stop. `chk_rise_split` keeps 10 mm of full-depth
   forend ahead of the front joint. The spare-mag slots (Y -20 to -29.5) stay clear of the 50 mm underside.
+- Spare-mag pad (Darren 2026-12-07): a 5 mm raised pad (`mag_pad_h`) runs round the whole row of spare-mag slots on
+  the mag side, 6 mm border above and below, 5 mm at the ends (`mag_pad_end`, clear of the front joint), 8 mm corners,
+  2 mm edge round, 1.5 mm blend. The slot mouths are on the pad face (`mag_mouth_z`), still 42 deep from the mouth, so
+  the mags sit the same but reach 5 mm less deep into the forestock. Tab and nub positions are measured from the mouth,
+  unchanged. Checks `chk_mag_pad_joint`, `chk_mag_pad_lead`; invariant `mag-pad`; slot invariants moved 5 mm out.
+- Spare-mag row moved 20 mm forward (Darren 2026-12-07): `mag_holder_start` 222 -> 242, so the rear slot and pad are
+  no longer tight against the front joint seam (27 mm of plain side behind the pad). 31 mm left before the nose
+  (`chk_slots_handstop`). The 222 was the r2 position, never a constraint. Slot invariants moved 20 mm forward.
 - Open: Larsen and Anschütz tab sizes are placeholders (old Biatar 40 x 3.5, 5.5 hole 17 from the tip; grommet 12 x 5.5
   assumed) until Darren measures them.
 
