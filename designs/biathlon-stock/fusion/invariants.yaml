@@ -424,6 +424,20 @@ groups:
     mirror_if: {param: mag_side, equals: 1}
     region: {box: {x: [{param: harness_front_position, plus: 10.5}, {param: harness_front_position, plus: 15}],
                    y: [{param: mini_y, plus: -4}, {param: mini_y, plus: 4}], z: [26, 32]}}
+  - id: sling-slot-open
+    kind: keep_out
+    constraint: The sling's end tab slides in from the rear of the hand stop to past the bolt line, and the brass grommet's centre channel is open to the bolt (r59, Darren 2026-12-07)
+    source: README §18; sling_type preset (tab width, thickness, grommet)
+    region: {union: [
+      {box: {x: [{param: handstop_position, plus: 1}, {param: sling_hole_x, plus: 6}],
+             y: [{param: sling_slot_y, plus: 0.1}, {param: sling_slot_y, plus: 3}], z: [-16, 16]}},
+      {box: {x: [{param: handstop_position, plus: 1}, {param: sling_hole_x}],
+             y: [{param: sling_chan_y, plus: 0.1}, {param: sling_chan_y, plus: 4}], z: [-4, 4]}}]}
+  - id: sling-bolt-floor
+    kind: filled
+    constraint: Solid hand stop under the sling slot on each side of the bolt recess (no separate clamp plate, r59)
+    region: {box: {x: [{param: sling_hole_x, plus: 7}, {param: sling_hole_x, plus: 12}],
+                   y: [{param: sling_slot_y, plus: -5}, {param: sling_slot_y, plus: -0.5}], z: [-15, 15]}}
 
 - name: hardware
   checks:

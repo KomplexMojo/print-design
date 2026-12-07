@@ -349,9 +349,9 @@ Nothing on the stock may catch clothing, so every fastener head is recessed and 
 | Rear joint (2) | counterbores `joint_cbore` deep in the butt window's front wall | `chk_head_rear_joint` |
 | Front joint (2) | counterbores `joint_cbore` deep in the wall of the pocket under the forestock | `chk_head_front_joint` |
 | Grip cap screw | low-head M5 in a `cap_cbore` counterbore; the cap is 7 mm thick to take it | `chk_head_cap` |
-| Sling bolt | low-head M5 in a `clamp_cbore` counterbore in the sling clamp plate | `chk_head_sling` |
+| Sling bolt | low-head M5 in a `sling_cbore` recess in the hand stop's underside (r59) | `chk_head_sling` |
 
-**Sling clamp (Darren, 2026-11-24).** `sling_clamp` is a separate plate, `clamp_t` thick, under the hand stop. The tab
+**Sling clamp (Darren, 2026-11-24; replaced in r59 by the sling slot, §18).** `sling_clamp` is a separate plate, `clamp_t` thick, under the hand stop. The tab
 (3.5 mm thick, measured) lies in a seat exactly its thickness deep, and the plate closes flat on it. One M5 bolt goes up
 through the plate and the tab's eyelet into a captive hex nut that slides into a slot in the side of the hand stop
 (`sling_nut_y`, `m5_nut_af`, `m5_nut_m`). The plate carries the hand stop's shape on down, with rounded corners and edges.
@@ -789,6 +789,21 @@ muzzle up; leaning toward the trigger here would let it fall out). Checks: `chk_
 `chk_round_top`, `chk_round_comb`, `chk_round_bungee`, `chk_round_window`, `chk_round_rims`. The main body is solid
 again and the flutes and marking band run to `marking_start - 10 mm` as before r56. Invariants `spare-round-bores`
 (rear stock) and `spare-rounds-main-body-closed`.
+
+## 18. Sling slot in the hand stop (Darren 2026-12-07, r59)
+The separate sling clamp plate is gone: the hand stop is one printed piece, `handstop_height` 32 (25 + the old 7 mm
+plate), so its outline and IBU depth are unchanged. The sling's end tab slides in from the rear into a slot inside the
+hand stop (`sling_slot_w` x `sling_slot_h`, slide fit, semicircular front end at `sling_tip_x`). A centre channel as
+wide and tall as the brass grommet (`sling_chan_w`, `sling_chan_h`) runs from the mouth to the bolt line, so the raised
+grommet slides in; then one DIN 7984 M5 x 20 (`sling_bolt_len`) goes up from a `sling_cbore` recess in the underside,
+through the eyelet, into a captive ISO 4032 nut whose height follows the bolt length (`sling_nut_y`).
+- `SLING_TYPE` / `sling_type` picks the preset in `SLING_TYPES` (1 Larsen, 2 Anschütz): tab width and thickness,
+  hole, tip-to-hole, grommet diameter and total height. The fit app sends `cad_parameters.sling_type`
+  (`larsen` / `anschutz`); the loader writes `sling_type` and the build uses it unless `SLING_TYPE` is set.
+- Checks: `chk_sling_ibu` (tab <= 40 mm, IBU), `chk_sling_wall`, `chk_sling_chan`, `chk_sling_nut`, `chk_sling_top`,
+  `chk_head_sling`, `chk_depth_hstop`.
+- Open: Larsen and Anschütz tab sizes are placeholders (old Biatar 40 x 3.5, 5.5 hole 17 from the tip; grommet 12 x 5.5
+  assumed) until Darren measures them.
 
 ## Files
 | File | Purpose |

@@ -77,6 +77,8 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
 - Rear harness = the two 8 mm bungees only, through 9.5 holes 28 c-c into hidden V-jam cleats under a snap cover. No
   screws, no inserts.
 - Hand stop is its own component, joined to the forestock for printing (FUSE_HANDSTOP, r55). No screws, no tenon.
+  r59 (Darren 2026-12-07): no separate sling clamp plate; the sling tab slides into a slot inside the hand stop with a
+  grommet channel, one recessed M5 bolt up through it. `sling_type` (1 Larsen, 2 Anschütz) from the fit app sets the slot. README §18.
 - No snag: every fastener head or nut is recessed. Every bought part is a real catalogue size, listed in PARTS.md.
 - No thumb shelf on the grip. Action bolt positions are explicit.
 - Marking (Darren 2026-11-29, r49): name, club and a derived serial debossed 0.6 mm on the main body's mag side below
@@ -91,4 +93,4 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
 ## Still open (waiting on Darren)
 Action thread depth (`act_thread_engage`, sets the bedding-bolt seat), safety-lever side (`safety_side`, assumed the
 bolt side), harness neck width and stem thread, the front bedding bolt head 0.75 mm into the magazine path (holes moved
-back 2 mm), mag tilt direction and nub depth (check at the test print), spare-round grip (r58: row of six in the butt comb; check the lip fit at the test print), fork harness bungee position (r58 moved it to X -276), top hook shape.
+back 2 mm), mag tilt direction and nub depth (check at the test print), Larsen and Anschütz tab and grommet sizes (r59 placeholders), spare-round grip (r58: row of six in the butt comb; check the lip fit at the test print), fork harness bungee position (r58 moved it to X -276), top hook shape.

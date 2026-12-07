@@ -40,7 +40,7 @@ import adsk.fusion
 DATUM = 1000.0  # mm
 OBSOLETE_PARAMS = ("round_dz", "round_dx", "chk_round_bed", "round_dy", "chk_round_cbore", "chk_round_action", "chk_round_ibu",
                    "chk_round_flat", "chk_round_channel", "chk_round_web", "chk_round_depth", "chk_fjv_rounds", "hs_tenon_len", "hs_tenon_w", "hs_tenon_h", "hs_screw_len", "hs_screw_x1", "hs_screw_x2",
-                   "hs_screw_z2", "hs_cbore", "chk_hs_screws", "chk_hs_sling", "fj_head_wall", "fj_bolt_len", "fj_nut_x1", "fj_pocket_w", "chk_fj_nut_gap", "chk_fj_pocket_slots",
+                   "hs_screw_z2", "hs_cbore", "clamp_t", "clamp_cbore", "chk_clamp_floor", "chk_depth_clamp", "sling_seat_d", "sling_seat_r", "chk_hs_screws", "chk_hs_sling", "fj_head_wall", "fj_bolt_len", "fj_nut_x1", "fj_pocket_w", "chk_fj_nut_gap", "chk_fj_pocket_slots",
                    "chk_fj_pocket_flat", "fj_pocket_len", "fj_head_x", "chk_fj_pocket_hand", "chk_round_bolt", "rj_nut_x0", "rj_bolt_len", "rj_head_x", "chk_rj_nut_gap", "chk_rj_nut_nose", "chk_rj_nut_nose_f",
                    "chk_pillar_mag", "act_receiver_d", "sling_tab_r", "rel_len", "guard_div",
                    "block_top_len", "grip_toe", "rs_rib_x", "saddle_h", "block_bolt_x", "block_insert_depth",
@@ -88,6 +88,20 @@ _BT = BLOCK_TYPES[STANDING_BLOCK_TYPE]
 BUTT_TYPES = {1: {"label": "skeleton"}, 2: {"label": "fork"}}
 BUTT_TYPE = int(os.environ.get("BUTT_TYPE", "2"))
 _BUTT_ALT = 3 - BUTT_TYPE
+# Sling (Darren 2026-12-07, r59): the hand stop and the old sling clamp plate are one printed piece. The sling's end tab
+# slides into a slot inside the hand stop, mouth toward the butt; a centre channel lets the raised brass grommet round
+# the eyelet slide in to the bolt line; one low-head M5 bolt goes up from a recess in the underside, through the tab's
+# eyelet, into a captive nut. SLING_TYPE picks the preset (fit record: sling_type); each preset only sets the tab.
+#   tab_w / tab_t: tab width and thickness away from the brass; hole_d: eyelet hole; hole_inset: tab tip to hole centre;
+#   grom_d: grommet outside diameter; grom_h: total thickness across the grommet (top of brass to bottom of brass).
+SLING_TYPES = {
+    1: {"label": "Larsen", "sling_tab_w": "40 mm", "sling_tab_t": "3.5 mm", "sling_hole_d": "5.5 mm",
+        "sling_hole_inset": "17 mm", "sling_grom_d": "12 mm", "sling_grom_h": "5.5 mm"},
+    2: {"label": "Anschütz", "sling_tab_w": "40 mm", "sling_tab_t": "3.5 mm", "sling_hole_d": "5.5 mm",
+        "sling_hole_inset": "17 mm", "sling_grom_d": "12 mm", "sling_grom_h": "5.5 mm"},
+}
+SLING_TYPE = int(os.environ.get("SLING_TYPE", "1"))   # run() uses the fit record's sling_type when SLING_TYPE is unset
+_ST = SLING_TYPES[SLING_TYPE]
 
 # r2 values (PR 3) that differ from the r1 registry defaults: written as [manual] so the
 # loader leaves them alone on the next run. New demo-only shape parameters are [demo].
@@ -259,15 +273,29 @@ DEMO_PARAMS = [
     ("chk_sweep_bolt", "mm", "act_screw_rear_x - (act_head_d + 2 mm) / 2 - guard_front_x", "[demo] scan r47: the rear bolt sits under the rigid sweep (as on the factory stock); its key hole stays ahead of the guard's front leg"),
     # ---- hand stop
     ("hs_rake", "mm", "14 mm", "[demo] hand-stop front face leans by this much"),
-    ("sling_tab_w", "mm", "40 mm", "[demo] Biatar sling end tab width (Darren, measured 2026-11-24)"),
-    ("sling_hole_d", "mm", "5.5 mm", "[demo] Biatar sling eyelet (Darren, measured): M5 thumb screw"),
-    ("sling_hole_inset", "mm", "17 mm", "[demo] Biatar sling: tab tip to eyelet centre (Darren, confirmed 2026-11-24)"),
-    ("sling_seat_d", "mm", "sling_tab_t", "[demo] derived: the sling seat is as deep as the tab, so the clamp plate closes flat on it"),
-    ("sling_seat_r", "mm", "(sling_tab_w + 1 mm) / 2", "[demo] derived: the seat's semicircular end, matching the tab's round tip"),
-    ("sling_tip_x", "mm", "handstop_position + handstop_length - tip_round - 2 mm", "[demo] derived: where the tab's tip sits"),
-    ("sling_hole_x", "mm", "sling_tip_x - sling_hole_inset", "[demo] derived: sling screw insert"),
-    ("hs_width", "mm", "sling_tab_w + 8 mm", "[demo] derived: hand-stop width, 4 mm of shoulder each side of the sling seat"),
+    ("forend_fore_depth", "mm", "50 mm", "[demo] bore to the forend underside ahead of the drop belly (the hand's forend)"),
+    ("handstop_height", "mm", "32 mm", "[manual] r59: hand stop depth below the forend, now one piece with the old 7 mm sling clamp plate (25 + 7), so the outline and IBU depth are unchanged"),
+    ("hs_toe_r", "mm", "6 mm", "[demo] round on the hand stop's bottom front corner (was the clamp plate's)"),
+    ("sling_type", "", str(SLING_TYPE), f"[demo] sling preset: 1 = Larsen, 2 = Anschütz (Darren 2026-12-07); visible: {_ST['label']}; set SLING_TYPE before the build"),
+    ("sling_tab_w", "mm", _ST["sling_tab_w"], f"[demo] {_ST['label']} sling: end tab width"),
+    ("sling_tab_t", "mm", _ST["sling_tab_t"], f"[demo] {_ST['label']} sling: tab thickness away from the brass"),
+    ("sling_hole_d", "mm", _ST["sling_hole_d"], f"[demo] {_ST['label']} sling: eyelet hole (M5 bolt)"),
+    ("sling_hole_inset", "mm", _ST["sling_hole_inset"], f"[demo] {_ST['label']} sling: tab tip to eyelet centre"),
+    ("sling_grom_d", "mm", _ST["sling_grom_d"], f"[demo] {_ST['label']} sling: brass grommet outside diameter"),
+    ("sling_grom_h", "mm", _ST["sling_grom_h"], f"[demo] {_ST['label']} sling: total thickness across the brass grommet"),
+    ("sling_grom_p", "mm", "(sling_grom_h - sling_tab_t) / 2", "[demo] derived: how far the grommet stands proud of each face of the tab"),
+    ("sling_slot_w", "mm", "sling_tab_w + 2 * fit_slide", "[demo] derived: slot width, slide fit on the tab"),
+    ("sling_slot_h", "mm", "sling_tab_t + 2 * fit_slide", "[demo] derived: slot height, slide fit on the tab"),
+    ("sling_slot_r", "mm", "sling_slot_w / 2", "[demo] derived: the slot's semicircular front end, matching the tab's round tip"),
+    ("sling_chan_w", "mm", "sling_grom_d + 2 * fit_slide", "[demo] derived: centre channel width, the grommet slides along it to the bolt line"),
+    ("sling_chan_h", "mm", "sling_grom_h + 2 * fit_slide", "[demo] derived: centre channel height, across the grommet"),
+    ("sling_tip_x", "mm", "handstop_position + handstop_length - tip_round - 2 mm", "[demo] derived: where the tab's tip sits (front of the slot)"),
+    ("sling_hole_x", "mm", "sling_tip_x - sling_hole_inset", "[demo] derived: sling bolt line"),
+    ("hs_width", "mm", "sling_tab_w + 8 mm", "[demo] derived: hand-stop width, 4 mm of wall each side of the tab"),
     ("chk_hs_width", "mm", "body_width - hs_width", "[demo] the hand stop is no wider than the forend"),
+    ("chk_sling_ibu", "mm", "ibu_sling_max - sling_tab_w", "[demo] IBU: sling no wider than 40 mm"),
+    ("chk_sling_wall", "mm", "(hs_width - sling_slot_w) / 2 - 3 mm", "[demo] at least 3 mm of side wall beside the sling slot"),
+    ("chk_sling_chan", "mm", "sling_hole_inset - sling_chan_w / 2 - 2 mm", "[demo] the grommet channel's round end stays behind the slot's front"),
     ("hs_round", "mm", "4 mm", "[demo] edge round on the hand stop"),
     ("hs_rear_r", "mm", "16 mm", "[demo] the hand stop's rear face is rounded to this radius, seen from below: the web between thumb and forefinger rests against it in prone"),
     ("chk_hs_rear", "mm", "hs_width / 2 - hs_rear_r - 2 mm", "[demo] the rear rounding leaves a flat for the sling tab to leave through"),
@@ -427,15 +455,19 @@ DEMO_PARAMS = [
     ("chk_head_action", "mm", "act_cbore - act_head_h", "[demo] no-snag: action bolt heads below the underside"),
     ("cap_head_d", "mm", "8.5 mm", "[demo] M5 low-head cap screw: head diameter"),
     ("cap_head_h", "mm", "3.5 mm", "[demo] M5 low-head cap screw: head height"),
-    ("sling_tab_t", "mm", "3.5 mm", "[demo] Biatar sling: thickness of the tab where it meets the rifle (Darren, measured 2026-11-24)"),
-    ("clamp_t", "mm", "7 mm", "[demo] sling clamp plate thickness (the extension under the hand stop that sandwiches the tab)"),
-    ("clamp_cbore", "mm", "4 mm", "[demo] counterbore in the clamp plate for the M5 bolt head"),
+    ("sling_cbore", "mm", "4 mm", "[demo] recess in the hand stop's underside for the M5 sling bolt head"),
+    ("sling_floor_t", "mm", "sling_cbore + 2.5 mm + sling_grom_p", "[demo] derived: hand stop underside to the slot floor (head recess, 2.5 mm under it, grommet)"),
     ("m5_nut_af", "mm", "8 mm", "[demo] M5 hex nut across flats, ISO 4032"),
     ("m5_nut_m", "mm", "4.7 mm", "[demo] M5 hex nut thickness, ISO 4032 (a 4 mm DIN 934 nut also fits)"),
-    ("sling_nut_y", "mm", "-forend_fore_depth - handstop_height + sling_tab_t + 6 mm", "[demo] derived: underside of the captive nut slot in the hand stop"),
-    ("chk_head_sling", "mm", "clamp_cbore - cap_head_h", "[demo] no-snag: sling bolt head inside the clamp plate"),
-    ("chk_clamp_floor", "mm", "clamp_t - clamp_cbore - 2.5 mm", "[demo] clamp plate material under the bolt head"),
-    ("chk_depth_clamp", "mm", "ibu_depth_max - (forend_fore_depth + handstop_height + clamp_t)", "[demo] MC 3.1.6.4 a: hand stop with the clamp plate"),
+    ("sling_bolt_len", "mm", "20 mm", "[demo] DIN 7984 M5 x 20 sling bolt (catalogue length; the nut position follows it)"),
+    ("hs_bot_y", "mm", "-forend_fore_depth - handstop_height", "[demo] derived: hand stop underside"),
+    ("sling_slot_y", "mm", "hs_bot_y + sling_floor_t", "[demo] derived: sling slot floor"),
+    ("sling_chan_y", "mm", "sling_slot_y + sling_slot_h / 2 - sling_chan_h / 2", "[demo] derived: grommet channel floor (channel centred on the tab)"),
+    ("sling_nut_y", "mm", "hs_bot_y + sling_cbore + sling_bolt_len - m5_nut_m - 1 mm", "[demo] derived: underside of the captive nut; the bolt ends 1 mm past the nut"),
+    ("chk_sling_nut", "mm", "sling_nut_y - (sling_chan_y + sling_chan_h) - 2 mm", "[demo] at least 2 mm between the grommet channel and the captive nut"),
+    ("chk_sling_top", "mm", "-forend_fore_depth - (sling_nut_y + m5_nut_m + 4 mm)", "[demo] the nut slot and bolt hole stay inside the hand stop, below the forend"),
+    ("chk_head_sling", "mm", "sling_cbore - cap_head_h", "[demo] no-snag: sling bolt head inside its recess"),
+    ("chk_depth_hstop", "mm", "ibu_depth_max - (forend_fore_depth + handstop_height)", "[demo] MC 3.1.6.4 a: hand stop depth below the bore"),
     ("front_tongue_height", "mm", "16 mm", "[manual] dovetail tail height (60 degree flanks, #24)"),
     ("front_tongue_y", "mm", "-46 mm", "[manual] dovetail tail centre height; the hidden bolt runs on this line"),
     ("front_tongue_width", "mm", "30 mm", "[manual] dovetail tail width at its base (bottom)"),
@@ -487,7 +519,6 @@ DEMO_PARAMS = [
     ("chk_harness_front_hi", "mm", "forend_tip - tip_rake - tip_round - 2 mm - (harness_front_position + mini_block_len / 2 + 0.5 mm + mini_wall)", "[demo] USER-FITTED RANGE: the harness boss ends behind the forend's rounded nose"),
     ("chk_mini_lip", "mm", "(mini_track_w - mini_neck_w) / 2 - 1.5 mm", "[demo] each lip overhangs the block by at least 1.5 mm"),
     ("chk_lop_min", "mm", "comb_length - 80 mm", "[demo] USER-FITTED RANGE: shortest stock the butt takes"),
-    ("forend_fore_depth", "mm", "50 mm", "[demo] bore to the forend underside ahead of the drop belly (the hand's forend)"),
     ("belly_x0", "mm", "front_split + 60 mm", "[demo] the drop belly starts to rise here (unchanged from r52)"),
     ("belly_x1", "mm", "belly_x0 + 32 mm", "[demo] derived: the underside reaches forend_fore_depth here"),
     ("belly_sweep_r", "mm", "30 mm", "[demo] sweep radius at both ends of the drop-belly ramp"),
@@ -1184,7 +1215,7 @@ class Builder:
         occs = {}
         for key, label in (("rear", "rear_stock"), ("main", "main_body"), ("fore", "forestock"),
                            ("action", "action_cradle"), ("block", "lower_unit"), ("hstop", "hand_stop"),
-                           ("clamp", "sling_clamp"), ("ccover", "cleat_cover"),
+                           ("ccover", "cleat_cover"),
                            ("rear_alt", f"rear_stock_{BUTT_TYPES[_BUTT_ALT]['label']}")):
             occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
             occ.component.name = label
@@ -1344,15 +1375,17 @@ class Builder:
 
         # ---- hand stop: its own component, nested under the forend at the fitted position and joined to the forestock
         # before printing (FUSE_HANDSTOP), like the lower unit and the action cradle (Darren 2026-11-30: no tenon, no
-        # screws, no inserts). The sling seat, sling nut slot and the clamp plate are on this component.
+        # screws, no inserts). r59: the old clamp plate is part of it; the sling slot, grommet channel, sling bolt
+        # recess and captive nut slot are cut into it further down.
         hs = occs["hstop"]
         hp = "handstop_position"
         sk = self.sketch("hand_stop")
-        hs_top, hs_bot = f"{ffd} + belly_h + 2 mm", f"{ffd} - handstop_height"
+        hs_top, hs_bot = f"{ffd} + belly_h + 2 mm", "hs_bot_y"
         self.poly(sk, [(hp, hs_top), (f"{hp} + handstop_length + hs_rake", hs_top), (f"{hp} + handstop_length + hs_rake", ffd),
                        (f"{hp} + handstop_length", hs_bot), (hp, hs_bot)])
         self.done(sk)
         self.extrude(hs, sk.profiles.item(0), NEW, sym="hs_width", name="hand_stop")
+        self.corners(hs, [(f"{hp} + handstop_length", hs_bot, "hs_toe_r")], "hand_stop_toe")
         self.round_rear_face(hs, hp, "hs_width / 2", "hs_rear_r", "hand_stop_rear")
         y_hull = self.ev(ffd)       # the edges up against the forend stay square; round the free edges below it
         self.round_faces(hs, "hs_width / 2", "hs_round", "hand_stop_round", skip_y=(hs_top, hs_bot),
@@ -1652,39 +1685,31 @@ class Builder:
         drill("locating_pin", "-act_bed_r + 1 mm", "act_pin_x", "act_pin_d", "7 mm", (act,))
 
 
-        # sling seat (Biatar / Larsen type sling) on the hand stop: the flat end tab nests in a pocket under the hand
-        # stop that is as wide as the tab, with a semicircular end for its round tip, open to the rear. One M5 bolt
-        # goes up through the clamp plate and the tab's eyelet into a captive hex nut in a slot in the hand stop.
-        sk, fx, down = xz_sketch("sling_seat", hs_bot)
-        xr, xc, r = f"{hp} - 1 mm", "sling_tip_x - sling_seat_r", "sling_seat_r"
-        ring = [(fx(xr), f"-{r}"), (fx(xc), f"-{r}"), (fx(xc), r), (fx(xr), r)]
-        if fx("1") != "1":
-            ring = [(x, z[1:] if z.startswith("-") else f"-{z}") for x, z in ring]   # keep the arc bulging forward
-        self.poly(sk, ring, arcs={1: r})
-        self.done(sk)
-        self.extrude(hs, sk.profiles.item(0), CUT, dist="-(sling_seat_d)" if down > 0 else "sling_seat_d", name="sling_seat")
-        clamp = occs["clamp"]
-        cb = f"{hs_bot} - clamp_t"
-        xf = f"{hp} + handstop_length - hs_rake * clamp_t / handstop_height"     # the front face carries on down
-        sk = self.sketch("sling_clamp")
-        self.poly(sk, [(hp, hs_bot), (f"{hp} + handstop_length", hs_bot), (xf, cb), (hp, cb)])
-        self.done(sk)
-        self.extrude(clamp, sk.profiles.item(0), NEW, sym="hs_width", name="sling_clamp")
-        self.corners(clamp, [(xf, cb, "clamp_t - 1 mm")], "sling_clamp")
-        self.round_rear_face(clamp, hp, "hs_width / 2", "hs_rear_r", "sling_clamp_rear")
-        cx_, cy_ = self.ev(hp), self.ev(cb)
-        seed = [e for e in body("clamp").edges if self.z_edge(e)
-                and abs(self.z_edge(e)[0] - cx_) < 0.03 and abs(self.z_edge(e)[1] - cy_) < 0.03]
-        self.fillet(clamp.component, [(seed, "hs_round")], "sling_clamp_underside", chain=True)
+        # sling slot (Darren 2026-12-07, r59): the end tab slides in from the rear into a slot inside the hand stop, as
+        # wide as the tab, with a semicircular front end for its round tip. A centre channel, as wide and as tall as
+        # the brass grommet, runs from the mouth to the bolt line so the raised grommet slides in. One DIN 7984 M5 bolt
+        # goes up from a recess in the underside, through the eyelet, into a captive hex nut in a side slot.
+        def pocket(name, y_expr, x_end, r, h):
+            sk, fx, down = xz_sketch(name, y_expr)
+            xr, xc = f"{hp} - 1 mm", f"{x_end} - {r}"
+            ring = [(fx(xr), f"-{r}"), (fx(xc), f"-{r}"), (fx(xc), r), (fx(xr), r)]
+            if fx("1") != "1":
+                ring = [(x, z[1:] if z.startswith("-") else f"-{z}") for x, z in ring]   # keep the arc bulging forward
+            self.poly(sk, ring, arcs={1: r})
+            self.done(sk)
+            self.extrude(hs, sk.profiles.item(0), CUT, dist=up(down, h), name=name)
+
+        pocket("sling_slot", "sling_slot_y", "sling_tip_x", "sling_slot_r", "sling_slot_h")
+        pocket("sling_grommet_channel", "sling_chan_y", "sling_hole_x + sling_chan_w / 2", "sling_chan_w / 2", "sling_chan_h")
         sk = self.sketch("sling_nut_slot")
         self.rect(sk, "sling_hole_x - m5_nut_af / 2 - fit_snug", "sling_hole_x + m5_nut_af / 2 + fit_snug",
                   "sling_nut_y", "sling_nut_y + m5_nut_m + 2 * fit_snug")
         self.done(sk)
         self.extrude(hs, sk.profiles.item(0), CUT, start="face_side * (m5_nut_af / 2 + 1 mm)", dist="-face_side * body_width",
                      name="sling_nut_slot")
-        drill("sling_bolt_hole", "sling_nut_y + m5_nut_m + 4 mm", "sling_hole_x", "cap_screw_d", "m5_nut_m + 4 mm + 6 mm + sling_tab_t + clamp_t + 1 mm",
-              (hs, clamp))
-        drill("sling_bolt_counterbore", f"{cb} + clamp_cbore", "sling_hole_x", "cap_head_d + 1 mm", "clamp_cbore + 1 mm", (clamp,))
+        drill("sling_bolt_hole", "sling_nut_y + m5_nut_m + 4 mm", "sling_hole_x", "cap_screw_d",
+              "sling_nut_y + m5_nut_m + 4 mm - hs_bot_y + 1 mm", (hs,))
+        drill("sling_bolt_counterbore", "hs_bot_y + sling_cbore", "sling_hole_x", "cap_head_d + 1 mm", "sling_cbore + 1 mm", (hs,))
 
         sk = self.yz_sketch("barrel_channel", "action_front")   # half-round, like the receiver bed
         self.poly(sk, [("-barrel_r", "5 mm"), ("-barrel_r", "0 mm"), ("barrel_r", "0 mm"), ("barrel_r", "5 mm")],
@@ -2284,7 +2309,7 @@ class Builder:
         rigid, dark = "Plastic - Matte (Gray)", "Plastic - Matte (Black)"
         # one colour for every rigid printed part, so the stock reads as one design; the small ASA parts differ
         names = {"rear": rigid, "rear_alt": rigid, "main": rigid, "fore": rigid, "action": rigid, "block": rigid, "hstop": rigid,
-                 "clamp": dark, "ccover": dark}
+                 "ccover": dark}
         for key, name in names.items():
             a = lib.appearances.itemByName(name) if lib else None
             if a:
@@ -2304,7 +2329,7 @@ def report(design, occs, problems=(), log=print, notes=()):
             log(f"{occ.component.name}: {b.name} valid={b.isValid} lumps={b.lumps.count} size_mm={size} "
                 f"vol_cm3={b.volume:.0f} faces={b.faces.count}")
     log(f"hardware_bought: {occs['hw'].component.bRepBodies.count} bodies")
-    for key in ("rear", "main", "fore", "block", "hstop", "clamp", "ccover"):
+    for key in ("rear", "main", "fore", "block", "hstop", "ccover"):
         occ = occs[key]
         if not occ.component.bRepBodies.count:
             continue
@@ -2328,11 +2353,29 @@ def report(design, occs, problems=(), log=print, notes=()):
     log("notes: " + ("; ".join(notes) if notes else "none"))
 
 
+def _use_sling_type(design):
+    """The fit record picks the sling (loader writes sling_type); SLING_TYPE in the environment overrides it."""
+    global SLING_TYPE, _ST
+    q = design.userParameters.itemByName("sling_type")
+    if "SLING_TYPE" in os.environ or q is None or q.comment.startswith("[demo]"):
+        return
+    code = round(q.value)
+    if code not in SLING_TYPES or code == SLING_TYPE:
+        return
+    SLING_TYPE, _ST = code, SLING_TYPES[code]
+    for i, (name, unit, expr, comment) in enumerate(DEMO_PARAMS):
+        if name in _ST:
+            DEMO_PARAMS[i] = (name, unit, _ST[name], f"[demo] {_ST['label']} sling: " + comment.split(" sling: ", 1)[-1])
+        elif name == "sling_type":
+            DEMO_PARAMS[i] = (name, unit, str(code), comment.split("visible:")[0] + f"visible: {_ST['label']}; set SLING_TYPE before the build")
+
+
 def run(_context: str):
     app = adsk.core.Application.get()
     design = adsk.fusion.Design.cast(app.activeProduct)
     if design.userParameters.itemByName("lop") is None:
         raise RuntimeError("Run fusion_load_params.py first.")
+    _use_sling_type(design)
     b = Builder(design)
     occs = b.build()
     report(design, occs, b.problems, notes=b.notes + (["stale params left: " + ", ".join(b.stale)] if getattr(b, "stale", None) else []))
