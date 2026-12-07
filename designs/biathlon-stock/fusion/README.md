@@ -814,7 +814,9 @@ through the eyelet, into a captive ISO 4032 nut whose height follows the bolt le
 - Spare-mag row moved 20 mm forward (Darren 2026-12-07): `mag_holder_start` 222 -> 242, so the rear slot and pad are
   no longer tight against the front joint seam (27 mm of plain side behind the pad). 31 mm left before the nose
   (`chk_slots_handstop`). The 222 was the r2 position, never a constraint. Slot invariants moved 20 mm forward.
-- Open: Larsen and Anschütz tab sizes are placeholders (old Biatar 40 x 3.5, 5.5 hole 17 from the tip; grommet 12 x 5.5
+- Print test (Darren 2026-12-07, Biatar tab in a printed hand stop): the bolt hole sat 3-4 mm too far forward, so
+  `sling_hole_inset` (slot front to hole centre) is 20.5 in both presets, not 17.
+- Open: Larsen and Anschütz tab sizes are placeholders (old Biatar 40 x 3.5, 5.5 hole 20.5 from the slot front; grommet 12 x 5.5
   assumed) until Darren measures them.
 
 ## Files

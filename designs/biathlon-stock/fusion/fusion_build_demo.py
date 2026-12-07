@@ -94,11 +94,12 @@ _BUTT_ALT = 3 - BUTT_TYPE
 # eyelet, into a captive nut. SLING_TYPE picks the preset (fit record: sling_type); each preset only sets the tab.
 #   tab_w / tab_t: tab width and thickness away from the brass; hole_d: eyelet hole; hole_inset: tab tip to hole centre;
 #   grom_d: grommet outside diameter; grom_h: total thickness across the grommet (top of brass to bottom of brass).
+#   hole_inset 20.5 (Darren 2026-12-07 print test with his Biatar tab): the printed hole sat 3-4 mm too far forward at 17.
 SLING_TYPES = {
     1: {"label": "Larsen", "sling_tab_w": "40 mm", "sling_tab_t": "3.5 mm", "sling_hole_d": "5.5 mm",
-        "sling_hole_inset": "17 mm", "sling_grom_d": "12 mm", "sling_grom_h": "5.5 mm"},
+        "sling_hole_inset": "20.5 mm", "sling_grom_d": "12 mm", "sling_grom_h": "5.5 mm"},
     2: {"label": "Anschütz", "sling_tab_w": "40 mm", "sling_tab_t": "3.5 mm", "sling_hole_d": "5.5 mm",
-        "sling_hole_inset": "17 mm", "sling_grom_d": "12 mm", "sling_grom_h": "5.5 mm"},
+        "sling_hole_inset": "20.5 mm", "sling_grom_d": "12 mm", "sling_grom_h": "5.5 mm"},
 }
 SLING_TYPE = int(os.environ.get("SLING_TYPE", "1"))   # run() uses the fit record's sling_type when SLING_TYPE is unset
 _ST = SLING_TYPES[SLING_TYPE]
