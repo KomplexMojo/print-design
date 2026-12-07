@@ -37,7 +37,8 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
 
 ## Decided. Do not revert
 - Only stock length, cheek height, hand stop, harness positions, spare-mag side and the grip (girth M, length J,
-  palm swell G; plus thumb room N) follow the athlete. Everything
+  palm swell G; plus thumb room N) follow the athlete. r59: the forend rise behind the hand stop follows hand width J (one hand
+  width behind the hand stop, README §18), and the sling slot follows `sling_type`. Everything
   else is a fixed dimension, above all whatever meets the action and barrel.
 - All rigid, no TPU (Darren 2026-11-28, built in r48; replaces the r25 block sock, the r35 grip sleeve and the
   "every TPU part mounts on a rigid feature" rule). The grip, standing block, prone hand area and butt plate are

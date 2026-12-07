@@ -802,6 +802,10 @@ through the eyelet, into a captive ISO 4032 nut whose height follows the bolt le
   (`larsen` / `anschutz`); the loader writes `sling_type` and the build uses it unless `SLING_TYPE` is set.
 - Checks: `chk_sling_ibu` (tab <= 40 mm, IBU), `chk_sling_wall`, `chk_sling_chan`, `chk_sling_nut`, `chk_sling_top`,
   `chk_head_sling`, `chk_depth_hstop`.
+- Forend rise (Darren 2026-12-07): the drop-belly ramp under the forestock now ends one hand width behind the hand stop
+  (`belly_x1 = handstop_position - prone_hand_length`, `prone_hand_length = m_J`, form letter C) and keeps its 32 mm
+  length (`belly_x0 = belly_x1 - 32 mm`), so it moves with the hand stop. `chk_rise_split` keeps 10 mm of full-depth
+  forend ahead of the front joint. The spare-mag slots (Y -20 to -29.5) stay clear of the 50 mm underside.
 - Open: Larsen and Anschütz tab sizes are placeholders (old Biatar 40 x 3.5, 5.5 hole 17 from the tip; grommet 12 x 5.5
   assumed) until Darren measures them.
 
