@@ -816,6 +816,10 @@ through the eyelet, into a captive ISO 4032 nut whose height follows the bolt le
   (`chk_slots_handstop`). The 222 was the r2 position, never a constraint. Slot invariants moved 20 mm forward.
 - Print test (Darren 2026-12-07, Biatar tab in a printed hand stop): the bolt hole sat 3-4 mm too far forward, so
   `sling_hole_inset` (slot front to hole centre) is 20.5 in both presets, not 17.
+- Hand-stop shape (Darren 2026-12-07, compared with his rail hand stop): as narrow as the sling allows
+  (`hs_width` = slot + 2 x 3 mm = 46.5) and the rear face almost a full semicircle seen from below
+  (`hs_rear_r` = half width - 1 mm), so the thumb-forefinger web slides into it. The slot's side walls open where the
+  semicircle cuts them, which also flares the tab's way out.
 - Open: Larsen and Anschütz tab sizes are placeholders (old Biatar 40 x 3.5, 5.5 hole 20.5 from the slot front; grommet 12 x 5.5
   assumed) until Darren measures them.
 
