@@ -1,6 +1,6 @@
 # Design invariants: r59
 
-**PASS**: 82 of 82 checks pass.
+**PASS**: 83 of 83 checks pass.
 
 ## All checks
 
@@ -54,10 +54,10 @@
 | ok | ibu-marking-right-flat | Nothing stands out of the right marking surface | clear |
 | ok | ibu-marking-left | Flat IBU marking surface ≥ 40 mm high from 150 mm ahead of the trigger (left side) | 100% solid |
 | ok | ibu-marking-left-flat | Nothing stands out of the left marking surface | clear |
-| ok | mag-slot-clear-1 | Spare-mag slot 36 x 9.5 x 42 deep, 4 mm corners, axis tilted 7° toward the butt, row from X 222 at 44 pitch, mag side (slot 1) | clear |
-| ok | mag-slot-clear-2 | Spare-mag slot 36 x 9.5 x 42 deep, 4 mm corners, axis tilted 7° toward the butt, row from X 222 at 44 pitch, mag side (slot 2) | clear |
-| ok | mag-slot-clear-3 | Spare-mag slot 36 x 9.5 x 42 deep, 4 mm corners, axis tilted 7° toward the butt, row from X 222 at 44 pitch, mag side (slot 3) | clear |
-| ok | mag-slot-clear-4 | Spare-mag slot 36 x 9.5 x 42 deep, 4 mm corners, axis tilted 7° toward the butt, row from X 222 at 44 pitch, mag side (slot 4) | clear |
+| ok | mag-slot-clear-1 | Spare-mag slot 36 x 9.5 x 42 deep from its mouth on the 5 mm pad (r59), 4 mm corners, axis tilted 7° toward the butt, row from X 242 at 44 pitch (r59, 20 mm forward), mag side (slot 1) | clear |
+| ok | mag-slot-clear-2 | Spare-mag slot 36 x 9.5 x 42 deep from its mouth on the 5 mm pad (r59), 4 mm corners, axis tilted 7° toward the butt, row from X 242 at 44 pitch (r59, 20 mm forward), mag side (slot 2) | clear |
+| ok | mag-slot-clear-3 | Spare-mag slot 36 x 9.5 x 42 deep from its mouth on the 5 mm pad (r59), 4 mm corners, axis tilted 7° toward the butt, row from X 242 at 44 pitch (r59, 20 mm forward), mag side (slot 3) | clear |
+| ok | mag-slot-clear-4 | Spare-mag slot 36 x 9.5 x 42 deep from its mouth on the 5 mm pad (r59), 4 mm corners, axis tilted 7° toward the butt, row from X 242 at 44 pitch (r59, 20 mm forward), mag side (slot 4) | clear |
 | ok | mag-slot-depth-1 | Spare-mag slot bottom is 42 deep along its tilted axis (slot 1) | 100% solid |
 | ok | mag-slot-depth-2 | Spare-mag slot bottom is 42 deep along its tilted axis (slot 2) | 100% solid |
 | ok | mag-slot-depth-3 | Spare-mag slot bottom is 42 deep along its tilted axis (slot 3) | 100% solid |
@@ -78,6 +78,7 @@
 | ok | mag-nub-2 | Each slot has the 1.8 mm nub standing 0.8 proud, about 14 mm in from the mouth (#10, (slot 2) | 100% solid |
 | ok | mag-nub-3 | Each slot has the 1.8 mm nub standing 0.8 proud, about 14 mm in from the mouth (#10, (slot 3) | 100% solid |
 | ok | mag-nub-4 | Each slot has the 1.8 mm nub standing 0.8 proud, about 14 mm in from the mouth (#10, (slot 4) | 100% solid |
+| ok | mag-pad | A 5 mm raised pad runs round the whole row of spare-mag slots, so the mags reach 5 mm less deep into the forestock (r59, Darren 2026-12-07) | 100% solid |
 | ok | spare-round-bores | Six .22 LR bores in one horizontal row in the swept-fork butt's comb, side away from the cheek, 10 pitch from X -202, 15 below the comb top, leaning 20 deg (going in toward the butt plate), open from 2.5 to 20 mm in (r58) | clear |
 | ok | spare-rounds-main-body-closed | The main body has no spare-round bores any more (r56/r57 side column and the old underside bores are gone) | 100% solid |
 | ok | harness-t-slot-open | Harness T-slot track (13.4 wide, 2.5 undercut) and neck are open at the measured harness position | clear |

@@ -321,7 +321,7 @@ groups:
   checks:
   - id: mag-slot-clear
     kind: keep_out
-    constraint: Spare-mag slot 36 x 9.5 x 42 deep from its mouth on the 5 mm pad (r59), 4 mm corners, axis tilted 7° toward the butt, row from X 242 at 44 pitch (r59: 20 mm forward), mag side
+    constraint: Spare-mag slot 36 x 9.5 x 42 deep from its mouth on the 5 mm pad (r59), 4 mm corners, axis tilted 7° toward the butt, row from X 242 at 44 pitch (r59, 20 mm forward), mag side
     source: Darren 2026-11-24 (measured); #18 (r 4, 7° tilt, 2026-11-28); slots 1 mm lower in r48 (dia 28 channel)
     pattern: {dx: 44, count: 4}
     mirror_if: {param: mag_side, equals: 1}

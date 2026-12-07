@@ -1,7 +1,7 @@
 ==== fusion_build_demo
 rear_stock: Body1 valid=True lumps=1 size_mm=[392.1, 196.7, 50.0] vol_cm3=532 faces=230
-main_body: Body1 valid=True lumps=1 size_mm=[323.0, 61.0, 50.0] vol_cm3=521 faces=632
-forestock: Body1 valid=True lumps=1 size_mm=[283.6, 61.0, 57.5] vol_cm3=498 faces=208
+main_body: Body1 valid=True lumps=1 size_mm=[323.0, 61.0, 50.0] vol_cm3=521 faces=635
+forestock: Body1 valid=True lumps=1 size_mm=[283.6, 61.0, 62.5] vol_cm3=494 faces=233
 action_cradle: Body1 valid=True lumps=1 size_mm=[242.0, 22.0, 42.0] vol_cm3=96 faces=62
 lower_unit: Body1 valid=True lumps=1 size_mm=[178.8, 86.0, 38.8] vol_cm3=215 faces=118
 hand_stop: Body1 valid=True lumps=1 size_mm=[66.0, 37.4, 48.0] vol_cm3=80 faces=51
@@ -38,9 +38,9 @@ barrel_r = 14.00 mm
 bolt_clear_x = -176.50 mm
 chk_rear_plate = 62.90 mm
 timeline problems: none
-skipped rounds: hand_stop_underside: no edges found
+skipped rounds: none
 notes: rear_joint_round: 12 constant + 8 graded edges; rear_round: 1 edges took 1/2 of the round; rear_joint_round: 14 constant + 6 graded edges; rear_round: 1 edges took 1/2 of the round; strut_round: 14 edges took 1/2 of the round
-marking: Darren Ditto | CNSC | serial R59-C1YR1K (r59)
+marking: Darren Ditto | CNSC | serial R59-HCJNX0 (r59)
 ==== fusion_render_views
 /Users/darren/Documents/GitHub/print-design/.claude/worktrees/sling-slot/designs/biathlon-stock/views-r59/01_left_side.png
 /Users/darren/Documents/GitHub/print-design/.claude/worktrees/sling-slot/designs/biathlon-stock/views-r59/02_right_side.png

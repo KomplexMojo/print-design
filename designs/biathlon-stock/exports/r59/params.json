@@ -11,7 +11,7 @@
  "document": "Biathlon Stock Prototype",
  "marking": {
   "revision": "r59",
-  "serial": "R59-5EJ1HN"
+  "serial": "R59-HCJNX0"
  },
  "params": {
   "act_bed_r": {
@@ -857,7 +857,7 @@
   "chk_holder_joint": {
    "expression": "mag_holder_start - front_split - 5 mm",
    "unit": "mm",
-   "value_mm": 2.0
+   "value_mm": 22.0
   },
   "chk_hs_rear": {
    "expression": "hs_width / 2 - hs_rear_r - 2 mm",
@@ -887,7 +887,7 @@
   "chk_mag_pad_joint": {
    "expression": "mag_holder_start - mag_pad_end - mag_pad_fillet - front_split - 0.5 mm",
    "unit": "mm",
-   "value_mm": 0.0
+   "value_mm": 20.0
   },
   "chk_mag_pad_lead": {
    "expression": "mag_pad_end - mag_pad_round - mag_lead_r",
@@ -1162,7 +1162,7 @@
   "chk_slots_handstop": {
    "expression": "forend_tip - tip_rake - 8 mm - ( mag_holder_start + mag_holder_count * mag_slot_len + ( mag_holder_count - 1 ) * mag_holder_wall )",
    "unit": "mm",
-   "value_mm": 51.0
+   "value_mm": 31.0
   },
   "chk_strap_hole_low": {
    "expression": "( strap_hole_y - strap_hole_d / 2 ) - ( hook_tip_y - tip_round ) - 5 mm",
@@ -2097,7 +2097,7 @@
   "mag_holder_end": {
    "expression": "mag_holder_start + mag_holder_count * ( spare_mag_t + 2 * fit_snug ) + ( mag_holder_count + 1 ) * mag_holder_wall",
    "unit": "mm",
-   "value_mm": 319.2
+   "value_mm": 339.2
   },
   "mag_holder_floor": {
    "expression": "4 mm",
@@ -2105,9 +2105,9 @@
    "value_mm": 4.0
   },
   "mag_holder_start": {
-   "expression": "222 mm",
+   "expression": "242 mm",
    "unit": "mm",
-   "value_mm": 222.0
+   "value_mm": 242.0
   },
   "mag_holder_top": {
    "expression": "-20 mm",
