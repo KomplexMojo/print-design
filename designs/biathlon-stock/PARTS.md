@@ -55,7 +55,7 @@ Removed in r55: 2 x DIN 7984 M5 x 30 (hand stop screws) and the last 2 M5 heat-s
 | `lower_unit` | PAHT-CF | solid grip (sized to the hand: M, J, G), trigger guard, solid standing block |
 | `forestock` | PAHT-CF | joined with `hand_stop` before printing; dovetail tail, four tilted spare-mag slots with printed retention tabs, harness T-slot boss, front bolt pocket |
 | `hand_stop` | PAHT-CF | own component at the fitted position, joined to `forestock` before printing (r55); r59: the old sling clamp plate is part of it; carries the sling slot (tab slides in from the rear), grommet channel, bolt recess and captive M5 nut |
-| `cleat_cover` | ASA | r60: clip-in, flush, over the bungee cleats. Two hook tabs at the butt end go under a lip; a flexing latch bar at the front end clicks its ramped bead under the front lip. Release: a key or cartridge tip in the slot behind the bar. Print it outer face down. |
+| `cleat_cover` | ASA | r60: clip-in, flush, over the bungee cleats. r61: the cord tails leave through open grooves under its butt end. A hook tab between those grooves goes under a lip; a flexing latch bar at the front end clicks its ramped bead under the front lip. Release: a key or cartridge tip in the slot behind the bar. Print it outer face down. |
 
 No TPU parts (Darren 2026-11-28, built in r48). Grip and prone-hand texture: fuzzy skin in the slicer.
 

@@ -834,6 +834,11 @@ Darren: the bungee ends should come down, not sideways, and the cleat cover had 
 - Checks: `chk_clip_depth`, `chk_fork_bungee_win`, `chk_fork_bungee_under` (now at the cover's front end),
   `chk_round_bungee` (now vertical, cover below the bores), `chk_bungee_win` (skeleton).
 - Option sketch: project files `design/bungee-cleat-r60/cleat-options.png`. Rejected: one M3 screw; cords out the underside.
+- **r61 (Darren 2026-12-07): the tails need a way out.** In r60 the channels ended blind inside the rebate, so the
+  cover could not close over the cords. Each channel now runs on as an open, round-ended groove, full cleat depth and
+  `bcl_wide` wide, `bcl_exit` past the cover's butt end; the tail leaves under the closed cover toward the butt. The
+  hook tab now sits only between the two grooves (`clip_tab_half`, `chk_clip_tab`). `bcv_tail` sets the groove reach;
+  `chk_fork_bungee_win` / `chk_bungee_win` now check the groove ends. Hidden skeleton cords at `rs_win_front_x + 27`.
 
 ## Files
 | File | Purpose |

@@ -77,7 +77,8 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
   flush), a printed flex tab with a nub in each; on the side away from the face. No indents opposite.
 - Rear harness = the two 8 mm bungees only, through 9.5 holes 28 c-c into hidden V-jam cleats under a clip-in cover. No
   screws, no inserts. r60 (Darren 2026-12-07): both cleats point toward the butt plate (down when carried muzzle up),
-  never sideways; the cover hooks in at the butt end and latches at the front (`clip_*`). README §19.
+  never sideways; the cover hooks in at the butt end and latches at the front (`clip_*`). r61: the tails leave
+  through open grooves past the cover's butt end (`bcl_exit`), so the cover closes over the cords. README §19.
 - Hand stop is its own component, joined to the forestock for printing (FUSE_HANDSTOP, r55). No screws, no tenon.
   r59 (Darren 2026-12-07): no separate sling clamp plate; the sling tab slides into a slot inside the hand stop with a
   grommet channel, one recessed M5 bolt up through it. `sling_type` (1 Larsen, 2 Anschütz) from the fit app sets the slot. README §18.
