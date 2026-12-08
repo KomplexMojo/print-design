@@ -840,6 +840,20 @@ Darren: the bungee ends should come down, not sideways, and the cleat cover had 
   hook tab now sits only between the two grooves (`clip_tab_half`, `chk_clip_tab`). `bcv_tail` sets the groove reach;
   `chk_fork_bungee_win` / `chk_bungee_win` now check the groove ends. Hidden skeleton cords at `rs_win_front_x + 27`.
 
+### r62 (Darren 2026-12-07): pass-through with a clamp bar, replaces the cleat and cover
+
+Darren: r61 was too complicated; he sent a photo of his factory stock. The two cords pass straight through the butt
+(9.5 holes, 28 c-c, rounded on the harness side) and run down the back face toward the butt plate in open grooves
+(`bcp_groove_d` deep), converging side by side (`bcp_cord_dy`) over `bcp_conv`. A printed PAHT-CF clamp bar
+(`bungee_clamp`, `bcp_bar_w` x `bcp_bar_l` x `bcp_bar_t`, round ends) sits flush in a pocket across both cords and
+presses each `bcp_squeeze` into its groove. Two DIN 7984 M5 x 20 low-head bolts outside the cords (`bcp_bolt_dy`), heads
+in 4 mm counterbores, go into ISO 4032 M5 nuts in hex pockets on the harness face (`bcp_nut_z`). The grooves run
+`bcp_tail` past the bar to a round end where the tails leave. The V-jam cleats, clip-in cover and every `snap_*`,
+`clip_*`, `bcl_*` and `bcv_*` parameter are gone. Fork cords at `fork_core_x - 5` (X -245); the grooves end just ahead
+of the window tip. The hidden skeleton butt gets no cord holes: there is no room for this layout between its front
+window and the wrist flare (rework it if `butt_type` 1 comes back). Checks: `chk_bcp_nut_recess`, `chk_bcp_wall`,
+`chk_bcp_groove_wall`, `chk_fork_bar_under`, `chk_fork_bungee_win`, `chk_fork_bungee_under`, `chk_round_bungee`.
+
 ## Files
 | File | Purpose |
 |---|---|

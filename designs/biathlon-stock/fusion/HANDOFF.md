@@ -75,8 +75,9 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
 - Length of pull (`lop`, 355) runs to the butt-plate centre; `lop_heel` places the concave plate's heel and toe.
 - Spare-mag slots (r59: mouths on a 5 mm raised pad round the whole row, Darren 2026-12-07): 36 x 9.5 x 42 mm deep from the mouth, row from X 242 (r59, 20 mm forward of the seam), 4 mm corners, rounded mouths, axis tilted 7° toward the butt (base plate
   flush), a printed flex tab with a nub in each; on the side away from the face. No indents opposite.
-- Rear harness = the two 8 mm bungees only, through 9.5 holes 28 c-c into hidden V-jam cleats under a clip-in cover. No
-  screws, no inserts. r60 (Darren 2026-12-07): both cleats point toward the butt plate (down when carried muzzle up),
+- Rear harness = the two 8 mm bungees only, through 9.5 holes 28 c-c. r62 (Darren 2026-12-07, from his factory stock):
+  simple pass-through, cords run down the back face in grooves under a printed clamp bar held by two DIN 7984 M5 x 20
+  into captive M5 nuts (`bcp_*`). The r60/r61 cleat and clip-in cover are gone; ignore the r60/r61 notes below. r60 (Darren 2026-12-07): both cleats point toward the butt plate (down when carried muzzle up),
   never sideways; the cover hooks in at the butt end and latches at the front (`clip_*`). r61: the tails leave
   through open grooves past the cover's butt end (`bcl_exit`), so the cover closes over the cords. README §19.
 - Hand stop is its own component, joined to the forestock for printing (FUSE_HANDSTOP, r55). No screws, no tenon.
