@@ -279,6 +279,7 @@ DEMO_PARAMS = [
     ("hs_rear_r", "mm", "hs_width / 2 - 1 mm", "[demo] r59 (Darren 2026-12-07): the rear face is almost a full semicircle seen from below, like his rail hand stop; the web between thumb and forefinger slides into it in prone"),
     ("chk_hs_rear", "mm", "hs_width / 2 - hs_rear_r - 0.5 mm", "[demo] the two rear rounds leave a small flat between them, so the fillets can be built"),
     ("tip_sweep_x", "mm", "handstop_position + handstop_length + hs_rake + 14 mm", "[demo] derived: where the forend underside turns up to the nose"),
+    ("hs_sweep_r", "mm", "((tip_sweep_x - handstop_position - handstop_length) ^ 2 + handstop_height ^ 2) / (2 * handstop_height)", "[demo] derived (Darren 2026-12-08): radius of the hand stop's concave front sweep, from the toe up to the forend underside at tip_sweep_x, tangent there"),
     # ---- spare-mag slots
     ("mag_slot_len", "mm", "36 mm", "[demo] spare-mag holder slot length along the forestock (Darren, measured 2026-11-24)"),
     ("mag_slot_h", "mm", "9.5 mm", "[demo] spare-mag holder slot height (Darren, measured 2026-11-24)"),
