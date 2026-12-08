@@ -728,10 +728,14 @@ class Builder:
 
     def clear(self):
         tl = self.d.timeline
+        tl.moveToBeginning()          # rolled back, a delete does not recompute (and fail on) the features after it
         for i in range(tl.count - 1, -1, -1):
             e = tl.item(i).entity
             if e is not None:
-                e.deleteMe()
+                try:
+                    e.deleteMe()
+                except Exception:
+                    pass              # its occurrence goes below anyway
         for i in range(self.root.occurrences.count - 1, -1, -1):
             self.root.occurrences.item(i).deleteMe()
 
@@ -878,7 +882,11 @@ class Builder:
                 if st.name in parts or self.fingerprint(st, recs[st.name]["refs"]) != recs[st.name]["fp"]:
                     todo.append(st.name)
             todo = closure(todo)
-            if todo:
+            if todo and P.OPTION_B:
+                # option B fuses the lower unit, cradle and hand stop into their segment and then splits it: a partial
+                # rebuild cannot roll that back reliably (2026-12-08), so any change rebuilds everything
+                full = True
+            elif todo:
                 self.find_occs()
                 if not self.remove_stages(list(reversed(todo)), recs):
                     self.run_notes.append("partial rebuild: a recorded feature was missing, rebuilt everything")
