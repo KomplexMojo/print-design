@@ -882,9 +882,9 @@ class Builder:
                 if st.name in parts or self.fingerprint(st, recs[st.name]["refs"]) != recs[st.name]["fp"]:
                     todo.append(st.name)
             todo = closure(todo)
-            if todo and P.OPTION_B:
-                # option B fuses the lower unit, cradle and hand stop into their segment and then splits it: a partial
-                # rebuild cannot roll that back reliably (2026-12-08), so any change rebuilds everything
+            if todo and (P.OPTION_B or P.OPTION_C):
+                # options B and C fuse the lower unit, cradle and hand stop into their segment (B then splits it): a
+                # partial rebuild cannot roll that back reliably (2026-12-08), so any change rebuilds everything
                 full = True
             elif todo:
                 self.find_occs()
@@ -906,13 +906,13 @@ class Builder:
 
 
 IDENT = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
-OCC_KEYS = ("layout", "tubes", "rear", "rear_alt", "main", "fore", "action", "block", "hstop", "ccover", "hw")
+OCC_KEYS = ("layout", "tubes", "beams", "rear", "rear_alt", "main", "fore", "action", "block", "hstop", "ccover", "hw")
 
 
 def occ_label(key):
     if key == "rear_alt":
         return f"rear_stock_{P.BUTT_TYPES[P._BUTT_ALT]['label']}"
-    return {"layout": "layout", "tubes": "hardware_tubes", "rear": "rear_stock", "main": "main_body", "fore": "forestock", "action": "action_cradle",
+    return {"layout": "layout", "tubes": "hardware_tubes", "beams": "hardware_beams", "rear": "rear_stock", "main": "main_body", "fore": "forestock", "action": "action_cradle",
             "block": "lower_unit", "hstop": "hand_stop", "ccover": "bungee_clamp", "hw": "hardware_bought"}[key]
 
 

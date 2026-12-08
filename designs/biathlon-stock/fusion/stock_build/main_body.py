@@ -25,6 +25,10 @@ def build(b):
     fd = O.FD
     body, through, drill = b.body, b.through, b.drill
     b.extrude(main, skeleton.regions(b)[1], NEW, sym="body_width", name="main_blank")
+    if P.OPTION_C:
+        # option C: the rear joint face is behind the wrist heel, so the heel's sweep into the butt underside is on the
+        # main body (the rear stock rounds it otherwise)
+        b.corners(main, [(*O.outline_points()[17], "wrist_heel_r")], "main_wrist")
     # ---- faceted belly under the forend, then the side rounds
     b.belly(main, "main")
     b.round_faces(main, "body_width / 2", "body_round", "main_round", facets=True, skip_x=("rear_split", "front_split"))
@@ -123,7 +127,9 @@ def build(b):
     # the joint face. One fixed joint size: the stock length changes by reprinting the rear stock.
     fy, fh, fw, fl = "front_tongue_y", "front_tongue_height", "front_tongue_width", "front_tongue_length"
     ry, rh, rw, rl = "rear_tongue_y", "rear_tongue_height", "rear_tongue_width", "rear_tongue_length"
-    if P.OPTION_B:
+    if P.OPTION_C:
+        pass    # option C: no dovetails; the beams' channels are cut by option_c.py after the parts are fused
+    elif P.OPTION_B:
         # option B (Darren 2026-12-08): flipped joints, both short keys come out of the main body; the sockets and seal
         # grooves are in the rear stock and forestock. Each key narrows toward its tip.
         b.dovetail("rear", (main,), f"rear_split - {rl}", f"{rl} + 1 mm", True, ry, rh, rw)
@@ -145,6 +151,8 @@ def build(b):
         fl_ = b.extrude(main, sk.profiles.item(0), CUT, start=start, dist="flute_d + 1 mm", name=f"body_flute_{nm}")
         b.fillet_z_edges(main, fl_, "mag_slot_r", f"body_flute_corners_{nm}")
 
+    if P.OPTION_C:
+        return      # option C: no joint bolts (the forestock and rear stock are screwed to the beams)
     # ---- front joint bolt (r53): up from the main body's underside, head on the tail, nut from the barrel channel
     drill("fjv_hole", "fjv_tip_y + 1 mm", "fjv_x", "hole_d_bolt", "fjv_tip_y + 1 mm - fjv_tail_y + 1 mm", comps)
     if not P.OPTION_B:      # option B: the bolt goes up through the forestock into the main body's key

@@ -7,6 +7,7 @@ import adsk.core
 import adsk.fusion
 
 from . import outline as O
+from . import params as P
 
 NAME = "hand_stop"
 OWNS = ("hstop",)
@@ -51,6 +52,9 @@ def build(b):
 
     pocket("sling_slot", "sling_slot_y", "sling_tip_x", "sling_slot_r", "sling_slot_h")
     pocket("sling_grommet_channel", "sling_chan_y", "sling_hole_x + sling_chan_w / 2", "sling_chan_w / 2", "sling_chan_h")
+    if P.OPTION_C:
+        return      # option C: the sling bolt goes on up into a T-nut in the front beam; option_c.py drills it after
+                    # the hand stop is fused to the forestock (no captive nut here)
     sk = b.sketch("sling_nut_slot")
     b.rect(sk, "sling_hole_x - m5_nut_af / 2 - fit_snug", "sling_hole_x + m5_nut_af / 2 + fit_snug",
               "sling_nut_y", "sling_nut_y + m5_nut_m + 2 * fit_snug")
