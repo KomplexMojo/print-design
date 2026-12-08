@@ -23,10 +23,14 @@ DEPENDS = ("assembly",)
 
 # (part key, centre-plane Z, width, bolt length, [(x, y), ...]) for the cross bolts that join the halves
 XBOLTS = (
-    ("main", "0 mm", "body_width", "ob_xb_main_l", [("front_split - 55 mm", "-46 mm"), ("act_screw_front_x + 12.5 mm", "-54 mm")]),
-    ("fore", "0 mm", "body_width", "ob_xb_main_l", [("front_split + 13 mm", "-46 mm"), ("mag_holder_end + 6 mm", "-32 mm"),
-                                                    ("forend_tip - 13 mm", "-30 mm")]),
-    ("rear", "cast_z", "butt_w", "ob_xb_rear_l", [("rear_split - 64 mm", "ob_xb_y"), ("rear_split - 107 mm", "ob_xb_y")]),
+    # main: the second bolt sits above the marking band's end, clear of the bottom (Darren 2026-12-08)
+    ("main", "0 mm", "body_width", "ob_xb_main_l", [("front_split - 55 mm", "-46 mm"), ("mark_x1 + 5 mm", "-40 mm")]),
+    # fore: behind the joint, and between the mag row and the harness boss (the nose bolt is gone, Darren 2026-12-08)
+    ("fore", "0 mm", "body_width", "ob_xb_main_l", [("front_split + 13 mm", "-46 mm"),
+                                                    ("(mag_holder_end + harness_front_position - mini_block_len / 2 - mini_entry_len - mini_wall) / 2", "-32 mm")]),
+    # rear: two in the core, one in the comb beam above the window (Darren 2026-12-08)
+    ("rear", "cast_z", "butt_w", "ob_xb_rear_l", [("rear_split - 64 mm", "ob_xb_y"), ("rear_split - 107 mm", "ob_xb_y"),
+                                                  ("ob_xb_comb_x", "ob_xb_comb_y")]),
 )
 # (label, prefix, parts the tube passes through)
 TUBES = (("front_tube", "ob_ft", ("main", "fore")), ("rear_tube", "ob_rt", ("main", "rear")))
@@ -97,6 +101,22 @@ def build(b):
             got = v0 - body.volume
             if abs(got - want) > 0.03 * want:
                 b.notes.append(f"option B {tag}: removed {got * 1000:.0f} mm3 of {want * 1000:.0f} (crosses a cavity or face)")
+    # prone-strap tie-off as a connector (Darren 2026-12-08): an 8 x 1 aluminium tube across both halves of the butt toe,
+    # trapped between 2 mm printed lips; its 6 mm bore is the strap hole, the printed lips keep their rounded rims
+    rear = o["rear"]
+    with b.at(rear):
+        sk = b.sketch("strap_dowel_bore")
+        b.circle(sk, "strap_hole_x", "strap_hole_y", "ob_rt_bore")
+        b.done(sk)
+    b.extrude(rear, sk.profiles.item(0), CUT, start="cast_z - (butt_w / 2 - ob_sd_lip)", dist="butt_w - 2 * ob_sd_lip",
+              name="strap_dowel_bore")
+    sk = b.sketch("strap_dowel")
+    b.circle(sk, "strap_hole_x", "strap_hole_y", "ob_rt_d")
+    b.circle(sk, "strap_hole_x", "strap_hole_y", "ob_rt_d - 2 * ob_rt_wall")
+    b.done(sk)
+    ro, ri = b.ev("ob_rt_d") / 2, b.ev("ob_rt_d - 2 * ob_rt_wall") / 2
+    ring = [pr for pr in b.profiles(sk) if abs(pr.areaProperties().area - math.pi * (ro * ro - ri * ri)) < 1e-3]
+    b.extrude(tubes, ring, NEW, start="cast_z - ob_sd_len / 2", dist="ob_sd_len", name="strap_dowel")
     # split each segment on its centre plane; the hidden butt is left whole
     for key in ("rear", "main", "fore"):
         occ = o[key]

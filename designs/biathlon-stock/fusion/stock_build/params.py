@@ -653,6 +653,11 @@ DEMO_PARAMS = [
     ("ob_xb_main_l", "mm", "45 mm", "[demo] option B: DIN 7984 M5 x 45 cross bolts through the 50 mm main body and forestock"),
     ("ob_xb_rear_l", "mm", "20 mm", "[demo] option B: DIN 7984 M5 x 20 cross bolts through the 25 mm butt"),
     ("chk_ob_xb_head", "mm", "body_width - ob_xb_main_l - 1 mm - cap_head_h - 0.5 mm", "[demo] option B: main/fore cross bolt head recessed (no snag), tip 1 mm under the far face"),
+    ("ob_xb_comb_x", "mm", "-lop_heel + 50 mm", "[demo] option B: comb-beam cross bolt, above the butt window (Darren 2026-12-08)"),
+    ("ob_xb_comb_y", "mm", "comb_top - 18 mm", "[demo] option B: comb-beam cross bolt height"),
+    ("ob_sd_lip", "mm", "2 mm", "[demo] option B strap dowel: printed lip each side that traps the tube and keeps the rounded 6 mm mouth"),
+    ("ob_sd_len", "mm", "butt_w - 2 * ob_sd_lip", "[demo] option B strap dowel: 8 x 1 tube cut to 21 mm, its bore is the prone-strap hole"),
+    ("chk_ob_sd_bore", "mm", "ob_rt_d - 2 * ob_rt_wall - strap_hole_d", "[demo] option B: the dowel's bore is at least the strap hole"),
     ("chk_ob_xb_head_rear", "mm", "butt_w - ob_xb_rear_l - 1 mm - cap_head_h - 0.5 mm", "[demo] option B: rear cross bolt head recessed (no snag), tip 1 mm under the far face"),
 ]
 

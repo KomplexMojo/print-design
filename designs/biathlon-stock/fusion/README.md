@@ -919,6 +919,11 @@ Goal: no outside face on the plate or on a support, and more strength for the pr
   `with b.at(occ):`), all components at the design origin (trigger frame). Each outer part draws its own copy of the side
   outline; `layout` holds the reference copy. Assembly adds as-built rigid joints (main body grounded; rear, fore,
   cradle, lower unit, hardware and layout to it; hand stop to fore; clamp to rear; tubes to main).
+- Cross bolts after Darren's review (2026-12-08, `build_ob2.log`, `views-ob2/`): main 160 / -46 and 145 / -40 (above the
+  marking band's end, away from the bottom); fore 228 / -46 and 351 / -32 (between the mag row and the harness boss; no
+  bolt in the nose); butt 2 in the core plus one in the comb beam above the window (`ob_xb_comb_*`).
+- Strap dowel: the prone-strap hole is now a connector, an 8 x 1 x 21 aluminium tube trapped between 2 mm printed lips
+  across both butt halves (`ob_sd_*`); its 6 mm bore is the tie-off hole and the cord still runs on the printed rounds.
 - First build: `build_ob1.log`, views `views-ob1/` (11 and 12 show the right halves' cut faces and the tubes).
 
 ## Files
