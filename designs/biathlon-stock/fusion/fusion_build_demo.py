@@ -70,7 +70,7 @@ def run(_context: str):
     built = b.build(mode, parts)
     recs = b.records()
     problems = [p for st in builder.STAGES for p in recs.get(st.name, {}).get("problems", [])]
-    notes = b.notes + [n for st in builder.STAGES for n in recs.get(st.name, {}).get("notes", [])]
+    notes = b.run_notes + [n for st in builder.STAGES for n in recs.get(st.name, {}).get("notes", [])]
     if getattr(b, "stale", None):
         notes.append("stale params left: " + ", ".join(b.stale))
     occs = {k: b.occs[k] for k in ORDER if k in b.occs}

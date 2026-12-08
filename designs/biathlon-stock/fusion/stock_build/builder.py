@@ -27,6 +27,7 @@ class Builder:
         self.notes = []          # soft results: reported, but do not fail the build
         self.occs = {}           # key -> occurrence, for every part (built now or kept from an earlier run)
         self.refs = set()        # identifiers in every expression the current stage used (its parameter inputs)
+        self.run_notes = []      # notes about the run itself (not about a part)
 
     # ---------------------------------------------------------------- helpers
     def ev(self, expr):
@@ -656,14 +657,18 @@ class Builder:
             if a["code"] == code:
                 for name, expr in a["values"].items():
                     q = up.itemByName(name)
-                    if q is not None and not q.comment.startswith("[manual]"):
+                    if q is not None and not q.comment.startswith("[manual]") and q.expression != expr:
                         q.expression = expr
         for name, unit, expr, comment in P.DEMO_PARAMS:
             p = up.itemByName(name)
             if p is None:
                 up.add(name, self.vi(expr), unit, comment)
             elif not p.comment.startswith("[manual]") or comment.startswith("[manual]") or p.comment.startswith(comment[:8]):
-                p.expression, p.comment = expr, comment
+                # only touch what differs: every expression write makes Fusion recompute the whole timeline
+                if p.expression != expr:
+                    p.expression = expr
+                if p.comment != comment:
+                    p.comment = comment
 
     def delete_obsolete(self):
         """Delete parameters left behind by earlier versions (after any part that might still use one is gone)."""
@@ -828,7 +833,7 @@ class Builder:
             if todo:
                 self.find_occs()
                 if not self.remove_stages(list(reversed(todo)), recs):
-                    self.notes.append("partial rebuild: a recorded feature was missing, rebuilt everything")
+                    self.run_notes.append("partial rebuild: a recorded feature was missing, rebuilt everything")
                     full = True
         if full:
             self.clear()
