@@ -249,7 +249,7 @@ DEMO_PARAMS = [
     # ---- hand stop
     ("hs_rake", "mm", "14 mm", "[demo] hand-stop front face leans by this much"),
     ("forend_fore_depth", "mm", "50 mm", "[demo] bore to the forend underside ahead of the drop belly (the hand's forend)"),
-    ("handstop_height", "mm", "32 mm", "[manual] r59: hand stop depth below the forend, now one piece with the old 7 mm sling clamp plate (25 + 7), so the outline and IBU depth are unchanged"),
+    ("handstop_height", "mm", "25 mm", "[manual] Darren 2026-12-08: hand stop drops 25 mm below the forend, like existing hand stops (was 32 with the sling slot); the slot stack fits with an M5 x 16 sling bolt"),
     ("hs_toe_r", "mm", "6 mm", "[demo] round on the hand stop's bottom front corner (was the clamp plate's)"),
     ("sling_type", "", str(SLING_TYPE), f"[demo] sling preset: 1 = Larsen, 2 = Anschütz (Darren 2026-12-07); visible: {_ST['label']}; set SLING_TYPE before the build"),
     ("sling_tab_w", "mm", _ST["sling_tab_w"], f"[demo] {_ST['label']} sling: end tab width"),
@@ -438,7 +438,7 @@ DEMO_PARAMS = [
     ("sling_floor_t", "mm", "sling_cbore + 2.5 mm + sling_grom_p", "[demo] derived: hand stop underside to the slot floor (head recess, 2.5 mm under it, grommet)"),
     ("m5_nut_af", "mm", "8 mm", "[demo] M5 hex nut across flats, ISO 4032"),
     ("m5_nut_m", "mm", "4.7 mm", "[demo] M5 hex nut thickness, ISO 4032 (a 4 mm DIN 934 nut also fits)"),
-    ("sling_bolt_len", "mm", "20 mm", "[demo] DIN 7984 M5 x 20 sling bolt (catalogue length; the nut position follows it)"),
+    ("sling_bolt_len", "mm", "16 mm", "[demo] DIN 7984 M5 x 16 sling bolt (catalogue length; the nut position follows it; 2026-12-08: shorter for the 25 mm hand stop)"),
     ("hs_bot_y", "mm", "-forend_fore_depth - handstop_height", "[demo] derived: hand stop underside"),
     ("sling_slot_y", "mm", "hs_bot_y + sling_floor_t", "[demo] derived: sling slot floor"),
     ("sling_chan_y", "mm", "sling_slot_y + sling_slot_h / 2 - sling_chan_h / 2", "[demo] derived: grommet channel floor (channel centred on the tab)"),
