@@ -9,6 +9,7 @@ import adsk.core
 import adsk.fusion
 
 from . import outline as O
+from . import params as P
 from . import skeleton
 
 NAME = "main_body"
@@ -120,30 +121,20 @@ def build(b):
     # tail (on the rear stock / forestock) has 60 degree flanks, is wide at its base and narrows 1:20 along its
     # length, so it wedges tight as the joint bolt pulls it home. A 2 mm EPDM cord in a groove round the tail seals
     # the joint face. One fixed joint size: the stock length changes by reprinting the rear stock.
-    def socket(label, x_lo, length, grow, y, h, w):
-        sk = b.yz_sketch(f"{label}_socket", x_lo)
-        d0 = f"fit_snug - ({length}) * tan(dt_taper)" if grow else "fit_snug"
-        b.trap(sk, y, h, w, d0)
-        b.done(sk)
-        b.extrude(main, sk.profiles.item(0), CUT, dist=length, taper="dt_taper" if grow else "-dt_taper",
-                  name=f"{label}_socket")
-
-    def seal(label, x_face, inward, y, h, w):
-        sk = b.yz_sketch(f"{label}_seal", f"{x_face} - 0.5 mm" if inward > 0 else f"{x_face} - seal_depth")
-        b.trap(sk, y, h, w, "seal_off + seal_w")
-        b.trap(sk, y, h, w, "seal_off")
-        b.done(sk)
-        ring = [pr for pr in b.profiles(sk) if pr.profileLoops.count == 2]
-        b.extrude(main, ring, CUT, dist="seal_depth + 0.5 mm", name=f"{label}_seal_groove")
-
-    # rear joint: the rear stock's tail (rear_stock.py) into the main body
-    ry, rh, rw, rl = "rear_tongue_y", "rear_tongue_height", "rear_tongue_width", "rear_tongue_length"
-    socket("rear", "rear_split - 1 mm", f"{rl} + 1 mm + dt_tip_gap", False, ry, rh, rw)
-    seal("rear", "rear_split", 1, ry, rh, rw)
-    # front joint: the forestock's tail (forestock.py) into the main body
     fy, fh, fw, fl = "front_tongue_y", "front_tongue_height", "front_tongue_width", "front_tongue_length"
-    socket("front", f"front_split - {fl} - dt_tip_gap", f"{fl} + 1 mm + dt_tip_gap", True, fy, fh, fw)
-    seal("front", "front_split", -1, fy, fh, fw)
+    ry, rh, rw, rl = "rear_tongue_y", "rear_tongue_height", "rear_tongue_width", "rear_tongue_length"
+    if P.OPTION_B:
+        # option B (Darren 2026-12-08): flipped joints, both short keys come out of the main body; the sockets and seal
+        # grooves are in the rear stock and forestock. Each key narrows toward its tip.
+        b.dovetail("rear", (main,), f"rear_split - {rl}", f"{rl} + 1 mm", True, ry, rh, rw)
+        b.dovetail("front", (main,), "front_split - 1 mm", f"{fl} + 1 mm", False, fy, fh, fw)
+    else:
+        # rear joint: the rear stock's tail (rear_stock.py) into the main body
+        b.socket(main, "rear", "rear_split - 1 mm", f"{rl} + 1 mm + dt_tip_gap", False, ry, rh, rw)
+        b.seal(main, "rear", "rear_split", 1, ry, rh, rw)
+        # front joint: the forestock's tail (forestock.py) into the main body
+        b.socket(main, "front", f"front_split - {fl} - dt_tip_gap", f"{fl} + 1 mm + dt_tip_gap", True, fy, fh, fw)
+        b.seal(main, "front", "front_split", -1, fy, fh, fw)
 
     # flutes: shallow recesses on both sides of the main body, on the line of the spare-mag slots. They stop
     # short of the IBU marking surface. The forestock's harness side is plain (Darren 2026-11-24: no indents).
@@ -156,11 +147,12 @@ def build(b):
 
     # ---- front joint bolt (r53): up from the main body's underside, head on the tail, nut from the barrel channel
     drill("fjv_hole", "fjv_tip_y + 1 mm", "fjv_x", "hole_d_bolt", "fjv_tip_y + 1 mm - fjv_tail_y + 1 mm", comps)
-    drill("fjv_recess", "fjv_tail_y + 1.5 mm", "fjv_x", "rj_cbore_d", "fjv_tail_y + forend_depth + 2.5 mm", comps)
-    sk, fx, down = b.xz_sketch("fjv_nut_pocket", "fjv_nut_y0")
-    b.hex_y(sk, fx, "fjv_x", "nut_slot_af")
-    b.done(sk)
-    b.extrude(main, sk.profiles.item(0), CUT, dist=b.up(down, "-barrel_r - fjv_nut_y0 + 2 mm"), name="fjv_nut_pocket")
+    if not P.OPTION_B:      # option B: the bolt goes up through the forestock into the main body's key
+        drill("fjv_recess", "fjv_tail_y + 1.5 mm", "fjv_x", "rj_cbore_d", "fjv_tail_y + forend_depth + 2.5 mm", comps)
+        sk, fx, down = b.xz_sketch("fjv_nut_pocket", "fjv_nut_y0")
+        b.hex_y(sk, fx, "fjv_x", "nut_slot_af")
+        b.done(sk)
+        b.extrude(main, sk.profiles.item(0), CUT, dist=b.up(down, "-barrel_r - fjv_nut_y0 + 2 mm"), name="fjv_nut_pocket")
 
     # ---- rear joint bolt (r53): straight up from the grip base through the tail into a nut above it. The hex nut
     # pocket (flats along X, so it cannot turn) runs from the nut seat up through the cradle floor: the nut drops in

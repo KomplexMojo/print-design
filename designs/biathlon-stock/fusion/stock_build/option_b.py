@@ -23,14 +23,15 @@ DEPENDS = ("assembly",)
 
 # (part key, centre-plane Z, width, bolt length, [(x, y), ...]) for the cross bolts that join the halves
 XBOLTS = (
-    # main: the second bolt sits above the marking band's end, clear of the bottom (Darren 2026-12-08)
-    ("main", "0 mm", "body_width", "ob_xb_main_l", [("front_split - 55 mm", "-46 mm"), ("mark_x1 + 5 mm", "-40 mm")]),
-    # fore: behind the joint, and between the mag row and the harness boss (the nose bolt is gone, Darren 2026-12-08)
-    ("fore", "0 mm", "body_width", "ob_xb_main_l", [("front_split + 13 mm", "-46 mm"),
-                                                    ("(mag_holder_end + harness_front_position - mini_block_len / 2 - mini_entry_len - mini_wall) / 2", "-32 mm")]),
+    # main: one near the front joint, one in the wrist behind the grip bolt (Darren 2026-12-08: spread them)
+    ("main", "0 mm", "body_width", "ob_xb_main_l", [("front_split - 55 mm", "-46 mm"), ("ob_xb_wrist_x", "ob_xb_wrist_y")]),
+    # fore: behind the joint, and one ahead of the harness boss (Darren 2026-12-08)
+    ("fore", "0 mm", "body_width", "ob_xb_main_l", [("front_split + 13 mm", "-46 mm"), ("ob_xb_nose_x", "-32 mm")]),
     # rear: two in the core, one in the comb beam above the window (Darren 2026-12-08)
     ("rear", "cast_z", "butt_w", "ob_xb_rear_l", [("rear_split - 64 mm", "ob_xb_y"), ("rear_split - 107 mm", "ob_xb_y"),
                                                   ("ob_xb_comb_x", "ob_xb_comb_y")]),
+    # rear joint bolt (flipped joint): across the rear stock's socket walls and through the main body's key
+    ("rear", "cast_z", "ob_xb_key_w", "ob_xb_key_l", [("ob_rk_x", "rear_tongue_y")]),
 )
 # (label, prefix, parts the tube passes through)
 TUBES = (("front_tube", "ob_ft", ("main", "fore")), ("rear_tube", "ob_rt", ("main", "rear")))
@@ -101,8 +102,15 @@ def build(b):
             hexa = math.sqrt(3) / 2 * af * af
             want = math.pi * rh * rh * (W - CB - NM) + math.pi * rc * rc * CB + hexa * NM
             got = v0 - body.volume
-            if abs(got - want) > 0.03 * want:
+            if abs(got - want) > 0.03 * want and x != "ob_rk_x":     # the key bolt crosses its socket by design
                 b.notes.append(f"option B {tag}: removed {got * 1000:.0f} mm3 of {want * 1000:.0f} (crosses a cavity or face)")
+    # the rear key bolt also passes through the main body's key
+    main = o["main"]
+    with b.at(main):
+        sk = b.sketch("rear_key_bolt_hole")
+        b.circle(sk, "ob_rk_x", "rear_tongue_y", "cap_screw_d")
+        b.done(sk)
+    b.extrude(main, sk.profiles.item(0), CUT, sym="rear_tongue_width + 4 mm", name="rear_key_bolt_hole")
     # prone-strap tie-off as a connector (Darren 2026-12-08): an 8 x 1 aluminium tube across both halves of the butt toe,
     # trapped between 2 mm printed lips; its 6 mm bore is the strap hole, the printed lips keep their rounded rims
     rear = o["rear"]

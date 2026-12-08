@@ -108,7 +108,12 @@ def _build(b, rears):
     # rear joint (#24, Darren 2026-11-28): a printed, tapered sliding dovetail; the tail is on the rear stock, the socket
     # and seal groove are cut in the main body, the bolt goes up through the grip (r53)
     ry, rh, rw, rl = "rear_tongue_y", "rear_tongue_height", "rear_tongue_width", "rear_tongue_length"
-    b.dovetail("rear", tuple(o for o, _ in rears), "rear_split - 1 mm", f"{rl} + 1 mm", False, ry, rh, rw)
+    if P.OPTION_B:      # option B (Darren 2026-12-08): flipped, the main body's key slides into a socket here
+        for o_, _ in rears:
+            b.socket(o_, "rear", f"rear_split - {rl} - dt_tip_gap", f"{rl} + 1 mm + dt_tip_gap", True, ry, rh, rw)
+            b.seal(o_, "rear", "rear_split", -1, ry, rh, rw)
+    else:
+        b.dovetail("rear", tuple(o for o, _ in rears), "rear_split - 1 mm", f"{rl} + 1 mm", False, ry, rh, rw)
 
     skin_pl = b.skin_plane("_rear")
 
@@ -238,8 +243,9 @@ def _build(b, rears):
         b.fillet(occ.component, [(rims, "strap_hole_round")], "strap_hole_round")
 
     # rear joint bolt (r53): up from the grip base through the tail into a nut in the main body
-    b.drill("rjg_hole", "rjg_tip_y + 1 mm", "rjg_x", "hole_d_bolt", "rjg_tip_y + 2 mm - (grip_top_y - grip_length)",
-            tuple(o for o, _ in rears))
+    if not P.OPTION_B:  # option B: no tail here, the grip bolt stays in the main body
+        b.drill("rjg_hole", "rjg_tip_y + 1 mm", "rjg_x", "hole_d_bolt", "rjg_tip_y + 2 mm - (grip_top_y - grip_length)",
+                tuple(o for o, _ in rears))
 
 
 def spare_rounds(b, butt):

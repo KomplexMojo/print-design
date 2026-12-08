@@ -627,6 +627,28 @@ class Builder:
             self.extrude(occ, sk.profiles.item(0), JOIN, dist=length, taper="dt_taper" if grow else "-dt_taper",
                          name=f"{label}_tail")
 
+    def socket(self, occ, label, x_lo, length, grow, y, h, w):
+        """Dovetail socket cut in occ from x_lo along +X; grow = True when it gets wider toward +X."""
+        CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
+        with self.at(occ):
+            sk = self.yz_sketch(f"{label}_socket", x_lo)
+            d0 = f"fit_snug - ({length}) * tan(dt_taper)" if grow else "fit_snug"
+            self.trap(sk, y, h, w, d0)
+            self.done(sk)
+        self.extrude(occ, sk.profiles.item(0), CUT, dist=length, taper="dt_taper" if grow else "-dt_taper",
+                     name=f"{label}_socket")
+
+    def seal(self, occ, label, x_face, inward, y, h, w):
+        """Seal-cord groove round a socket mouth on the joint face x_face; inward = +1 when the socket runs +X."""
+        CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
+        with self.at(occ):
+            sk = self.yz_sketch(f"{label}_seal", f"{x_face} - 0.5 mm" if inward > 0 else f"{x_face} - seal_depth")
+            self.trap(sk, y, h, w, "seal_off + seal_w")
+            self.trap(sk, y, h, w, "seal_off")
+            self.done(sk)
+        ring = [pr for pr in self.profiles(sk) if pr.profileLoops.count == 2]
+        self.extrude(occ, ring, CUT, dist="seal_depth + 0.5 mm", name=f"{label}_seal_groove")
+
     def hex_y(self, sk, fx, cx, af):
         """Hexagon (flats along X) round the model point (cx, 0) in an xz_sketch, for a nut pocket or a nut."""
         h, c2 = f"{af} / 2", f"{af} / 2 / (2 * cos(30 deg))"

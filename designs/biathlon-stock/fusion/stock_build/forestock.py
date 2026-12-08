@@ -9,6 +9,7 @@ import adsk.core
 import adsk.fusion
 
 from . import outline as O
+from . import params as P
 from . import skeleton
 
 NAME = "forestock"
@@ -40,7 +41,11 @@ def build(b):
     # front joint (#24): the forestock's tail into the main body's socket (main_body.py); the bolt goes up from the
     # underside (r53, hole cut at the end)
     fy, fh, fw, fl = "front_tongue_y", "front_tongue_height", "front_tongue_width", "front_tongue_length"
-    b.dovetail("front", (fore,), f"front_split - {fl}", f"{fl} + 1 mm", True, fy, fh, fw)
+    if P.OPTION_B:      # option B (Darren 2026-12-08): flipped, the main body's key slides into a socket here
+        b.socket(fore, "front", "front_split - 1 mm", f"{fl} + 1 mm + dt_tip_gap", False, fy, fh, fw)
+        b.seal(fore, "front", "front_split", 1, fy, fh, fw)
+    else:
+        b.dovetail("front", (fore,), f"front_split - {fl}", f"{fl} + 1 mm", True, fy, fh, fw)
 
     # ---- forestock: spare-mag slots on the away side (#18, #19). Each slot is straight, 36 x 9.5 with 4 mm corners,
     # its axis leaning mag_slot_tilt toward the butt going in, so the mag's base plate (7-8 degrees off square to
@@ -170,3 +175,11 @@ def build(b):
 
     # front joint bolt (r53): through the tail, up from the main body's underside
     b.drill("fjv_hole", "fjv_tip_y + 1 mm", "fjv_x", "hole_d_bolt", "fjv_tip_y + 1 mm - fjv_tail_y + 1 mm", (fore,))
+    if P.OPTION_B:      # flipped: head recess in the forestock's underside, nut dropped in from the barrel channel
+        b.drill("fjv_recess", "fjv_tail_y + 1.5 mm", "fjv_x", "rj_cbore_d", "fjv_tail_y + forend_depth + 2.5 mm", (fore,))
+        with b.at(fore):
+            sk, fx, down = b.xz_sketch("fjv_nut_pocket", "fjv_nut_y0")
+            b.hex_y(sk, fx, "fjv_x", "nut_slot_af")
+            b.done(sk)
+        b.extrude(fore, sk.profiles.item(0), adsk.fusion.FeatureOperations.CutFeatureOperation,
+                  dist=b.up(down, "-barrel_r - fjv_nut_y0 + 2 mm"), name="fjv_nut_pocket")

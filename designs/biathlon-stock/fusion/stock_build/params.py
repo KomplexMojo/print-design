@@ -71,9 +71,9 @@ _BUTT_ALT = 3 - BUTT_TYPE
 #   grom_d: grommet outside diameter; grom_h: total thickness across the grommet (top of brass to bottom of brass).
 SLING_TYPES = {
     1: {"label": "Larsen", "sling_tab_w": "40 mm", "sling_tab_t": "3.5 mm", "sling_hole_d": "5.5 mm",
-        "sling_hole_inset": "17 mm", "sling_grom_d": "12 mm", "sling_grom_h": "5.5 mm"},
+        "sling_hole_inset": "20.5 mm", "sling_grom_d": "12 mm", "sling_grom_h": "5.5 mm"},
     2: {"label": "Anschütz", "sling_tab_w": "40 mm", "sling_tab_t": "3.5 mm", "sling_hole_d": "5.5 mm",
-        "sling_hole_inset": "17 mm", "sling_grom_d": "12 mm", "sling_grom_h": "5.5 mm"},
+        "sling_hole_inset": "20.5 mm", "sling_grom_d": "12 mm", "sling_grom_h": "5.5 mm"},
 }
 SLING_TYPE = int(os.environ.get("SLING_TYPE", "1"))   # run() uses the fit record's sling_type when SLING_TYPE is unset
 _ST = SLING_TYPES[SLING_TYPE]
@@ -266,14 +266,14 @@ DEMO_PARAMS = [
     ("sling_chan_h", "mm", "sling_grom_h + 2 * fit_slide", "[demo] derived: centre channel height, across the grommet"),
     ("sling_tip_x", "mm", "handstop_position + handstop_length - tip_round - 2 mm", "[demo] derived: where the tab's tip sits (front of the slot)"),
     ("sling_hole_x", "mm", "sling_tip_x - sling_hole_inset", "[demo] derived: sling bolt line"),
-    ("hs_width", "mm", "sling_tab_w + 8 mm", "[demo] derived: hand-stop width, 4 mm of wall each side of the tab"),
+    ("hs_width", "mm", "45 mm", "[demo] r59 (Darren 2026-12-07, calipers on his rail hand stop: 44.9 wide, full semicircle): hand-stop width"),
     ("chk_hs_width", "mm", "body_width - hs_width", "[demo] the hand stop is no wider than the forend"),
     ("chk_sling_ibu", "mm", "ibu_sling_max - sling_tab_w", "[demo] IBU: sling no wider than 40 mm"),
-    ("chk_sling_wall", "mm", "(hs_width - sling_slot_w) / 2 - 3 mm", "[demo] at least 3 mm of side wall beside the sling slot"),
+    ("chk_sling_wall", "mm", "(hs_width - sling_slot_w) / 2 - 2 mm", "[demo] at least 2 mm of side wall beside the sling slot (45 wide stop, 40.5 slot: 2.25)"),
     ("chk_sling_chan", "mm", "sling_hole_inset - sling_chan_w / 2 - 2 mm", "[demo] the grommet channel's round end stays behind the slot's front"),
     ("hs_round", "mm", "4 mm", "[demo] edge round on the hand stop"),
-    ("hs_rear_r", "mm", "16 mm", "[demo] the hand stop's rear face is rounded to this radius, seen from below: the web between thumb and forefinger rests against it in prone"),
-    ("chk_hs_rear", "mm", "hs_width / 2 - hs_rear_r - 2 mm", "[demo] the rear rounding leaves a flat for the sling tab to leave through"),
+    ("hs_rear_r", "mm", "hs_width / 2 - 1 mm", "[demo] r59 (Darren 2026-12-07): the rear face is almost a full semicircle seen from below, like his rail hand stop; the web between thumb and forefinger slides into it in prone"),
+    ("chk_hs_rear", "mm", "hs_width / 2 - hs_rear_r - 0.5 mm", "[demo] the two rear rounds leave a small flat between them, so the fillets can be built"),
     ("tip_sweep_x", "mm", "handstop_position + handstop_length + hs_rake + 14 mm", "[demo] derived: where the forend underside turns up to the nose"),
     # ---- spare-mag slots
     ("mag_slot_len", "mm", "36 mm", "[demo] spare-mag holder slot length along the forestock (Darren, measured 2026-11-24)"),
@@ -660,15 +660,37 @@ DEMO_PARAMS = [
     ("ob_sd_len", "mm", "butt_w - 2 * ob_sd_lip", "[demo] option B strap dowel: 8 x 1 tube cut to 21 mm, its bore is the prone-strap hole"),
     ("chk_ob_sd_bore", "mm", "ob_rt_d - 2 * ob_rt_wall - strap_hole_d", "[demo] option B: the dowel's bore is at least the strap hole"),
     ("chk_ob_xb_head_rear", "mm", "butt_w - ob_xb_rear_l - 1 mm - cap_head_h - 0.5 mm", "[demo] option B: rear cross bolt head recessed (no snag), tip 1 mm under the far face"),
+    # flipped joints (Darren 2026-12-08): both keys come out of the main body, the sockets are in the rear stock and forestock
+    ("ob_xb_wrist_x", "mm", "rear_split + 12 mm", "[demo] option B: main-body cross bolt in the wrist, behind the grip bolt (Darren 2026-12-08: spread the main bolts)"),
+    ("ob_xb_wrist_y", "mm", "-44 mm", "[demo] option B: wrist cross bolt height, under the rear tubes"),
+    ("chk_ob_xb_wrist_tube", "mm", "(ob_rt_y - ob_rt_bore / 2) - (ob_xb_wrist_y + (cap_head_d + 1 mm) / 2) - 2 mm", "[demo] option B: wrist cross bolt head recess under the rear tubes"),
+    ("chk_ob_xb_wrist_grip", "mm", "rjg_x - nut_slot_af / cos(30 deg) / 2 - (ob_xb_wrist_x + (cap_head_d + 1 mm) / 2) - 2 mm", "[demo] option B: wrist cross bolt behind the grip bolt's nut pocket"),
+    ("chk_ob_xb_wrist_under", "mm", "(ob_xb_wrist_y - (cap_head_d + 1 mm) / 2) - grip_top_y - 3 mm", "[demo] option B: wrist cross bolt above the wrist underside"),
+    ("ob_xb_nose_x", "mm", "harness_front_position + mini_block_len / 2 + 0.5 mm + mini_wall + 15 mm", "[demo] option B: forestock cross bolt ahead of the harness boss (Darren 2026-12-08)"),
+    ("chk_ob_xb_nose", "mm", "forend_tip - tip_rake - tip_round - (ob_xb_nose_x + (cap_head_d + 1 mm) / 2) - 2 mm", "[demo] USER-FITTED RANGE: the nose cross bolt stays behind the rounded nose"),
+    ("ob_rk_x", "mm", "rear_split - 13 mm", "[demo] option B: rear key cross bolt, through the rear stock's socket walls and the main body's key (the joint bolt)"),
+    ("ob_xb_key_w", "mm", "body_width - 2 mm", "[demo] option B: rear stock width at the key bolt (the butt starts to narrow there)"),
+    ("ob_xb_key_l", "mm", "40 mm", "[demo] option B: DIN 7984 M5 x 40 rear key cross bolt"),
+    ("chk_ob_xb_key_head", "mm", "ob_xb_key_w - ob_xb_key_l - 1 mm - cap_head_h - 0.5 mm", "[demo] option B: rear key bolt head recessed (no snag)"),
+    ("chk_ob_rk_land", "mm", "(rear_split - butt_flare_land) - (ob_rk_x + (cap_head_d + 1 mm) / 2) + 4 mm", "[demo] option B: rear key bolt sits near the full-width land"),
+    ("chk_ob_rk_key", "mm", "(ob_rk_x - (cap_head_d + 1 mm) / 2) - (rear_split - rear_tongue_length) - 2 mm", "[demo] option B: rear key bolt sits on the key"),
+    ("chk_ob_fsock_mags", "mm", "mag_holder_start - (front_split + front_tongue_length + dt_tip_gap) - 1 mm", "[demo] option B: the forestock's front socket ends before the spare-mag row"),
 ]
 
 
-# Option B (Darren 2026-12-08): the tubes carry most of the joint's bending and side load, so the front dovetail shrinks
-# to a short key (25 x 12, was 45 x 16) that the front bolt still pulls tight; the bolt moves onto the shorter key.
+# Option B (Darren 2026-12-08): the tubes carry most of the joint's bending and side load, so both dovetails shrink
+# to short keys (25 x 12, were 45 x 16). Both keys come out of the main body; the sockets are in the rear stock and
+# forestock. The front bolt moves onto the key, the rear key is held by a cross bolt.
 OPTION_B_PARAMS = {
     "front_tongue_length": ("25 mm", "[manual] option B: short dovetail key (was 45 mm, #24); the joint tubes carry the bending"),
     "front_tongue_height": ("12 mm", "[manual] option B: short dovetail key height (was 16 mm, 60 degree flanks)"),
-    "fjv_x": ("front_split - 12 mm", "[demo] option B: front joint bolt line on the short key, 12 mm behind the joint face"),
+    "fjv_x": ("front_split + 12 mm", "[demo] option B: front joint bolt line on the main body's short key, 12 mm ahead of the joint face (flipped joint)"),
+    "fjv_tail_y": ("front_tongue_y - front_tongue_height / 2 + ((fjv_x - washer_d / 2) - (front_split - 1 mm)) * tan(dt_taper)", "[demo] option B: key underside at the washer's rear edge (the key narrows toward its tip, ahead)"),
+    "chk_fjv_tail_tip": ("front_split + front_tongue_length - (fjv_x + rj_cbore_d / 2) - 3 mm", "[demo] option B: the head recess stays under the key"),
+    "rear_tongue_length": ("25 mm", "[manual] option B: short rear key out of the main body (was a 45 mm tail on the rear stock); the rear tubes carry the bending"),
+    "rear_tongue_height": ("12 mm", "[manual] option B: short rear key height (was 16 mm)"),
+    "rjg_nut_y0": ("rear_tongue_y + 8 mm + fit_snug + 2.5 mm", "[demo] option B: grip-bolt nut kept where it was (the main body is solid there now)"),
+    "rjg_pillar_top": ("rear_tongue_y - 8 mm + (rjg_x - act_pillar_d / 2 - rear_split + 1 mm) * tan(dt_taper) - fit_snug", "[demo] option B: grip-bolt pillar kept as it was (73 mm)"),
 }
 if OPTION_B:
     for _i, (_n, _u, _e, _c) in enumerate(DEMO_PARAMS):
