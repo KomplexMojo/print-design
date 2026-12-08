@@ -336,6 +336,20 @@ r63 as built meets every measured IBU limit and every fixed action interface, pa
 
 ## 7. Fixes for the batched rebuild, in order
 
+### Approved by Darren, 2026-12-08
+
+Darren approved the ten S1 and S2 fixes, **F-01 to F-10**, for one batched rebuild, with these choices:
+
+| Finding | Choice approved |
+|---|---|
+| F-01 | Step 1 only: keyed structural epoxy bond on both action pillars, listed in PARTS.md, ACT-15 exception recorded. No washer capture, no change to a fixed interface value. |
+| F-02 | Option (a): `mag_holder_start` 242 to 252 mm, tubes stay 90 mm, `chk_ob_ft_mags` rewritten, literal X 242 invariant boxes follow. ERG-7 wording changes to "row from X 252". |
+| F-09 | Item 5: ISO 4762 M6 x 120 grip bolt with a 93 mm pillar. All other items of the change set as written. |
+
+Not approved for this batch: F-11 to F-21 (S3 and S4). They stay open; most need a test print first. Steps below that
+name only those findings are out of scope for this rebuild, except where an approved fix needs them (for example the
+PARTS.md rows that F-01, F-02 and F-09 change, and the invariant edits in F-09 and F-10).
+
 Grouped so that each part rebuilds once.
 
 1. **Decisions needed from Darren first:** F-01 step 2 (positive capture or bond only), F-02 (a) or (b), F-09 item 5 (bolt and pillar length), C-10 margins.
