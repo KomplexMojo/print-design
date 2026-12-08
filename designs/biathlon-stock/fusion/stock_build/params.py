@@ -626,7 +626,7 @@ DEMO_PARAMS = [
     ("ob_ft_fit", "mm", "2 * fit_slide", "[demo] option B: slide fit of the tubes in the forestock and butt"),
     ("ob_ft_bore", "mm", "ob_ft_d + 0.2 mm", "[demo] option B front tube bore (bonded in with epoxy)"),
     ("ob_ft_len", "mm", "90 mm", "[demo] option B front tube cut length (whole mm)"),
-    ("ob_ft_x1", "mm", "front_split + 25 mm", "[demo] option B front tube front end, ahead of the first mag slot"),
+    ("ob_ft_x1", "mm", "front_split + 22 mm", "[demo] option B front tube front end, short of the first mag slot's tilted end wall (invariant mag-slot-length)"),
     ("ob_ft_x0", "mm", "ob_ft_x1 - ob_ft_len", "[demo] derived: front tube rear end, ahead of the action"),
     ("ob_ft_y", "mm", "-26 mm", "[demo] option B front tube height: between the barrel channel and the front tongue"),
     ("ob_ft_z", "mm", "15 mm", "[demo] option B front tubes sit this far either side of the centre plane"),
@@ -695,6 +695,8 @@ OPTION_B_PARAMS = {
     "chk_rjg_tail_tip": ("1 mm", "[demo] option B: no tail on the grip bolt (flipped rear joint), check not used"),
     "rear_tongue_length": ("25 mm", "[manual] option B: short rear key out of the main body (was a 45 mm tail on the rear stock); the rear tubes carry the bending"),
     "rear_tongue_height": ("12 mm", "[manual] option B: short rear key height (was 16 mm)"),
+    "wrist_under_y": ("rear_tongue_y - 8 mm - min_wall - 1 mm", "[demo] option B: wrist underside kept where it was with the 16 mm tail (grip, guard and block unchanged)"),
+    "plug_x0": ("rear_split + 47 mm", "[demo] option B: kept where it was with the 45 mm tail"),
     "rjg_nut_y0": ("rear_tongue_y + 8 mm + fit_snug + 2.5 mm", "[demo] option B: grip-bolt nut kept where it was (the main body is solid there now)"),
     "rjg_pillar_top": ("rear_tongue_y - 8 mm + (rjg_x - act_pillar_d / 2 - rear_split + 1 mm) * tan(dt_taper) - fit_snug", "[demo] option B: grip-bolt pillar kept as it was (73 mm)"),
 }

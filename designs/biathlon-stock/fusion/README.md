@@ -910,7 +910,7 @@ Goal: no outside face on the plate or on a support, and more strength for the pr
 - Rear stock, main body and forestock are split on their centre plane (`cast_z` for the butt) into `<part>_left_half`
   and `<part>_right_half`. Each half prints cut-face down. The hidden alternative butt is not split. Lower unit, cradle
   and hand stop stay whole (they join the main body / forestock for printing).
-- Tubes, one per half: front 12 x 1.5 x 90 at Y -26, Z +-15, X 150 to 240; rear 8 x 1 x 68 at Y -29, Z +-15, X -122 to -54.
+- Tubes, one per half: front 12 x 1.5 x 90 at Y -26, Z +-15, X 147 to 237; rear 8 x 1 x 68 at Y -29, Z +-15.5, X -122 to -54.
   Bodies in `hardware_tubes`. `chk_ob_*` keep them clear of the barrel channel, tongues, nut slots, cradle, trigger
   pocket, mag slots and the butt flare. The rear pair is short because the wrist narrows to the 25 mm butt.
 - Cross bolts (`XBOLTS` in option_b.py): DIN 7984 M5 head recessed on the face side, captive ISO 4032 nut 1 mm under the
@@ -928,6 +928,16 @@ Goal: no outside face on the plate or on a support, and more strength for the pr
   (was 45 x 16, `OPTION_B_PARAMS` in params.py) and the front bolt sits 12 mm behind the face on it. The tubes are
   bonded in the main body only and slide (`ob_ft_fit`) into the forestock and butt, so both joints still come apart.
 - First build: `build_ob1.log`, views `views-ob1/` (11 and 12 show the right halves' cut faces and the tubes).
+- Flipped joints (Darren 2026-12-08, `build_ob5.log`, `views-ob5/`): both short keys (25 x 12) come out of the main
+  body; the sockets and seal grooves are in the rear stock and forestock (`b.socket` / `b.seal` in builder.py). The
+  front bolt goes up through the forestock into the key (`fjv_x` = front_split + 10, nut from the barrel channel). The
+  rear key is held by an M5 x 40 cross bolt across the rear stock's socket walls and the key (`ob_rk_x`); the forestock
+  has the same through its front key (`ob_fk_x`). The grip bolt now only holds the lower unit (main body solid there).
+  Main bolts: 207 / -46 (between the IBU marking surface and the joint, `chk_ob_xb_mark`) and the wrist -96 / -44.
+  Fore: key bolt 234 and one ahead of the harness boss (`ob_xb_nose_x`). Main body halves are 373 long: they go on the
+  plate at about 37 degrees.
+- Hand stop (all builds, 2026-12-08): 45 wide, near-semicircle rear (`hs_rear_r`), sling hole 20.5 from the tab tip
+  (ported from PR 46), and it drops 25 mm below the forend (`handstop_height`, was 32) with an M5 x 16 sling bolt.
 
 ## Files
 | File | Purpose |
