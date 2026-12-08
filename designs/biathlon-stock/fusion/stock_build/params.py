@@ -442,7 +442,7 @@ DEMO_PARAMS = [
     ("hs_bot_y", "mm", "-forend_fore_depth - handstop_height", "[demo] derived: hand stop underside"),
     ("sling_slot_y", "mm", "hs_bot_y + sling_floor_t", "[demo] derived: sling slot floor"),
     ("sling_chan_y", "mm", "sling_slot_y + sling_slot_h / 2 - sling_chan_h / 2", "[demo] derived: grommet channel floor (channel centred on the tab)"),
-    ("sling_nut_y", "mm", "hs_bot_y + sling_cbore + sling_bolt_len - m5_nut_m - 1 mm", "[demo] derived: underside of the captive nut; the bolt ends 1 mm past the nut"),
+    ("sling_nut_y", "mm", "hs_bot_y + sling_cbore + sling_bolt_len - m5_nut_m - 0.7 mm", "[demo] derived: underside of the captive nut; the bolt ends 0.7 mm past the nut (2026-12-08: 25 mm hand stop)"),
     ("chk_sling_nut", "mm", "sling_nut_y - (sling_chan_y + sling_chan_h) - 2 mm", "[demo] at least 2 mm between the grommet channel and the captive nut"),
     ("chk_sling_top", "mm", "-forend_fore_depth - (sling_nut_y + m5_nut_m + 4 mm)", "[demo] the nut slot and bolt hole stay inside the hand stop, below the forend"),
     ("chk_head_sling", "mm", "sling_cbore - cap_head_h", "[demo] no-snag: sling bolt head inside its recess"),
@@ -643,7 +643,7 @@ DEMO_PARAMS = [
     ("ob_rt_x1", "mm", "act_trig_x0 - 3 mm", "[demo] option B rear tube front end, behind the trigger pocket"),
     ("ob_rt_x0", "mm", "ob_rt_x1 - ob_rt_len", "[demo] derived: rear tube rear end, where the butt flare leaves room"),
     ("ob_rt_y", "mm", "-29 mm", "[demo] option B rear tube height: under the cradle floor, over the rear tongue flanks"),
-    ("ob_rt_z", "mm", "15 mm", "[demo] option B rear tubes sit this far either side of the centre plane"),
+    ("ob_rt_z", "mm", "15.5 mm", "[demo] option B rear tubes sit this far either side of the centre plane"),
     ("chk_ob_rt_cradle", "mm", "cradle_y - (ob_rt_y + ob_rt_bore / 2) - 1.5 mm", "[demo] option B: rear tube under the cradle floor"),
     ("chk_ob_rt_top", "mm", "wrist_top - (ob_rt_y + ob_rt_bore / 2) - 3 mm", "[demo] option B: rear tube under the bolt flat"),
     ("chk_ob_rt_trigger", "mm", "act_trig_x0 - ob_rt_x1 - 2 mm", "[demo] option B: rear tube ends behind the trigger pocket"),
@@ -679,7 +679,7 @@ DEMO_PARAMS = [
     ("chk_ob_xb_key_head", "mm", "ob_xb_key_w - ob_xb_key_l - 1 mm - cap_head_h - 0.5 mm", "[demo] option B: rear key bolt head recessed (no snag)"),
     ("chk_ob_rk_land", "mm", "(rear_split - butt_flare_land) - (ob_rk_x + (cap_head_d + 1 mm) / 2) + 4 mm", "[demo] option B: rear key bolt sits near the full-width land"),
     ("chk_ob_rk_key", "mm", "(ob_rk_x - (cap_head_d + 1 mm) / 2) - (rear_split - rear_tongue_length) - 2 mm", "[demo] option B: rear key bolt sits on the key"),
-    ("chk_ob_fsock_mags", "mm", "mag_holder_start - (front_split + front_tongue_length + dt_tip_gap) - 1 mm", "[demo] option B: the forestock's front socket ends before the spare-mag row"),
+    ("chk_ob_fsock_mags", "mm", "mag_holder_start + mag_holder_wall - (front_split + front_tongue_length + dt_tip_gap) - 2 mm", "[demo] option B: the forestock's front socket ends 2 mm short of the first spare-mag slot"),
 ]
 
 
@@ -692,6 +692,7 @@ OPTION_B_PARAMS = {
     "fjv_x": ("front_split + 10 mm", "[demo] option B: front joint bolt line on the main body's short key, 10 mm ahead of the joint face (flipped joint)"),
     "fjv_tail_y": ("front_tongue_y - front_tongue_height / 2 + ((fjv_x - washer_d / 2) - (front_split - 1 mm)) * tan(dt_taper)", "[demo] option B: key underside at the washer's rear edge (the key narrows toward its tip, ahead)"),
     "chk_fjv_tail_tip": ("front_split + front_tongue_length - (fjv_x + rj_cbore_d / 2) - 3 mm", "[demo] option B: the head recess stays under the key"),
+    "chk_rjg_tail_tip": ("1 mm", "[demo] option B: no tail on the grip bolt (flipped rear joint), check not used"),
     "rear_tongue_length": ("25 mm", "[manual] option B: short rear key out of the main body (was a 45 mm tail on the rear stock); the rear tubes carry the bending"),
     "rear_tongue_height": ("12 mm", "[manual] option B: short rear key height (was 16 mm)"),
     "rjg_nut_y0": ("rear_tongue_y + 8 mm + fit_snug + 2.5 mm", "[demo] option B: grip-bolt nut kept where it was (the main body is solid there now)"),
