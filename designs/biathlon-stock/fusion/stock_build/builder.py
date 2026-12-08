@@ -3,6 +3,7 @@ every part module), the parameter writer, and the stage runner that builds each 
 features and can delete and rebuild one part without touching the others (README §20).
 """
 
+import contextlib
 import hashlib
 import json
 import math
@@ -28,6 +29,17 @@ class Builder:
         self.occs = {}           # key -> occurrence, for every part (built now or kept from an earlier run)
         self.refs = set()        # identifiers in every expression the current stage used (its parameter inputs)
         self.run_notes = []      # notes about the run itself (not about a part)
+        self.home = self.root    # option B: the component that new sketches and construction planes go into
+
+    @contextlib.contextmanager
+    def at(self, occ):
+        """Put the sketches and construction planes made inside this block into occ's own component. Every part
+        component sits at the design origin (identity transform), so its origin planes are the trigger frame."""
+        old, self.home = self.home, occ.component
+        try:
+            yield occ.component
+        finally:
+            self.home = old
 
     # ---------------------------------------------------------------- helpers
     def ev(self, expr):
@@ -52,7 +64,7 @@ class Builder:
         return self.d.userParameters.itemByName(name).value
 
     def sketch(self, name, plane=None):
-        sk = self.root.sketches.add(plane or self.root.xYConstructionPlane)
+        sk = self.home.sketches.add(plane or self.home.xYConstructionPlane)
         sk.name = name
         sk.isComputeDeferred = True
         a = sk.sketchPoints.add(adsk.core.Point3D.create(-DATUM / 10, -DATUM / 10, 0))
@@ -133,14 +145,14 @@ class Builder:
         return [sk.profiles.item(i) for i in range(sk.profiles.count)]
 
     def offset_plane(self, name, expr, base=None):
-        inp = self.root.constructionPlanes.createInput()
-        inp.setByOffset(base or self.root.xYConstructionPlane, self.vi(expr))
-        pl = self.root.constructionPlanes.add(inp)
+        inp = self.home.constructionPlanes.createInput()
+        inp.setByOffset(base or self.home.xYConstructionPlane, self.vi(expr))
+        pl = self.home.constructionPlanes.add(inp)
         pl.name = name
         return pl
 
     def yz_sketch(self, name, x_expr):
-        pl = self.offset_plane(f"{name}_plane", x_expr, self.root.yZConstructionPlane)
+        pl = self.offset_plane(f"{name}_plane", x_expr, self.home.yZConstructionPlane)
         return self.sketch(name, pl)          # sketch x = -Z, sketch y = Y, normal +X
 
     def extrude(self, occ, profiles, op, *, sym=None, dist=None, start=None, name=None, bodies=None, taper=None):
@@ -550,10 +562,10 @@ class Builder:
         expression to the sketch's first axis, and +1 / -1 for whether a positive extrude goes down. The
         sketch's _fz maps a model Z expression to its second axis."""
         y = self.ev(y_expr)
-        pl = self.offset_plane(f"{name}_plane", y_expr, self.root.xZConstructionPlane)
+        pl = self.offset_plane(f"{name}_plane", y_expr, self.home.xZConstructionPlane)
         if abs(pl.geometry.origin.y - y) > 0.01:
             pl.deleteMe()
-            pl = self.offset_plane(f"{name}_plane", f"-({y_expr})", self.root.xZConstructionPlane)
+            pl = self.offset_plane(f"{name}_plane", f"-({y_expr})", self.home.xZConstructionPlane)
         sk = self.sketch(name, pl)
         q = sk.modelToSketchSpace(adsk.core.Point3D.create(1, y, 1))
         down = -1 if sk.xDirection.crossProduct(sk.yDirection).y > 0 else 1
@@ -570,10 +582,11 @@ class Builder:
         inside corners (pocket_r, or the radius expression given)."""
         CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
         corner_r = corners if isinstance(corners, str) else "pocket_r"
-        sk = self.sketch(name)
-        self.rect(sk, x0, x1, y0, y1)
-        self.done(sk)
         for occ in comps:
+            with self.at(occ):        # option B: each part cuts from its own copy of the sketch
+                sk = self.sketch(name)
+                self.rect(sk, x0, x1, y0, y1)
+                self.done(sk)
             if start:
                 f = self.extrude(occ, sk.profiles.item(0), CUT, start=start, dist=dist, name=name)
             elif dist:
@@ -588,10 +601,11 @@ class Builder:
     def drill(self, name, y_expr, x_expr, d_expr, depth, comps, z_expr="0 mm"):
         """Vertical round hole: a circle on an XZ plane at y, cut downward by depth through each part in comps."""
         CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
-        sk, fx, down = self.xz_sketch(name, y_expr)
-        self.circle(sk, fx(x_expr), sk._fz(z_expr), d_expr)
-        self.done(sk)
         for occ in comps:
+            with self.at(occ):
+                sk, fx, down = self.xz_sketch(name, y_expr)
+                self.circle(sk, fx(x_expr), sk._fz(z_expr), d_expr)
+                self.done(sk)
             self.extrude(occ, sk.profiles.item(0), CUT, dist=depth if down > 0 else f"-({depth})", name=name)
 
     def trap(self, sk, y, h, w, d):
@@ -604,11 +618,12 @@ class Builder:
     def dovetail(self, label, carriers, x_lo, length, grow, y, h, w):
         """Tail on each carrier from x_lo along +X; grow = True when it gets wider toward +X (front joint)."""
         JOIN = adsk.fusion.FeatureOperations.JoinFeatureOperation
-        sk = self.yz_sketch(f"{label}_tail", x_lo)
         d0 = f"-({length}) * tan(dt_taper)" if grow else "0 mm"
-        self.trap(sk, y, h, w, d0)
-        self.done(sk)
         for occ in carriers:
+            with self.at(occ):
+                sk = self.yz_sketch(f"{label}_tail", x_lo)
+                self.trap(sk, y, h, w, d0)
+                self.done(sk)
             self.extrude(occ, sk.profiles.item(0), JOIN, dist=length, taper="dt_taper" if grow else "-dt_taper",
                          name=f"{label}_tail")
 
@@ -711,6 +726,10 @@ class Builder:
                 occs[key].appearance = self.d.appearances.itemByName(a.name) or self.d.appearances.addByCopy(a, a.name)
         self.root.isSketchFolderLightBulbOn = False
         self.root.isConstructionFolderLightBulbOn = False
+        for o in occs.values():           # option B: every part keeps its own sketches and planes
+            if o.isValid:
+                o.component.isSketchFolderLightBulbOn = False
+                o.component.isConstructionFolderLightBulbOn = False
 
 
     # ---------------------------------------------------------------- stages (one per part)
@@ -754,7 +773,12 @@ class Builder:
         k_p, k_n = len(self.problems), len(self.notes)
         for key in stage.owns:
             self.new_occ(key)
-        stage.module.build(self)
+        # option B: a part's sketches and planes live in its own component; stages that own none use the root
+        self.home = self.occs[stage.owns[0]].component if stage.owns else self.root
+        try:
+            stage.module.build(self)
+        finally:
+            self.home = self.root
         names = self.param_names()
         refs = sorted({t for e in self.refs for t in IDENT.findall(e)} & names)
         tokens = []
@@ -852,13 +876,13 @@ class Builder:
 
 
 IDENT = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
-OCC_KEYS = ("rear", "rear_alt", "main", "fore", "action", "block", "hstop", "ccover", "hw")
+OCC_KEYS = ("layout", "tubes", "rear", "rear_alt", "main", "fore", "action", "block", "hstop", "ccover", "hw")
 
 
 def occ_label(key):
     if key == "rear_alt":
         return f"rear_stock_{P.BUTT_TYPES[P._BUTT_ALT]['label']}"
-    return {"rear": "rear_stock", "main": "main_body", "fore": "forestock", "action": "action_cradle",
+    return {"layout": "layout", "tubes": "hardware_tubes", "rear": "rear_stock", "main": "main_body", "fore": "forestock", "action": "action_cradle",
             "block": "lower_unit", "hstop": "hand_stop", "ccover": "bungee_clamp", "hw": "hardware_bought"}[key]
 
 

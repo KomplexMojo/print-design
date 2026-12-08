@@ -899,6 +899,28 @@ below).
 - Fixed on the way: with `BUTT_TYPE = 1` the old script stopped (`tag` undefined in the skeleton butt's window sketch).
   Unused helpers `nut_slot`, `x_hole`, `hw_x`, `hw_nut` are gone.
 
+## 21. Option B: halves, joint tubes, sketches in their own parts (Darren 2026-12-08)
+
+Goal: no outside face on the plate or on a support, and more strength for the prone sling (down) and the harness
+(sideways, between the forestock boss and the bungee clamp). Concept sheets: project files
+`design/print-strength-options/` (A to D; Darren chose B).
+
+- `OPTION_B` (params.py, env `OPTION_B=0` to turn off) runs the last stage, `stock_build/option_b.py`. Off, the design is
+  the per-part build exactly (same bodies, volumes and joint sections as r63).
+- Rear stock, main body and forestock are split on their centre plane (`cast_z` for the butt) into `<part>_left_half`
+  and `<part>_right_half`. Each half prints cut-face down. The hidden alternative butt is not split. Lower unit, cradle
+  and hand stop stay whole (they join the main body / forestock for printing).
+- Tubes, one per half: front 12 x 1.5 x 90 at Y -26, Z +-15, X 150 to 240; rear 8 x 1 x 68 at Y -29, Z +-15, X -122 to -54.
+  Bodies in `hardware_tubes`. `chk_ob_*` keep them clear of the barrel channel, tongues, nut slots, cradle, trigger
+  pocket, mag slots and the butt flare. The rear pair is short because the wrist narrows to the 25 mm butt.
+- Cross bolts (`XBOLTS` in option_b.py): DIN 7984 M5 head recessed on the face side, captive ISO 4032 nut 1 mm under the
+  mag-side face; tip flush with the nut. A bolt that removes less than its full volume is reported in `notes:`.
+- Per-component layout: every sketch and construction plane is made in the part's own component (`Builder.home`,
+  `with b.at(occ):`), all components at the design origin (trigger frame). Each outer part draws its own copy of the side
+  outline; `layout` holds the reference copy. Assembly adds as-built rigid joints (main body grounded; rear, fore,
+  cradle, lower unit, hardware and layout to it; hand stop to fore; clamp to rear; tubes to main).
+- First build: `build_ob1.log`, views `views-ob1/` (11 and 12 show the right halves' cut faces and the tubes).
+
 ## Files
 | File | Purpose |
 |---|---|

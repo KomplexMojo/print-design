@@ -33,6 +33,11 @@ OBSOLETE_PARAMS = ("snap_bead", "chk_bungee_win", "bcl_depth", "bcl_exit", "bcl_
 FUSE_BLOCK = False   # True joins the standing block into the main body (the printed part)
 FUSE_HANDSTOP = False  # True joins the hand stop into the forestock (the printed part); False keeps it apart for review
 FUSE_ACTION = False  # True joins the action cradle into the main body (the printed part); False keeps it apart for review
+# Option B (Darren 2026-12-08, design/print-strength-options/): each outer segment (rear stock, main body, forestock) is
+# split into left and right halves on its centre plane and printed cut-face down, so no outside face touches the plate
+# or a support. Two pairs of aluminium tubes bridge the two joints; M5 cross bolts and epoxy join the halves.
+# False builds the design exactly as before (the per-component sketches and rigid joints stay either way).
+OPTION_B = os.environ.get("OPTION_B", "1") != "0"
 # Marking (Darren 2026-11-29): athlete name, club and a configuration serial, debossed on the main body's mag side
 # below the flute. Name and club come from the fit record (client.name / client.club_nation, stored by the loader as
 # design attributes); a non-empty value here overrides it, like a [manual] parameter. The serial is derived, never typed:
@@ -615,6 +620,40 @@ DEMO_PARAMS = [
     ("chk_fjv_tail_tip", "mm", "fjv_x - rj_cbore_d / 2 - (front_split - front_tongue_length) - 3 mm", "[demo] the head recess stays on the tail"),
     ("chk_fjv_flat", "mm", "(body_width / 2 - belly_w) - rj_cbore_d / 2 - 2 mm", "[demo] the head recess sits on the flat underside, inside the belly facets"),
     ("chk_mark_wall", "mm", "body_width / 2 - cradle_w / 2 - mark_depth - 3 mm", "[demo] at least 3 mm of side wall left behind the letters, beside the action pocket"),
+    # ---- option B (Darren 2026-12-08): halves + aluminium tubes across the joints (README §21)
+    ("ob_ft_d", "mm", "12 mm", "[demo] option B front tubes: 6061-T6 round tube 12 x 1.5, one in each half, across the front joint"),
+    ("ob_ft_wall", "mm", "1.5 mm", "[demo] option B front tube wall"),
+    ("ob_ft_bore", "mm", "ob_ft_d + 0.2 mm", "[demo] option B front tube bore (bonded in with epoxy)"),
+    ("ob_ft_len", "mm", "90 mm", "[demo] option B front tube cut length (whole mm)"),
+    ("ob_ft_x1", "mm", "front_split + 25 mm", "[demo] option B front tube front end, ahead of the first mag slot"),
+    ("ob_ft_x0", "mm", "ob_ft_x1 - ob_ft_len", "[demo] derived: front tube rear end, ahead of the action"),
+    ("ob_ft_y", "mm", "-26 mm", "[demo] option B front tube height: between the barrel channel and the front tongue"),
+    ("ob_ft_z", "mm", "15 mm", "[demo] option B front tubes sit this far either side of the centre plane"),
+    ("chk_ob_ft_channel", "mm", "-barrel_r - (ob_ft_y + ob_ft_bore / 2) - 2 mm", "[demo] option B: front tube below the barrel channel"),
+    ("chk_ob_ft_side", "mm", "body_width / 2 - flute_d - (ob_ft_z + ob_ft_bore / 2) - 2 mm", "[demo] option B: side wall outside the front tube"),
+    ("chk_ob_ft_tongue", "mm", "(ob_ft_y - ob_ft_bore / 2) - (front_tongue_y + front_tongue_height / 2 + fit_snug) - 3 mm", "[demo] option B: front tube above the front tongue"),
+    ("chk_ob_ft_nut", "mm", "ob_ft_z - ob_ft_bore / 2 - nut_slot_af / cos(30 deg) / 2 - 1.5 mm", "[demo] option B: front tubes clear the front joint nut slot"),
+    ("chk_ob_ft_action", "mm", "ob_ft_x0 - action_front - 5 mm", "[demo] option B: front tube ahead of the action"),
+    ("chk_ob_ft_mags", "mm", "mag_holder_start + mag_holder_wall - ob_ft_x1 - 3 mm", "[demo] option B: front tube ends before the first mag slot"),
+    ("ob_rt_d", "mm", "8 mm", "[demo] option B rear tubes: 6061-T6 round tube 8 x 1, one in each half, across the rear joint"),
+    ("ob_rt_wall", "mm", "1 mm", "[demo] option B rear tube wall"),
+    ("ob_rt_bore", "mm", "ob_rt_d + 0.2 mm", "[demo] option B rear tube bore (bonded in with epoxy)"),
+    ("ob_rt_len", "mm", "68 mm", "[demo] option B rear tube cut length (whole mm)"),
+    ("ob_rt_x1", "mm", "act_trig_x0 - 3 mm", "[demo] option B rear tube front end, behind the trigger pocket"),
+    ("ob_rt_x0", "mm", "ob_rt_x1 - ob_rt_len", "[demo] derived: rear tube rear end, where the butt flare leaves room"),
+    ("ob_rt_y", "mm", "-29 mm", "[demo] option B rear tube height: under the cradle floor, over the rear tongue flanks"),
+    ("ob_rt_z", "mm", "15 mm", "[demo] option B rear tubes sit this far either side of the centre plane"),
+    ("chk_ob_rt_cradle", "mm", "cradle_y - (ob_rt_y + ob_rt_bore / 2) - 1.5 mm", "[demo] option B: rear tube under the cradle floor"),
+    ("chk_ob_rt_top", "mm", "wrist_top - (ob_rt_y + ob_rt_bore / 2) - 3 mm", "[demo] option B: rear tube under the bolt flat"),
+    ("chk_ob_rt_trigger", "mm", "act_trig_x0 - ob_rt_x1 - 2 mm", "[demo] option B: rear tube ends behind the trigger pocket"),
+    ("chk_ob_rt_nose", "mm", "ob_rt_z - ob_rt_bore / 2 - act_trig_nose_w / 2 - 1.5 mm", "[demo] option B: rear tubes clear the trigger nose pocket"),
+    ("chk_ob_rt_socket", "mm", "(ob_rt_y - ob_rt_bore / 2) - (rear_tongue_y + rear_tongue_height / 2 + fit_snug - (ob_rt_z - ob_rt_bore / 2 - (rear_tongue_width / 2 - rear_tongue_height / tan(dt_angle))) * tan(dt_angle)) - 4 mm", "[demo] option B: rear tube above the rear socket flank, with room for the seal groove"),
+    ("chk_ob_rt_flare", "mm", "body_width / 2 - (body_width / 2 - butt_w / 2) * (rear_split - butt_flare_land - ob_rt_x0) / butt_flare_len - (ob_rt_z + ob_rt_bore / 2) - 3 mm", "[demo] option B: side wall outside the rear tube where the butt narrows"),
+    ("ob_xb_y", "mm", "-42 mm", "[demo] option B: height of the rear-stock cross bolts"),
+    ("ob_xb_main_l", "mm", "45 mm", "[demo] option B: DIN 7984 M5 x 45 cross bolts through the 50 mm main body and forestock"),
+    ("ob_xb_rear_l", "mm", "20 mm", "[demo] option B: DIN 7984 M5 x 20 cross bolts through the 25 mm butt"),
+    ("chk_ob_xb_head", "mm", "body_width - ob_xb_main_l - 1 mm - cap_head_h - 0.5 mm", "[demo] option B: main/fore cross bolt head recessed (no snag), tip 1 mm under the far face"),
+    ("chk_ob_xb_head_rear", "mm", "butt_w - ob_xb_rear_l - 1 mm - cap_head_h - 0.5 mm", "[demo] option B: rear cross bolt head recessed (no snag), tip 1 mm under the far face"),
 ]
 
 

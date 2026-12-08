@@ -38,7 +38,7 @@ import adsk.core
 import adsk.fusion
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ORDER = ("rear", "main", "fore", "action", "block", "hstop", "ccover", "rear_alt", "hw")
+ORDER = ("rear", "main", "fore", "action", "block", "hstop", "ccover", "rear_alt", "hw", "tubes")
 
 
 def _load():

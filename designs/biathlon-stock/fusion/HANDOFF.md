@@ -104,6 +104,10 @@ Read this before touching the build. The longer history is in `README.md` §10 a
   and the flutes and marking band run to their pre-r56 end. Swept fork only. Printed bores only, no holder.
 - IBU: 140 mm depth below the bore (block, guard and magazine count), cheek 40 mm, marking surface from 150 mm.
 
+- Option B (Darren 2026-12-08, branch claude/option-b-halves, README §21): halves on the centre plane, aluminium tubes
+  across both joints, M5 cross bolts. Built in its own Fusion document, never in "Biathlon Stock Prototype". Every
+  sketch and plane lives in its part's component; parts are tied by as-built rigid joints.
+
 ## Still open (waiting on Darren)
 Action thread depth (`act_thread_engage`, sets the bedding-bolt seat), safety-lever side (`safety_side`, assumed the
 bolt side), harness neck width and stem thread, the front bedding bolt head 0.75 mm into the magazine path (holes moved

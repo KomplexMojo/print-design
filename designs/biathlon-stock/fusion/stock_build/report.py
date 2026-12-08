@@ -25,6 +25,14 @@ def section(body, x0, x1):
     return s.minPoint.y, s.maxPoint.y, s.minPoint.z, s.maxPoint.z
 
 
+def union(boxes):
+    """One (y0, y1, z0, z1) round several bodies' sections (option B: the two halves of a part), or None."""
+    boxes = [s for s in boxes if s]
+    if not boxes:
+        return None
+    return (min(s[0] for s in boxes), max(s[1] for s in boxes), min(s[2] for s in boxes), max(s[3] for s in boxes))
+
+
 def joint_sections(design, occs):
     """Cross-part check: just behind and just ahead of each joint face, the two parts' outer sections (height and width)
     must match, so the parts still line up after one of them is rebuilt on its own."""
@@ -32,8 +40,8 @@ def joint_sections(design, occs):
     out, bad = [], []
     for split, a, b in JOINTS:
         x = um.evaluateExpression(split, "mm")
-        sa = section(occs[a].component.bRepBodies.item(0), x - 0.1, x - 0.02)
-        sb = section(occs[b].component.bRepBodies.item(0), x + 0.02, x + 0.1)
+        sa = union([section(bd, x - 0.1, x - 0.02) for bd in occs[a].component.bRepBodies])
+        sb = union([section(bd, x + 0.02, x + 0.1) for bd in occs[b].component.bRepBodies])
         if sa is None or sb is None:
             bad.append(f"{split}: no section")
             continue
