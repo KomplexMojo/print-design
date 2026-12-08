@@ -749,6 +749,8 @@ class Builder:
         tl.moveToEnd()
         start = tl.count
         self.refs = set()
+        self._n = 0              # sketch-point nudge counter (_pt) restarts per part, so a part gets the same
+                                 # geometry whether it is rebuilt alone or in a full build (README §20)
         k_p, k_n = len(self.problems), len(self.notes)
         for key in stage.owns:
             self.new_occ(key)
