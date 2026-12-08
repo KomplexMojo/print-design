@@ -13,6 +13,8 @@ Read this before touching the build. The longer history is in `README.md` §10 a
 - `stock_params.py`: the parameter registry and the action presets (`ACTIONS`). `PARAMETERS.md` is generated from it.
 - `fusion_render_views.py`: saves the standard views. `fusion_balance.py`: centre of gravity estimate.
 - `invariants.yaml`: the locked design invariants (unit tests for the geometry). `snapshot_diff.py`: soft visual diff.
+- `../review/design-constraints.md`: every constraint with value, source and hard/soft, plus known source conflicts.
+  `../review/fable-review-brief.md`: the brief for a read-only design review.
 - `../PARTS.md`: every bought part. `../brief.md`: requirements. `../part.py`: the older build123d model (not current).
 
 ## How to change and check
