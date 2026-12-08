@@ -23,6 +23,9 @@ SPEC = inv.load_spec()
 CHECKS = list(inv.iter_checks(SPEC))
 EXPORT = Path(os.environ["STOCK_EXPORT_DIR"]) if os.environ.get("STOCK_EXPORT_DIR") else inv.newest_export()
 BASELINE = inv.DESIGN / "exports" / "r63"       # known-good export the mutation tests start from (r63: spare rounds and bungee clamp raised 5 mm)
+# r63 predates the review fixes approved 2026-12-08 (F-08 bungee 8, F-09 grip 100, F-02 mag row X 252): it is known
+# to fail only this check until the next regular export becomes the baseline
+BASELINE_GAPS = {"measured-params"}
 
 
 @pytest.fixture(scope="module")
@@ -32,6 +35,8 @@ def model():
 
 @pytest.mark.parametrize("group,chk", CHECKS, ids=[c["id"] for _, c in CHECKS])
 def test_invariant(model, group, chk):
+    if chk["id"] in BASELINE_GAPS and model.export.resolve() == BASELINE.resolve():
+        pytest.xfail("r63 baseline predates the 2026-12-08 review fixes")
     r = inv.run_check(model, group, chk)
     if r.skipped:
         pytest.skip(r.detail)
@@ -71,7 +76,7 @@ def mutate(mdl, **parts):
 
 
 def test_baseline_passes(base):
-    assert failing(base) == set()
+    assert failing(base) == BASELINE_GAPS
 
 
 def test_moving_the_action_inlet_1mm_is_caught(base):

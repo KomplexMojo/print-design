@@ -405,7 +405,7 @@ So only these follow the fit record (`USER_FITTED` in `fusion_build_demo.py`):
 | Rear harness connector | `harness_rear_position` | AI | from 35 mm ahead of the butt plate to the butt's flare | `chk_harness_rear_lo`, `chk_harness_rear_hi` |
 | Spare-mag side | `mag_side` (default: away from the face) | T | left or right; same place along the forestock | |
 | Grip girth (TPU sleeve) | `grip_circumference` = PI x M; `grip_depth`, `grip_width` scale with it | M | M from about 34 mm up | `chk_grip_tpu_side`, `chk_grip_tpu_back`, `chk_grip_round` |
-| Grip length (TPU sleeve) | `grip_length` = J | J | up to about 85 mm | `chk_depth_grip` (IBU 140 mm) |
+| Grip length | `grip_length` 100 mm, fixed (Darren 2026-12-08, F-09; was = J) | | fixed | not part of the IBU 140 mm depth (invariant `ibu-depth-140` starts at the grip front) |
 | Palm swell (TPU sleeve) | `grip_swell` = G / 20, sets `grip_back_r` | G | starting rule, tune after printing | |
 | Thumb room behind the bolt | `bolt_thumb_room` = 0.37 x N | N | moves the comb start | `chk_comb_flat` |
 
@@ -938,6 +938,27 @@ Goal: no outside face on the plate or on a support, and more strength for the pr
   plate at about 37 degrees.
 - Hand stop (all builds, 2026-12-08): 45 wide, near-semicircle rear (`hs_rear_r`), sling hole 20.5 from the tab tip
   (ported from PR 46), and it drops 25 mm below the forend (`handstop_height`, was 32) with an M5 x 16 sling bolt.
+- Review fixes F-01 to F-10 (Darren 2026-12-08, `designs/biathlon-stock/review/fable-review-findings.md` §7,
+  `build_ob7.log`, `views-ob7/`):
+  - F-01: both action pillars are bonded with a keyed structural epoxy (PARTS item 16). No geometry change.
+  - F-02: spare-mag row from X 252 (`mag_holder_start`, was 242); front tubes stay 90 mm, X 150 to 240;
+    `chk_ob_ft_mags` measures to slot 1's deep rear corner (the slot leans 7 degrees toward the butt).
+  - F-03/F-04: check rows fixed (`chk_rjg_tail_tip` now guards the rear key behind its cross bolt, sling nut, rear tubes
+    at Z +-16); `wrist_under_y` and `plug_x0` pinned so the guard, block and trigger floor stay where r63 has them.
+  - F-05: with `OPTION_B` the lower unit, cradle and hand stop are fused into their segment (`FUSE_*`) before the
+    split, so each half prints as one piece with its share of them, cut face down.
+  - F-06: the removable parts' tube bores print `ob_ream` (0.3 mm) undersize on the face side and are reamed to 12 H7 /
+    8 H7; the mag-side bore of each pair has `ob_tube_play` (0.2 mm) so the pair cannot bind. The rear tubes are
+    alignment pins; the rear key and its cross bolt carry the rear joint.
+  - F-07 load cases (no geometry change; proof-load a printed joint pair, PETG first, before PAHT-CF): 250 N at the
+    hook tip (5x shock, 87 N·m about the rear joint), harness 221 N at the front boss (about 22 N·m sideways at the
+    front joint), prone sling 150 N at 45 degrees with the forestock free (about 17 N·m at the front joint).
+  - F-08: `bungee_d` is `[manual]` 8 mm again (a stale 9 mm sat in Fusion); the report now prints
+    "parameter differs from params.py" and the `measured-params` invariant locks bungee_d, grip_length and the mag row.
+  - F-09: grip 100 mm, its own row (no longer = J); ISO 4762 M6 x 120 grip bolt, 93 mm pillar, `rjg_x` pinned at
+    -80.5; `chk_depth_grip` is now the report row `grip_base_depth`; invariant `ibu-depth-140` starts at `grip_front_x`.
+  - F-10: the marking invariants need a fully closed surface over the whole 50 mm (Y -47 to -7) and no bought part
+    within 2 mm of it; mag-slot, guard, depth and marking boxes follow their parameters.
 
 ## Files
 | File | Purpose |

@@ -55,8 +55,15 @@ def build(b):
             with b.at(o[key]):
                 sk = b.yz_sketch(f"{label}_bore", f"{pre}_x0")      # sketch x = -Z, y = Y, normal +X
                 # bonded (epoxy) in the main body, slide fit in the part that comes off, so the joint stays serviceable
-                bore = f"{pre}_bore" if key == "main" else f"{pre}_d + ob_ft_fit"
+                # (F-06) in the removable part the face-side tube's bore is printed undersize and reamed to a close
+                # sliding fit; the mag-side one gets ob_tube_play so the pair does not bind
                 for sg in ("+", "-"):
+                    if key == "main":
+                        bore = f"{pre}_bore"
+                    elif (sg == "+") == (b.pv("face_side") > 0):
+                        bore = f"{pre}_d - ob_ream"
+                    else:
+                        bore = f"{pre}_d + ob_tube_play"
                     b.circle(sk, f"-({sg} {pre}_z)", f"{pre}_y", bore)
                 b.done(sk)
             b.extrude(o[key], b.profiles(sk), CUT, dist=f"{pre}_len", name=f"{label}_bore")

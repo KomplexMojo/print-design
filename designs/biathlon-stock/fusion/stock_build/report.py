@@ -76,6 +76,24 @@ def report(design, occs, problems=(), log=print, notes=(), built=()):
     bad = [f"{up.item(i).name} ({up.item(i).value * 10:.2f})" for i in range(up.count)
            if up.item(i).name.startswith("chk_") and up.item(i).value < -1e-7]
     log("chk_* below zero: " + (", ".join(bad) if bad else "none"))
+    # review F-08: a live parameter that does not match its row in params.py (for example a stale [manual] hand value
+    # that the build may not overwrite) is reported, so the model never silently differs from the source
+    from . import params as P
+    um, diff = design.unitsManager, []
+    for name, unit, expr, _c in P.DEMO_PARAMS:
+        q = up.itemByName(name)
+        if q is None:
+            diff.append(f"{name} (missing)")
+            continue
+        if q.expression.replace(" ", "") == expr.replace(" ", ""):
+            continue
+        try:
+            want = um.evaluateExpression(expr, unit or "")
+        except Exception:
+            want = None
+        if want is None or abs(want - q.value) > 1e-6:
+            diff.append(f"{name} ({q.expression} vs {expr})")
+    log("parameter differs from params.py: " + ("; ".join(diff) if diff else "none"))
     for n in ("action_type", "lop", "lop_heel", "comb_top", "act_screw_front_x", "act_screw_rear_x", "act_cbore", "cradle_w",
               "rjg_x", "rjg_nut_y0", "rjg_head_y", "fjv_x", "fjv_nut_y0", "fjv_head_y", "bungee_x", "block_length",
               "block_position", "grip_round", "barrel_r", "bolt_clear_x", "chk_rear_plate"):

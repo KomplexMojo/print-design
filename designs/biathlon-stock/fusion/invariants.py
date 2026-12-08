@@ -86,14 +86,15 @@ class Model:
         return mdl
 
     def value(self, ref):
-        """A number, or {param: name} / {param: name, plus: n} for athlete-fitted positions."""
+        """A number, or {param: name} / {param: name, plus: n, times: k} (k * value + n) for athlete-fitted positions and
+        for the features that follow a parameter (review F-10, PRN-9)."""
         if isinstance(ref, (int, float)):
             return float(ref)
         if isinstance(ref, dict) and "param" in ref:
             p = self.params.get(ref["param"])
             if p is None:
                 raise KeyError(f"parameter {ref['param']} is not in params.json")
-            return float(p["value_mm"]) + float(ref.get("plus", 0))
+            return float(ref.get("times", 1)) * float(p["value_mm"]) + float(ref.get("plus", 0))
         raise ValueError(f"bad number {ref!r}")
 
 
@@ -196,6 +197,16 @@ def check_keep_out(mdl: Model, chk: dict) -> tuple[bool, str]:
     if hits:
         return False, "material inside: " + "; ".join(hits)
     return True, "clear"
+
+
+def check_hardware_keep_out(mdl: Model, chk: dict) -> tuple[bool, str]:
+    """No bought part reaches into the region (review F-10: no bolt head or nut in the IBU marking surface)."""
+    if not mdl.hardware:
+        return False, "no hardware/ STLs in the export"
+    lo, hi = (np.array(v) for v in (check_region(mdl, chk).bounding_box()[:3], check_region(mdl, chk).bounding_box()[3:]))
+    hits = [name for name, hw in mdl.hardware.items()
+            if np.any(np.all((hw.vertices > lo) & (hw.vertices < hi), axis=1))]
+    return (not hits), ("hardware inside: " + ", ".join(hits) if hits else "clear")
 
 
 def check_filled(mdl: Model, chk: dict) -> tuple[bool, str]:
@@ -303,7 +314,7 @@ def _hull_outside(hull: "trimesh.Trimesh", pts: np.ndarray) -> float:
 
 
 KINDS = {"keep_out": check_keep_out, "filled": check_filled, "params": check_params, "fits": check_fits,
-         "hardware": check_hardware}
+         "hardware": check_hardware, "hardware_keep_out": check_hardware_keep_out}
 
 
 def load_spec(path: Path = SPEC) -> dict:

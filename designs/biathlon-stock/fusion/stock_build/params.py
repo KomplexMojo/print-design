@@ -8,7 +8,7 @@ Editing a DEMO_PARAMS row only rebuilds the parts whose geometry reads that para
 import os
 
 DATUM = 1000.0  # mm
-OBSOLETE_PARAMS = ("snap_bead", "chk_bungee_win", "bcl_depth", "bcl_exit", "bcl_jaw", "bcl_len", "bcl_well_d", "bcl_wide", "bcv_back", "bcv_front", "bcv_half", "bcv_tail", "chk_bungee_bolt", "chk_clip_depth", "chk_clip_tab", "clip_bar_w", "clip_bead", "clip_end", "clip_lip_t", "clip_ramp", "clip_slot_w", "clip_tab_half", "clip_tab_len", "clip_tab_t", "snap_fit", "snap_lip", "snap_r", "snap_t", "round_dz", "round_dx", "chk_round_bed", "round_dy", "chk_round_cbore", "chk_round_action", "chk_round_ibu",
+OBSOLETE_PARAMS = ("snap_bead", "chk_depth_grip", "ob_ft_fit", "chk_bungee_win", "bcl_depth", "bcl_exit", "bcl_jaw", "bcl_len", "bcl_well_d", "bcl_wide", "bcv_back", "bcv_front", "bcv_half", "bcv_tail", "chk_bungee_bolt", "chk_clip_depth", "chk_clip_tab", "clip_bar_w", "clip_bead", "clip_end", "clip_lip_t", "clip_ramp", "clip_slot_w", "clip_tab_half", "clip_tab_len", "clip_tab_t", "snap_fit", "snap_lip", "snap_r", "snap_t", "round_dz", "round_dx", "chk_round_bed", "round_dy", "chk_round_cbore", "chk_round_action", "chk_round_ibu",
                    "chk_round_flat", "chk_round_channel", "chk_round_web", "chk_round_depth", "chk_fjv_rounds", "hs_tenon_len", "hs_tenon_w", "hs_tenon_h", "hs_screw_len", "hs_screw_x1", "hs_screw_x2",
                    "hs_screw_z2", "hs_cbore", "clamp_t", "clamp_cbore", "chk_clamp_floor", "chk_depth_clamp", "sling_seat_d", "sling_seat_r", "chk_hs_screws", "chk_hs_sling", "fj_head_wall", "fj_bolt_len", "fj_nut_x1", "fj_pocket_w", "chk_fj_nut_gap", "chk_fj_pocket_slots",
                    "chk_fj_pocket_flat", "fj_pocket_len", "fj_head_x", "chk_fj_pocket_hand", "chk_round_bolt", "rj_nut_x0", "rj_bolt_len", "rj_head_x", "chk_rj_nut_gap", "chk_rj_nut_nose", "chk_rj_nut_nose_f",
@@ -38,6 +38,10 @@ FUSE_ACTION = False  # True joins the action cradle into the main body (the prin
 # or a support. Two pairs of aluminium tubes bridge the two joints; M5 cross bolts and epoxy join the halves.
 # False builds the design exactly as before (the per-component sketches and rigid joints stay either way).
 OPTION_B = os.environ.get("OPTION_B", "1") != "0"
+if OPTION_B:
+    # review F-05 (Darren 2026-12-08): lower unit, action cradle and hand stop join their segment before the split, so
+    # each half prints as one piece with its share of them, cut face down (JNT-5 with JNT-6)
+    FUSE_BLOCK = FUSE_ACTION = FUSE_HANDSTOP = True
 # Marking (Darren 2026-11-29): athlete name, club and a configuration serial, debossed on the main body's mag side
 # below the flute. Name and club come from the fit record (client.name / client.club_nation, stored by the loader as
 # design attributes); a non-empty value here overrides it, like a [manual] parameter. The serial is derived, never typed:
@@ -122,10 +126,10 @@ DEMO_PARAMS = [
     ("forend_depth", "mm", "62 mm", "[manual] restyle: 6 mm webs above and below the mag slots; IBU MC 3.1.6.4 a"),
     ("grip_depth", "mm", "40 mm * grip_circumference / 125.7 mm", "[manual] fitted: front to back, scales with the girth (40 mm at 125.7 mm); grows toward the palm, the front stays put"),
     ("grip_width", "mm", "36 mm * grip_circumference / 125.7 mm", "[manual] fitted: side to side, scales with the girth (36 mm at 125.7 mm)"),
-    ("grip_length", "mm", "m_J", "[manual] fitted: grip length = hand breadth J; IBU 140 mm depth caps it (chk_depth_grip)"),
+    ("grip_length", "mm", "100 mm", "[manual] decided (Darren 2026-12-08, review F-09): grip length 100 mm, its own row (was = J, shared with prone_hand_length). The grip is not part of the IBU 140 mm depth (see invariant ibu-depth-140)"),
     ("grip_swell", "mm", "m_G / 20", "[manual] fitted: palm swell depth on the grip's back = palm length G / 20 (starting rule, tune after the first print)"),
     ("grip_angle_deg", "deg", "78 deg", "[manual] restyle: raked like current biathlon grips"),
-    ("mag_holder_start", "mm", "242 mm", "[manual] r59 (Darren 2026-12-07): row moved 20 mm forward, away from the front joint seam (was 222 since r2)"),
+    ("mag_holder_start", "mm", "252 mm", "[manual] Darren 2026-12-08 (review F-02 a): row from X 252, clear of the option B front tubes (was 242 since r59, 222 since r2)"),
     ("mag_holder_wall", "mm", "8 mm", "[manual] web between the spare-mag slots, re-spaced for the 36 mm slots"),
     ("mag_holder_top", "mm", "-20 mm", "[manual] r48: 1 mm lower, so the Ø28 barrel channel keeps a 6 mm web over the slots"),
     ("min_wall", "mm", "6 mm", "[demo] thinnest structural web allowed in PAHT-CF"),
@@ -196,8 +200,8 @@ DEMO_PARAMS = [
      "[demo] derived: corner round that makes the grip girth equal grip_circumference (PI * M)"),
     ("grip_back_r", "mm", "grip_length * grip_length / (8 * grip_swell) + grip_swell / 2", "[demo] derived: arc of the grip's back that bulges grip_swell"),
     ("chk_grip_round", "mm", "grip_width / 2 - grip_round - 1 mm", "[demo] the girth round fits the grip width"),
-    ("chk_depth_grip", "mm", "ibu_depth_max + grip_top_y - grip_length",
-     "[demo] MC 3.1.6.4 a read strictly: grip bottom within 140 mm of the bore"),
+    ("grip_base_depth", "mm", "grip_length - grip_top_y",
+     "[demo] report only (F-09): grip base depth below the bore; MC 3.1.6.4 a does not count the pistol grip"),
     # ---- trigger guard and standing block (Darren 2026-11-24: the block is an extension of the guard base)
     ("guard_open_h", "mm", "24 mm", "[demo] trigger guard opening height: compact, close under the action"),
     ("guard_front_x", "mm", "27 mm", "[demo] front of the guard's front leg"),
@@ -527,7 +531,7 @@ DEMO_PARAMS = [
     ("safety_drop", "mm", "act_bed_r + 6 mm", "[demo] #35: the notch runs down past the bed line to clear the lever's hook under the action"),
     ("safety_side", "", "bolt_dir", "[demo] side of the safety lever (+1 right): bolt side, confirmed by the PLA fit photo 2026-11-29"),
     ("chk_safety_trig", "mm", "safety_x - safety_len / 2 - act_trig_x0", "[demo] the safety notch lies over the trigger pocket"),
-    ("bungee_d", "mm", "8 mm", "[demo] measured (#17): harness bungee cord"),
+    ("bungee_d", "mm", "8 mm", "[manual] measured (#17): harness bungee cord (review F-08: [manual] so the build owns the row again; a stale 9 mm was left in Fusion)"),
     ("bungee_hole_d", "mm", "9.5 mm", "[demo] #17: holes for the 8 mm cords"),
     ("bungee_pitch", "mm", "28 mm", "[demo] measured (#17): hole centres, one above the other (factory)"),
     ("bungee_x_skel", "mm", "rs_win_front_x + 9 mm", "[demo] skeleton butt: the old cord position, ahead of the front window. r62: the clamp layout does not fit the hidden skeleton (no room between its front window and the wrist flare), so it gets no cord holes until it is reworked"),
@@ -584,11 +588,11 @@ DEMO_PARAMS = [
     # One ISO 4762 M6 x 100 runs straight up from a recess in the grip base, through the lower unit, the main body under
     # the socket, the rear stock's dovetail tail, into a captive ISO 4032 nut above the tail. The nut drops in from the
     # action inlet (through the cradle floor) and the receiver sits over it. The bolt locks the tail; the 1:20 taper seats it.
-    ("rjg_bolt_len", "mm", "100 mm", "[demo] ISO 4762 M6 x 100 (A2), rear joint bolt up through the grip"),
-    ("rjg_x", "mm", "((grip_front_x - grip_depth + hole_d_bolt / 2) + (grip_front_x - grip_lean * grip_length - rj_cbore_d / 2)) / 2", "[demo] derived: bolt line, midway between the grip's back at its top and its front at its base"),
+    ("rjg_bolt_len", "mm", "120 mm", "[demo] ISO 4762 M6 x 120 (A2), grip bolt up through the 100 mm grip (Darren 2026-12-08, F-09)"),
+    ("rjg_x", "mm", "-80.5 mm", "[demo] pinned (review F-09): grip bolt line for the 100 mm grip (the midway formula gives -81.35, too close to the grip's back)"),
     ("rjg_nut_y0", "mm", "rear_tongue_y + rear_tongue_height / 2 + fit_snug + 2.5 mm", "[demo] derived: underside of the captive nut, 2.5 mm of main body above the socket roof"),
     ("rjg_pillar_top", "mm", "rear_tongue_y - rear_tongue_height / 2 + (rjg_x - act_pillar_d / 2 - rear_split + 1 mm) * tan(dt_taper) - fit_snug", "[demo] derived: the socket floor at the pillar's rear edge (the tapered socket rises toward its tip)"),
-    ("rjg_pillar_len", "mm", "73 mm", "[demo] grip-bolt pillar, aluminium tube 10 x 1.5 cut to a whole 73 mm (Darren 2026-11-30: no odd sizes on bought parts), from the grip-base seat up to the dovetail tail"),
+    ("rjg_pillar_len", "mm", "93 mm", "[demo] grip-bolt pillar, aluminium tube 10 x 1.5 cut to a whole 93 mm for the 100 mm grip (F-09; no odd sizes on bought parts), from the grip-base seat up to the dovetail tail"),
     ("rjg_seat_y", "mm", "rjg_pillar_top - rjg_pillar_len", "[demo] derived: washer seat at the top of the grip-base recess (the pillar's lower end)"),
     ("rjg_head_y", "mm", "rjg_seat_y - disc_h - washer_t", "[demo] derived: underside of the bolt head"),
     ("rjg_tip_y", "mm", "rjg_head_y + rjg_bolt_len", "[demo] derived: bolt tip"),
@@ -623,10 +627,11 @@ DEMO_PARAMS = [
     # ---- option B (Darren 2026-12-08): halves + aluminium tubes across the joints (README §21)
     ("ob_ft_d", "mm", "12 mm", "[demo] option B front tubes: 6061-T6 round tube 12 x 1.5, one in each half, across the front joint"),
     ("ob_ft_wall", "mm", "1.5 mm", "[demo] option B front tube wall"),
-    ("ob_ft_fit", "mm", "2 * fit_slide", "[demo] option B: slide fit of the tubes in the forestock and butt"),
+    ("ob_ream", "mm", "0.3 mm", "[demo] option B (review F-06): the tube bores in the forestock and butt print this much undersize and are reamed to the tube size with a 12 H7 / 8 H7 hand reamer (close sliding fit)"),
+    ("ob_tube_play", "mm", "0.2 mm", "[demo] option B (F-06): the mag-side tube of each pair gets this much play, so two parallel pins do not bind"),
     ("ob_ft_bore", "mm", "ob_ft_d + 0.2 mm", "[demo] option B front tube bore (bonded in with epoxy)"),
     ("ob_ft_len", "mm", "90 mm", "[demo] option B front tube cut length (whole mm)"),
-    ("ob_ft_x1", "mm", "front_split + 22 mm", "[demo] option B front tube front end, short of the first mag slot's tilted end wall (invariant mag-slot-length)"),
+    ("ob_ft_x1", "mm", "front_split + 25 mm", "[demo] option B front tube front end (90 mm tube, 25 in the forestock; the mag row moved to X 252, F-02)"),
     ("ob_ft_x0", "mm", "ob_ft_x1 - ob_ft_len", "[demo] derived: front tube rear end, ahead of the action"),
     ("ob_ft_y", "mm", "-26 mm", "[demo] option B front tube height: between the barrel channel and the front tongue"),
     ("ob_ft_z", "mm", "15 mm", "[demo] option B front tubes sit this far either side of the centre plane"),
@@ -635,7 +640,7 @@ DEMO_PARAMS = [
     ("chk_ob_ft_tongue", "mm", "(ob_ft_y - ob_ft_bore / 2) - (front_tongue_y + front_tongue_height / 2 + fit_snug) - 3 mm", "[demo] option B: front tube above the front tongue"),
     ("chk_ob_ft_nut", "mm", "ob_ft_z - ob_ft_bore / 2 - nut_slot_af / cos(30 deg) / 2 - 1.5 mm", "[demo] option B: front tubes clear the front joint nut slot"),
     ("chk_ob_ft_action", "mm", "ob_ft_x0 - action_front - 5 mm", "[demo] option B: front tube ahead of the action"),
-    ("chk_ob_ft_mags", "mm", "mag_holder_start + mag_holder_wall - ob_ft_x1 - 3 mm", "[demo] option B: front tube ends before the first mag slot"),
+    ("chk_ob_ft_mags", "mm", "mag_holder_start - mag_slot_depth * tan(mag_slot_tilt) - ob_ft_x1 - 2 mm", "[demo] option B (F-02): 2 mm wall between the front tube end and slot 1's deep rear corner (the slot leans toward the butt)"),
     ("ob_rt_d", "mm", "8 mm", "[demo] option B rear tubes: 6061-T6 round tube 8 x 1, one in each half, across the rear joint"),
     ("ob_rt_wall", "mm", "1 mm", "[demo] option B rear tube wall"),
     ("ob_rt_bore", "mm", "ob_rt_d + 0.2 mm", "[demo] option B rear tube bore (bonded in with epoxy)"),
@@ -643,7 +648,7 @@ DEMO_PARAMS = [
     ("ob_rt_x1", "mm", "act_trig_x0 - 3 mm", "[demo] option B rear tube front end, behind the trigger pocket"),
     ("ob_rt_x0", "mm", "ob_rt_x1 - ob_rt_len", "[demo] derived: rear tube rear end, where the butt flare leaves room"),
     ("ob_rt_y", "mm", "-29 mm", "[demo] option B rear tube height: under the cradle floor, over the rear tongue flanks"),
-    ("ob_rt_z", "mm", "15.5 mm", "[demo] option B rear tubes sit this far either side of the centre plane"),
+    ("ob_rt_z", "mm", "16 mm", "[demo] option B rear tubes sit this far either side of the centre plane"),
     ("chk_ob_rt_cradle", "mm", "cradle_y - (ob_rt_y + ob_rt_bore / 2) - 1.5 mm", "[demo] option B: rear tube under the cradle floor"),
     ("chk_ob_rt_top", "mm", "wrist_top - (ob_rt_y + ob_rt_bore / 2) - 3 mm", "[demo] option B: rear tube under the bolt flat"),
     ("chk_ob_rt_trigger", "mm", "act_trig_x0 - ob_rt_x1 - 2 mm", "[demo] option B: rear tube ends behind the trigger pocket"),
@@ -692,7 +697,7 @@ OPTION_B_PARAMS = {
     "fjv_x": ("front_split + 10 mm", "[demo] option B: front joint bolt line on the main body's short key, 10 mm ahead of the joint face (flipped joint)"),
     "fjv_tail_y": ("front_tongue_y - front_tongue_height / 2 + ((fjv_x - washer_d / 2) - (front_split - 1 mm)) * tan(dt_taper)", "[demo] option B: key underside at the washer's rear edge (the key narrows toward its tip, ahead)"),
     "chk_fjv_tail_tip": ("front_split + front_tongue_length - (fjv_x + rj_cbore_d / 2) - 3 mm", "[demo] option B: the head recess stays under the key"),
-    "chk_rjg_tail_tip": ("1 mm", "[demo] option B: no tail on the grip bolt (flipped rear joint), check not used"),
+    "chk_rjg_tail_tip": ("(ob_rk_x - cap_screw_d / 2) - (rear_split - rear_tongue_length) - 6 mm", "[demo] option B (F-03): no tail on the grip bolt; instead at least 6 mm of key behind the rear key cross bolt hole"),
     "rear_tongue_length": ("25 mm", "[manual] option B: short rear key out of the main body (was a 45 mm tail on the rear stock); the rear tubes carry the bending"),
     "rear_tongue_height": ("12 mm", "[manual] option B: short rear key height (was 16 mm)"),
     "wrist_under_y": ("rear_tongue_y - 8 mm - min_wall - 1 mm", "[demo] option B: wrist underside kept where it was with the 16 mm tail (grip, guard and block unchanged)"),
