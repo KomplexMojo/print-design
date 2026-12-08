@@ -150,11 +150,11 @@ DEMO_PARAMS = [
     ("oc_rib_h", "mm", "1.8 mm", "[demo] option C: rib height = the slot lips"),
     ("oc_end_gap", "mm", "0.5 mm", "[demo] option C: room past each beam end in its channel"),
     ("oc_tip", "mm", "5 mm", "[demo] option C: every beam screw ends this far inside the slot (through the 1.8 lip and the T-nut)"),
-    ("oc_fb_len", "mm", "290 mm", "[demo] option C front beam: cut length (whole mm)"),
+    ("oc_fb_len", "mm", "330 mm", "[demo] option C front beam: cut length; ONE cut of a 500 mm bar at 330 (Darren 2026-12-08), the rest is the rear beam"),
     ("oc_fb_x0", "mm", "action_front + 3 mm", "[demo] option C front beam: rear end, 3 mm ahead of the cradle pocket (clear of the front bedding pillar)"),
     ("oc_fb_x1", "mm", "oc_fb_x0 + oc_fb_len", "[demo] derived option C: front beam front end"),
     ("oc_fb_y", "mm", "-30 mm", "[demo] option C front beam: centre height, under the barrel channel"),
-    ("oc_rb_len", "mm", "164 mm", "[demo] option C rear beam: cut length (whole mm)"),
+    ("oc_rb_len", "mm", "168 mm", "[demo] option C rear beam: the rest of the 500 mm bar after the one cut (167 to 169 with the saw kerf; its channel is 169 long)"),
     ("oc_rb_x1", "mm", "act_trig_nose_x0 - 5 mm", "[demo] option C rear beam: front end, 5 mm behind the trigger pocket's nose"),
     ("oc_rb_x0", "mm", "oc_rb_x1 - oc_rb_len", "[demo] derived option C: rear beam rear end, ahead of the harness bungee holes"),
     ("oc_rb_y", "mm", "-36 mm", "[demo] option C rear beam: centre height, under the cradle floor and the bolt flat"),
@@ -742,6 +742,8 @@ if OPTION_B:
 # thicker core and the top-loading spare-mag slots.
 _OC_OFF = "[demo] option C: not used (no dovetail, joint bolt or side-loading mag slot)"
 OPTION_C_PARAMS = {
+    "forend_tip": ("495 mm", "[manual] option C (Darren 2026-12-08): forestock 40 mm longer, so the 330 mm front beam fits and one cut of a 500 mm bar gives both beams"),
+    "tip_depth": ("45 mm", "[demo] option C: deeper nose, so the forend floor stays under the front beam to its end"),
     "plug_x0": ("act_trig_nose_x0 + 2 mm", "[demo] option C: the lower unit's plate starts where it always did (X -61); the rear joint moved back"),
     "chk_rear_plate": ("330 mm - (rear_split + lop_heel + hook_reach)", "[demo] option C, USER-FITTED RANGE: the rear stock prints upright on its joint face (Darren 2026-12-08), 340 mm tall less 10 mm"),
     "sling_cbore": ("oc_fb_y - oc_w / 2 + oc_tip - 35 mm + forend_fore_depth + handstop_height", "[demo] derived option C: head recess for the M5 x 35 sling bolt, so its tip ends oc_tip inside the front beam's slot (5 mm)"),
@@ -792,7 +794,8 @@ OPTION_C_TAIL = [
     # checks
     ("chk_oc_fb_channel", "mm", "-barrel_r - (oc_fb_y + oc_w / 2 + oc_fit) - 4 mm", "[demo] option C: at least 4 mm between the barrel channel and the front beam"),
     ("chk_oc_fb_action", "mm", "oc_fb_x0 - oc_end_gap - action_front - 2 mm", "[demo] option C: the front beam's channel ends ahead of the cradle pocket"),
-    ("chk_oc_fb_nose", "mm", "tip_sweep_x - oc_fb_x1", "[demo] option C, USER-FITTED RANGE: the front beam ends before the underside turns up to the nose"),
+    ("chk_oc_fb_nose", "mm", "forend_fore_depth - (forend_fore_depth - tip_depth) * (oc_fb_x1 + oc_end_gap - tip_sweep_x) / (forend_tip - tip_rake - tip_sweep_x) + (oc_fb_bot - oc_fit) - min_wall", "[demo] option C, USER-FITTED RANGE: forend floor under the front beam's end, where the underside rises to the nose"),
+    ("chk_oc_fb_tip", "mm", "forend_tip - tip_rake - tip_round - (oc_fb_x1 + oc_end_gap) - min_wall", "[demo] option C: solid nose ahead of the front beam's channel"),
     ("chk_oc_fb_floor", "mm", "(oc_fb_bot - oc_fit) + forend_fore_depth - min_wall", "[demo] option C: forend floor under the front beam"),
     ("chk_oc_fb_bond", "mm", "front_split - oc_fb_x0 - 60 mm", "[demo] option C: the front beam is bonded at least 60 mm into the heart"),
     ("chk_oc_rb_bond", "mm", "oc_rb_x1 - rear_split - 60 mm", "[demo] option C: the rear beam is bonded at least 60 mm into the heart"),
