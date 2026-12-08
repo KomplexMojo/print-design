@@ -52,6 +52,8 @@ Severity: S1 breaks IBU or a fixed interface, or is unsafe. S2 breaks another Ha
 
 Counts: S1 1, S2 9, S3 9, S4 2. Total 21.
 
+Status after the ob7 rebuild: F-01 to F-10 approved and built (section 7). F-11 to F-21 rechecked in section 10: 4 partly fixed, 7 still open.
+
 ## 3. Detailed findings
 
 ### F-01 (S1) The stock is held to the action only by the fit of two plain pillars
@@ -409,3 +411,33 @@ Tools and tests run:
 | `compare_exports.py r63 ob3` | geometry differs as expected: cradle, bungee clamp and hand stop identical; lower unit differs by 5.8 mm³; main body, forestock and rear stock differ; hardware 23 against 28 bodies |
 | Offline expression evaluator (my script) | reproduces every exported value of r63 and ob3; used for head and for the re-fit cases |
 | Mesh scripts (my scripts) | depth, marking surface, tube and slot walls, groove depth, bed fit by rotation search, overhang by face normal |
+
+## 10. Recheck of F-11 to F-21 against ob7 (2026-12-08)
+
+Quick read-only pass by the review thread, at Darren's request. No rebuild, no new review. Checked against PR 49 head
+`0ff4214` (Option B rebuilt as ob7 with F-01 to F-10). F-01 to F-10 were not rechecked here.
+
+What the evidence is: the code, PARTS.md and README at `0ff4214`; `build_ob7.log` and `invariants-ob7.md` from the
+project files (86 of 86 pass, "chk_* below zero: none"); the `chk_*` expressions at `0ff4214` evaluated offline (none
+negative); `pytest` in `fusion/` (117 passed, 1 expected failure, 13 views differ from the goldens). **The ob7 meshes
+were not available**: `exports/ob7`, `views-ob4` to `views-ob7` and `build_ob4.log` to `build_ob7.log` are not in the
+repo at `0ff4214`, although README §21 cites them. Mesh-based numbers below are therefore marked "not re-measured".
+
+Result: 0 fixed, 4 partly fixed, 7 still open, 0 obsolete.
+
+| ID | Sev | Status | What changed, what is left |
+|---|---|---|---|
+| F-11 | S3 | **Still open** | r63 was not rebuilt, so its rear stock is unchanged (2.1 mm margin, turned). It becomes obsolete only if whole-part r63 printing is dropped. Option B: `fits-h2s` passes on ob7, but the main half is now 373 mm long (both keys on the main body) and fits only turned 46°; the rear half only turned 49°. Margins not re-measured. The invariant margin is still 2 mm and PRN-1 has no margin. |
+| F-12 | S3 | **Partly fixed** | Fixed: forestock and butt tube bores print 0.3 mm undersize and are reamed (`ob_ream`, PARTS item 17), so their round tops no longer matter. Left: inside overhangs in the main half. They are likely larger now, because cradle and lower unit are fused into the halves (F-05). Still needs the PLA test print of one main half. Not re-measured. |
+| F-13 | S3 | **Still open** | `mtab_t` 1.6, `mtab_len` 14, nub 0.8 proud: unchanged. Waits for the tab coupon or test print. |
+| F-14 | S3 | **Still open** | `mtab_t` 1.6, `mtab_slit` 0.8, `mnub_d` 1.8, `seal_off` 1, text comment "for a 0.4 nozzle": all unchanged. |
+| F-15 | S3 | **Still open** | README §10 still says hand stop 307 to 365 and harness 237 to 429. Real ranges at `0ff4214`, one value at a time: harness 387 to 402.5 (Darren's 400 has 2.5 mm, `chk_ob_xb_nose`), hand stop 337 to 363, LOP 337.5 to 437.5, J 60 to 93 (wider, since the grip has its own length). New: grip girth M now fails below 40, and Darren's M is 40 (`chk_rjg_pillar_back` 0.39, -0.61 at M 39), because `rjg_x` is pinned. All fitted values at 90 %: `chk_rise_split`, `chk_fork_post`, `chk_rjg_pillar_back`, `chk_rjg_grip_back` negative. At 110 %: `chk_ob_xb_nose`, `chk_handstop_max`, `chk_harness_front_hi`, `chk_round_comb` negative. |
+| F-16 | S3 | **Partly fixed** | Fixed: PARTS items 13 and 14 list 8 cross bolts and nuts (4 x M5 x 45, 1 x M5 x 40, 3 x M5 x 20); item 8 lists the M5 x 16 sling bolt. Left: the cross bolts are still not hardware bodies (`hardware.py` has none; ob7 has 23 bought parts plus 5 tubes, as before), so `hardware-recessed` and the new `ibu-marking-*-no-hardware` checks do not see them. "Crosses a cavity" is still a soft note. PARTS items 3, 4 and 7 still describe their r63 joint roles only. |
+| F-17 | S3 | **Still open** | Offline at `0ff4214`: `chk_ob_fk_fjv` 0.95 and `chk_ob_xb_mark` 1.25 unchanged; `chk_ob_xb_wrist_under` 3.25 (was 1.25, better); `chk_sling_nut` 0.10; rear tubes `chk_ob_rt_flare` 0.23 and `chk_ob_rt_cradle` 0.40. The 1.9 mm web under the cradle pocket was not re-measured. |
+| F-18 | S3 | **Still open** | PARTS names no long-series 4 mm key and HW-4 states no reach. |
+| F-19 | S3 | **Partly fixed** | Fixed: item 11 now says bonded in the main body only; item 16 adds the pillar bond with abrading and keying. Left: item 12 still says the rear tubes are bonded into main body and rear stock; item 15 is still "about 10 ml" with no surface preparation, no cure or anneal order and no alloy alternative; no cold coupon test is planned. |
+| F-20 | S4 | **Partly fixed** | Fixed: grip comment, README §21 (flipped joints, ob5 to ob7), PARTS. The "bedded in epoxy" comment is now true (F-01). Left: `STOCK_REVISION` default is still "r49" and ob7 is serialled R63 like r63; `USER_FITTED` is the old set; HANDOFF still calls `safety_side` assumed and does not describe the flipped joints; README §10 ranges (F-15). New: README cites `build_ob7.log` and `views-ob7/`, which are not committed. |
+| F-21 | S4 | **Still open** | 13 views still differ from `views-golden`; `make_param_table.py` still has no check mode. The one expected test failure (`measured-params` against the r63 baseline) is correct until r63 is rebuilt. |
+
+Suggested order for what is left: commit the ob7 export, views and log (then F-11, F-12 and F-17 can be measured);
+print one main half in PLA (F-12, F-13, F-14); then one documentation and BOM pass (F-15, F-16, F-18, F-19, F-20, F-21).
