@@ -1,6 +1,6 @@
 # Biathlon stock: design constraint set
 
-The single list a design review is judged against. Compiled 2026-12-08 from every current source. **This file
+The single list a design review is judged against. Compiled 2026-12-08 from every current source; updated the same day with the review fixes Darren approved (F-01 to F-10, PR #51). **This file
 changes no geometry.** Where a value here disagrees with the model, the model is what the review reports on.
 
 - **Design state reviewed:** r63 per-part build (PR #48, `claude/split-build-modules`) with Option B on top
@@ -25,7 +25,7 @@ Source keys: **IBU** = MC 2026 Annex A / ECR 2026 (`research/ibu-stock-rules.md`
 | ID | Constraint | Value | H/S | Source | Checked by |
 |---|---|---|---|---|---|
 | IBU-1 | Depth below the bore of the forestock, **incl. magazine, trigger guard and standing block** | ≤ 140 mm (assembled; joint hardware and bosses count) | Hard | IBU 3.1.6.4 a | INV `ibu-depth-140`, `chk_depth_block`, `chk_depth_hstop` |
-| IBU-1a | Pistol-grip depth: **exempt** from IBU-1 (rule names forestock, mag, guard; factory 1827F grip reaches ~146) | grip to go to ~100 long, bottom ~155 below bore; report its depth, don't cap it | Hard (decided) | MEM grip-length 2026-12-08, coordinator 2026-12-08 | **Not built yet.** `chk_depth_grip` and INV `ibu-depth-140` still count the grip (see C-1) |
+| IBU-1a | Pistol-grip depth: **exempt** from IBU-1 (rule names forestock, mag, guard; factory 1827F grip reaches ~146) | grip 100 long, bottom ~155 below bore; report its depth, don't cap it | Hard (decided) | MEM grip-length 2026-12-08; review F-09 | F-09 change set on PR #49 (grip check made report-only, invariant region fixed) |
 | IBU-2 | Cheek piece thickness | ≤ 40 mm (now 25, `comb_width` = `butt_w`) | Hard | IBU 3.1.6.4 b | INV `ibu-cheek-40-*` |
 | IBU-3 | No folding stock; joints fixed, tool-only, no quick release | – | Hard | IBU 3.1.6.4 c | design rule |
 | IBU-4 | Closed, rigid trigger guard round the trigger | – | Hard | IBU 3.1.6.4 g | INV `guard-closed` |
@@ -59,7 +59,7 @@ same commit.
 | ACT-12 | Bolt side open rear | from the notch back past the action rear | r50; INV `bolt-side-open-rear` |
 | ACT-13 | Bolt travel | stock below the bolt for 45 mm behind the action (X −150 to −105) | Darren 2026-11-24; INV `bolt-travel-clear` |
 | ACT-14 | Cradle | action-specific component, fused to the main body for printing, no fasteners; chosen by `action_type` preset | HO; RM §11 |
-| ACT-15 | Fit-test rule | misfits are fixed in CAD parameters; no sanding, shimming or bedding compound | MEM 2026-11-28 |
+| ACT-15 | Fit-test rule | misfits are fixed in CAD parameters; no sanding, shimming or bedding compound. **Exception:** both 17 mm action pillars are bonded into their bores with structural epoxy, keyed by two filed grooves (PARTS item 16); no other bedding compound | MEM 2026-11-28; review F-01, Darren 2026-12-08 |
 
 ## 3. Athlete-fitted parameters (the only things that follow the fit record)
 
@@ -73,7 +73,7 @@ Everything not in this table is a fixed dimension (HO "Decided"). Fit-app form v
 | FIT-4 | Front harness boss position | `harness_front_position` = m_AH [H] | 400 | `chk_harness_front_lo` / `_hi` | Hard | HO |
 | FIT-5 | Rear harness (bungee) | m_AI [J]; fork butt uses fixed `fork_core_x − 5` (X −245) | 250 | `chk_fork_bungee_*` | Hard | r62–r63 |
 | FIT-6 | Spare-mag side | `mag_side` = −`face_side` (away from the face) | left | mirror INVs | Hard | MEM, HO |
-| FIT-7 | Grip girth, length, palm swell | `grip_circumference` = π·M [D]; `grip_length` = J [C]; swell from G [B] | M 40, J 80 → **100 pending**, G 100 | grip front (trigger reach) fixed | Hard | HO, MEM 2026-11-25 / 2026-12-08 |
+| FIT-7 | Grip girth, palm swell; grip length | `grip_circumference` = π·M [D]; swell from G [B]; `grip_length` **fixed at 100, no longer = J** (J still drives the forend rise, FIT-9) | M 40, G 100; length 100 | grip front (trigger reach) fixed; grip depth reported, not capped (IBU-1a) | Hard | HO, MEM 2026-11-25; review F-09, Darren 2026-12-08 |
 | FIT-8 | Thumb room behind the bolt | `bolt_thumb_room` | 26.5 (measured on factory stock) | INV `thumb-room-clear` | Hard | MEM #16 |
 | FIT-9 | Forend rise | ends one hand width (J) behind the hand stop | – | `chk_rise_split` | Hard | Darren 2026-12-07 |
 | FIT-10 | Sling slot | `sling_type` (1 Larsen, 2 Anschütz) | 1 | `chk_sling_*` | Hard | r59 |
@@ -91,7 +91,7 @@ Rule: flag, never clamp. A limit broken by a fitted value is reported and built 
 | HW-4 | Every fastener reachable with a standard key when assembled | Hard | Darren 2026-11-30 |
 | HW-5 | No heat-set inserts (none remain since r55); captive ISO 4032 nuts instead | Hard | r55, MEM 2026-11-28 |
 | HW-6 | Stainless A2 fasteners; ISO 273 medium clearance (M6 6.6, M5 5.5) | Soft | PARTS |
-| HW-7 | Current BOM: 2 × DIN 7984 M6×25 (bedding), ISO 4762 M6×100 (rear joint), DIN 7984 M6×30 (front joint), 2 × M6 nut, 2 × DIN 2093 12.5 disc spring, 2 × ISO 7089 washer, EPDM 2 mm cord, 3 × DIN 7984 M5×20 + 3 × M5 nut (sling, bungee clamp), Al 10×1.5 (17, 17, 73). Option B adds Al 12×1.5×90 (2), Al 8×1×68 (2) and ×21 (1), DIN 7984 M5×45 (4) and M5×20 (3), 7 × M5 nut, structural epoxy | Hard (must match model) | PARTS |
+| HW-7 | Current BOM: 2 × DIN 7984 M6×25 (bedding), ISO 4762 M6×120 (rear joint, 100 mm grip), DIN 7984 M6×30 (front joint), 2 × M6 nut, 2 × DIN 2093 12.5 disc spring, 2 × ISO 7089 washer, EPDM 2 mm cord, 3 × DIN 7984 M5×20 + 3 × M5 nut (sling, bungee clamp), Al 10×1.5 (17, 17, 93), structural epoxy for the action pillars (item 16). Option B adds Al 12×1.5×90 (2), Al 8×1×68 (2) and ×21 (1), DIN 7984 M5×45 (4), M5×40 (1, rear key) and M5×20 (3), 8 × M5 nut, structural epoxy, 12 H7 and 8 H7 reamers (tool) | Hard (must match model) | PARTS |
 
 ## 5. Joints and structure
 
@@ -102,8 +102,8 @@ Rule: flag, never clamp. A limit broken by a fitted value is reported and built 
 | JNT-3 | Printed tapered sliding dovetail carries the load | 60° flanks, 1:20 taper, 45 long, snug, 1.5 past tip; rear 32×16 at Y −40; front 30×16 at Y −46 (**Option B front: 25 × 12 key**) | Hard | #24, r48; Option B 2026-12-08 |
 | JNT-4 | One hidden bolt per joint, straight up from below, with washer + disc spring; EPDM seal round each tail | see HW-7 | Hard | r53 |
 | JNT-5 | Lower unit, action cradle, hand stop: own components, joined to their segment for printing, no fasteners | – | Hard | HO |
-| JNT-6 | Option B: segments split on the centre plane into halves, printed cut-face down; Al tubes across both joints, bonded in the main body only, slide in fore and rear; M5 cross bolts + epoxy join halves | tubes front 12×1.5×90 (X 150–240, Y −26, Z ±15), rear 8×1×68 (X −122 to −54, Y −29, Z ±15) | Hard while Option B is on | Darren 2026-12-08 |
-| JNT-7 | Structural loads to carry: prone sling (vertical bending on all three segments), harness (side and axial, forestock boss to rear bungee clamp), full rifle weight on the harness | – | Hard | MEM print-strength-options |
+| JNT-6 | Option B: segments split on the centre plane into halves, printed cut-face down; M5 cross bolts + epoxy join halves. Front: Al tubes across the joint, bonded in the main body, face-side bore reamed 12 H7 in the forestock. **Rear: the tubes are alignment pins only; the rear key with its DIN 7984 M5 × 40 cross bolt carries the rear joint** | tubes front 12×1.5×90 (X 150–240, Y −26, Z ±15), rear 8×1×68 (X −122 to −54, Y −29, Z ±15) | Hard while Option B is on | Darren 2026-12-08; review F-06 |
+| JNT-7 | Structural loads each joint and segment must carry, with a stated safety factor on a stated allowable: **250 N at the bottom hook tip** (5× shock), **221 N harness** at the front boss (4.5 kg × 5, side and axial, shared with the rear bungee clamp), **150 N prone sling at 45°** at the hand stop with the forestock unsupported. Proof-load one printed joint pair with the hook case before committing PAHT-CF | 250 / 221 / 150 N | Hard | MEM print-strength-options; review F-07, Darren 2026-12-08 |
 | JNT-8 | Thinnest structural web in PAHT-CF | `min_wall` 6 | Soft | P |
 | JNT-9 | Joint section continuous: same outer section either side of each joint face | report `joint mismatch: none` (0.5 tol) | Hard | RM §20 |
 
@@ -130,7 +130,7 @@ Rule: flag, never clamp. A limit broken by a fitted value is reported and built 
 | ERG-4 | Trigger reach fixed (grip front does not move with the hand) | – | Hard | MEM 2026-11-25 |
 | ERG-5 | No thumb shelf on the grip | – | Hard | HO |
 | ERG-6 | Butt plate 40 wide, butt body 25; bottom hook reach 80 tapering to 10 (armpit), top hook 36 | measured 82 / 44, shortened for PRN-1 | Hard | #25, #36 |
-| ERG-7 | Spare mags: 4 in a row, 36 × 9.5 × 42 deep from the mouth, 4 mm corners, rounded mouths, axis 7° toward butt, printed flex tab + nub; 5 mm raised pad round the row; row from X 242; no indents opposite | – | Hard | #10, #18, #19, r59 |
+| ERG-7 | Spare mags: 4 in a row, 36 × 9.5 × 42 deep from the mouth, 4 mm corners, rounded mouths, axis 7° toward butt, printed flex tab + nub; 5 mm raised pad round the row; row from X 252; no indents opposite | – | Hard | #10, #18, #19, r59; X 252 from review F-02, Darren 2026-12-08 |
 | ERG-8 | Spare rounds: 6 × .22 LR bores in one row in the fork butt's comb, side away from the cheek, X −202 to −252, 10 below comb top, 6.1 snug, 21 deep, 5.55 lip, leaning 20° toward the butt plate going in | – | Hard | r58, r63 |
 | ERG-9 | Front harness: raised boss opposite the mags, T-slot mouth toward the butt, stop toward the muzzle, lips 5, track for 12.9 × 18 block; no rail, no through-hole, no added part | – | Hard | HO, #13 |
 | ERG-10 | Rear harness: two 8 mm bungees through 9.5 holes 28 c-c, down the back face in grooves, printed clamp bar with 2 × M5 | – | Hard | r62 |
@@ -153,7 +153,7 @@ Rule: flag, never clamp. A limit broken by a fitted value is reported and built 
 Action thread depth (`act_thread_engage` 8, placeholder); locating pin existence; harness neck width (`mini_neck_w` 10
 placeholder) and stem thread; front bedding bolt head 0.75 mm into the magazine path; mag tilt direction and nub depth
 (test print); Larsen and Anschütz tab and grommet sizes (Biatar placeholders); spare-round lip fit (test print); top
-hook shape; grip length 100 (decided, not built); unbuilt r59 hand-stop changes from PR #46 (`sling_hole_inset` 20.5,
+hook shape; unbuilt r59 hand-stop changes from PR #46 (`sling_hole_inset` 20.5,
 `hs_width` 45, `hs_rear_r`); federation question on TC approval (IBU-12); fit-app submission method.
 
 ## 10. Conflicts between sources
