@@ -778,6 +778,8 @@ OPTION_C_TAIL = [
     ("oc_r2_len", "mm", "12 mm", "[demo] option C R2: DIN 7984 M5 x 12"),
     ("oc_r3_x", "mm", "oc_rb_x0 + 10 mm", "[demo] option C R3: rear stock screw up from the core's underside, 10 mm from the beam's end, just ahead of the harness bungee holes"),
     ("oc_r3_len", "mm", "20 mm", "[demo] option C R3: DIN 7984 M5 x 20"),
+    ("oc_boss_low", "mm", "5 mm", "[demo] option C: lower wall of the harness boss (the upper wall stays mini_wall)"),
+    ("chk_oc_boss_facet", "mm", "(mini_y - mini_track_w / 2 - oc_boss_low) - (-forend_fore_depth + belly_h + body_round * tan(22.5 deg)) - 0.5 mm", "[demo] option C: the harness boss stays on the flat side, above the belly facet's round"),
     ("oc_fb_bot", "mm", "oc_fb_y - oc_w / 2", "[demo] derived option C: front beam underside"),
     ("oc_rb_bot", "mm", "oc_rb_y - oc_w / 2", "[demo] derived option C: rear beam underside"),
     # rear stock: the 25 mm butt gets a thicker core along the beam

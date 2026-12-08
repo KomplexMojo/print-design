@@ -154,7 +154,10 @@ def build(b):
     x_end = f"{hx} - mini_block_len / 2 - mini_entry_len"   # rear end of the mouth
     half = "(mini_track_w / 2 + mini_wall)"
     sk = b.sketch("harness_boss", face)
-    b.rect(sk, f"{x_end} - mini_wall", f"{x_stop} + mini_wall", f"{hy} - {half}", f"{hy} + {half}")
+    # option C: the module sits lower (on the beam's centre line), so its lower wall is thinner and stays on the flat
+    # side, above the belly facet's round
+    low = "(mini_track_w / 2 + oc_boss_low)" if P.OPTION_C else half
+    b.rect(sk, f"{x_end} - mini_wall", f"{x_stop} + mini_wall", f"{hy} - {low}", f"{hy} + {half}")
     b.done(sk)
     boss = b.extrude(fore, sk.profiles.item(0), JOIN, dist="-mag_side * mini_boss_h", name="harness_boss")
     b.fillet_z_edges(fore, boss, "mini_boss_corner", "harness_boss_corners")

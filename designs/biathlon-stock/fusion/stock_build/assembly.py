@@ -29,7 +29,10 @@ def build(b):
     if P.FUSE_ACTION:
         b.combine((o["main"], body("main")), [(o["action"], body("action"))], JOIN, "action_cradle_fused", keep=False)
     if P.FUSE_HANDSTOP:
-        b.combine((o["fore"], body("fore")), [(o["hstop"], body("hstop"))], JOIN, "hand_stop_fused", keep=False)
+        # every piece of the hand stop: the nest cut can leave it in more than one body (option C's mag pad reaches
+        # down beside the belly facet), and all of them belong to the forestock
+        hs_bodies = [o["hstop"].component.bRepBodies.item(i) for i in range(o["hstop"].component.bRepBodies.count)]
+        b.combine((o["fore"], body("fore")), [(o["hstop"], hb) for hb in hs_bodies], JOIN, "hand_stop_fused", keep=False)
     # option B (per-component layout): the main body is grounded and every other part is held to it, or to the part
     # it mounts on, by an as-built rigid joint, so the parts stay together when any one of them is moved
     from .option_b import joint

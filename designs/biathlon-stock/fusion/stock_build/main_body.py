@@ -28,6 +28,15 @@ def build(b):
     if P.OPTION_C:
         # option C: the rear joint face is behind the wrist heel, so the heel's sweep into the butt underside is on the
         # main body (the rear stock rounds it otherwise)
+        if P.BUTT_TYPE == 2:
+            # swept fork: behind the heel the underside follows the fork's core line (the shared outline runs to the
+            # hook root instead), so the main body meets the rear stock flush at the joint face
+            yl = lambda x: f"wrist_heel_y + (({x}) - wrist_heel_x) * (fork_core_y - wrist_heel_y) / (fork_core_x - wrist_heel_x)"
+            xr = "rear_split - 2 mm"
+            sk = b.sketch("main_heel_core")
+            b.poly(sk, [("wrist_heel_x", "wrist_heel_y"), (xr, yl(xr)), (xr, f"{yl(xr)} - 20 mm")])
+            b.done(sk)
+            b.extrude(main, sk.profiles.item(0), CUT, sym="body_width + 2 mm", name="main_heel_core")
         b.corners(main, [(*O.outline_points()[17], "wrist_heel_r")], "main_wrist")
     # ---- faceted belly under the forend, then the side rounds
     b.belly(main, "main")
