@@ -287,12 +287,21 @@ def check_hardware(mdl: Model, chk: dict) -> tuple[bool, str]:
     solid = None
     for p in mdl.parts.values():
         solid = p if solid is None else solid + p
-    bad = []
+    # a bore printed undersize to be reamed to size (option B tubes, review F-06) overlaps its tube by a thin shell:
+    # accepted when the overlap is no thicker than the ream allowance (thickness ~ 2 x volume / surface area)
+    ream = mdl.value(chk["ream_allowance"]) if chk.get("ream_allowance") and \
+        chk["ream_allowance"].get("param") in mdl.params else 0.0
+    bad, reamed = [], []
     for name, hw in mdl.hardware.items():
         hm = to_manifold(hw)
-        vol = (hm ^ solid).volume()
+        inter = hm ^ solid
+        vol = inter.volume()
         if vol > limit:
-            bad.append(f"{name} overlaps the print by {vol:.1f} mm³")
+            t = 2 * vol / max(inter.surface_area(), 1e-9)
+            if ream > 0 and t <= 0.6 * ream:
+                reamed.append(name)
+            else:
+                bad.append(f"{name} overlaps the print by {vol:.1f} mm³")
         lo, hi = hw.bounds[0] - margin, hw.bounds[1] + margin
         near = allmesh.vertices[np.all((allmesh.vertices >= lo) & (allmesh.vertices <= hi), axis=1)]
         if len(near) < 4:
@@ -302,7 +311,8 @@ def check_hardware(mdl: Model, chk: dict) -> tuple[bool, str]:
         d = _hull_outside(hull, hw.vertices)
         if d > tol:
             bad.append(f"{name} stands {d:.1f} mm proud of the outline ({bbox_text(hm)})")
-    return (not bad), ("; ".join(bad) if bad else f"{len(mdl.hardware)} parts recessed and clear")
+    ok_text = f"{len(mdl.hardware)} parts recessed and clear" + (f" ({', '.join(reamed)} in reamed bores)" if reamed else "")
+    return (not bad), ("; ".join(bad) if bad else ok_text)
 
 
 def _hull_outside(hull: "trimesh.Trimesh", pts: np.ndarray) -> float:

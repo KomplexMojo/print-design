@@ -478,6 +478,7 @@ groups:
     max_mm3: 2.0
     outline_tol: 0.3
     outline_margin: 35        # r48: the bedding bolt heads sit 30 mm up their counterbores; the outline hull needs the underside rim
+    ream_allowance: {param: ob_ream}   # option B (F-06): face-side tube bores print this much undersize and are reamed
 
 - name: printability
   checks:
