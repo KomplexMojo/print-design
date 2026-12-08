@@ -623,6 +623,7 @@ DEMO_PARAMS = [
     # ---- option B (Darren 2026-12-08): halves + aluminium tubes across the joints (README §21)
     ("ob_ft_d", "mm", "12 mm", "[demo] option B front tubes: 6061-T6 round tube 12 x 1.5, one in each half, across the front joint"),
     ("ob_ft_wall", "mm", "1.5 mm", "[demo] option B front tube wall"),
+    ("ob_ft_fit", "mm", "2 * fit_slide", "[demo] option B: slide fit of the tubes in the forestock and butt"),
     ("ob_ft_bore", "mm", "ob_ft_d + 0.2 mm", "[demo] option B front tube bore (bonded in with epoxy)"),
     ("ob_ft_len", "mm", "90 mm", "[demo] option B front tube cut length (whole mm)"),
     ("ob_ft_x1", "mm", "front_split + 25 mm", "[demo] option B front tube front end, ahead of the first mag slot"),
@@ -660,6 +661,19 @@ DEMO_PARAMS = [
     ("chk_ob_sd_bore", "mm", "ob_rt_d - 2 * ob_rt_wall - strap_hole_d", "[demo] option B: the dowel's bore is at least the strap hole"),
     ("chk_ob_xb_head_rear", "mm", "butt_w - ob_xb_rear_l - 1 mm - cap_head_h - 0.5 mm", "[demo] option B: rear cross bolt head recessed (no snag), tip 1 mm under the far face"),
 ]
+
+
+# Option B (Darren 2026-12-08): the tubes carry most of the joint's bending and side load, so the front dovetail shrinks
+# to a short key (25 x 12, was 45 x 16) that the front bolt still pulls tight; the bolt moves onto the shorter key.
+OPTION_B_PARAMS = {
+    "front_tongue_length": ("25 mm", "[manual] option B: short dovetail key (was 45 mm, #24); the joint tubes carry the bending"),
+    "front_tongue_height": ("12 mm", "[manual] option B: short dovetail key height (was 16 mm, 60 degree flanks)"),
+    "fjv_x": ("front_split - 12 mm", "[demo] option B: front joint bolt line on the short key, 12 mm behind the joint face"),
+}
+if OPTION_B:
+    for _i, (_n, _u, _e, _c) in enumerate(DEMO_PARAMS):
+        if _n in OPTION_B_PARAMS:
+            DEMO_PARAMS[_i] = (_n, _u, *OPTION_B_PARAMS[_n])
 
 
 def use_sling_type(design):

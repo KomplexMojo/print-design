@@ -106,7 +106,8 @@ Read this before touching the build. The longer history is in `README.md` §10 a
 
 - Option B (Darren 2026-12-08, branch claude/option-b-halves, README §21): halves on the centre plane, aluminium tubes
   across both joints, M5 cross bolts. Built in its own Fusion document, never in "Biathlon Stock Prototype". Every
-  sketch and plane lives in its part's component; parts are tied by as-built rigid joints.
+  sketch and plane lives in its part's component; parts are tied by as-built rigid joints. With OPTION_B the front
+  dovetail is a short 25 x 12 key (tubes take the bending); tubes are bonded in the main body only.
 
 ## Still open (waiting on Darren)
 Action thread depth (`act_thread_engage`, sets the bedding-bolt seat), safety-lever side (`safety_side`, assumed the

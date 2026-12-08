@@ -51,8 +51,10 @@ def build(b):
         for key in keys:
             with b.at(o[key]):
                 sk = b.yz_sketch(f"{label}_bore", f"{pre}_x0")      # sketch x = -Z, y = Y, normal +X
+                # bonded (epoxy) in the main body, slide fit in the part that comes off, so the joint stays serviceable
+                bore = f"{pre}_bore" if key == "main" else f"{pre}_d + ob_ft_fit"
                 for sg in ("+", "-"):
-                    b.circle(sk, f"-({sg} {pre}_z)", f"{pre}_y", f"{pre}_bore")
+                    b.circle(sk, f"-({sg} {pre}_z)", f"{pre}_y", bore)
                 b.done(sk)
             b.extrude(o[key], b.profiles(sk), CUT, dist=f"{pre}_len", name=f"{label}_bore")
     # the bought tubes themselves (hardware_tubes, aluminium), for reading the layout

@@ -924,6 +924,9 @@ Goal: no outside face on the plate or on a support, and more strength for the pr
   bolt in the nose); butt 2 in the core plus one in the comb beam above the window (`ob_xb_comb_*`).
 - Strap dowel: the prone-strap hole is now a connector, an 8 x 1 x 21 aluminium tube trapped between 2 mm printed lips
   across both butt halves (`ob_sd_*`); its 6 mm bore is the tie-off hole and the cord still runs on the printed rounds.
+- Short front key (Darren 2026-12-08, `build_ob3.log`, `views-ob3/`): with `OPTION_B` the front dovetail is 25 x 12
+  (was 45 x 16, `OPTION_B_PARAMS` in params.py) and the front bolt sits 12 mm behind the face on it. The tubes are
+  bonded in the main body only and slide (`ob_ft_fit`) into the forestock and butt, so both joints still come apart.
 - First build: `build_ob1.log`, views `views-ob1/` (11 and 12 show the right halves' cut faces and the tubes).
 
 ## Files
