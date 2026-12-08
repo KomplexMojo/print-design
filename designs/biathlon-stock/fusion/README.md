@@ -854,6 +854,10 @@ of the window tip. The hidden skeleton butt gets no cord holes: there is no room
 window and the wrist flare (rework it if `butt_type` 1 comes back). Checks: `chk_bcp_nut_recess`, `chk_bcp_wall`,
 `chk_bcp_groove_wall`, `chk_fork_bar_under`, `chk_fork_bungee_win`, `chk_fork_bungee_under`, `chk_round_bungee`.
 
+### r63: spare rounds and bungee clamp raised 5 mm
+
+Darren (2026-12-08): the bungee clamp sat too close to the underside of the butt. The spare-round row centre moves from 15 to 10 mm below the comb top (`round_y0`), and the cord pair follows it (`bungee_y_fork = round_y0 - 29`). Clearance from the lower cord hole to the underside goes from 1.2 to 6.2 mm, and the comb above the bores keeps 7 mm (4 mm round included). The spare-round-bores invariant now locks the 10 mm depth, and the pytest mutation baseline is r63. Clean build, 83/83 invariants, 108 tests.
+
 ## Files
 | File | Purpose |
 |---|---|

@@ -375,17 +375,17 @@ groups:
   checks:
   - id: spare-round-bores
     kind: keep_out
-    constraint: Six .22 LR bores in one horizontal row in the swept-fork butt's comb, side away from the cheek, 10 pitch from X -202, 15 below the comb top, leaning 20 deg (going in toward the butt plate), open from 2.5 to 20 mm in (r58)
+    constraint: Six .22 LR bores in one horizontal row in the swept-fork butt's comb, side away from the cheek, 10 pitch from X -202, 10 below the comb top (r63, was 15), leaning 20 deg (going in toward the butt plate), open from 2.5 to 20 mm in (r58)
     source: Darren 2026-12-04 (holders on the cheek riser, side opposite the cheek, replacing the main-body column); bore as r56
     mirror_if: {param: mag_side, equals: 1}
     parts: [rear_stock]
     region: {union: [
-      {bore: {from: [-202.855, -17.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
-      {bore: {from: [-212.855, -17.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
-      {bore: {from: [-222.855, -17.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
-      {bore: {from: [-232.855, -17.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
-      {bore: {from: [-242.855, -17.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
-      {bore: {from: [-252.855, -17.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}}]}
+      {bore: {from: [-202.855, -12.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [-212.855, -12.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [-222.855, -12.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [-232.855, -12.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [-242.855, -12.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [-252.855, -12.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}}]}
   - id: spare-rounds-main-body-closed
     kind: filled
     constraint: The main body has no spare-round bores any more (r56/r57 side column and the old underside bores are gone)

@@ -22,7 +22,7 @@ m3d = pytest.importorskip("manifold3d")
 SPEC = inv.load_spec()
 CHECKS = list(inv.iter_checks(SPEC))
 EXPORT = Path(os.environ["STOCK_EXPORT_DIR"]) if os.environ.get("STOCK_EXPORT_DIR") else inv.newest_export()
-BASELINE = inv.DESIGN / "exports" / "r59"       # known-good export the mutation tests start from (r59: sling slot in the hand stop)
+BASELINE = inv.DESIGN / "exports" / "r63"       # known-good export the mutation tests start from (r63: spare rounds and bungee clamp raised 5 mm)
 
 
 @pytest.fixture(scope="module")

@@ -211,7 +211,7 @@ DEMO_PARAMS = [
     ("round_side", "", "-face_side", "[demo] r58 (Darren 2026-12-04): the comb side away from the cheek; follows handedness"),
     ("round_x0", "mm", "-202 mm", "[demo] r58: mouth centre of the front bore on the comb side"),
     ("round_pitch", "mm", "10 mm", "[demo] r58: bore pitch along the stock (row of six, front to back)"),
-    ("round_y0", "mm", "comb_top - 15 mm", "[demo] r58: row centre, 15 mm below the comb top"),
+    ("round_y0", "mm", "comb_top - 10 mm", "[demo] r63 (Darren 2026-12-08): row centre 10 mm below the comb top (was 15), raised 5 mm with the bungee clamp"),
     ("round_count", "", "6", "[demo] spare rounds in the row"),
     ("round_mouth_w", "mm", "round_bore_d / cos(round_tilt)", "[demo] derived: length of the slanted mouth along the stock"),
     ("flute_x1", "mm", "marking_start - 10 mm", "[demo] derived: front end of the main body's flutes and the marking band, short of the IBU marking surface (r58: back to the pre-r56 extent)"),
@@ -559,7 +559,7 @@ DEMO_PARAMS = [
     ("bungee_x_fork", "mm", "fork_core_x - 5 mm", "[demo] r58 swept fork: the cord holes in the solid core; r62: forward so the grooves and clamp bar clear the window tip"),
     ("bungee_x", "mm", "bungee_x_fork" if BUTT_TYPE == 2 else "bungee_x_skel", "[demo] derived: the cord holes of the visible butt"),
     ("bungee_y_skel", "mm", "rear_tongue_y", "[demo] skeleton butt: the two cords straddle the rear joint line"),
-    ("bungee_y_fork", "mm", "round_y0 - 29 mm", "[demo] r60 swept fork: cord pair centre, low enough that the clamp bar stays 4 mm under the spare rounds"),
+    ("bungee_y_fork", "mm", "round_y0 - 29 mm", "[demo] r63: follows the spare rounds up 5 mm (Darren: clamp was too close to the underside); cord pair centre, low enough that the clamp bar stays 4 mm under the spare rounds"),
     ("bungee_y", "mm", "bungee_y_fork" if BUTT_TYPE == 2 else "bungee_y_skel", "[demo] derived: the cord pair centre of the visible butt"),
     ("bungee_round", "mm", "2 mm", "[demo] #17: rounded hole mouths"),
     # r62 (Darren 2026-12-07, from his factory stock photo): the cords pass straight through the butt and run down the
