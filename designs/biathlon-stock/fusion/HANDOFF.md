@@ -1,28 +1,37 @@
 # Biathlon stock: handoff notes for whoever changes the design next
 
-Read this before touching `fusion_build_demo.py`. The longer history is in `README.md` §10 and §11.
+Read this before touching the build. The longer history is in `README.md` §10 and §11; the module layout is §20.
 
 ## Where things are
-- `fusion_build_demo.py`: the whole Fusion model. `DEMO_PARAMS` (name, unit, expression, comment) at the top,
-  then `Builder.build()`, which builds every component in order. `OBSOLETE_PARAMS` lists names to delete.
+- `fusion_build_demo.py`: the script Fusion runs. It loads the `stock_build/` package and rebuilds only the parts
+  whose code or parameter values changed (README §20). `STOCK_REBUILD=full` rebuilds everything,
+  `STOCK_PARTS=hand_stop,...` forces parts.
+- `stock_build/params.py`: `DEMO_PARAMS` (name, unit, expression, comment), `OBSOLETE_PARAMS` (names to delete), the
+  block, butt and sling presets and the `FUSE_*` switches. `stock_build/<part>.py`: one module per part, each with
+  `build(b)`; `builder.py` holds the shared helpers (`b.through`, `b.drill`, `b.xz_sketch`, `b.dovetail`, ...).
+  Anything that needs two parts goes in `assembly.py`, never in a part module.
 - `stock_params.py`: the parameter registry and the action presets (`ACTIONS`). `PARAMETERS.md` is generated from it.
 - `fusion_render_views.py`: saves the standard views. `fusion_balance.py`: centre of gravity estimate.
 - `invariants.yaml`: the locked design invariants (unit tests for the geometry). `snapshot_diff.py`: soft visual diff.
 - `../PARTS.md`: every bought part. `../brief.md`: requirements. `../part.py`: the older build123d model (not current).
 
 ## How to change and check
-1. Edit `DEMO_PARAMS` and `build()`. Never edit the live Fusion timeline or user parameters by hand: recorded
-   rounds break. Always rebuild from the script.
+1. Edit `stock_build/params.py` and the part's module. Never edit the live Fusion timeline or user parameters by
+   hand: recorded rounds break. Always rebuild from the script. A part module may only use its own bodies, the
+   parameters and the skeleton sketches; read a parameter through `b.ev`, `b.vi`, `b.evu` or `b.pv` (never
+   `userParameters` directly), or a later change to it will not trigger that part's rebuild.
 2. Rebuild in Fusion through the Fusion MCP `script` call: load `fusion_build_demo.py` with importlib and call
-   `run('')`, then the same for `fusion_render_views.py` (set `STOCK_VIEWS_DIR`). A full run takes about five
-   minutes and can outlast the MCP timeout; it still finishes. Write stdout to a log file and wait for it.
+   `run('')`, then the same for `fusion_render_views.py` (set `STOCK_VIEWS_DIR`). Only the changed parts rebuild; a
+   full run takes about five minutes and can outlast the MCP timeout; it still finishes. Write stdout to a log file
+   and wait for the `build time:` line. The log's `rebuilt this run:` says which parts were rebuilt.
 3. A build is good only if the report shows every body `valid=True lumps=1`, `chk_* below zero: none`,
-   `timeline problems: none` and `skipped rounds: none`. `notes:` lists soft results (a round that took a smaller
+   `joint mismatch: none`, `timeline problems: none` and `skipped rounds: none`. `notes:` lists soft results (a round that took a smaller
    radius, a kink left sharp); read them. Then look at the rendered views.
 4. Export with `fusion_export_bodies.py` (`STOCK_EXPORT_DIR` = `../exports/rNN`), then
    `python3 invariants.py --export ../exports/rNN --report ../out/invariants-rNN.md`. Every check must pass before
    a commit; a failure names the constraint it broke. Then `python3 snapshot_diff.py --candidate ../views-rNN` and
-   look at any flagged overlay (soft, never blocks). README §13.
+   look at any flagged overlay (soft, never blocks). README §13. For a code change that must not move geometry,
+   `python3 compare_exports.py ../exports/rOLD ../exports/rNEW` must say `SAME GEOMETRY`.
 5. `python3 make_param_table.py`, run `pytest` here, update `README.md` and `PARTS.md`, commit.
 
 ## Rules that bite
@@ -33,7 +42,8 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
 - Bought parts get round sizes (Darren 2026-11-30). A pillar, tube, rod or anything cut to length is a whole millimetre
   (32, not 31.234): make the cut length the parameter and derive the printed geometry from it, never the other way round.
   Bolts are catalogue lengths. Fit clearances stay as calculated; they are printed, not bought.
-- Rebuilds cost credits. Batch changes, one rebuild per request where possible.
+- Rebuilds cost credits. Batch changes, one rebuild per request where possible. A change to `builder.py` or
+  `outline.py` rebuilds every part; a change to the skeleton rebuilds rear stock, main body and forestock.
 
 ## Decided. Do not revert
 - Only stock length, cheek height, hand stop, harness positions, spare-mag side and the grip (girth M, length J,
