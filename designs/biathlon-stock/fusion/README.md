@@ -993,6 +993,16 @@ the forestock and rear stock are bodies that slide over the beams and screw to t
 - Profile and nuts (Darren's photos 2026-12-08, rounded to the manufacturer's sizes): 20 x 20 V-slot, 9.2 opening at
   the face narrowing at 45 degrees to a 6.2 throat, 6 deep; the ribs fill the V (8.8 root, 5.8 tip, 1.5 high). M5
   slide-in T-nuts 15 x 10 x 4.2: they go in from each beam's free end before the forestock / rear stock slides on.
+- No legacy elements (Darren 2026-12-09): the first document was a copy of option B and every full rebuild left its
+  old component set behind (6 sets, 65 empty components with their sketches, about 1100 of 1617 timeline items, an
+  hour per build). Now `Builder.clear()` removes everything with the timeline at its end, option C makes no
+  `hardware_tubes` or hidden-butt component, and 123 legacy parameter rows (dovetails, seals, joint bolts, tubes, cross
+  bolts, parked checks: `OPTION_C_DROPPED`) are neither written nor kept. The rows are ordered by dependency and
+  `blk_front_x` has a row, so a new empty document builds. Clean document: "Biathlon Stock Option C clean" (oc6,
+  cdc0ac0, 11 components, 448 timeline items, 619 parameters, 210 s; `build_oc6.log`, `views-oc6/`, `exports/oc6/`,
+  invariants 100 of 100). Same geometry as oc4 except the debossed serial (it is hashed from the parameters).
+  The loader's three IBU rows (`chk_depth_block`, `chk_depth_guard`, `chk_cheek`) were copied in by script: a new
+  document needs the loader run, or those rows copied, before the build.
 - Open: the exploded views do not pull option C's parts apart.
 
 ## Files
