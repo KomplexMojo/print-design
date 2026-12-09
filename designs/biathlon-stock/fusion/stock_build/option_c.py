@@ -163,7 +163,7 @@ def build(b):
         hw_up(f"{tag}_head", x, f"{seat} - cap_head_h", "cap_head_h", "cap_head_d", zc)
         hw_up(f"{tag}_shank", x, seat, length, "5 mm", zc)
 
-    def side(tag, occ, x, y, length, sg, zc="0 mm", out="body_width / 2 + 2 mm"):
+    def side(tag, occ, x, y, length, sg, zc="0 mm", out="body_width / 2 + 2 mm", inner="oc_w / 2 - 1 mm"):
         """Screw from the side (sg = +1 / -1 expression) into the beam's side slot; the counterbore runs out to `out`
         from the centre plane."""
         seat = f"(oc_w / 2 - oc_tip + ({length}))"
@@ -174,8 +174,8 @@ def build(b):
             sk2 = b.sketch(f"{tag}_counterbore")
             b.circle(sk2, x, y, "cap_head_d + 1 mm")
             b.done(sk2)
-        b.extrude(occ, sk.profiles.item(0), CUT, start=f"{zc} + {sg} * (oc_w / 2 - 1 mm)",
-                  dist=f"{sg} * ({seat} - oc_w / 2 + 1 mm)", name=f"{tag}_hole")
+        b.extrude(occ, sk.profiles.item(0), CUT, start=f"{zc} + {sg} * ({inner})",
+                  dist=f"{sg} * ({seat} - ({inner}))", name=f"{tag}_hole")
         b.extrude(occ, sk2.profiles.item(0), CUT, start=f"{zc} + {sg} * {seat}", dist=f"{sg} * (({out}) - {seat})",
                   name=f"{tag}_counterbore")
         for part, d, z0, ln in (("head", "cap_head_d", seat, "cap_head_h"), ("shank", "5 mm", f"({seat} - ({length}))", length)):
@@ -194,61 +194,20 @@ def build(b):
     under("r2", rear, "oc_r2_x", "oc_rb_bot", "oc_r2_len", zc="cast_z")
     under("r3", rear, "oc_r3_x", "oc_rb_bot", "oc_r3_len", zc="cast_z")
 
-    # heart: the beams are pinned, not bonded (Darren 2026-12-09, design/option-c-backbone/locking-screws/). An ISO 7379
-    # shoulder bolt crosses each pin station: head in a counterbore on the mag side, shoulder through the heart wall, the
-    # beam and the socket's far face (where its step bears), M5 thread through oc_nut_wall into an ISO 10511 nylock nut
-    # held in a hex pocket. The holes are printed and reamed oc_pin_d through heart and beam together at assembly.
-    # The front beam also gets one screw up from the underside into a T-nut (slid in from its rear end), which pulls it
-    # onto the socket floor; the front pin is the only one, because X 150-200 is the IBU marking surface.
-    for tag, x, yc in (("pin_f", "oc_pf_x", "oc_fb_y"), ("pin_r1", "oc_pr1_x", "oc_rb_y"), ("pin_r2", "oc_pr2_x", "oc_rb_y")):
-        pin(b, main, beams, tag, x, yc)
+    # heart: no epoxy and nothing through the extrusion (Darren 2026-12-09). Every fastener comes in from the outside into a
+    # slide-in T-nut in a beam slot (slid in from the beam's end inside the heart before the beam goes in): side screws
+    # on both flanks, plus one up from the underside on the front beam. Their holes start below the rib height, so a
+    # printed rib in that slot is opened round the screw. Front beam: X 207 both sides (X 150-200 is the IBU marking
+    # surface) and X 150 from below. Rear beam (no room under it in the wrist): X -125 and -85 from the mag side, X -105
+    # from the other side.
+    rib_in = "oc_w / 2 - oc_rib_h - 1 mm"
+    for tag, x, yc, sg in (("hf_mag", "oc_hf_x", "oc_fb_y", "mag_side"), ("hf_far", "oc_hf_x", "oc_fb_y", "(-mag_side)"),
+                           ("hr1", "oc_hr1_x", "oc_rb_y", "mag_side"), ("hr2", "oc_hr2_x", "oc_rb_y", "mag_side"),
+                           ("hr3", "oc_hr3_x", "oc_rb_y", "(-mag_side)")):
+        side(tag, main, x, yc, "oc_hs_len", sg, inner=rib_in)
     under("tf", main, "oc_tf_x", "oc_fb_bot", "oc_tf_len")
     # the heart has a rib in the bottom slot: open it round the screw (the T-nut sits behind the slot's lips)
     b.drill("tf_rib_hole", "oc_fb_bot + oc_rib_h + 1 mm", "oc_tf_x", "cap_screw_d", "oc_rib_h + 2 mm", (main,))
 
     joint(b, main, beams, "beams_to_main")
 
-
-def hexagon(x, y, af):
-    """Hexagon (flats top and bottom) of across-flats af (number, mm) round (x, y) expressions, for b.poly."""
-    import math
-    r = af / 2 / math.cos(math.pi / 6)
-    return [(f"({x}) + ({r * math.cos(math.radians(a)):.4f} mm)", f"({y}) + ({r * math.sin(math.radians(a)):.4f} mm)")
-            for a in range(0, 360, 60)]
-
-
-def pin(b, occ, beams, tag, x, yc):
-    """One ISO 7379 shoulder bolt across a beam in the heart (Z axis), head on the mag side. Z distances from the centre
-    plane: the shoulder's step bears on the socket's far face at oc_w / 2 + oc_sock_fit; the head seats oc_pin_len
-    further out on the head side; the nylock sits oc_nut_wall outside the far face."""
-    NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
-    CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
-    sg = "mag_side"
-    face = "(oc_w / 2 + oc_sock_fit)"                 # the socket's side faces
-    seat = f"(oc_pin_len - {face})"                   # head seat, head side
-    nut0 = f"({face} + oc_nut_wall)"                  # nut's inner face, far side
-    out = "(body_width / 2 + 2 mm)"
-
-    def disc(name, d, z0, z1, target, op, hexd=None):
-        """Round (or hexagonal) prism from z0 to z1 (signed expressions) at (x, yc)."""
-        with b.at(target):
-            sk = b.sketch(name)
-            if hexd:
-                b.poly(sk, hexagon(x, yc, hexd))
-            else:
-                b.circle(sk, x, yc, d)
-            b.done(sk)
-        kw = {"bodies": [b.body("main")]} if op == CUT else {}
-        b.extrude(target, sk.profiles.item(0), op, start=z0, dist=f"({z1}) - ({z0})", name=name, **kw)
-
-    near, far = (lambda e: f"{sg} * {e}"), (lambda e: f"-{sg} * {e}")
-    # cuts in the heart
-    disc(f"{tag}_shoulder_hole", "oc_pin_d", far(face), near(seat), occ, CUT)
-    disc(f"{tag}_counterbore", "oc_pin_cb", near(seat), near(out), occ, CUT)
-    disc(f"{tag}_thread_hole", "cap_screw_d", far(f"({face} - 1 mm)"), far(nut0), occ, CUT)
-    disc(f"{tag}_nut_pocket", None, far(nut0), far(out), occ, CUT, hexd=b.ev("oc_nut_af + 2 * oc_nut_fit") * 10)
-    # the bought parts (the shoulder is drawn 0.05 under size, so it sits clear of its reamed hole)
-    disc(f"hw_{tag}_shoulder", "oc_pin_d - 0.05 mm", far(face), near(seat), beams, NEW)
-    disc(f"hw_{tag}_head", "oc_pin_head_d", near(seat), near(f"({seat} + oc_pin_head_h)"), beams, NEW)
-    disc(f"hw_{tag}_thread", "5 mm", far(face), far(f"({face} + oc_pin_thread)"), beams, NEW)
-    disc(f"hw_{tag}_nut", None, far(nut0), far(f"({nut0} + oc_nut_h)"), beams, NEW, hexd=b.ev("oc_nut_af") * 10)
