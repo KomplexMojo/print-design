@@ -42,7 +42,10 @@ def test_order_and_dependencies(sb):
 def test_every_part_has_one_owner(sb):
     owned = [k for st in sb.STAGES for k in st.owns]
     assert len(owned) == len(set(owned))
-    assert set(owned) == set(sb.OCC_KEYS)
+    # a build option leaves out the components it does not use: the tubes (B only), the beams (C only) and,
+    # in option C, the hidden alternative butt
+    assert set(owned) <= set(sb.OCC_KEYS)
+    assert set(sb.OCC_KEYS) - set(owned) <= {"tubes", "beams", "rear_alt"}
 
 
 @pytest.mark.parametrize("changed, expected", [

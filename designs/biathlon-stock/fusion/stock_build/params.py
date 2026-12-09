@@ -743,6 +743,8 @@ if OPTION_B:
 # thicker core and the top-loading spare-mag slots.
 _OC_OFF = "[demo] option C: not used (no dovetail, joint bolt or side-loading mag slot)"
 OPTION_C_PARAMS = {
+    "wrist_under_y": ("-55 mm", "[demo] option C: wrist underside, where it always was (it used to hang off the rear dovetail's height)"),
+    "bungee_y_skel": ("-40 mm", "[demo] skeleton butt (not built in option C): cord pair height"),
     "forend_tip": ("495 mm", "[manual] option C (Darren 2026-12-08): forestock 40 mm longer, so the 330 mm front beam fits and one cut of a 500 mm bar gives both beams"),
     "tip_depth": ("45 mm", "[demo] option C: deeper nose, so the forend floor stays under the front beam to its end"),
     "plug_x0": ("act_trig_nose_x0 + 2 mm", "[demo] option C: the lower unit's plate starts where it always did (X -61); the rear joint moved back"),
@@ -833,6 +835,25 @@ if OPTION_C:
             DEMO_PARAMS[_i] = (_n, _u, "0 mm", "[demo] option B only")
     DEMO_PARAMS[:0] = OPTION_C_HEAD
     DEMO_PARAMS.extend(OPTION_C_TAIL)
+    # Legacy rows (Darren 2026-12-09: no leftovers from earlier versions in option C): the dovetails, seal grooves,
+    # joint bolts, grip bolt and pillar, tubes, cross bolts and their parked checks are not built, and no stage reads
+    # their parameters (checked against the oc4 stage records), so the rows are not written and a document that still
+    # has them gets them deleted (OBSOLETE_PARAMS). A row that a kept row still uses stays.
+    import re as _re
+    _OC_LEGACY = ("ob_", "chk_ob_", "rjg_", "fjv_", "chk_rjg", "chk_fjv", "seal_", "dt_", "chk_dt", "washer_", "disc_",
+                  "stack_", "rear_tongue", "front_tongue", "nut_slot", "rj_")
+    _drop = {_n for _n, _u, _e, _c in DEMO_PARAMS if _n.startswith(_OC_LEGACY) or _c == _OC_OFF}
+    while True:
+        _used = set()
+        for _n, _u, _e, _c in DEMO_PARAMS:
+            if _n not in _drop:
+                _used |= set(_re.findall(r"[A-Za-z_][A-Za-z_0-9]*", _e)) & _drop
+        if not _used:
+            break
+        _drop -= _used
+    OPTION_C_DROPPED = tuple(sorted(_drop))
+    DEMO_PARAMS[:] = [_r for _r in DEMO_PARAMS if _r[0] not in _drop]
+    OBSOLETE_PARAMS = tuple(OBSOLETE_PARAMS) + OPTION_C_DROPPED
 
 
 def use_sling_type(design):

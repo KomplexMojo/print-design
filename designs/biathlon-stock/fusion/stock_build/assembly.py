@@ -39,6 +39,8 @@ def build(b):
     o["main"].isGrounded = True
     for a, c in (("main", "rear"), ("main", "rear_alt"), ("main", "fore"), ("main", "action"), ("main", "block"),
                  ("fore", "hstop"), ("rear", "ccover"), ("main", "hw"), ("main", "layout")):
-        joint(b, o[a], o[c], f"{c}_to_{a}")
+        if a in o and c in o:        # a build option leaves out the parts it does not use (hidden butt, tubes, beams)
+            joint(b, o[a], o[c], f"{c}_to_{a}")
     b.colour(o)
-    o["rear_alt"].isLightBulbOn = False      # r58: the other butt is kept, hidden (not exported or rendered)
+    if "rear_alt" in o:
+        o["rear_alt"].isLightBulbOn = False      # r58: the other butt is kept, hidden (not exported or rendered)

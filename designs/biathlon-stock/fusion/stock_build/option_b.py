@@ -18,7 +18,7 @@ import adsk.fusion
 from . import params as P
 
 NAME = "option_b"
-OWNS = ("tubes",)
+OWNS = ("tubes",) if P.OPTION_B else ()      # no empty hardware_tubes component in the other builds
 DEPENDS = ("assembly",)
 
 # (part key, centre-plane Z, width, bolt length, [(x, y), ...]) for the cross bolts that join the halves

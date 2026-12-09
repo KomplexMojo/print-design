@@ -14,7 +14,7 @@ from . import params as P
 from . import skeleton
 
 NAME = "rear_stock"
-OWNS = ("rear", "rear_alt")
+OWNS = ("rear",) if P.OPTION_C else ("rear", "rear_alt")     # option C: only the visible butt, no empty hidden one
 DEPENDS = ("skeleton",)
 
 
@@ -24,9 +24,10 @@ def settings(b):
 
 def build(b):
     # option B: each butt (the visible one and the hidden alternative) is built from sketches in its own component
-    for occ, kind in ((b.occs["rear"], P.BUTT_TYPE), (b.occs["rear_alt"], P._BUTT_ALT)):
-        if P.OPTION_C and kind != P.BUTT_TYPE:
-            continue        # option C: only the visible butt is built (the hidden one's component stays empty)
+    for key, kind in (("rear", P.BUTT_TYPE), ("rear_alt", P._BUTT_ALT)):
+        if key not in b.occs:
+            continue        # option C: only the visible butt is built
+        occ = b.occs[key]
         with b.at(occ):
             _build(b, ((occ, kind),))
 

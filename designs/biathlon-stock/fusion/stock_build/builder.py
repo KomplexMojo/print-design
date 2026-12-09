@@ -738,6 +738,30 @@ class Builder:
                     pass              # its occurrence goes below anyway
         for i in range(self.root.occurrences.count - 1, -1, -1):
             self.root.occurrences.item(i).deleteMe()
+        # A component whose occurrence was made later in the timeline cannot be deleted while the timeline is rolled
+        # back, so earlier full rebuilds left their emptied components (with every sketch and plane) behind and the
+        # next build added "name (1)", "name (2)"... Second pass with the timeline at its end: whatever is left goes,
+        # newest first, until nothing more can be deleted.
+        tl.moveToEnd()
+        for _ in range(4):
+            before = tl.count + self.root.occurrences.count
+            for i in range(self.root.occurrences.count - 1, -1, -1):
+                try:
+                    self.root.occurrences.item(i).deleteMe()
+                except Exception:
+                    pass
+            for i in range(tl.count - 1, -1, -1):
+                e = tl.item(i).entity
+                if e is not None:
+                    try:
+                        e.deleteMe()
+                    except Exception:
+                        pass
+            if tl.count + self.root.occurrences.count in (0, before):
+                break
+        left = self.root.occurrences.count
+        if left or tl.count:
+            self.notes.append(f"clear: {left} old components and {tl.count} timeline items could not be removed")
 
     def colour(self, occs):
         app = adsk.core.Application.get()
@@ -748,7 +772,7 @@ class Builder:
                  "ccover": dark}
         for key, name in names.items():
             a = lib.appearances.itemByName(name) if lib else None
-            if a:
+            if a and key in occs:
                 occs[key].appearance = self.d.appearances.itemByName(a.name) or self.d.appearances.addByCopy(a, a.name)
         self.root.isSketchFolderLightBulbOn = False
         self.root.isConstructionFolderLightBulbOn = False

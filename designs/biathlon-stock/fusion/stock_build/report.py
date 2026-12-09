@@ -5,6 +5,8 @@ notes recorded by every stage (kept in the design, so a part that was not rebuil
 import adsk.core
 import adsk.fusion
 
+from . import params as P
+
 # (joint, part behind, part ahead, lowest Y compared): the fused grip (option B, F-05; 100 mm grip, F-09) reaches 2.5 mm
 # behind the rear joint face under the rear stock, so the rear section is compared above the wrist underside only
 JOINTS = (("rear_split", "rear", "main", "wrist_under_y - 1 mm"), ("front_split", "main", "fore", None))
@@ -103,6 +105,8 @@ def report(design, occs, problems=(), log=print, notes=(), built=()):
               "rjg_x", "rjg_nut_y0", "rjg_head_y", "fjv_x", "fjv_nut_y0", "fjv_head_y", "bungee_x", "block_length",
               "block_position", "grip_round", "barrel_r", "bolt_clear_x", "chk_rear_plate"):
         q = up.itemByName(n)
+        if q is None and n in getattr(P, "OPTION_C_DROPPED", ()):
+            continue            # option C has no joint bolts: those rows are not written
         log(f"{n} = {q.value * 10:.2f} mm" if q else f"{n}: missing")
     try:
         lines, bad = joint_sections(design, occs)

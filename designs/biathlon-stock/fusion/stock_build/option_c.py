@@ -22,7 +22,7 @@ from . import params as P
 from .option_b import joint
 
 NAME = "option_c"
-OWNS = ("beams",)
+OWNS = ("beams",) if P.OPTION_C else ()      # no empty hardware_beams component in the other builds
 DEPENDS = ("assembly",)
 
 # (label, prefix, length parameter)
