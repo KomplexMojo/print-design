@@ -1005,10 +1005,10 @@ the forestock and rear stock are bodies that slide over the beams and screw to t
   document needs the loader run, or those rows copied, before the build.
 - Beams held by screws, no epoxy, nothing through the extrusion (Darren 2026-12-09; the oc7 cross pins are gone): heart
   sockets are a slip fit (`oc_sock_fit` 0.1 per side). DIN 7984 M5 x 12 side screws into T-nuts in the side slots:
-  `oc_hf_x` 207 both sides (just ahead of the IBU marking surface), `oc_hr2_x` -85 from the mag side and
-  `oc_hr3_x` -105 from the other side (rear beam: one each side, Darren 2026-12-09); plus M5 x 20 up from the underside at X 150 into the front beam's bottom slot.
-  Their holes open the printed ribs. Checks `chk_oc_hs_*`, `chk_oc_hf_*`, `chk_oc_hr*`, `chk_oc_tf_*`.
-- Bolt caps (Darren 2026-12-09): every exposed screw head (heart 5, F1, F3, sling bolt, R1-R3; not F4, under the harness
+  `oc_hf_x` 207 both sides (just ahead of the IBU marking surface), `oc_hr_x` -104 on both sides (rear beam; Darren
+  2026-12-09: every side screw has a twin at the same X on the other side, R1 too); plus M5 x 20 up from the underside at X 150 into the front beam's bottom slot.
+  Their holes open the printed ribs. Checks `chk_oc_hs_*`, `chk_oc_hf_*`, `chk_oc_hr_split`, `chk_oc_tf_*`.
+- Bolt caps (Darren 2026-12-09): every exposed screw head (heart 5, F1, F3, sling bolt, R1 both sides, R2, R3; not F4, under the harness
   block) gets a printed snap-in cap, component `bolt_caps` (`oc_cap_*`): a 2 mm disc 0.3 past the head, bead into a groove in
   the counterbore wall. Seat checks now use `oc_cap_recess` (cap at least 0.2 inside the surface); R1 x 12 -> x 10.
   `fits-h2s` skips `bolt_caps` (loose discs exported in place).
