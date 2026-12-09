@@ -153,7 +153,7 @@ DEMO_PARAMS = [
     ("oc_fb_len", "mm", "330 mm", "[demo] option C front beam: cut length; ONE cut of a 500 mm bar at 330 (Darren 2026-12-08), the rest is the rear beam"),
     ("oc_fb_x0", "mm", "action_front + 3 mm", "[demo] option C front beam: rear end, 3 mm ahead of the cradle pocket (clear of the front bedding pillar)"),
     ("oc_fb_x1", "mm", "oc_fb_x0 + oc_fb_len", "[demo] derived option C: front beam front end"),
-    ("oc_fb_y", "mm", "-30 mm", "[demo] option C front beam: centre height, under the barrel channel"),
+    ("oc_fb_y", "mm", "-29 mm", "[demo] option C front beam: centre height, under the barrel channel; 1 mm up (oc2) so the harness boss on its centre line clears the belly facet's round"),
     ("oc_rb_len", "mm", "168 mm", "[demo] option C rear beam: the rest of the 500 mm bar after the one cut (167 to 169 with the saw kerf; its channel is 169 long)"),
     ("oc_rb_x1", "mm", "act_trig_nose_x0 - 5 mm", "[demo] option C rear beam: front end, 5 mm behind the trigger pocket's nose"),
     ("oc_rb_x0", "mm", "oc_rb_x1 - oc_rb_len", "[demo] derived option C: rear beam rear end, ahead of the harness bungee holes"),
@@ -779,7 +779,7 @@ OPTION_C_TAIL = [
     ("oc_r3_x", "mm", "oc_rb_x0 + 10 mm", "[demo] option C R3: rear stock screw up from the core's underside, 10 mm from the beam's end, just ahead of the harness bungee holes"),
     ("oc_r3_len", "mm", "20 mm", "[demo] option C R3: DIN 7984 M5 x 20"),
     ("oc_boss_low", "mm", "5 mm", "[demo] option C: lower wall of the harness boss (the upper wall stays mini_wall)"),
-    ("chk_oc_boss_facet", "mm", "(mini_y - mini_track_w / 2 - oc_boss_low) - (-forend_fore_depth + belly_h + body_round * tan(22.5 deg)) - 0.5 mm", "[demo] option C: the harness boss stays on the flat side, above the belly facet's round"),
+    ("chk_oc_boss_facet", "mm", "(mini_y - mini_track_w / 2 - oc_boss_low) - (-forend_fore_depth + belly_h + body_round * tan(atan(belly_w / belly_h) / 2)) - 0.5 mm", "[demo] option C: the harness boss stays on the flat side, above the belly facet's round"),
     ("oc_fb_bot", "mm", "oc_fb_y - oc_w / 2", "[demo] derived option C: front beam underside"),
     ("oc_rb_bot", "mm", "oc_rb_y - oc_w / 2", "[demo] derived option C: rear beam underside"),
     # rear stock: the 25 mm butt gets a thicker core along the beam
