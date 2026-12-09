@@ -235,11 +235,11 @@ def build(b):
     # slide-in T-nut in a beam slot (slid in from the beam's end inside the heart before the beam goes in): side screws
     # on both flanks, plus one up from the underside on the front beam. Their holes start below the rib height, so a
     # printed rib in that slot is opened round the screw. Front beam: X 207 both sides (X 150-200 is the IBU marking
-    # surface) and X 150 from below. Rear beam (no room under it in the wrist): X -125 and -85 from the mag side, X -105
-    # from the other side.
+    # surface) and X 150 from below. Rear beam (no room under it in the wrist): X -85 from the mag side, X -105 from the
+    # other side (Darren 2026-12-09: one each side).
     rib_in = "oc_w / 2 - oc_rib_h - 1 mm"
     for tag, x, yc, sg in (("hf_mag", "oc_hf_x", "oc_fb_y", "mag_side"), ("hf_far", "oc_hf_x", "oc_fb_y", "(-mag_side)"),
-                           ("hr1", "oc_hr1_x", "oc_rb_y", "mag_side"), ("hr2", "oc_hr2_x", "oc_rb_y", "mag_side"),
+                           ("hr2", "oc_hr2_x", "oc_rb_y", "mag_side"),
                            ("hr3", "oc_hr3_x", "oc_rb_y", "(-mag_side)")):
         side(tag, main, x, yc, "oc_hs_len", sg, inner=rib_in)
     under("tf", main, "oc_tf_x", "oc_fb_bot", "oc_tf_len")
