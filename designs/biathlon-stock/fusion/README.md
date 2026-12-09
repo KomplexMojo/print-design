@@ -988,7 +988,10 @@ the forestock and rear stock are bodies that slide over the beams and screw to t
   load from the top in a raised pad on the mag side (`forestock.mags_top`, `oc_mag_z0`, `mag_pad_h` 6.5).
 - The assembly stage fuses every hand-stop body into the forestock (the mag pad can split the nest cut).
 - Builds: oc1 (4 faults), oc2 (harness boss corners skipped), oc3 clean (2026-12-08, `build_oc3.log`, `views-oc3/`).
-- Open: the exact profile product (slot, lip and T-nut sizes are generic "as modelled"); invariants.yaml still
+- Profile and nuts (Darren's photos 2026-12-08, rounded to the manufacturer's sizes): 20 x 20 V-slot, 9.2 opening at
+  the face narrowing at 45 degrees to a 6.2 throat, 6 deep; the ribs fill the V (8.8 root, 5.8 tip, 1.5 high). M5
+  slide-in T-nuts 15 x 10 x 4.2: they go in from each beam's free end before the forestock / rear stock slides on.
+- Open: invariants.yaml still
   describes r63 / option B and needs option C entries; the exploded views do not pull option C's parts apart.
 
 ## Files

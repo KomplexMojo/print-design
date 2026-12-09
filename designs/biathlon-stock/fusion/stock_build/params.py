@@ -141,9 +141,9 @@ DEMO_PARAMS = [
     ("min_wall", "mm", "6 mm", "[demo] thinnest structural web allowed in PAHT-CF"),
     # ---- option C backbone (Darren 2026-12-08): sizes of the bought profile and where the two beams sit. Defined here,
     # above every row that uses them. Unused (but harmless) when OPTION_C is off.
-    ("oc_w", "mm", "19.85 mm", "[demo] measured (Darren 2026-12-08, photo): 20 x 20 V-slot aluminium profile, 19.85 across; M5 slide-in T-nuts 15 x 10 x 4.2"),
-    ("oc_slot_w", "mm", "6.2 mm", "[demo] option C: V-slot throat width, below the 45 degree lips (standard V-slot; PENDING Darren's caliper check)"),
-    ("oc_v_w", "mm", "9.2 mm", "[demo] option C: V-slot opening width at the profile's face (standard V-slot; PENDING Darren's caliper check)"),
+    ("oc_w", "mm", "20 mm", "[demo] option C backbone: 20 x 20 V-slot aluminium profile, nominal size (Darren 2026-12-08: use the manufacturer's sizes; his bar measures 19.85); M5 slide-in T-nuts 15 x 10 x 4.2"),
+    ("oc_slot_w", "mm", "6.2 mm", "[demo] option C: V-slot throat width, below the 45 degree lips (V-slot drawing value, rounded)"),
+    ("oc_v_w", "mm", "9.2 mm", "[demo] option C: V-slot opening width at the profile's face (V-slot drawing value, rounded)"),
     ("oc_slot_d", "mm", "6 mm", "[demo] option C: slot depth from the face to its floor (as modelled; the real slot widens to 11 behind the 1.8 mm lips, where the 10 mm T-nut slides)"),
     ("oc_fit", "mm", "0.2 mm", "[demo] option C: gap per side between the profile and its printed channel (the epoxy bond line in the heart, a close slide fit in the forestock and rear stock)"),
     ("oc_rib_w", "mm", "oc_v_w - 2 * oc_fit", "[demo] derived option C: printed rib that fills a slot's V opening (Darren 2026-12-08: no gap between print and extrusion), width at its root"),
