@@ -153,12 +153,14 @@ def build(b):
 
     # flutes: shallow recesses on both sides of the main body, on the line of the spare-mag slots. They stop
     # short of the IBU marking surface. The forestock's harness side is plain (Darren 2026-11-24: no indents).
-    sk = b.sketch("body_flute")
-    b.rect(sk, "flute_x0", "flute_x1", "mag_holder_top - mag_slot_h", "mag_holder_top")
-    b.done(sk)
-    for nm, start in (("p", "body_width / 2 - flute_d"), ("n", "-(body_width / 2) - 1 mm")):
-        fl_ = b.extrude(main, sk.profiles.item(0), CUT, start=start, dist="flute_d + 1 mm", name=f"body_flute_{nm}")
-        b.fillet_z_edges(main, fl_, "mag_slot_r", f"body_flute_corners_{nm}")
+    # Option C: none on the main body (Darren 2026-12-09: remove them from both sides)
+    if not P.OPTION_C:
+        sk = b.sketch("body_flute")
+        b.rect(sk, "flute_x0", "flute_x1", "mag_holder_top - mag_slot_h", "mag_holder_top")
+        b.done(sk)
+        for nm, start in (("p", "body_width / 2 - flute_d"), ("n", "-(body_width / 2) - 1 mm")):
+            fl_ = b.extrude(main, sk.profiles.item(0), CUT, start=start, dist="flute_d + 1 mm", name=f"body_flute_{nm}")
+            b.fillet_z_edges(main, fl_, "mag_slot_r", f"body_flute_corners_{nm}")
 
     if P.OPTION_C:
         _grip_scallop(b, main)
