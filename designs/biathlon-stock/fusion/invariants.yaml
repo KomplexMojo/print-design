@@ -344,6 +344,7 @@ groups:
 - name: spare mags
   checks:
   - id: mag-slot-clear
+    absent_param: oc_mag_z0
     kind: keep_out
     constraint: Spare-mag slot 36 x 9.5 x 42 deep from its mouth on the 5 mm pad (r59), 4 mm corners, axis tilted 7° toward the butt, row from mag_holder_start (X 252, Darren 2026-12-08, F-02; was 242) at 44 pitch, mag side
     source: Darren 2026-11-24 (measured); #18 (r 4, 7° tilt, 2026-11-28); slots 1 mm lower in r48 (dia 28 channel)
@@ -354,12 +355,14 @@ groups:
       {box: {x: [{param: mag_holder_start, plus: -0.08}, {param: mag_holder_start, plus: 30.95}], y: [-25.3, -24.2], z: [-28, 9.75]}},
       {box: {x: [{param: mag_holder_start, plus: 4}, {param: mag_holder_start, plus: 26.85}], y: [-28.5, -20.3], z: [-28.5, 10.25]}}]}
   - id: mag-slot-depth
+    absent_param: oc_mag_z0
     kind: filled
     constraint: Spare-mag slot bottom is 42 deep along its tilted axis
     pattern: {dx: 44, count: 4}
     mirror_if: {param: mag_side, equals: 1}
     region: {box: {x: [{param: mag_holder_start, plus: 10.9}, {param: mag_holder_start, plus: 14.9}], y: [-26, -23.5], z: [12.05, 12.45]}}
   - id: mag-slot-length
+    absent_param: oc_mag_z0
     kind: filled
     constraint: Spare-mag slot ends are 36 apart (measured square to the tilted axis)
     pattern: {dx: 44, count: 4}
@@ -368,6 +371,7 @@ groups:
       {box: {x: [{param: mag_holder_start, plus: -3}, {param: mag_holder_start, plus: -2.6}], y: [-26, -23.5], z: [-13.3, -11.4]}},
       {box: {x: [{param: mag_holder_start, plus: 33.9}, {param: mag_holder_start, plus: 34.3}], y: [-26, -23.5], z: [-8.9, -7]}}]}
   - id: mag-slot-height
+    absent_param: oc_mag_z0
     kind: filled
     constraint: Spare-mag slot is 9.5 high (Y -29.5 to -20)
     pattern: {dx: 44, count: 4}
@@ -376,12 +380,14 @@ groups:
       {box: {x: [{param: mag_holder_start, plus: 11}, {param: mag_holder_start, plus: 17}], y: [-19.8, -19.4], z: [-1, 4]}},
       {box: {x: [{param: mag_holder_start, plus: 11}, {param: mag_holder_start, plus: 17}], y: [-29.9, -29.6], z: [-1, 4]}}]}
   - id: mag-tab-free
+    absent_param: oc_mag_z0
     kind: keep_out
     constraint: Each slot's retention tab is cut free underneath, so it can flex (#19)
     pattern: {dx: 44, count: 4}
     mirror_if: {param: mag_side, equals: 1}
     region: {box: {x: [{param: mag_holder_start, plus: 13.1}, {param: mag_holder_start, plus: 18.75}], y: [-31.95, -31.25], z: [-18.75, -7.5]}}
   - id: mag-nub
+    absent_param: oc_mag_z0
     kind: filled
     constraint: Each slot has the 1.8 mm nub standing 0.8 proud, about 14 mm in from the mouth (#10, #19)
     pattern: {dx: 44, count: 4}
@@ -389,11 +395,56 @@ groups:
     min_fill: 0.5
     region: {box: {x: [{param: mag_holder_start, plus: 16}, {param: mag_holder_start, plus: 16.6}], y: [-29.4, -29.0], z: [-16.4, -15.8]}}
   - id: mag-pad
+    absent_param: oc_mag_z0
     kind: filled
     constraint: A 5 mm raised pad runs round the whole row of spare-mag slots, so the mags reach 5 mm less deep into the forestock (r59, Darren 2026-12-07)
     mirror_if: {param: mag_side, equals: 1}
     parts: [forestock]
     region: {box: {x: [{param: mag_holder_start, plus: 8}, {param: mag_holder_start, plus: 158}], y: [-17.5, -15.5], z: [-29.5, -25.5]}}
+
+  - id: mag-top-slot-clear
+    kind: keep_out
+    needs_param: oc_mag_z0
+    constraint: Option C top-loading spare-mag slot 36 x 9.5 x 42 deep from the stock top, beside the front beam (inner wall 17.5 from the centre plane), axis leaning 7° toward the butt going in, row from mag_holder_start at 44 pitch, mag side
+    source: Darren 2026-12-08 (option C; mags may load from the top so the beam can run through the forestock)
+    pattern: {dx: 44, count: 4}
+    mirror_if: {param: mag_side, equals: 1}
+    parts: [forestock]
+    region: {box: {x: [{param: mag_holder_start, plus: 7}, {param: mag_holder_start, plus: 27}], y: [-36, -6], z: [-26.8, -19]}}
+  - id: mag-top-slot-depth
+    kind: filled
+    needs_param: oc_mag_z0
+    constraint: Option C spare-mag slot bottom is 42 deep along its leaning axis
+    pattern: {dx: 44, count: 4}
+    mirror_if: {param: mag_side, equals: 1}
+    region: {box: {x: [{param: mag_holder_start, plus: 11}, {param: mag_holder_start, plus: 14.5}], y: [-43.6, -43.3], z: [-25, -20]}}
+  - id: mag-top-slot-width
+    kind: filled
+    needs_param: oc_mag_z0
+    constraint: Option C spare-mag slot is 9.5 wide (inner wall at 17.5, outer wall at 27 from the centre plane)
+    pattern: {dx: 44, count: 4}
+    mirror_if: {param: mag_side, equals: 1}
+    region: {union: [
+      {box: {x: [{param: mag_holder_start, plus: 26.5}, {param: mag_holder_start, plus: 28.5}], y: [-24, -21], z: [-17.3, -16.9]}},
+      {box: {x: [{param: mag_holder_start, plus: 26.5}, {param: mag_holder_start, plus: 28.5}], y: [-24, -21], z: [-27.5, -27.1]}}]}
+  - id: mag-top-pad
+    kind: filled
+    needs_param: oc_mag_z0
+    constraint: Option C mag pad gives the top-loading slots a solid outer wall along the whole row
+    mirror_if: {param: mag_side, equals: 1}
+    parts: [forestock]
+    region: {box: {x: [{param: mag_holder_start, plus: 8}, {param: mag_holder_start, plus: 158}], y: [-30, -10], z: [-30.5, -28]}}
+  - id: option-c-backbone
+    kind: params
+    needs_param: oc_mag_z0
+    constraint: Option C backbone as decided, one cut of a 500 mm V-slot bar at 330, rear joint at X -140, forend tip 495, nominal 20 x 20 profile
+    source: Darren 2026-12-08 (decision card and thread)
+    values:
+      oc_fb_len: 330
+      oc_rb_len: 168
+      oc_w: 20
+      rear_split: -140
+      forend_tip: 495
 
 - name: spare rounds
   checks:
