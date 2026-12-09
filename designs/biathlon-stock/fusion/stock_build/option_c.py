@@ -158,14 +158,17 @@ def build(b):
     # bolt caps (Darren 2026-12-09): a printed disc snaps into each counterbore oc_cap_gap past the head; a bead round
     # its middle clicks into a groove in the counterbore wall. Pry out with a pick to reach the screw.
     def cap_up(label, x, y0, zc):
-        """Cap from y0 up by oc_cap_t (a screw from below), with its bead; plus the groove in the counterbore."""
-        sk, fx, down = b.xz_sketch(f"{label}", y0)
-        b.circle(sk, fx(x), sk._fz(zc), "oc_cap_d")
-        b.done(sk)
+        """Cap from y0 up by oc_cap_t (a screw from below), with its bead. The sketches live in the caps component (a
+        profile can only be extruded in the component that owns its sketch)."""
+        with b.at(caps):
+            sk, fx, down = b.xz_sketch(f"{label}", y0)
+            b.circle(sk, fx(x), sk._fz(zc), "oc_cap_d")
+            b.done(sk)
         f = b.extrude(caps, sk.profiles.item(0), NEW, dist=b.up(down, "oc_cap_t"), name=label)
-        sk2, fx2, down2 = b.xz_sketch(f"{label}_bead", f"{y0} + oc_cap_t / 2 - oc_cap_bead_h / 2")
-        b.circle(sk2, fx2(x), sk2._fz(zc), "oc_cap_d + 2 * oc_cap_bead")
-        b.done(sk2)
+        with b.at(caps):
+            sk2, fx2, down2 = b.xz_sketch(f"{label}_bead", f"{y0} + oc_cap_t / 2 - oc_cap_bead_h / 2")
+            b.circle(sk2, fx2(x), sk2._fz(zc), "oc_cap_d + 2 * oc_cap_bead")
+            b.done(sk2)
         b.extrude(caps, sk2.profiles.item(0), JOIN, dist=b.up(down2, "oc_cap_bead_h"), name=f"{label}_bead",
                   bodies=[f.bodies.item(0)])
 
@@ -210,13 +213,15 @@ def build(b):
                 b.done(skg)
             b.extrude(occ, skg.profiles.item(0), CUT, start=f"{zc} + {sg} * ({c0} + oc_cap_t / 2 - oc_cap_groove_h / 2)",
                       dist=f"{sg} * oc_cap_groove_h", name=f"{tag}_cap_groove")
-            skc = b.sketch(f"cap_{tag}")
-            b.circle(skc, x, y, "oc_cap_d")
-            b.done(skc)
+            with b.at(caps):
+                skc = b.sketch(f"cap_{tag}")
+                b.circle(skc, x, y, "oc_cap_d")
+                b.done(skc)
             fc = b.extrude(caps, skc.profiles.item(0), NEW, start=f"{zc} + {sg} * {c0}", dist=f"{sg} * oc_cap_t", name=f"cap_{tag}")
-            skb = b.sketch(f"cap_{tag}_bead")
-            b.circle(skb, x, y, "oc_cap_d + 2 * oc_cap_bead")
-            b.done(skb)
+            with b.at(caps):
+                skb = b.sketch(f"cap_{tag}_bead")
+                b.circle(skb, x, y, "oc_cap_d + 2 * oc_cap_bead")
+                b.done(skb)
             b.extrude(caps, skb.profiles.item(0), JOIN, start=f"{zc} + {sg} * ({c0} + oc_cap_t / 2 - oc_cap_bead_h / 2)",
                       dist=f"{sg} * oc_cap_bead_h", name=f"cap_{tag}_bead", bodies=[fc.bodies.item(0)])
 

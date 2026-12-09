@@ -1017,6 +1017,9 @@ the forestock and rear stock are bodies that slide over the beams and screw to t
 - oc7 (r64, 2026-12-09, superseded by the screws and caps above, not yet rebuilt): cross pins and marking plus the grip scallop, flute removal and flared bungee slot from
   `claude/option-c-grip-scallop` (a5fc8d7). Clean report, 492 s full rebuild; invariants 100 of 100
   (`out/invariants-oc7.md`); `build_oc7.log`, `views-oc7/`, `exports/oc7/`.
+- oc8 (r65, 2026-12-09): screws into T-nuts (symmetric), 12 snap-in caps, grip scallop X 35-148. Clean report, 463 s;
+  invariants 100 of 100 (`exports/oc8/invariants-oc8.md`); `build_oc8.log`, `views-oc8/`, `exports/oc8/`. Cap sketches must
+  live in the caps component (`b.at(caps)`), or the extrude fails with `bSet`.
 - Open: the exploded views do not pull option C's parts apart.
 
 ## Files
