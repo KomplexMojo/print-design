@@ -161,6 +161,9 @@ def build(b):
         b.fillet_z_edges(main, fl_, "mag_slot_r", f"body_flute_corners_{nm}")
 
     if P.OPTION_C:
+        _grip_scallop(b, main)
+
+    if P.OPTION_C:
         return      # option C: no joint bolts (the forestock and rear stock are screwed to the beams)
     # ---- front joint bolt (r53): up from the main body's underside, head on the tail, nut from the barrel channel
     drill("fjv_hole", "fjv_tip_y + 1 mm", "fjv_x", "hole_d_bolt", "fjv_tip_y + 1 mm - fjv_tail_y + 1 mm", comps)
@@ -180,3 +183,29 @@ def build(b):
     b.hex_y(sk, fx, "rjg_x", "nut_slot_af")
     b.done(sk)
     b.extrude(main, sk.profiles.item(0), CUT, dist=b.up(down, "stock_top_y - rjg_nut_y0 + 1 mm"), name="rjg_nut_pocket")
+
+
+def _grip_scallop(b, main):
+    """Grip scallop (Darren 2026-12-09): a concave cylindrical cut on each flank, X grip_sc_x0..grip_sc_x1, between
+    grip_sc_top and grip_sc_bot, grip_sc_d deep at its middle; its two end walls are rounded into the flank."""
+    CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
+    ymid = "(grip_sc_top + grip_sc_bot) / 2"
+    for nm, side in (("p", 1), ("n", -1)):
+        # yz sketch: sketch x = -Z, so the +Z flank is at sketch x = -body_width / 2
+        sx = "-" if side > 0 else ""
+        edge = f"{sx}(body_width / 2)"
+        out = f"{sx}(body_width / 2 + 2 mm)"
+        sk = b.yz_sketch(f"grip_scallop_{nm}", "grip_sc_x0")
+        a, c = (edge, "grip_sc_top"), (edge, "grip_sc_bot")
+        way = b.away(a, c, (b.ev(out), b.ev(ymid)))
+        b.poly(sk, [a, c, (out, "grip_sc_bot"), (out, "grip_sc_top")], arcs={0: ("grip_sc_r", way)})
+        b.done(sk)
+        f = b.extrude(main, sk.profiles.item(0), CUT, dist="grip_sc_x1 - grip_sc_x0", name=f"grip_scallop_{nm}")
+        ends = {}
+        for fc in f.faces:
+            g = fc.geometry
+            if isinstance(g, adsk.core.Plane) and abs(g.normal.x) > 0.99:
+                for e in fc.edges:
+                    if b.sharp(e):
+                        ends[e.tempId] = e
+        b.fillet(main.component, [(list(ends.values()), "grip_sc_end_r")], f"grip_scallop_ends_{nm}")
