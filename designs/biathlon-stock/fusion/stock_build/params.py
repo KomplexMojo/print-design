@@ -575,7 +575,9 @@ DEMO_PARAMS = [
     ("bungee_hole_d", "mm", "9.5 mm", "[demo] #17: holes for the 8 mm cords"),
     ("bungee_pitch", "mm", "28 mm", "[demo] measured (#17): hole centres, one above the other (factory)"),
     ("bungee_x_skel", "mm", "rs_win_front_x + 9 mm", "[demo] skeleton butt: the old cord position, ahead of the front window. r62: the clamp layout does not fit the hidden skeleton (no room between its front window and the wrist flare), so it gets no cord holes until it is reworked"),
-    ("bungee_x_fork", "mm", "fork_core_x - 5 mm", "[demo] r58 swept fork: the cord holes in the solid core; r62: forward so the grooves and clamp bar clear the window tip"),
+    ("bungee_x_fork", "mm", "fork_core_x - 12 mm", "[demo] r58 swept fork: the cord opening in the solid core; r62: forward so the grooves and clamp bar clear the window tip; 2026-12-09: 7 mm back, clear of the beam pad (one flared slot)"),
+    ("bungee_slot_w", "mm", "11 mm", "[demo] Darren 2026-12-09 (option B): one slot for both cords, this wide along X; long enough for both at bungee_pitch"),
+    ("bungee_flare", "mm", "3 mm", "[demo] Darren 2026-12-09: rounded flare on the slot mouth, both faces, so the cords feed in easily"),
     ("bungee_x", "mm", "bungee_x_fork" if BUTT_TYPE == 2 else "bungee_x_skel", "[demo] derived: the cord holes of the visible butt"),
     ("bungee_y_skel", "mm", "rear_tongue_y", "[demo] skeleton butt: the two cords straddle the rear joint line"),
     ("bungee_y_fork", "mm", "round_y0 - 29 mm", "[demo] r63: follows the spare rounds up 5 mm (Darren: clamp was too close to the underside); cord pair centre, low enough that the clamp bar stays 4 mm under the spare rounds"),
@@ -585,7 +587,7 @@ DEMO_PARAMS = [
     # back face (mag side) toward the butt plate in open grooves; they converge side by side under a printed clamp bar
     # that two DIN 7984 M5 x 20 low-head bolts pull down into captive ISO 4032 nuts. The bar sits flush in a pocket,
     # the heads sit in counterbores, the nuts in hex pockets on the harness face. Replaces the r60/r61 cleat and cover.
-    ("bcp_conv", "mm", "18 mm", "[demo] r62: the grooves run this far back from the holes while converging to the bar"),
+    ("bcp_conv", "mm", "11 mm", "[demo] r62: the grooves run this far back from the holes while converging to the bar"),
     ("bcp_cord_dy", "mm", "5 mm", "[demo] r62: each cord centre under the bar, this far from the pair centre (cords side by side)"),
     ("bcp_bar_w", "mm", "12 mm", "[demo] r62: clamp bar width along the stock (rounded ends)"),
     ("bcp_bolt_dy", "mm", "15.5 mm", "[demo] r62: clamp bolts this far each side of the pair centre, outside the cords"),
@@ -602,7 +604,7 @@ DEMO_PARAMS = [
     ("chk_bcp_wall", "mm", "bcp_bolt_dy - cap_screw_d / 2 - (bcp_cord_dy + bungee_hole_d / 2) - 2 mm", "[demo] r62: wall between each clamp bolt and the cord grooves"),
     ("chk_bcp_groove_wall", "mm", "butt_w - bcp_groove_d - 10 mm", "[demo] r62: at least 10 mm of butt behind the grooves"),
     ("chk_fork_bungee_win", "mm", "(bungee_x_fork - bcp_reach) - fork_tip_x - 1 mm", "[demo] r62 swept fork: the grooves end ahead of the window tip, clear of its rim rounds"),
-    ("chk_fork_bungee_under", "mm", "(bungee_y_fork - bungee_pitch / 2 - bungee_hole_d / 2) - (fork_cy + sqrt(fork_arm_r ^ 2 - (bungee_x_fork - fork_cx) ^ 2)) - butt_round - 1 mm",
+    ("chk_fork_bungee_under", "mm", "(bungee_y_fork - bungee_pitch / 2 - bungee_slot_w / 2 - bungee_flare) - (fork_cy + sqrt(fork_arm_r ^ 2 - (bungee_x_fork - fork_cx) ^ 2)) - butt_round - 1 mm",
      "[demo] r58 swept fork: the lower hole stays above the rounded core underside"),
     ("chk_fork_bar_under", "mm", "(bungee_y_fork - bcp_bar_l / 2) - (fork_cy + sqrt(fork_arm_r ^ 2 - (bungee_x_fork - bcp_conv - bcp_bar_w - 1 mm - fork_cx) ^ 2)) - butt_round - 1 mm",
      "[demo] r62 swept fork: the clamp bar stays above the rounded core underside"),
