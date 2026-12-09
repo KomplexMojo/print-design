@@ -62,12 +62,16 @@ def channel_points(yc, ribs, zc="0 mm"):
 
 
 def beam_points(yc):
-    """The bought profile's section as modelled: 20 x 20 with four oc_slot_w x oc_slot_d slots."""
-    h, s, c = "oc_w / 2", "oc_slot_w / 2", "(oc_w / 2 - oc_slot_d)"
-    zy = [(f"-{h}", f"-{h}"), (f"-{s}", f"-{h}"), (f"-{s}", f"-{c}"), (s, f"-{c}"), (s, f"-{h}"),
-          (h, f"-{h}"), (h, f"-{s}"), (c, f"-{s}"), (c, s), (h, s),
-          (h, h), (s, h), (s, c), (f"-{s}", c), (f"-{s}", h),
-          (f"-{h}", h), (f"-{h}", s), (f"-{c}", s), (f"-{c}", f"-{s}"), (f"-{h}", f"-{s}")]
+    """The bought profile's section as modelled: V-slot, oc_w square, each slot oc_v_w wide at the face, narrowing at
+    45 degrees to the oc_slot_w throat, oc_slot_d deep (the T-nut cavity behind the lips is not modelled)."""
+    h, s, v = "oc_w / 2", "oc_slot_w / 2", "oc_v_w / 2"
+    vd, d = "(oc_v_w - oc_slot_w) / 2", "oc_slot_d"
+    side = [(f"-{h}", "0 mm"), (f"-{v}", "0 mm"), (f"-{s}", vd), (f"-{s}", d), (s, d), (s, vd), (v, "0 mm")]   # (along, inward)
+    zy = []
+    for k in range(4):      # bottom, right, top, left: each side's corner, then its slot
+        for u, w in side:
+            a, r = f"({u})", f"(-{h} + ({w}))"
+            zy.append([(a, r), (f"-{r}", a), (f"-{a}", f"-{r}"), (r, f"-{a}")][k])
     return [(_sx(z), f"{yc} + ({y})") for z, y in zy]
 
 
