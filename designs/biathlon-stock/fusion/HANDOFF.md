@@ -109,7 +109,7 @@ Read this before touching the build. The longer history is in `README.md` §10 a
   sketch and plane lives in its part's component; parts are tied by as-built rigid joints. With OPTION_B the front
   dovetail is a short 25 x 12 key (tubes take the bending); tubes are bonded in the main body only.
 - Option C (Darren 2026-12-08, branch claude/option-c-backbone, README §22): two 20 x 20 slot-6 aluminium beams (one
-  500 mm bar cut once at 330) pinned into the one-piece main body (Darren 2026-12-09: three ISO 7379 6 x 30 shoulder bolts + nylocks and one M5 into a T-nut, no epoxy; README §22); forestock and rear stock slide on and screw to the
+  500 mm bar cut once at 330) held in the one-piece main body by M5 screws from outside into T-nuts (Darren 2026-12-09: no epoxy, nothing drilled through the extrusion, snap-in caps over every exposed head; README §22); forestock and rear stock slide on and screw to the
   beams with M5 into T-nuts. No dovetails, joint bolts, grip bolt, tubes or halves; top-loading spare mags; rear joint
   at X -140; forend tip 495. OPTION_C is the default on that branch. Own Fusion document "Biathlon Stock Option C".
 

@@ -45,7 +45,7 @@ def test_every_part_has_one_owner(sb):
     # a build option leaves out the components it does not use: the tubes (B only), the beams (C only) and,
     # in option C, the hidden alternative butt
     assert set(owned) <= set(sb.OCC_KEYS)
-    assert set(sb.OCC_KEYS) - set(owned) <= {"tubes", "beams", "rear_alt"}
+    assert set(sb.OCC_KEYS) - set(owned) <= {"tubes", "beams", "caps", "rear_alt"}
 
 
 @pytest.mark.parametrize("changed, expected", [

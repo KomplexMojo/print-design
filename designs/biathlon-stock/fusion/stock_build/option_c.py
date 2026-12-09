@@ -22,7 +22,7 @@ from . import params as P
 from .option_b import joint
 
 NAME = "option_c"
-OWNS = ("beams",) if P.OPTION_C else ()      # no empty hardware_beams component in the other builds
+OWNS = ("beams", "caps") if P.OPTION_C else ()      # no empty hardware_beams / bolt_caps component in the other builds
 DEPENDS = ("assembly",)
 
 # (label, prefix, length parameter)
@@ -84,7 +84,7 @@ def build(b):
     JOIN = adsk.fusion.FeatureOperations.JoinFeatureOperation
     CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
     o = b.occs
-    beams, main, fore, rear = o["beams"], o["main"], o["fore"], o["rear"]
+    beams, caps, main, fore, rear = o["beams"], o["caps"], o["main"], o["fore"], o["rear"]
     mag = "zp" if b.pv("mag_side") > 0 else "zn"           # side of the spare mags (and of R1)
     away = "zn" if mag == "zp" else "zp"                    # harness side of the forestock, cheek side of the butt
     plate = "zp" if b.pv("bolt_dir") < 0 else "zn"         # the heart prints with its open bolt side up
@@ -155,15 +155,34 @@ def build(b):
         b.done(sk)
         b.extrude(beams, sk.profiles.item(0), NEW, dist=b.up(down, length), name=f"hw_{label}")
 
-    def under(tag, occ, x, bot, length, zc="0 mm"):
+    # bolt caps (Darren 2026-12-09): a printed disc snaps into each counterbore oc_cap_gap past the head; a bead round
+    # its middle clicks into a groove in the counterbore wall. Pry out with a pick to reach the screw.
+    def cap_up(label, x, y0, zc):
+        """Cap from y0 up by oc_cap_t (a screw from below), with its bead; plus the groove in the counterbore."""
+        sk, fx, down = b.xz_sketch(f"{label}", y0)
+        b.circle(sk, fx(x), sk._fz(zc), "oc_cap_d")
+        b.done(sk)
+        f = b.extrude(caps, sk.profiles.item(0), NEW, dist=b.up(down, "oc_cap_t"), name=label)
+        sk2, fx2, down2 = b.xz_sketch(f"{label}_bead", f"{y0} + oc_cap_t / 2 - oc_cap_bead_h / 2")
+        b.circle(sk2, fx2(x), sk2._fz(zc), "oc_cap_d + 2 * oc_cap_bead")
+        b.done(sk2)
+        b.extrude(caps, sk2.profiles.item(0), JOIN, dist=b.up(down2, "oc_cap_bead_h"), name=f"{label}_bead",
+                  bodies=[f.bodies.item(0)])
+
+    def under(tag, occ, x, bot, length, zc="0 mm", cap=True):
         """Screw up from the underside into the beam's bottom slot."""
         seat = f"({bot} + oc_tip - ({length}))"
         b.drill(f"{tag}_hole", f"{bot} + 1 mm", x, "cap_screw_d", f"({length}) - oc_tip + 1 mm", (occ,), z_expr=zc)
         b.drill(f"{tag}_counterbore", seat, x, "cap_head_d + 1 mm", "15 mm", (occ,), z_expr=zc)
         hw_up(f"{tag}_head", x, f"{seat} - cap_head_h", "cap_head_h", "cap_head_d", zc)
         hw_up(f"{tag}_shank", x, seat, length, "5 mm", zc)
+        if cap:
+            c0 = f"({seat} - cap_head_h - oc_cap_gap - oc_cap_t)"          # cap's outer face
+            b.drill(f"{tag}_cap_groove", f"{c0} + oc_cap_t / 2 + oc_cap_groove_h / 2", x, "oc_cap_groove_d",
+                    "oc_cap_groove_h", (occ,), z_expr=zc)
+            cap_up(f"cap_{tag}", x, c0, zc)
 
-    def side(tag, occ, x, y, length, sg, zc="0 mm", out="body_width / 2 + 2 mm", inner="oc_w / 2 - 1 mm"):
+    def side(tag, occ, x, y, length, sg, zc="0 mm", out="body_width / 2 + 2 mm", inner="oc_w / 2 - 1 mm", cap=True):
         """Screw from the side (sg = +1 / -1 expression) into the beam's side slot; the counterbore runs out to `out`
         from the centre plane."""
         seat = f"(oc_w / 2 - oc_tip + ({length}))"
@@ -183,12 +202,30 @@ def build(b):
             b.circle(skh, x, y, d)
             b.done(skh)
             b.extrude(beams, skh.profiles.item(0), NEW, start=f"{zc} + {sg} * {z0}", dist=f"{sg} * ({ln})", name=f"hw_{tag}_{part}")
+        if cap:
+            c0 = f"({seat} + cap_head_h + oc_cap_gap)"                     # cap's inner face
+            with b.at(occ):
+                skg = b.sketch(f"{tag}_cap_groove")
+                b.circle(skg, x, y, "oc_cap_groove_d")
+                b.done(skg)
+            b.extrude(occ, skg.profiles.item(0), CUT, start=f"{zc} + {sg} * ({c0} + oc_cap_t / 2 - oc_cap_groove_h / 2)",
+                      dist=f"{sg} * oc_cap_groove_h", name=f"{tag}_cap_groove")
+            skc = b.sketch(f"cap_{tag}")
+            b.circle(skc, x, y, "oc_cap_d")
+            b.done(skc)
+            fc = b.extrude(caps, skc.profiles.item(0), NEW, start=f"{zc} + {sg} * {c0}", dist=f"{sg} * oc_cap_t", name=f"cap_{tag}")
+            skb = b.sketch(f"cap_{tag}_bead")
+            b.circle(skb, x, y, "oc_cap_d + 2 * oc_cap_bead")
+            b.done(skb)
+            b.extrude(caps, skb.profiles.item(0), JOIN, start=f"{zc} + {sg} * ({c0} + oc_cap_t / 2 - oc_cap_bead_h / 2)",
+                      dist=f"{sg} * oc_cap_bead_h", name=f"cap_{tag}_bead", bodies=[fc.bodies.item(0)])
 
     # forestock: F1 fixed, F3, the sling bolt (through the fused hand stop) and F4 in the harness track's floor
     under("f1", fore, "oc_f1_x", "oc_fb_bot", "oc_f1_len")
     under("f3", fore, "oc_f3_x", "oc_fb_bot", "oc_f3_len")
     under("sling_bolt", fore, "sling_hole_x", "oc_fb_bot", "sling_bolt_len")
-    side("f4", fore, "harness_front_position", "oc_fb_y", "oc_f4_len", "(-mag_side)", out="body_width / 2 + 0.5 mm")
+    side("f4", fore, "harness_front_position", "oc_fb_y", "oc_f4_len", "(-mag_side)", out="body_width / 2 + 0.5 mm",
+         cap=False)       # hidden under the harness block
     # rear stock: R1 fixed (from the mag side), R2 and R3 up from the core's underside
     side("r1", rear, "oc_r1_x", "oc_rb_y", "oc_r1_len", "mag_side", zc="cast_z")
     under("r2", rear, "oc_r2_x", "oc_rb_bot", "oc_r2_len", zc="cast_z")

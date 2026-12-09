@@ -974,7 +974,7 @@ the forestock and rear stock are bodies that slide over the beams and screw to t
   holes; the bungee clamp keeps its captive nuts.
 - Sockets and channels are the profile plus `oc_fit` 0.2 mm per side, with printed ribs filling the slot openings
   (Darren: no gap between print and extrusion): heart top, bottom and plate side; forestock top and mag side; rear stock
-  top and cheek side. The slots the screws use stay open. Beams reach 75 mm (front) and 72 mm (rear) into the heart; pinned since oc7 (below), epoxied before.
+  top and cheek side. The slots the screws use stay open. Beams reach 75 mm (front) and 72 mm (rear) into the heart; screwed since 2026-12-09 (below), epoxied before.
 - No dovetails, seal grooves, joint bolts, grip bolt, pillar, tubes or centre split. `rear_split` is -140 (was -108), so
   the rear stock is 315 tall and prints upright on its joint face; the 355 mm heart goes on the plate turned. Behind the
   wrist heel the main body follows the fork's core line (`main_heel_core`) so the joint is flush.
@@ -1003,17 +1003,18 @@ the forestock and rear stock are bodies that slide over the beams and screw to t
   invariants 100 of 100). Same geometry as oc4 except the debossed serial (it is hashed from the parameters).
   The loader's three IBU rows (`chk_depth_block`, `chk_depth_guard`, `chk_cheek`) were copied in by script: a new
   document needs the loader run, or those rows copied, before the build.
-- Pinned beams, no epoxy (Darren 2026-12-09, proposal option B in project files
-  `design/option-c-backbone/locking-screws/`): heart sockets are a slip fit (`oc_sock_fit` 0.1 per side; the ribs keep the
-  same gap to the V's flanks). Three ISO 7379 6 x 30 shoulder bolts cross the beams at their centre height (`oc_pf_x` 207,
-  just ahead of the IBU marking surface; `oc_pr1_x` -125, `oc_pr2_x` -85): head in an 11 mm counterbore on the mag side,
-  the shoulder's step on the socket's far face, an ISO 10511 M5 nylock in a hex pocket 3 mm further out. One DIN 7984
-  M5 x 20 goes up from the heart's underside at X 150 into a T-nut in the front beam's bottom slot (its rib is opened
-  round the screw). Checks `chk_oc_pin_*`, `chk_oc_pf_*`, `chk_oc_pr*`, `chk_oc_tf_*`. The pin holes are drilled and
-  reamed through heart and beam together at assembly.
+- Beams held by screws, no epoxy, nothing through the extrusion (Darren 2026-12-09; the oc7 cross pins are gone): heart
+  sockets are a slip fit (`oc_sock_fit` 0.1 per side). DIN 7984 M5 x 12 side screws into T-nuts in the side slots:
+  `oc_hf_x` 207 both sides (just ahead of the IBU marking surface), `oc_hr1_x` -125 and `oc_hr2_x` -85 from the mag side,
+  `oc_hr3_x` -105 from the other side; plus M5 x 20 up from the underside at X 150 into the front beam's bottom slot.
+  Their holes open the printed ribs. Checks `chk_oc_hs_*`, `chk_oc_hf_*`, `chk_oc_hr*`, `chk_oc_tf_*`.
+- Bolt caps (Darren 2026-12-09): every exposed screw head (heart 6, F1, F3, sling bolt, R1-R3; not F4, under the harness
+  block) gets a printed snap-in cap, component `bolt_caps` (`oc_cap_*`): a 2 mm disc 0.3 past the head, bead into a groove in
+  the counterbore wall. Seat checks now use `oc_cap_recess` (cap at least 0.2 inside the surface); R1 x 12 -> x 10.
+  `fits-h2s` skips `bolt_caps` (loose discs exported in place).
 - Marking (Darren 2026-12-09): name, club and serial moved off the main body onto the spare-mag pad's outer face
   (`mark_face` = `mag_mouth_z`, band X 252 to 420, lines centred on the pad); the marking stage cuts the forestock.
-- oc7 (r64, 2026-12-09): this thread's pins and marking plus the grip scallop, flute removal and flared bungee slot from
+- oc7 (r64, 2026-12-09, superseded by the screws and caps above, not yet rebuilt): cross pins and marking plus the grip scallop, flute removal and flared bungee slot from
   `claude/option-c-grip-scallop` (a5fc8d7). Clean report, 492 s full rebuild; invariants 100 of 100
   (`out/invariants-oc7.md`); `build_oc7.log`, `views-oc7/`, `exports/oc7/`.
 - Open: the exploded views do not pull option C's parts apart.
