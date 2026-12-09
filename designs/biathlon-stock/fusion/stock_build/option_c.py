@@ -203,6 +203,8 @@ def build(b):
     for tag, x, yc in (("pin_f", "oc_pf_x", "oc_fb_y"), ("pin_r1", "oc_pr1_x", "oc_rb_y"), ("pin_r2", "oc_pr2_x", "oc_rb_y")):
         pin(b, main, beams, tag, x, yc)
     under("tf", main, "oc_tf_x", "oc_fb_bot", "oc_tf_len")
+    # the heart has a rib in the bottom slot: open it round the screw (the T-nut sits behind the slot's lips)
+    b.drill("tf_rib_hole", "oc_fb_bot + oc_rib_h + 1 mm", "oc_tf_x", "cap_screw_d", "oc_rib_h + 2 mm", (main,))
 
     joint(b, main, beams, "beams_to_main")
 

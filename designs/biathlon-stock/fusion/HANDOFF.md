@@ -96,7 +96,7 @@ Read this before touching the build. The longer history is in `README.md` §10 a
 - No snag: every fastener head or nut is recessed. Every bought part is a real catalogue size, listed in PARTS.md.
 - No thumb shelf on the grip. Action bolt positions are explicit.
 - Marking (Darren 2026-11-29, r49): name, club and a derived serial debossed 0.6 mm on the main body's mag side below
-  the flute, clear of the IBU marking surface. Name/club from the fit record (`MARKING` overrides); serial from
+  the flute, clear of the IBU marking surface. Option C (Darren 2026-12-09): on the spare-mag pad's outer face instead. Name/club from the fit record (`MARKING` overrides); serial from
   `stock_params.config_serial`. Bump `STOCK_REVISION` each revision. README §15.
 - Spare rounds (Darren 2026-12-04, r58; replaces the r56/r57 main-body column): one horizontal row of six .22 LR bores
   in the swept-fork butt's comb, on the side away from the cheek (`round_side` = -`face_side`), X -202 to -252 at 10 mm,
@@ -109,7 +109,7 @@ Read this before touching the build. The longer history is in `README.md` §10 a
   sketch and plane lives in its part's component; parts are tied by as-built rigid joints. With OPTION_B the front
   dovetail is a short 25 x 12 key (tubes take the bending); tubes are bonded in the main body only.
 - Option C (Darren 2026-12-08, branch claude/option-c-backbone, README §22): two 20 x 20 slot-6 aluminium beams (one
-  500 mm bar cut once at 330) bonded into the one-piece main body; forestock and rear stock slide on and screw to the
+  500 mm bar cut once at 330) pinned into the one-piece main body (Darren 2026-12-09: three ISO 7379 6 x 30 shoulder bolts + nylocks and one M5 into a T-nut, no epoxy; README §22); forestock and rear stock slide on and screw to the
   beams with M5 into T-nuts. No dovetails, joint bolts, grip bolt, tubes or halves; top-loading spare mags; rear joint
   at X -140; forend tip 495. OPTION_C is the default on that branch. Own Fusion document "Biathlon Stock Option C".
 

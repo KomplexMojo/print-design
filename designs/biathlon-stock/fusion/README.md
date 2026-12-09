@@ -974,7 +974,7 @@ the forestock and rear stock are bodies that slide over the beams and screw to t
   holes; the bungee clamp keeps its captive nuts.
 - Sockets and channels are the profile plus `oc_fit` 0.2 mm per side, with printed ribs filling the slot openings
   (Darren: no gap between print and extrusion): heart top, bottom and plate side; forestock top and mag side; rear stock
-  top and cheek side. The slots the screws use stay open. Beams are epoxied into the heart only (75 mm front, 72 mm rear).
+  top and cheek side. The slots the screws use stay open. Beams reach 75 mm (front) and 72 mm (rear) into the heart; pinned since oc7 (below), epoxied before.
 - No dovetails, seal grooves, joint bolts, grip bolt, pillar, tubes or centre split. `rear_split` is -140 (was -108), so
   the rear stock is 315 tall and prints upright on its joint face; the 355 mm heart goes on the plate turned. Behind the
   wrist heel the main body follows the fork's core line (`main_heel_core`) so the joint is flush.
@@ -1003,6 +1003,19 @@ the forestock and rear stock are bodies that slide over the beams and screw to t
   invariants 100 of 100). Same geometry as oc4 except the debossed serial (it is hashed from the parameters).
   The loader's three IBU rows (`chk_depth_block`, `chk_depth_guard`, `chk_cheek`) were copied in by script: a new
   document needs the loader run, or those rows copied, before the build.
+- Pinned beams, no epoxy (Darren 2026-12-09, proposal option B in project files
+  `design/option-c-backbone/locking-screws/`): heart sockets are a slip fit (`oc_sock_fit` 0.1 per side; the ribs keep the
+  same gap to the V's flanks). Three ISO 7379 6 x 30 shoulder bolts cross the beams at their centre height (`oc_pf_x` 207,
+  just ahead of the IBU marking surface; `oc_pr1_x` -125, `oc_pr2_x` -85): head in an 11 mm counterbore on the mag side,
+  the shoulder's step on the socket's far face, an ISO 10511 M5 nylock in a hex pocket 3 mm further out. One DIN 7984
+  M5 x 20 goes up from the heart's underside at X 150 into a T-nut in the front beam's bottom slot (its rib is opened
+  round the screw). Checks `chk_oc_pin_*`, `chk_oc_pf_*`, `chk_oc_pr*`, `chk_oc_tf_*`. The pin holes are drilled and
+  reamed through heart and beam together at assembly.
+- Marking (Darren 2026-12-09): name, club and serial moved off the main body onto the spare-mag pad's outer face
+  (`mark_face` = `mag_mouth_z`, band X 252 to 420, lines centred on the pad); the marking stage cuts the forestock.
+- oc7 (r64, 2026-12-09): this thread's pins and marking plus the grip scallop, flute removal and flared bungee slot from
+  `claude/option-c-grip-scallop` (a5fc8d7). Clean report, 492 s full rebuild; invariants 100 of 100
+  (`out/invariants-oc7.md`); `build_oc7.log`, `views-oc7/`, `exports/oc7/`.
 - Open: the exploded views do not pull option C's parts apart.
 
 ## Files
