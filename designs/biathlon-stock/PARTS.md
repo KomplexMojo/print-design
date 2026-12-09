@@ -25,8 +25,17 @@ Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49
 | 15 | Structural epoxy (option B) | 2-part, for nylon/CF (e.g. 3M DP8005 or Loctite EA 9466 after a primer test) | about 10 ml | 1 | Cut faces of the three halves pairs and the four tube bores | |
 | 16 | Structural epoxy (all builds) | 2-part structural epoxy for aluminium to PAHT-CF (same product as item 15 after a primer test) | about 2 ml | 1 | Action pillars (review F-01, Darren 2026-12-08): both 17 mm bedding pillars are bonded into their bores. Abrade each tube and file two shallow grooves round it so the bond is keyed, not only adhesive. This bond is the stock's hold on the action; it is the one exception to "no bedding compound" (ACT-15) | `act_pillar_bore_d` |
 | 17 | Hand reamers (option B, tool) | 12 H7 and 8 H7 | | 1 each | Ream the face-side tube bores in the forestock and butt halves after printing (printed `ob_ream` 0.3 mm undersize, F-06) | `ob_ream`, `ob_tube_play` |
+| 18 | Aluminium slot profile (option C) | 20 x 20, slot 6 (I-type, e.g. Misumi HFS5-2020 or item Profile 5 20x20); exact product to be confirmed by Darren | one 500 mm bar, ONE cut at 330 mm: front beam 330, rear beam the rest (about 168; its channel takes 167 to 169) | 1 | Backbone: front beam X 140 to 470 at Y -29, rear beam X -236 to -68 at Y -36; each bonded into the main body and screwed into the forestock / rear stock | `oc_fb_len`, `oc_rb_len`, `oc_w`, `oc_slot_w` |
+| 19 | Drop-in T-nut (option C) | M5, for slot 6 of item 18 | | 7 | One per beam screw, dropped into the slot before the part slides on | `oc_tip` |
+| 20 | Low-head socket cap screw (option C) | DIN 7984, M5 x 10 (1), M5 x 12 (2), M5 x 16 (1), M5 x 20 (2), M5 x 35 (1), A2 | head 8.5 x 3.5 mm, 4 mm key | 7 | Forestock: F1 x 20 (X 228, underside), F3 x 10 (X 300, underside), sling bolt x 35 (up through the hand stop), F4 x 16 (through the harness track's floor). Rear stock: R1 x 12 (X -157, mag side), R2 x 12 (X -190, underside), R3 x 20 (X -226, underside). All heads recessed | `oc_f1_len` ... `oc_r3_len`, `sling_bolt_len` |
+| 21 | Structural epoxy (option C) | 2-part structural epoxy for aluminium to PAHT-CF (same product as item 16 after a primer test) | about 10 ml | 1 | Both beams into the main body's sockets: 0.2 mm bond line, printed ribs fill the slots | `oc_fit` |
 
 Notes:
+- **Option C (Darren 2026-12-08, README §22).** Items 18 to 21 replace items 2 to 7 (joint bolts, nuts, disc springs,
+  washers, seal cord), the 93 mm grip pillar in item 10, the sling bolt's captive nut in item 9, the M5 x 16 sling bolt in
+  item 8 and all option B items (11 to 15, 17). Items 1, 16, the two 17 mm bedding pillars and the bungee clamp's two
+  bolts and nuts stay. Printed parts: `rear_stock`, `main_body` (with cradle and lower unit), `forestock` (with hand
+  stop), `bungee_clamp`; no dovetails, no halves.
 - **Joints (#24).** Each joint is a printed sliding dovetail (60° flanks, 1:20 taper). Slide the tail home, then pull it
   tight with the one hidden bolt: stack washer, disc spring and head on the seat. Low, steady preload: the taper does the
   locking and the bolt only stops the tail backing out. The ISO 7093 18 mm washer in the plan does not pass the rear

@@ -960,6 +960,37 @@ Goal: no outside face on the plate or on a support, and more strength for the pr
   - F-10: the marking invariants need a fully closed surface over the whole 50 mm (Y -47 to -7) and no bought part
     within 2 mm of it; mag-slot, guard, depth and marking boxes follow their parameters.
 
+## 22. Option C: aluminium backbone (Darren 2026-12-08)
+
+Goal: the heart (main body with cradle, mag well, trigger well) and two 20 x 20 slot-6 aluminium beams carry the load;
+the forestock and rear stock are bodies that slide over the beams and screw to them. Concept sheets: project files
+`design/option-c-backbone/` (Darren chose C1, the main body is the heart).
+
+- `OPTION_C` (params.py; on by default on this branch, `OPTION_B=1` selects option B instead, `OPTION_C=0` with
+  `OPTION_B=0` is the per-part build) runs the last stage, `stock_build/option_c.py`. Any option forces a full rebuild.
+  Build it in its own Fusion document ("Biathlon Stock Option C").
+- One cut of a 500 mm bar at 330 mm (Darren 2026-12-08): front beam 330 (X 140 to 470, centre Y -29), rear beam the
+  rest, about 168 (X -236 to -68, centre Y -36; the channel takes 167 to 169). The rear beam stops ahead of the bungee
+  holes; the bungee clamp keeps its captive nuts.
+- Sockets and channels are the profile plus `oc_fit` 0.2 mm per side, with printed ribs filling the slot openings
+  (Darren: no gap between print and extrusion): heart top, bottom and plate side; forestock top and mag side; rear stock
+  top and cheek side. The slots the screws use stay open. Beams are epoxied into the heart only (75 mm front, 72 mm rear).
+- No dovetails, seal grooves, joint bolts, grip bolt, pillar, tubes or centre split. `rear_split` is -140 (was -108), so
+  the rear stock is 315 tall and prints upright on its joint face; the 355 mm heart goes on the plate turned. Behind the
+  wrist heel the main body follows the fork's core line (`main_heel_core`) so the joint is flush.
+- Forestock 40 mm longer (`forend_tip` 495, `tip_depth` 45) so the floor runs under the front beam to its end.
+- Screws: DIN 7984 M5 into drop-in T-nuts, tip `oc_tip` 5 mm inside the slot, all heads recessed: F1 X 228 x 20, F3 X 300
+  x 10, sling bolt x 35 up through the fused hand stop (no captive nut), F4 x 16 through the harness track's floor (the
+  harness module sits on the beam's centre line, `mini_y` = `oc_fb_y`; its lower wall is `oc_boss_low` 5 so the boss
+  stays above the belly facet's round), R1 X -157 x 12 from the mag side, R2 X -190 x 12, R3 X -226 x 20.
+- Rear stock: thicker core (`oc_pad_w` 32, IBU cheek limit 40) round the beam, X -240 to -160.
+- Spare mags: the side-loading slots crossed the beam, so the four slots (same 36 x 9.5 x 42, 7 degree lean, tab and nub)
+  load from the top in a raised pad on the mag side (`forestock.mags_top`, `oc_mag_z0`, `mag_pad_h` 6.5).
+- The assembly stage fuses every hand-stop body into the forestock (the mag pad can split the nest cut).
+- Builds: oc1 (4 faults), oc2 (harness boss corners skipped), oc3 clean (2026-12-08, `build_oc3.log`, `views-oc3/`).
+- Open: the exact profile product (slot, lip and T-nut sizes are generic "as modelled"); invariants.yaml still
+  describes r63 / option B and needs option C entries; the exploded views do not pull option C's parts apart.
+
 ## Files
 | File | Purpose |
 |---|---|

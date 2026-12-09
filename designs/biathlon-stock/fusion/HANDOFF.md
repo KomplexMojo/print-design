@@ -108,6 +108,10 @@ Read this before touching the build. The longer history is in `README.md` §10 a
   across both joints, M5 cross bolts. Built in its own Fusion document, never in "Biathlon Stock Prototype". Every
   sketch and plane lives in its part's component; parts are tied by as-built rigid joints. With OPTION_B the front
   dovetail is a short 25 x 12 key (tubes take the bending); tubes are bonded in the main body only.
+- Option C (Darren 2026-12-08, branch claude/option-c-backbone, README §22): two 20 x 20 slot-6 aluminium beams (one
+  500 mm bar cut once at 330) bonded into the one-piece main body; forestock and rear stock slide on and screw to the
+  beams with M5 into T-nuts. No dovetails, joint bolts, grip bolt, tubes or halves; top-loading spare mags; rear joint
+  at X -140; forend tip 495. OPTION_C is the default on that branch. Own Fusion document "Biathlon Stock Option C".
 
 ## Still open (waiting on Darren)
 Action thread depth (`act_thread_engage`, sets the bedding-bolt seat), safety-lever side (`safety_side`, assumed the
