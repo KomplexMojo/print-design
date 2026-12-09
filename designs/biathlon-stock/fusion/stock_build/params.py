@@ -254,6 +254,7 @@ DEMO_PARAMS = [
     ("guard_round", "mm", "4 mm", "[demo] edge round on the guard and on the standing block (one radius, so their surfaces line up)"),
     ("rel_front_x", "mm", "guard_front_x - guard_rake - guard_bar", "[demo] derived: front of the trigger opening"),
     ("finger_hole_x1", "mm", "rel_front_x", "[manual] trigger opening front"),
+    ("blk_front_x", "mm", "mag_well_x0 + act_rel_zone - 2 mm", "[demo] derived: front face of the standing block, 2 mm behind the magazine release zone (the row was missing from params.py; documents kept it from r55)"),
     ("blk_rear_x", "mm", "rel_front_x - blk_tuck", "[demo] derived: rear face of the standing block, under the front of the trigger opening"),
     ("blk_rake", "mm", "0 mm", "[demo] the block's rear face is vertical, so the rail's quarter-round meets it tangentially"),
     ("blk_front_rake", "mm", "2 mm", "[demo] block and front-leg face lean (near vertical)"),
@@ -854,6 +855,39 @@ if OPTION_C:
     OPTION_C_DROPPED = tuple(sorted(_drop))
     DEMO_PARAMS[:] = [_r for _r in DEMO_PARAMS if _r[0] not in _drop]
     OBSOLETE_PARAMS = tuple(OBSOLETE_PARAMS) + OPTION_C_DROPPED
+
+
+def _ordered(rows):
+    """One row per name (the last expression wins, at the first row's place), then every row after the rows it uses,
+    otherwise in the written order. A new, empty document can then take the rows top to bottom: Fusion refuses an
+    expression that names a parameter it does not have yet (found 2026-12-09 building option C in a new document)."""
+    import re
+    last = {r[0]: r for r in rows}
+    seq, seen = [], set()
+    for r in rows:
+        if r[0] not in seen:
+            seen.add(r[0])
+            seq.append(last[r[0]])
+    by = {r[0]: r for r in seq}
+    out, done, busy = [], set(), set()
+
+    def put(r):
+        if r[0] in done or r[0] in busy:
+            return
+        busy.add(r[0])
+        for t in re.findall(r"[A-Za-z_][A-Za-z_0-9]*", r[2]):
+            if t in by and t != r[0]:
+                put(by[t])
+        busy.discard(r[0])
+        done.add(r[0])
+        out.append(r)
+
+    for r in seq:
+        put(r)
+    return out
+
+
+DEMO_PARAMS[:] = _ordered(DEMO_PARAMS)
 
 
 def use_sling_type(design):
