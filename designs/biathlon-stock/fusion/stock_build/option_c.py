@@ -38,10 +38,12 @@ def _sx(z):
     return f"-({z})"
 
 
-def channel_points(yc, ribs, zc="0 mm"):
-    """Outline of a beam channel in a yz_sketch: the profile's square plus oc_fit per side, with a rib standing into
-    each slot named in ribs ("yp" top, "yn" bottom, "zp" shooter's right, "zn" left)."""
-    h, bw, tw, rh = "(oc_w / 2 + oc_fit)", "oc_rib_w / 2", "oc_rib_tip / 2", "oc_rib_h"
+def channel_points(yc, ribs, zc="0 mm", fit="oc_fit"):
+    """Outline of a beam channel in a yz_sketch: the profile's square plus `fit` per side, with a rib standing into
+    each slot named in ribs ("yp" top, "yn" bottom, "zp" shooter's right, "zn" left). The ribs keep `fit` clear of the
+    V's flanks."""
+    h, rh = f"(oc_w / 2 + {fit})", "oc_rib_h"
+    bw, tw = f"(oc_v_w / 2 - {fit})", f"(oc_slot_w / 2 - {fit})"
 
     def p(z, y):
         return (_sx(f"{zc} + ({z})"), f"{yc} + ({y})")
@@ -118,18 +120,20 @@ def build(b):
                                                   skip=off_core))
 
     # ---- channels: the profile plus oc_fit per side, ribs in the slot openings
-    def channel(occ, name, x_plane, length, yc, ribs, zc="0 mm"):
+    def channel(occ, name, x_plane, length, yc, ribs, zc="0 mm", fit="oc_fit"):
         with b.at(occ):
             sk = b.yz_sketch(name, x_plane)
-            b.poly(sk, channel_points(yc, ribs, zc))
+            b.poly(sk, channel_points(yc, ribs, zc, fit))
             b.done(sk)
         if sk.profiles.count != 1:
             raise RuntimeError(f"option_c: {name}: {sk.profiles.count} profiles, expected 1")
         b.extrude(occ, sk.profiles.item(0), CUT, dist=length, name=name)
 
     heart_ribs = ("yp", "yn", plate)
-    channel(main, "front_beam_socket", "oc_fb_x0 - oc_end_gap", "front_split - oc_fb_x0 + oc_end_gap + 1 mm", "oc_fb_y", heart_ribs)
-    channel(main, "rear_beam_socket", "rear_split - 1 mm", "oc_rb_x1 + oc_end_gap - rear_split + 1 mm", "oc_rb_y", heart_ribs)
+    channel(main, "front_beam_socket", "oc_fb_x0 - oc_end_gap", "front_split - oc_fb_x0 + oc_end_gap + 1 mm", "oc_fb_y", heart_ribs,
+            fit="oc_sock_fit")
+    channel(main, "rear_beam_socket", "rear_split - 1 mm", "oc_rb_x1 + oc_end_gap - rear_split + 1 mm", "oc_rb_y", heart_ribs,
+            fit="oc_sock_fit")
     channel(fore, "front_beam_channel", "front_split - 1 mm", "oc_fb_x1 + oc_end_gap - front_split + 1 mm", "oc_fb_y", ("yp", mag))
     channel(rear, "rear_beam_channel", "oc_rb_x0 - oc_end_gap", "rear_split - oc_rb_x0 + oc_end_gap + 1 mm", "oc_rb_y",
             ("yp", away), zc="cast_z")
@@ -190,4 +194,59 @@ def build(b):
     under("r2", rear, "oc_r2_x", "oc_rb_bot", "oc_r2_len", zc="cast_z")
     under("r3", rear, "oc_r3_x", "oc_rb_bot", "oc_r3_len", zc="cast_z")
 
+    # heart: the beams are pinned, not bonded (Darren 2026-12-09, design/option-c-backbone/locking-screws/). An ISO 7379
+    # shoulder bolt crosses each pin station: head in a counterbore on the mag side, shoulder through the heart wall, the
+    # beam and the socket's far face (where its step bears), M5 thread through oc_nut_wall into an ISO 10511 nylock nut
+    # held in a hex pocket. The holes are printed and reamed oc_pin_d through heart and beam together at assembly.
+    # The front beam also gets one screw up from the underside into a T-nut (slid in from its rear end), which pulls it
+    # onto the socket floor; the front pin is the only one, because X 150-200 is the IBU marking surface.
+    for tag, x, yc in (("pin_f", "oc_pf_x", "oc_fb_y"), ("pin_r1", "oc_pr1_x", "oc_rb_y"), ("pin_r2", "oc_pr2_x", "oc_rb_y")):
+        pin(b, main, beams, tag, x, yc)
+    under("tf", main, "oc_tf_x", "oc_fb_bot", "oc_tf_len")
+
     joint(b, main, beams, "beams_to_main")
+
+
+def hexagon(x, y, af):
+    """Hexagon (flats top and bottom) of across-flats af (number, mm) round (x, y) expressions, for b.poly."""
+    import math
+    r = af / 2 / math.cos(math.pi / 6)
+    return [(f"({x}) + ({r * math.cos(math.radians(a)):.4f} mm)", f"({y}) + ({r * math.sin(math.radians(a)):.4f} mm)")
+            for a in range(0, 360, 60)]
+
+
+def pin(b, occ, beams, tag, x, yc):
+    """One ISO 7379 shoulder bolt across a beam in the heart (Z axis), head on the mag side. Z distances from the centre
+    plane: the shoulder's step bears on the socket's far face at oc_w / 2 + oc_sock_fit; the head seats oc_pin_len
+    further out on the head side; the nylock sits oc_nut_wall outside the far face."""
+    NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
+    CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
+    sg = "mag_side"
+    face = "(oc_w / 2 + oc_sock_fit)"                 # the socket's side faces
+    seat = f"(oc_pin_len - {face})"                   # head seat, head side
+    nut0 = f"({face} + oc_nut_wall)"                  # nut's inner face, far side
+    out = "(body_width / 2 + 2 mm)"
+
+    def disc(name, d, z0, z1, target, op, hexd=None):
+        """Round (or hexagonal) prism from z0 to z1 (signed expressions) at (x, yc)."""
+        with b.at(target):
+            sk = b.sketch(name)
+            if hexd:
+                b.poly(sk, hexagon(x, yc, hexd))
+            else:
+                b.circle(sk, x, yc, d)
+            b.done(sk)
+        kw = {"bodies": [b.body("main")]} if op == CUT else {}
+        b.extrude(target, sk.profiles.item(0), op, start=z0, dist=f"({z1}) - ({z0})", name=name, **kw)
+
+    near, far = (lambda e: f"{sg} * {e}"), (lambda e: f"-{sg} * {e}")
+    # cuts in the heart
+    disc(f"{tag}_shoulder_hole", "oc_pin_d", far(face), near(seat), occ, CUT)
+    disc(f"{tag}_counterbore", "oc_pin_cb", near(seat), near(out), occ, CUT)
+    disc(f"{tag}_thread_hole", "cap_screw_d", far(f"({face} - 1 mm)"), far(nut0), occ, CUT)
+    disc(f"{tag}_nut_pocket", None, far(nut0), far(out), occ, CUT, hexd=b.ev("oc_nut_af + 2 * oc_nut_fit") * 10)
+    # the bought parts (the shoulder is drawn 0.05 under size, so it sits clear of its reamed hole)
+    disc(f"hw_{tag}_shoulder", "oc_pin_d - 0.05 mm", far(face), near(seat), beams, NEW)
+    disc(f"hw_{tag}_head", "oc_pin_head_d", near(seat), near(f"({seat} + oc_pin_head_h)"), beams, NEW)
+    disc(f"hw_{tag}_thread", "5 mm", far(face), far(f"({face} + oc_pin_thread)"), beams, NEW)
+    disc(f"hw_{tag}_nut", None, far(nut0), far(f"({nut0} + oc_nut_h)"), beams, NEW, hexd=b.ev("oc_nut_af") * 10)

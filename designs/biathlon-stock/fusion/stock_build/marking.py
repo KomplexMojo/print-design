@@ -1,5 +1,6 @@
 """Marking (Darren 2026-11-29, r49): athlete name, club and the configuration serial debossed on the main body's mag
-side below the flute, clear of the IBU marking surface (README §15). Its own stage because the serial is derived from
+side below the flute, clear of the IBU marking surface (README §15). Option C (Darren 2026-12-09): on the outer face of
+the forestock's spare-mag pad instead (mark_face, mark_x0/x1, mark_top move with it). Its own stage because the serial is derived from
 every user parameter: any parameter change re-cuts the letters without rebuilding the main body."""
 
 import adsk.core
@@ -9,7 +10,7 @@ from . import params as BP
 
 NAME = "marking"
 OWNS = ()
-DEPENDS = ("main_body",)
+DEPENDS = ("main_body", "forestock") if BP.OPTION_C else ("main_body",)
 
 
 def settings(b):
@@ -19,8 +20,13 @@ def settings(b):
     return {"marking": rec, "revision": BP.STOCK_REVISION, "font": BP.MARK_FONT}
 
 
+def _target(b):
+    """The part that carries the marking: the forestock in option C, else the main body."""
+    return b.occs["fore"] if BP.OPTION_C else b.occs["main"]
+
+
 def build(b):
-    with b.at(b.occs["main"]):          # option B: the marking sketches live in the main body
+    with b.at(_target(b)):          # option B: the marking sketches live in the part they cut
         _build(b)
 
 
@@ -28,7 +34,7 @@ def _build(b):
     """Debossed athlete name (line 1) and club + configuration serial (line 2) on the main body's flat below the
     flute, mark_side. Viewed from -Z the XY sketch reads mirrored, so the text is flipped there."""
     CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
-    main = b.occs["main"]
+    main = _target(b)
     import stock_params
     attrs = b.d.attributes
     text = {}
@@ -44,7 +50,7 @@ def _build(b):
     b.mark = {**text, "serial": serial, "revision": BP.STOCK_REVISION}
     lines = [text["athlete_name"].upper(), "  \u00b7  ".join(t for t in (text["athlete_club"].upper(), serial) if t)]
     side = 1 if b.pv("mark_side") > 0 else -1
-    start = "body_width / 2 - mark_depth" if side > 0 else "-(body_width / 2) - 1 mm"
+    start = "mark_face - mark_depth" if side > 0 else "-(mark_face) - 1 mm"
     x0, x1 = b.ev("mark_x0"), b.ev("mark_x1")
     h, gap, top = b.ev("mark_text_h"), b.ev("mark_gap"), b.ev("mark_top")
     P = adsk.core.Point3D.create
