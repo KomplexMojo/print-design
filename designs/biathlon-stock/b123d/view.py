@@ -1,76 +1,61 @@
-"""Open a build123d stock build in a local 3D viewer (OCP CAD Viewer, standalone, in the browser).
+"""Local 3D viewer for the build123d stock (OCP CAD Viewer in the browser, http://127.0.0.1:3939/viewer).
 
-    .venv/bin/python designs/biathlon-stock/b123d/view.py              # newest build under out/
-    .venv/bin/python designs/biathlon-stock/b123d/view.py b1           # a named build (out/b1)
-    .venv/bin/python designs/biathlon-stock/b123d/view.py --pull       # git pull --ff-only first, then the newest
-    .venv/bin/python designs/biathlon-stock/b123d/view.py --build b1   # run stock.py --out out/b1 (~5 min), then view
+Normal use: install the viewer service once, then just keep the page open.
 
-Reads out/<build>/stock_assembly.step: one named, coloured node per printed part, plus beams and bought
-hardware, so each can be hidden, measured, clipped or exploded on its own. Starts the viewer on
-http://127.0.0.1:3939/viewer if it is not already running and opens it in the browser. View only: change the code
-and rebuild, never the viewed model. One-time setup: `uv pip install --python .venv/bin/python ocp_viewer`.
+    .venv/bin/python designs/biathlon-stock/b123d/view.py --install-service
+
+The service starts at login and keeps the newest COMMITTED build on screen: every minute it checks GitHub for a
+commit that changed any out/<build>/stock_assembly.step on any branch, loads the newest, and shows it again
+whenever the page is opened or refreshed. It has its own Python env and its own git clone under
+~/Library/Application Support/BiathlonStockViewer, so it never touches your checkout or its branch. So: a design
+change reaches the viewer when its exports are committed and pushed (HANDOFF.md, "How to change and check").
+
+    view.py                    # show the newest local build under out/ once (if the service runs, until the next
+                               # commit or refresh brings the committed one back)
+    view.py b1                 # a named local build
+    view.py --build b1         # run stock.py --out out/b1 (~5 min), then show it
+    view.py --status           # what the service is showing, from its log
+    view.py --uninstall-service
+
+View only: change the code and rebuild, never the viewed model.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
+import plistlib
+import queue
+import shutil
 import socket
 import subprocess
 import sys
+import threading
 import time
 import webbrowser
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
+PORT = 3939
+REL = "designs/biathlon-stock/b123d/out"          # builds, relative to the repo root
+REFERENCE_BUILDS = {"oc8"}                         # frozen Fusion reference: shown only when nothing else changed
 PRINTED = ("main_body", "forestock", "rear_stock", "hand_stop", "bungee_clamp", "bolt_caps")
 HARDWARE = ("beams", "hardware")
+READY = "Browser as viewer client registered"      # ocp_viewer prints this when a page connects
+
+SUPPORT = Path.home() / "Library" / "Application Support" / "BiathlonStockViewer"
+LABEL = "com.komplexmojo.biathlon-stock-viewer"
+PLIST = Path.home() / "Library" / "LaunchAgents" / f"{LABEL}.plist"
 
 
-def newest_build() -> Path:
-    builds = sorted(OUT.glob("*/stock_assembly.step"), key=lambda f: f.stat().st_mtime)
-    if not builds:
-        sys.exit(f"no stock_assembly.step under {OUT}; run with --build <name> first")
-    return builds[-1].parent
+# ---------------------------------------------------------------------------------------------------- loading
 
 
-def viewer_up(port: int) -> bool:
-    with socket.socket() as s:
-        s.settimeout(0.3)
-        return s.connect_ex(("127.0.0.1", port)) == 0
-
-
-def start_viewer(port: int):
-    if viewer_up(port):
-        return
-    log = OUT / "viewer.log"
-    OUT.mkdir(exist_ok=True)
-    subprocess.Popen([sys.executable, "-u", "-m", "ocp_viewer", "--port", str(port), "--up", "Y", "--theme", "dark"],
-                     stdout=log.open("w"), stderr=subprocess.STDOUT, start_new_session=True)
-    for _ in range(60):
-        if viewer_up(port):
-            break
-        time.sleep(0.25)
-    else:
-        sys.exit(f"viewer did not start on port {port}, see {log}")
-    webbrowser.open(f"http://127.0.0.1:{port}/viewer")
-
-
-def wait_for_page(port: int, seconds: float = 30):
-    """show() reaches only a page that is already open: on a fresh viewer, wait until the browser has registered."""
-    log = OUT / "viewer.log"
-    t = time.time()
-    while log.exists() and "Browser as viewer client registered" not in log.read_text():
-        if time.time() - t > seconds:
-            print(f"no browser page yet: open http://127.0.0.1:{port}/viewer and run this again")
-            return
-        time.sleep(0.5)
-
-
-def load(build: Path):
+def load(step: Path):
     """The assembly's nodes as (name, shape, colour), printed parts first."""
     import build123d as bd
-    asm = bd.import_step(str(build / "stock_assembly.step"))
+    asm = bd.import_step(str(step))
     nodes = {}
     for c in asm.children:
         name = (c.label or "").rsplit("-", 1)[0]
@@ -82,36 +67,207 @@ def load(build: Path):
     return [(n, *nodes[n]) for n in order]
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("build", nargs="?", help="build folder under out/ (default: the newest)")
-    ap.add_argument("--pull", action="store_true", help="git pull --ff-only before loading")
-    ap.add_argument("--build", dest="rebuild", metavar="NAME", help="run stock.py --out out/NAME first (~5 min)")
-    ap.add_argument("--no-hardware", action="store_true", help="printed parts only")
-    ap.add_argument("--port", type=int, default=3939)
-    a = ap.parse_args(argv)
-
-    if a.pull:
-        subprocess.run(["git", "-C", str(HERE), "pull", "--ff-only"], check=True)
-    if a.rebuild:
-        subprocess.run([sys.executable, str(HERE / "stock.py"), "--out", str(OUT / a.rebuild)], cwd=HERE, check=True)
-    build = OUT / (a.rebuild or a.build) if (a.rebuild or a.build) else newest_build()
-    if not (build / "stock_assembly.step").exists():
-        sys.exit(f"{build / 'stock_assembly.step'} not found")
-
-    t = time.time()
-    nodes = load(build)
-    if a.no_hardware:
-        nodes = [n for n in nodes if n[0] not in HARDWARE]
-    print(f"{build.name}: {', '.join(n for n, *_ in nodes)} ({time.time() - t:.1f} s to load)")
-
-    start_viewer(a.port)
-    wait_for_page(a.port)
+def show_nodes(nodes, port, title, camera=True):
     from ocp_viewer import Camera, Collapse, show
     names, shapes, colors = zip(*nodes)
-    show(*shapes, names=list(names), colors=list(colors), port=a.port,
-         up="Y", reset_camera=Camera.RESET, collapse=Collapse.LEAVES)
-    print(f"showing out/{build.name} on http://127.0.0.1:{a.port}/viewer")
+    show(*shapes, names=[f"{n}" for n in names], colors=list(colors), port=port, up="Y",
+         reset_camera=Camera.RESET if camera else Camera.KEEP, collapse=Collapse.LEAVES, progress="")
+    print(f"showing {title}", flush=True)
+
+
+def viewer_up(port: int) -> bool:
+    with socket.socket() as s:
+        s.settimeout(0.3)
+        return s.connect_ex(("127.0.0.1", port)) == 0
+
+
+def start_viewer(port: int, log: Path):
+    """Start ocp_viewer in the background (one-shot use, no service)."""
+    log.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.Popen([sys.executable, "-u", "-m", "ocp_viewer", "--port", str(port), "--up", "Y", "--theme", "dark"],
+                     stdout=log.open("w"), stderr=subprocess.STDOUT, start_new_session=True)
+    for _ in range(60):
+        if viewer_up(port):
+            break
+        time.sleep(0.25)
+    else:
+        sys.exit(f"viewer did not start on port {port}, see {log}")
+    webbrowser.open(f"http://127.0.0.1:{port}/viewer")
+    t = time.time()
+    while READY not in log.read_text() and time.time() - t < 30:
+        time.sleep(0.5)
+
+
+# ---------------------------------------------------------------------------------------------------- service
+
+
+def git(repo: Path, *args, check=True) -> str:
+    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, timeout=120)
+    if check and r.returncode:
+        raise RuntimeError(f"git {' '.join(args)}: {r.stderr.strip()}")
+    return r.stdout
+
+
+def newest_committed(repo: Path):
+    """(sha, build, path, branch, when) of the newest commit on any remote branch that changed a stock_assembly.step."""
+    log = git(repo, "log", "--remotes=origin", "-30", "--format=@%H %ct %D", "--name-only", "--",
+              f"{REL}/*/stock_assembly.step")
+    best = None
+    for block in log.split("@")[1:]:
+        lines = [x for x in block.strip().splitlines() if x]
+        sha, when = lines[0].split()[:2]
+        builds = [p.split("/")[-2] for p in lines[1:]]
+        live = [b for b in builds if b not in REFERENCE_BUILDS] or builds
+        if live:
+            best = (sha, live[0], f"{REL}/{live[0]}/stock_assembly.step", int(when))
+            break
+    if best is None:
+        return None
+    sha = best[0]
+    branches = git(repo, "branch", "-r", "--contains", sha, "--format=%(refname:short)").split()
+    branch = next((b for b in branches if b != "origin/HEAD"), "?").removeprefix("origin/")
+    return (*best[:3], branch, best[3])
+
+
+def serve(repo: Path, port: int, poll: int):
+    """Run the viewer and keep the newest committed build on it. Runs under launchd (see --install-service)."""
+    cache = SUPPORT / "cache"
+    cache.mkdir(parents=True, exist_ok=True)
+    events: queue.Queue = queue.Queue()
+    proc = subprocess.Popen([sys.executable, "-u", "-m", "ocp_viewer", "--port", str(port), "--up", "Y",
+                             "--theme", "dark"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+    def pump():
+        for line in proc.stdout:
+            print("viewer:", line.rstrip(), flush=True)
+            if READY in line:
+                events.put("page")
+        events.put("exit")
+    threading.Thread(target=pump, daemon=True).start()
+
+    current, nodes, title, last_poll = None, None, "", 0.0
+    while True:
+        try:
+            ev = events.get(timeout=5)
+        except queue.Empty:
+            ev = None
+        if ev == "exit":
+            sys.exit("viewer exited")
+        if time.time() - last_poll > poll or nodes is None and ev == "page":
+            last_poll = time.time()
+            try:
+                git(repo, "fetch", "--quiet", "--prune", "origin")
+                found = newest_committed(repo)
+                if found and found[0] != current:
+                    sha, build, path, branch, when = found
+                    step = cache / f"{sha[:12]}-{build}.step"
+                    if not step.exists():
+                        step.write_bytes(subprocess.run(["git", "-C", str(repo), "show", f"{sha}:{path}"],
+                                                        capture_output=True, check=True).stdout)
+                    nodes = load(step)
+                    title = (f"{build} from {branch} @ {sha[:7]} "
+                             f"({time.strftime('%Y-%m-%d %H:%M', time.localtime(when))})")
+                    (SUPPORT / "current.txt").write_text(title + "\n")
+                    current = sha
+                    ev = "new"
+            except Exception as e:  # network down, auth prompt, half-pushed branch: try again next poll
+                print(f"poll failed: {e}", flush=True)
+        if ev in ("page", "new") and nodes:
+            time.sleep(0.5 if ev == "page" else 0)      # let a fresh page finish setting up
+            try:
+                show_nodes(nodes, port, title, camera=ev == "page")
+            except Exception as e:
+                print(f"show failed: {e}", flush=True)
+
+
+def install_service(poll: int):
+    """Own env + own blobless clone under Application Support, then a launchd agent that runs serve()."""
+    SUPPORT.mkdir(parents=True, exist_ok=True)
+    py = SUPPORT / "venv" / "bin" / "python"
+    if not py.exists():
+        subprocess.run(["uv", "venv", "--python", "3.13", str(SUPPORT / "venv")], check=True)
+    subprocess.run(["uv", "pip", "install", "--python", str(py), "build123d", "ocp_viewer"], check=True)
+    repo = SUPPORT / "repo"
+    if not (repo / ".git").exists():
+        url = git(HERE, "remote", "get-url", "origin").strip()
+        subprocess.run(["git", "clone", "--quiet", "--filter=blob:none", "--no-checkout", url, str(repo)], check=True)
+    script = SUPPORT / "view.py"
+    shutil.copy2(__file__, script)
+    PLIST.parent.mkdir(parents=True, exist_ok=True)
+    plist = {"Label": LABEL, "ProgramArguments": [str(py), "-u", str(script), "--serve", "--repo", str(repo),
+                                                  "--poll", str(poll)],
+             "RunAtLoad": True, "KeepAlive": True, "ThrottleInterval": 30, "WorkingDirectory": str(SUPPORT),
+             "StandardOutPath": str(SUPPORT / "service.log"), "StandardErrorPath": str(SUPPORT / "service.log"),
+             "EnvironmentVariables": {"PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"}}
+    domain = f"gui/{os.getuid()}"
+    subprocess.run(["launchctl", "bootout", f"{domain}/{LABEL}"], capture_output=True)
+    for _ in range(20):                                # free the port if a one-shot viewer holds it
+        if not viewer_up(PORT):
+            break
+        subprocess.run(["pkill", "-f", f"ocp_viewer --port {PORT}"], capture_output=True)
+        time.sleep(0.5)
+    PLIST.write_bytes(plistlib.dumps(plist))
+    subprocess.run(["launchctl", "bootstrap", domain, str(PLIST)], check=True)
+    print(f"service installed: {PLIST}\nlog: {SUPPORT / 'service.log'}\nopen http://127.0.0.1:{PORT}/viewer")
+    time.sleep(3)
+    webbrowser.open(f"http://127.0.0.1:{PORT}/viewer")
+
+
+def uninstall_service():
+    subprocess.run(["launchctl", "bootout", f"gui/{os.getuid()}/{LABEL}"], capture_output=True)
+    PLIST.unlink(missing_ok=True)
+    print(f"service removed; {SUPPORT} is left in place (delete it to free the env and clone)")
+
+
+# ---------------------------------------------------------------------------------------------------- main
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("build", nargs="?", help="local build folder under out/ (default: the newest)")
+    ap.add_argument("--build", dest="rebuild", metavar="NAME", help="run stock.py --out out/NAME first (~5 min)")
+    ap.add_argument("--no-hardware", action="store_true", help="printed parts only")
+    ap.add_argument("--port", type=int, default=PORT)
+    ap.add_argument("--install-service", action="store_true")
+    ap.add_argument("--uninstall-service", action="store_true")
+    ap.add_argument("--status", action="store_true")
+    ap.add_argument("--serve", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--repo", type=Path, help=argparse.SUPPRESS)
+    ap.add_argument("--poll", type=int, default=60, help="seconds between GitHub checks (service)")
+    a = ap.parse_args(argv)
+
+    if a.install_service:
+        return install_service(a.poll)
+    if a.uninstall_service:
+        return uninstall_service()
+    if a.serve:
+        return serve(a.repo, a.port, a.poll)
+    if a.status:
+        cur = SUPPORT / "current.txt"
+        print("service:", "installed" if PLIST.exists() else "not installed", "| viewer:",
+              "up" if viewer_up(a.port) else "down")
+        print("showing:", cur.read_text().strip() if cur.exists() else "nothing yet")
+        return
+
+    if a.rebuild:
+        subprocess.run([sys.executable, str(HERE / "stock.py"), "--out", str(OUT / a.rebuild)], cwd=HERE, check=True)
+    name = a.rebuild or a.build
+    if name:
+        build = OUT / name
+    else:
+        builds = sorted(OUT.glob("*/stock_assembly.step"), key=lambda f: f.stat().st_mtime)
+        if not builds:
+            sys.exit(f"no stock_assembly.step under {OUT}")
+        build = builds[-1].parent
+    step = build / "stock_assembly.step"
+    if not step.exists():
+        sys.exit(f"{step} not found")
+    nodes = load(step)
+    if a.no_hardware:
+        nodes = [n for n in nodes if n[0] not in HARDWARE]
+    if not viewer_up(a.port):
+        start_viewer(a.port, OUT / "viewer.log")
+    show_nodes(nodes, a.port, f"local out/{build.name}")
 
 
 if __name__ == "__main__":

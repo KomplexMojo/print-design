@@ -31,17 +31,22 @@ python3 render.py out/b1 --stock               # views/10..15, whole stock, one 
 
 ### Viewing locally (browser)
 
+The viewer shows the newest **committed** build at http://127.0.0.1:3939/viewer (OCP CAD Viewer: tree to hide
+parts, measure, clip, explode). Install its service once, from the repo root:
+
 ```
-uv pip install --python .venv/bin/python ocp_viewer      # once, from the repo root
-.venv/bin/python designs/biathlon-stock/b123d/view.py                # newest build under out/
-.venv/bin/python designs/biathlon-stock/b123d/view.py --pull         # git pull --ff-only first
-.venv/bin/python designs/biathlon-stock/b123d/view.py --build b1     # rebuild out/b1 (~5 min), then view
+.venv/bin/python designs/biathlon-stock/b123d/view.py --install-service
 ```
 
-Loads `stock_assembly.step` and shows each printed part, the beams and the bought hardware as its own coloured node in
-OCP CAD Viewer at http://127.0.0.1:3939/viewer (tree to hide parts, measure, clip, explode). The viewer starts and
-opens the browser on first use and keeps running; later runs replace the model in the open page. Stop it with
-`pkill -f "ocp_viewer --port 3939"`. View only, like Fusion: change the code and rebuild.
+It starts at login. Every minute it checks GitHub for the newest commit on any branch that changed an
+`out/<build>/stock_assembly.step` (the frozen `oc8` reference only if nothing else did), loads it, and shows it on
+every page load or refresh. It uses its own Python env and blobless clone in
+`~/Library/Application Support/BiathlonStockViewer` (log: `service.log`), so it never touches your checkout.
+`view.py --status` says what it is showing; `view.py --uninstall-service` removes it.
+
+So a design change reaches the viewer when its rebuilt exports are committed and pushed (HANDOFF.md, step 6).
+To look at an uncommitted local build once: `view.py [build]` or `view.py --build b1` (rebuilds, ~5 min); the next
+refresh or commit brings the committed build back. View only, like Fusion: change the code and rebuild.
 
 ### Printing
 
