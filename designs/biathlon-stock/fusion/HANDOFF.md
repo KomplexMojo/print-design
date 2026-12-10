@@ -77,10 +77,11 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
 - Marking (Darren 2026-11-29, r49): name, club and a derived serial debossed 0.6 mm on the main body's mag side below
   the flute, clear of the IBU marking surface. Name/club from the fit record (`MARKING` overrides); serial from
   `stock_params.config_serial`. Bump `STOCK_REVISION` each revision. README §15.
+- Spare rounds (Darren 2026-11-30, r56): two columns of five .22 LR bores in the marking side, just behind the IBU
+  marking surface, leaning 20° toward the trigger going in. Printed bores only, no holder.
 - IBU: 140 mm depth below the bore (block, guard and magazine count), cheek 40 mm, marking surface from 150 mm.
 
 ## Still open (waiting on Darren)
 Action thread depth (`act_thread_engage`, sets the bedding-bolt seat), safety-lever side (`safety_side`, assumed the
 bolt side), harness neck width and stem thread, the front bedding bolt head 0.75 mm into the magazine path (holes moved
-back 2 mm), mag tilt direction and nub depth (check at the test print), spare-round position (main body ahead of the
-action instead of behind the mag slots), top hook shape.
+back 2 mm), mag tilt direction and nub depth (check at the test print), spare-round grip (r56: 2 x 5 on the marking side, leaning 20° toward the trigger; check the lip fit at the test print), top hook shape.

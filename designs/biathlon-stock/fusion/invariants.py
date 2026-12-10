@@ -104,7 +104,7 @@ SEG = 96
 
 def region(mdl: Model, r: dict) -> "m3d.Manifold":
     """box: {x: [a, b], y: [a, b], z: [a, b]}; cyl: {axis: x|y|z, at: [u, v], r, span: [a, b]};
-    ring: cyl with r_in; union: [regions...]."""
+    ring: cyl with r_in; bore: {from, dir, r, len} along any axis; union: [regions...]."""
     v = mdl.value
     if "union" in r:
         out = None
@@ -117,6 +117,16 @@ def region(mdl: Model, r: dict) -> "m3d.Manifold":
         lo = [min(v(b[k][0]), v(b[k][1])) for k in "xyz"]
         hi = [max(v(b[k][0]), v(b[k][1])) for k in "xyz"]
         return m3d.Manifold.cube([h - l for l, h in zip(lo, hi)]).translate(lo)
+    if "bore" in r:                          # bore: {from: [x, y, z], dir: [dx, dy, dz], r, len}: a slanted cylinder
+        c = r["bore"]
+        o = [v(q) for q in c["from"]]
+        dx, dy, dz = (float(q) for q in c["dir"])
+        n = math.sqrt(dx * dx + dy * dy + dz * dz)
+        dx, dy, dz = dx / n, dy / n, dz / n
+        rad_poly = v(c["r"]) / math.cos(math.pi / SEG)
+        body = m3d.Manifold.cylinder(v(c["len"]), rad_poly, rad_poly, SEG)
+        rx, ry = -math.degrees(math.asin(dy)), math.degrees(math.atan2(dx, dz))
+        return body.rotate([rx, ry, 0]).translate(o)
     if "cyl" in r:
         c = r["cyl"]
         a, b = sorted((v(c["span"][0]), v(c["span"][1])))
