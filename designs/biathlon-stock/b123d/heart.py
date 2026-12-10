@@ -46,7 +46,7 @@ O, OC = _fusion_modules()
 
 
 # ------------------------------------------------------------------------------------------------ main body
-def main_body(p, R):
+def main_body(p, R, sweep=None, scallop=True):
     ev = p.ev
     pts = [(ev(x), ev(y)) for x, y in O.outline_points()]
     outline = face_xy(pts, {0: p.top_hook_radius, 20: p.hook_radius, 21: p.buttplate_curve_radius})
@@ -62,6 +62,9 @@ def main_body(p, R):
     hx, hy = pts[17]
     m = R.fillet(m, [e for e in m.edges() if K.along(e, "z") and abs(K.mid(e).X - hx) < 0.03 and abs(K.mid(e).Y - hy) < 0.03],
                  p.wrist_heel_r, "main_wrist_corner")
+
+    if sweep is not None:
+        m = K.cut(m, sweep)
 
     # faceted belly: two-distance chamfer of the straight bottom edges at -forend_depth (belly_w on the bottom face)
     yb, zh = -p.forend_depth, p.body_width / 2
@@ -150,7 +153,8 @@ def main_body(p, R):
     bc = face_yz_sketch([(-r, 5), (-r, 0), (r, 0), (r, 5)], {1: r})
     m = K.cut(m, prism_x(bc, p.action_front, p.forend_tip + p.tip_round - p.action_front))
 
-    m = grip_scallop(p, R, m)
+    if scallop:
+        m = grip_scallop(p, R, m)
     return m
 
 
@@ -437,11 +441,34 @@ def heart_option_c(p, R, h, zero_support=False):
 
 
 # ------------------------------------------------------------------------------------------------ build
+def wrist_sweep(p):
+    """Cutter: the bolt flat rises to the stock top beside the action in an S-curve (two equal rounds, horizontal at
+    both ends) starting at the action's rear, so nothing stands behind the action (bolt and thumb room), like the
+    comb's S-curve. Replaces the 10 mm ramp's hard angle (Darren 2026-12-10)."""
+    x0, y0 = p.action_rear, p.wrist_top
+    L, H = p.wrist_sweep, p.stock_top_y - p.wrist_top
+    r = (L * L + H * H) / (4 * H)
+    a = math.asin(L / (2 * r))                      # angle swept by each round
+    mid = (x0 + L / 2, y0 + H / 2)
+    q1 = (x0 + r * math.sin(a / 2), y0 + r * (1 - math.cos(a / 2)))
+    q2 = (x0 + L - r * math.sin(a / 2), p.stock_top_y - r * (1 - math.cos(a / 2)))
+    e1, e2 = (x0 + L, p.stock_top_y), (x0 + L + 0.01, p.stock_top_y)
+    w = bd.Wire([bd.Edge.make_three_point_arc((x0, y0), q1, mid), bd.Edge.make_three_point_arc(mid, q2, e1),
+                 bd.Edge.make_line(e1, e2), bd.Edge.make_line(e2, (e2[0], 30)), bd.Edge.make_line((e2[0], 30), (x0, 30)),
+                 bd.Edge.make_line((x0, 30), (x0, y0))])
+    return K.prism_sym(bd.Face(w), p.body_width + 4)
+
+
 def build(p, zero_support=False):
     """(heart solid, Rounder report). The parts are fused as the Fusion assembly stage does (FUSE_ACTION, FUSE_BLOCK)."""
     R = K.Rounder()
-    m = main_body(p, R)
+    sweep = wrist_sweep(p) if zero_support and "wrist_sweep" in p.rows else None   # r66 builds; oc8 keeps the ramp
+    # Darren 2026-12-10: no grip scallop (r66 builds; grip_scallop = 0); oc8 as built keeps it
+    scallop = not (zero_support and "grip_scallop" in p.rows and p.grip_scallop == 0)
+    m = main_body(p, R, sweep, scallop)
     c = action_cradle(p, R)
+    if sweep is not None:      # the bed floor under the action stays (a 2 mm shelf under the action's rear, hidden)
+        c = K.cut(c, K.cut(sweep, box(p.action_rear - 1, p.action_rear + p.wrist_sweep + 1, -60, -p.act_bed_r, -40, 40)))
     lu = lower_unit(p, R)
     h = K.fuse(m, c)
     h = K.fuse(h, lu)

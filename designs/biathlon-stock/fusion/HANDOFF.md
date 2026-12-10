@@ -54,6 +54,9 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
    orientation on the H2S plate (do not auto-orient in Bambu Studio).
 8. To look at it in Fusion: open `out/<tag>/stock_assembly.step` (named, coloured component per part, beams and
    hardware). Never model in that document; changes go into the code.
+9. **Reporting (Darren 2026-12-10): no diagrams or renders after every change.** When a change builds clean and
+   passes the checks, just tell him it is done (one line); he reviews it in the viewer. Send pictures only for
+   options he must choose between, or when he asks.
 
 ## Rules that bite
 - A new parameter must be defined above every parameter that uses it. A unitless parameter cannot be evaluated
@@ -152,6 +155,11 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
   the toe, leaning 45 deg out to the right side (`tie_*`), replacing the side-to-side strap hole. Rear stock stays upright (D5): 100 % infill behind the beam and a
   250 N hook proof load on a PETG print before PAHT-CF. The main body keeps supports only in the mag well, trigger
   pocket (locked action geometry) and under the grip/block flank.
+- Wrist behind the action (Darren 2026-12-10, r66 builds): the bolt flat rises to the stock top beside the action in
+  an S-curve of two equal rounds over `wrist_sweep` (24 mm) starting at the action's rear, like the comb's S-curve;
+  replaces the 10 mm `wrist_step` ramp's hard angle. Nothing stands behind the action (bolt and thumb room); the bed
+  floor under the action's rear stays (2 mm shelf, hidden by the action). No grip scallop on either flank
+  (`grip_scallop` = 0, Darren 2026-12-10). The as-built oc8 build keeps the ramp and the scallop.
 
 ## Still open (waiting on Darren)
 Action thread depth (`act_thread_engage`, sets the bedding-bolt seat), safety-lever side (`safety_side`, assumed the

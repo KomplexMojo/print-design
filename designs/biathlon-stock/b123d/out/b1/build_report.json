@@ -1,5 +1,5 @@
 {
- "seconds": 152.6,
+ "seconds": 149.1,
  "parts": {
   "rear_stock": {
    "bodies": 1,
@@ -9,12 +9,12 @@
   "main_body": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 894114.5
+   "volume_mm3": 900315.7
   },
   "forestock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 496648.6
+   "volume_mm3": 496649.6
   },
   "bungee_clamp": {
    "bodies": 1,
@@ -40,7 +40,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-BAZPK6",
+  "serial": "R66-PJR7CW",
   "revision": "r66"
  },
  "rounds_reduced": [
@@ -55,10 +55,6 @@
   "large drop point tilted -14.5 deg toward the middle drop"
  ],
  "rounds_left_square": [
-  "grip_scallop_ends_p_x73: left square (3 edges, r 3)",
-  "grip_scallop_ends_p_x148: left square (3 edges, r 3)",
-  "grip_scallop_ends_n_x73: left square (3 edges, r 3)",
-  "grip_scallop_ends_n_x148: left square (3 edges, r 3)",
   "notch_front_round z=-21.0: left square",
   "guard_sweep_round: left square (4 edges, r 4)",
   "rear_round: 6 of 14 edges left square at (-367,-135,-12) (-343,-60,-12) (-367,-135,12) (-343,-60,12) (-367,15,12) (-355,-60,-20)",

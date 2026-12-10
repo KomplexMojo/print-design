@@ -1249,6 +1249,11 @@
    "unit": "mm",
    "value_mm": 10.0
   },
+  "wrist_sweep": {
+   "expression": "24 mm",
+   "unit": "mm",
+   "value_mm": 24.0
+  },
   "comb_front_r": {
    "expression": "24 mm",
    "unit": "mm",
@@ -1438,6 +1443,11 @@
    "expression": "marking_start - flute_x1 - 5 mm",
    "unit": "mm",
    "value_mm": 5.0
+  },
+  "grip_scallop": {
+   "expression": "0",
+   "unit": "",
+   "value_mm": 0.0
   },
   "blk_front_x": {
    "expression": "mag_well_x0 + act_rel_zone - 2 mm",
@@ -3468,7 +3478,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-BAZPK6",
+  "serial": "R66-PJR7CW",
   "revision": "r66"
  }
 }

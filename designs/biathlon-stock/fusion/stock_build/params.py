@@ -181,6 +181,7 @@ DEMO_PARAMS = [
     ("wrist_top", "mm", "-(act_bed_w / 2 + 2 mm)", "[demo] derived: the flat behind the action sits 2 mm below the receiver's underside, so the bolt and the thumb pass over it"),
     ("comb_rise", "mm", "18 mm", "[demo] length of the ramp from the bolt flat up to the comb"),
     ("wrist_step", "mm", "10 mm", "[demo] length of the ramp from the bolt flat up to the stock top beside the action; it starts at the action's rear"),
+    ("wrist_sweep", "mm", "24 mm", "[demo] build123d: beside the action the stock rises from the bolt flat at the action's rear to the stock top in an S-curve of two equal rounds over this length, matching the comb's S-curve (Darren 2026-12-10: the 10 mm ramp read as a hard angle)"),
     ("comb_length", "mm", "lop_heel + bolt_clear_x - comb_rise", "[manual] derived: the comb starts behind the bolt's travel and the thumb, whatever the length of pull"),
     ("chk_wrist_socket", "mm", "wrist_top - (rear_tongue_y + rear_tongue_height / 2) - 5 mm", "[demo] 5 mm of wall between the bolt flat and the rear joint socket"),
     ("comb_front_r", "mm", "24 mm", "[demo] the comb turns down to the bolt flat in an S-curve of two of these rounds"),
@@ -228,6 +229,7 @@ DEMO_PARAMS = [
     ("chk_flute_mark", "mm", "marking_start - flute_x1 - 5 mm", "[demo] MC 3.1.6.4 l: the flutes stop before the marking surface"),
     # ---- grip scallop (Darren 2026-12-09, option A raised): a concave finger scallop on both flanks of the main body,
     # behind the IBU marking surface, so the hand gets a grip on the stock ahead of the trigger guard
+    ("grip_scallop", "", "0", "[demo] build123d: 1 = concave scallop on each grip-area flank, 0 = none (Darren 2026-12-10: removed both sides)"),
     ("grip_sc_x0", "mm", "blk_front_x", "[demo] grip scallop: rear end in line with the standing block's front end (Darren 2026-12-10; was 35, 95)"),
     ("grip_sc_x1", "mm", "marking_start - 2 mm", "[demo] derived: grip scallop front end, short of the IBU marking surface"),
     ("grip_sc_top", "mm", "-35 mm", "[demo] grip scallop: top edge (Darren 2026-12-09: raised from -40)"),
