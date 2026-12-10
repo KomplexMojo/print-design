@@ -1,5 +1,9 @@
 # biathlon-stock: fit record → Fusion 360 parametric model
 
+> **Frozen at oc8 (Darren 2026-12-10).** The design is now built in build123d (`../b123d/`, see its README and
+> `HANDOFF.md`). Fusion is a viewer only: open `b123d/out/<build>/stock_assembly.step`. This document is the
+> design history; the parameter files it describes (`stock_params.py`, `stock_build/params.py`) are still live.
+
 Design doc for driving the stock's Fusion 360 model entirely from User Parameters that
 are loaded from the fit app's JSON export. Status: proposal plus a working parameter
 loader (tested outside Fusion; not yet run inside Fusion, see "Verified so far").
@@ -982,7 +986,7 @@ the forestock and rear stock are bodies that slide over the beams and screw to t
   holes; the bungee clamp keeps its captive nuts.
 - Sockets and channels are the profile plus `oc_fit` 0.2 mm per side, with printed ribs filling the slot openings
   (Darren: no gap between print and extrusion): heart top, bottom and plate side; forestock top and mag side; rear stock
-  top and cheek side. The slots the screws use stay open. Beams are epoxied into the heart only (75 mm front, 72 mm rear).
+  top and cheek side. The slots the screws use stay open. Beams reach 75 mm (front) and 72 mm (rear) into the heart; screwed since 2026-12-09 (below), epoxied before.
 - No dovetails, seal grooves, joint bolts, grip bolt, pillar, tubes or centre split. `rear_split` is -140 (was -108), so
   the rear stock is 315 tall and prints upright on its joint face; the 355 mm heart goes on the plate turned. Behind the
   wrist heel the main body follows the fork's core line (`main_heel_core`) so the joint is flush.
@@ -1011,6 +1015,36 @@ the forestock and rear stock are bodies that slide over the beams and screw to t
   invariants 100 of 100). Same geometry as oc4 except the debossed serial (it is hashed from the parameters).
   The loader's three IBU rows (`chk_depth_block`, `chk_depth_guard`, `chk_cheek`) were copied in by script: a new
   document needs the loader run, or those rows copied, before the build.
+- Beams held by screws, no epoxy, nothing through the extrusion (Darren 2026-12-09; the oc7 cross pins are gone): heart
+  sockets are a slip fit (`oc_sock_fit` 0.1 per side). DIN 7984 M5 x 12 side screws into T-nuts in the side slots:
+  `oc_hf_x` 207 both sides (just ahead of the IBU marking surface), `oc_hr_x` -104 on both sides (rear beam; Darren
+  2026-12-09: every side screw has a twin at the same X on the other side, R1 too); plus M5 x 20 up from the underside at X 150 into the front beam's bottom slot.
+  Their holes open the printed ribs. Checks `chk_oc_hs_*`, `chk_oc_hf_*`, `chk_oc_hr_split`, `chk_oc_tf_*`.
+- Bolt caps (Darren 2026-12-09): every exposed screw head (heart 5, F1, F3, sling bolt, R1 both sides, R2, R3; not F4, under the harness
+  block) gets a printed snap-in cap, component `bolt_caps` (`oc_cap_*`): a 2 mm disc 0.3 past the head, bead into a groove in
+  the counterbore wall. Seat checks now use `oc_cap_recess` (cap at least 0.2 inside the surface); R1 x 12 -> x 10.
+  `fits-h2s` skips `bolt_caps` (loose discs exported in place).
+- Marking (Darren 2026-12-09): name, club and serial moved off the main body onto the spare-mag pad's outer face
+  (`mark_face` = `mag_mouth_z`, band X 252 to 420, lines centred on the pad); the marking stage cuts the forestock.
+- oc7 (r64, 2026-12-09, superseded by the screws and caps above, not yet rebuilt): cross pins and marking plus the grip scallop, flute removal and flared bungee slot from
+  `claude/option-c-grip-scallop` (a5fc8d7). Clean report, 492 s full rebuild; invariants 100 of 100
+  (`out/invariants-oc7.md`); `build_oc7.log`, `views-oc7/`, `exports/oc7/`.
+- oc8 (r65, 2026-12-09): screws into T-nuts (symmetric), 12 snap-in caps, grip scallop X 35-148. Clean report, 463 s;
+  invariants 100 of 100 (`exports/oc8/invariants-oc8.md`); `build_oc8.log`, `views-oc8/`, `exports/oc8/`. Cap sketches must
+  live in the caps component (`b.at(caps)`), or the extrude fails with `bSet`.
+- Zero supports (Darren 2026-12-10, not yet built): the print guide (Claude Doc "Option C print guide (Bambu H2S)", project
+  files `design/print-guide-option-c/`) found that every channel's flat end and the heart sockets' up face drew support,
+  because Bambu Studio supports bridges past its 10 mm "Max bridge length". Picked changes: D1 a 45 degree roof past each
+  channel's closed end (forestock pyramid `oc_end_roof_f` 9.7, rear stock 6 mm chamfer to an 8 mm flat clear of the
+  bungee slot); D2 `oc_roof_gap` 0.2 more on the heart sockets' up face (bridge sag; the V ribs still locate the beam);
+  D3 45 degree wedges ahead of the mag pad's rear end and the harness boss's rear face, and a 45 degree chamfer on the
+  outer corner of the lips' rear ends (lip chamfer later dropped, Darren 2026-12-10) (`forestock.ramp`, check `chk_mag_ramp_joint`); D4 the hand stop prints apart
+  (`FUSE_HANDSTOP = False` under option C): the nest cut still shapes its top, slivers left beside the belly facet are
+  removed, a 30 x 12 x 4 key on its top sits in a pocket (0.15 per side) in the forestock's underside, and the M5 x 35
+  sling bolt now passes through both parts (`hs_key_*`, `chk_hs_key_roof`); D6 the fork window's rear corner points at
+  the butt with 45 degree rear edges (window area about 2700 to 1180 mm2) and the top hook falls to the comb at 45
+  degrees (`top_hook_fall` 35). Print positions unchanged: main body right side down, forestock and rear stock upright;
+  the hand stop prints on its side.
 - Open: the exploded views do not pull option C's parts apart.
 
 ## Files

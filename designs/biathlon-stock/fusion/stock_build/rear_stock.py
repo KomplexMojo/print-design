@@ -152,23 +152,23 @@ def _build(b, rears):
         if kind == 2:
             bx, pit = ("bungee_x_fork", "bungee_pitch / 2") if kind == 2 else ("bungee_x_skel", "bungee_pitch / 2")
             by_ = "bungee_y_fork" if kind == 2 else "bungee_y_skel"
+            # Darren 2026-12-09 (option B): one slot through the butt for both cords, rounded flare on both mouths
             sk = b.sketch(f"bungee_holes{tag}")
-            for sg in ("+", "-"):
-                b.circle(sk, bx, f"{by_} {sg} {pit}", "bungee_hole_d")
+            b.stadium(sk, bx, by_, "bungee_slot_w", f"2 * {pit} + bungee_slot_w")
             b.done(sk)
-            b.extrude(occ, b.profiles(sk), CUT, start=f"cast_z - mag_side * (butt_w / 2 + 1 mm)",
-                         dist="mag_side * (butt_w / 2 + 3 mm)", name="bungee_holes")
-            hx_, hr_ = b.ev(bx), b.ev("bungee_hole_d") / 2
-            hys = (b.ev(f"{by_} + {pit}"), b.ev(f"{by_} - {pit}"))
-            zface = b.ev("cast_z - mag_side * butt_w / 2")
-            rims = [e for e in occ.component.bRepBodies.item(0).edges if e.geometry.objectType.endswith("Circle3D")
-                    and abs(e.geometry.radius - hr_) < 0.01 and abs(e.geometry.center.x - hx_) < 0.01
-                    and any(abs(e.geometry.center.y - h_) < 0.01 for h_ in hys) and abs(e.geometry.center.z - zface) < 0.01]
-            for r_ in ("bungee_round", "bungee_round / 2"):
+            f_ = b.extrude(occ, b.profiles(sk), CUT, start=f"cast_z - mag_side * (butt_w / 2 + 1 mm)",
+                           dist="mag_side * (butt_w / 2 + 3 mm)", name="bungee_holes")
+            rims = {}
+            for fc in f_.faces:
+                for e in fc.edges:
+                    if b.sharp(e):
+                        rims[e.tempId] = e
+            rims = list(rims.values())
+            for r_ in ("bungee_flare", "bungee_flare / 2"):
                 k_ = len(b.problems)
                 if b.fillet(occ.component, [(rims, r_)], "bungee_hole_rims") is not None:
                     break
-                if r_ != "bungee_round / 2":
+                if r_ != "bungee_flare / 2":
                     del b.problems[k_:]
             # r62 (Darren 2026-12-07, factory stock photo): on the back face each cord runs from its hole toward the
             # butt in an open groove, converging side by side under the clamp bar, then on past it to a round end where
@@ -227,13 +227,25 @@ def _build(b, rears):
             plate_c = (b.ev("-lop_heel - sqrt(buttplate_curve_radius ^ 2 - buttplate_length ^ 2 / 4) + plate_thickness"),
                        b.ev("-buttplate_drop"))
             sk = b.sketch(f"fork_window{tag}")
-            b.poly(sk, [T, C1, C2], arcs={1: ("buttplate_curve_radius", b.away(C1, C2, plate_c)),
-                                             2: ("fork_win_r", b.away(C2, T, fork_c))})
-            b.done(sk)
-            b.extrude(occ, b.profiles(sk), CUT, sym="2 * body_width", name="fork_window")
-            rear_round_window(occ, ((T, "fork_tip_r"), (C1, "win_round"), (C2, "win_round * 2 / 3")),
-                              b.ev("fork_win_low_x") - 3, b.ev("fork_tip_x") + 0.05,
-                              b.ev("fork_win_low_y") - 0.005, b.ev("fork_win_top") + 0.005, "fork_window")
+            if P.OPTION_C:
+                # zero-support D6 (Darren 2026-12-10): the rear stock prints upright (butt up), so the window's rear edge
+                # was a ceiling. Its rear corner now points at the butt and both rear edges run at 45 degrees; the top
+                # edge and the arm-concentric lower edge are the same lines as before.
+                U, R, Lw = ("fork_win_u_x", "fork_win_u_y"), ("fork_rtip_x", "fork_rtip_y"), ("fork_win_l_x", "fork_win_l_y")
+                b.poly(sk, [T, U, R, Lw], arcs={3: ("fork_win_r", b.away(Lw, T, fork_c))})
+                b.done(sk)
+                b.extrude(occ, b.profiles(sk), CUT, sym="2 * body_width", name="fork_window")
+                rear_round_window(occ, ((T, "fork_tip_r"), (U, "win_round"), (R, "fork_rtip_r"), (Lw, "win_round * 2 / 3")),
+                                  b.ev("fork_rtip_x") - 3, b.ev("fork_tip_x") + 0.05,
+                                  b.ev("fork_win_l_y") - 0.005, b.ev("fork_win_u_y") + 0.005, "fork_window")
+            else:
+                b.poly(sk, [T, C1, C2], arcs={1: ("buttplate_curve_radius", b.away(C1, C2, plate_c)),
+                                                 2: ("fork_win_r", b.away(C2, T, fork_c))})
+                b.done(sk)
+                b.extrude(occ, b.profiles(sk), CUT, sym="2 * body_width", name="fork_window")
+                rear_round_window(occ, ((T, "fork_tip_r"), (C1, "win_round"), (C2, "win_round * 2 / 3")),
+                                  b.ev("fork_win_low_x") - 3, b.ev("fork_tip_x") + 0.05,
+                                  b.ev("fork_win_low_y") - 0.005, b.ev("fork_win_top") + 0.005, "fork_window")
             spare_rounds(b, occ)
 
     # prone-strap bungee tie-off: a small rounded hole side to side through the toe of the butt (both butts)

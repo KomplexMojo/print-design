@@ -1,38 +1,59 @@
 # Biathlon stock: handoff notes for whoever changes the design next
 
-Read this before touching the build. The longer history is in `README.md` §10 and §11; the module layout is §20.
+Read this before touching the build. The design is now built in build123d (`../b123d/`); the Fusion build is frozen at oc8. The longer design history is in `README.md` §10 and §11.
+
+## Source of truth: build123d (Darren 2026-12-10)
+The design is built by **build123d** in `../b123d/`. The Fusion build is **frozen at oc8**: do not run
+`fusion_build_demo.py` or edit `stock_build/<part>.py` / `builder.py` any more. Fusion is a viewer only: open
+`b123d/out/<build>/stock_assembly.step` in Fusion (File > Open, or Insert > Insert Derive/Upload into a scratch
+document) to inspect a build. The oc8 Fusion document and `exports/oc8` stay as the reference the port was
+verified against (b123d README).
+
+Parameters still live where they did: `stock_build/params.py` (`DEMO_PARAMS`, presets) and `stock_params.py`
+(registry, action presets, fits). The build123d evaluator (`b123d/stock_params_eval.py`) reads them directly, so
+edit parameters there. Geometry lives in `b123d/parts.py` (forestock, hand stop, rear stock, beams, caps, clamp,
+hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets), `b123d/ops.py` and
+`b123d/kernel.py` (OCCT helpers, rounds), assembled by `b123d/stock.py`.
 
 ## Where things are
-- `fusion_build_demo.py`: the script Fusion runs. It loads the `stock_build/` package and rebuilds only the parts
-  whose code or parameter values changed (README §20). `STOCK_REBUILD=full` rebuilds everything,
-  `STOCK_PARTS=hand_stop,...` forces parts.
-- `stock_build/params.py`: `DEMO_PARAMS` (name, unit, expression, comment), `OBSOLETE_PARAMS` (names to delete), the
-  block, butt and sling presets and the `FUSE_*` switches. `stock_build/<part>.py`: one module per part, each with
-  `build(b)`; `builder.py` holds the shared helpers (`b.through`, `b.drill`, `b.xz_sketch`, `b.dovetail`, ...).
-  Anything that needs two parts goes in `assembly.py`, never in a part module.
-- `stock_params.py`: the parameter registry and the action presets (`ACTIONS`). `PARAMETERS.md` is generated from it.
-- `fusion_render_views.py`: saves the standard views. `fusion_balance.py`: centre of gravity estimate.
-- `invariants.yaml`: the locked design invariants (unit tests for the geometry). `snapshot_diff.py`: soft visual diff.
-- `../PARTS.md`: every bought part. `../brief.md`: requirements. `../part.py`: the older build123d model (not current).
+- `../b123d/stock.py`: the build. `--out out/<tag>` builds params.py as it stands; `--as-built` reproduces oc8.
+- `../b123d/verify.py`: part-by-part comparison against any export; `render.py DIR --stock`: whole-stock views.
+- `invariants.yaml` + `invariants.py` (this folder): the locked design invariants; they run on build123d outputs
+  unchanged (the output folder has the Fusion-export shape).
+- `stock_params.py`, `stock_build/params.py`: parameters (above). `PARAMETERS.md` is generated from them.
+- `../PARTS.md`: every bought part. `../brief.md`: requirements. `../part.py`: the old pre-Fusion model (not current).
+- Frozen, reference only: `fusion_build_demo.py`, `stock_build/<part>.py`, `builder.py`, `fusion_render_views.py`,
+  `fusion_export_bodies.py`, `snapshot_diff.py` against Fusion renders.
 
 ## How to change and check
-1. Edit `stock_build/params.py` and the part's module. Never edit the live Fusion timeline or user parameters by
-   hand: recorded rounds break. Always rebuild from the script. A part module may only use its own bodies, the
-   parameters and the skeleton sketches; read a parameter through `b.ev`, `b.vi`, `b.evu` or `b.pv` (never
-   `userParameters` directly), or a later change to it will not trigger that part's rebuild.
-2. Rebuild in Fusion through the Fusion MCP `script` call: load `fusion_build_demo.py` with importlib and call
-   `run('')`, then the same for `fusion_render_views.py` (set `STOCK_VIEWS_DIR`). Only the changed parts rebuild; a
-   full run takes about five minutes and can outlast the MCP timeout; it still finishes. Write stdout to a log file
-   and wait for the `build time:` line. The log's `rebuilt this run:` says which parts were rebuilt.
-3. A build is good only if the report shows every body `valid=True lumps=1`, `chk_* below zero: none`,
-   `joint mismatch: none`, `timeline problems: none` and `skipped rounds: none`. `notes:` lists soft results (a round that took a smaller
-   radius, a kink left sharp); read them. Then look at the rendered views.
-4. Export with `fusion_export_bodies.py` (`STOCK_EXPORT_DIR` = `../exports/rNN`), then
-   `python3 invariants.py --export ../exports/rNN --report ../out/invariants-rNN.md`. Every check must pass before
-   a commit; a failure names the constraint it broke. Then `python3 snapshot_diff.py --candidate ../views-rNN` and
-   look at any flagged overlay (soft, never blocks). README §13. For a code change that must not move geometry,
-   `python3 compare_exports.py ../exports/rOLD ../exports/rNEW` must say `SAME GEOMETRY`.
-5. `python3 make_param_table.py`, run `pytest` here, update `README.md` and `PARTS.md`, commit.
+1. Edit parameters in `stock_build/params.py` / `stock_params.py`, geometry in `b123d/`. Put new dimensions in
+   params, never as numbers in the geometry code.
+2. Build: `cd b123d && python3 stock.py --out out/<tag>` (about 5 min, no Fusion, no credits beyond the session).
+   A build is good only if `build_report.json` shows every part `valid: true`, and the STL export closes (it
+   raises otherwise). `rounds_reduced` / `rounds_left_square` list the cosmetic rounds OCCT could not make; read them.
+3. `cd fusion && python3 invariants.py --export ../b123d/out/<tag> --report ../b123d/out/<tag>/invariants.md`.
+   Every check must pass before a commit; a failure names the constraint it broke.
+4. For a change that must not move geometry elsewhere: `python3 verify.py --ours out/<new> --fusion out/<old>`
+   (cells table shows where they differ).
+5. `python3 render.py out/<tag> --stock`, look at the views. Then `python3 -m pytest test_b123d.py`, update the
+   b123d README, `PARTS.md` and the decision list below, commit.
+6. **Every completed design change commits its exports and its print guide**, in the same commit as the code, and
+   pushes:
+   - the rebuilt `b123d/out/<tag>/` folder (per-part STEP/STL, `stock_assembly.step`, `params.json`,
+     `build_report.json`, `invariants.md`, views) and its `print/` folder (`python3 print_export.py out/<tag>`);
+   - `b123d/PRINT_GUIDE.md` brought in line with the build (plates and orientations, supports per part, settings,
+     modifiers, anything the change moved), and the same edit made in the Claude Doc "Option C print guide (Bambu
+     H2S)" (https://claude.ai/artifact/CebEMjS8KqrgXksvJicFmm). The repo file is what ships; the doc is for reading.
+   Darren's Mac then does the rest within a minute (`b123d/view.py --install-service`): the viewer
+   (http://127.0.0.1:3939/viewer) shows the newest pushed `stock_assembly.step`, and `b123d/auto_export.py` copies
+   the build to `/Volumes/Darren_Ditto_Ext/3D Print Exports/biathlon_stock_v1_<PR>_<issue>/` (front, mid, butt,
+   handstop, clamp, caps as .stl + .3mf, print_guide.md, print_orientations.md, version.json; PR = highest PR in the
+   build, issue = highest issue it references; see auto_export.py). An unpushed build reaches neither. Say "open it
+   in the viewer" or "it is on the export drive" only after the push.
+7. To print: `python3 print_export.py out/<tag>` writes `out/<tag>/print/<part>.3mf` already in print
+   orientation on the H2S plate (do not auto-orient in Bambu Studio).
+8. To look at it in Fusion: open `out/<tag>/stock_assembly.step` (named, coloured component per part, beams and
+   hardware). Never model in that document; changes go into the code.
 
 ## Rules that bite
 - A new parameter must be defined above every parameter that uses it. A unitless parameter cannot be evaluated
@@ -42,8 +63,8 @@ Read this before touching the build. The longer history is in `README.md` §10 a
 - Bought parts get round sizes (Darren 2026-11-30). A pillar, tube, rod or anything cut to length is a whole millimetre
   (32, not 31.234): make the cut length the parameter and derive the printed geometry from it, never the other way round.
   Bolts are catalogue lengths. Fit clearances stay as calculated; they are printed, not bought.
-- Rebuilds cost credits. Batch changes, one rebuild per request where possible. A change to `builder.py` or
-  `outline.py` rebuilds every part; a change to the skeleton rebuilds rear stock, main body and forestock.
+- Batch changes into one build where possible. OCCT rounds can fail where Fusion's succeed: order operations so a
+  round's tangent chain ends where it should, and list any round you reduce in the build report.
 
 ## Decided. Do not revert
 - Only stock length, cheek height, hand stop, harness positions, spare-mag side and the grip (girth M, length J,
@@ -96,22 +117,37 @@ Read this before touching the build. The longer history is in `README.md` §10 a
 - No snag: every fastener head or nut is recessed. Every bought part is a real catalogue size, listed in PARTS.md.
 - No thumb shelf on the grip. Action bolt positions are explicit.
 - Marking (Darren 2026-11-29, r49): name, club and a derived serial debossed 0.6 mm on the main body's mag side below
-  the flute, clear of the IBU marking surface. Name/club from the fit record (`MARKING` overrides); serial from
+  the flute, clear of the IBU marking surface. Option C (Darren 2026-12-09): on the spare-mag pad's outer face instead. Name/club from the fit record (`MARKING` overrides); serial from
   `stock_params.config_serial`. Bump `STOCK_REVISION` each revision. README §15.
 - Spare rounds (Darren 2026-12-04, r58; replaces the r56/r57 main-body column): one horizontal row of six .22 LR bores
   in the swept-fork butt's comb, on the side away from the cheek (`round_side` = -`face_side`), X -202 to -252 at 10 mm,
   15 mm below the comb top, 21 deep, leaning 20° so a round settles in muzzle up. The main body is solid there again
   and the flutes and marking band run to their pre-r56 end. Swept fork only. Printed bores only, no holder.
 - IBU: 140 mm depth below the bore (block, guard and magazine count), cheek 40 mm, marking surface from 150 mm.
+  The marking panel is only a sticker area (Darren 2026-12-10): it needs a flat, unbroken surface on each side
+  (X marking_start..+50, Y -47..-7, invariants `ibu-marking-*`); openings elsewhere, such as the T-nut screw from
+  below at X 150, are fine.
 
 - Option B (Darren 2026-12-08, branch claude/option-b-halves, README §21): halves on the centre plane, aluminium tubes
   across both joints, M5 cross bolts. Built in its own Fusion document, never in "Biathlon Stock Prototype". Every
   sketch and plane lives in its part's component; parts are tied by as-built rigid joints. With OPTION_B the front
   dovetail is a short 25 x 12 key (tubes take the bending); tubes are bonded in the main body only.
 - Option C (Darren 2026-12-08, branch claude/option-c-backbone, README §22): two 20 x 20 slot-6 aluminium beams (one
-  500 mm bar cut once at 330) bonded into the one-piece main body; forestock and rear stock slide on and screw to the
+  500 mm bar cut once at 330) held in the one-piece main body by M5 screws from outside into T-nuts (Darren 2026-12-09: no epoxy, nothing drilled through the extrusion, snap-in caps over every exposed head; README §22); forestock and rear stock slide on and screw to the
   beams with M5 into T-nuts. No dovetails, joint bolts, grip bolt, tubes or halves; top-loading spare mags; rear joint
   at X -140; forend tip 495. OPTION_C is the default on that branch. Own Fusion document "Biathlon Stock Option C".
+
+- Zero supports (Darren 2026-12-10, print guide "Option C print guide (Bambu H2S)", README §22): goal is a design that
+  prints with no support. D1 45 degree roofs past both channel ends (`oc_end_roof_f`, `oc_end_roof_r`); D2 +0.2 mm on the
+  heart sockets' up face (`oc_roof_gap`, bridged roof); D3 45 degree wedges on the mag pad's rear end and the harness
+  boss's rear face (Darren 2026-12-10: NO lip chamfer; it thinned the T-slot lips under the block and failed
+  `harness-lips`; the lip end prints as a 1.6 mm bridge); D4 hand stop printed apart (option C `FUSE_HANDSTOP = False`, supersedes r55 for
+  C): held by the sling bolt, located by a key in a forestock pocket (`hs_key_*`), no new screws; D6 top hook falls to the comb at 45 degrees (`top_hook_fall`). Fork window (Darren 2026-12-10,
+  supersedes the D6 diamond): an echo of the rear stock, top edge from the tip to the comb corner, rear edge parallel
+  to the butt plate, lower edge parallel to the arm; the rear edge has a 45 degree gable roof through the depth
+  (`fork_echo_post` ridge wall, `fork_roof_d`, `fork_echo_tip_r`) so the upright print needs no support. Rear stock stays upright (D5): 100 % infill behind the beam and a
+  250 N hook proof load on a PETG print before PAHT-CF. The main body keeps supports only in the mag well, trigger
+  pocket (locked action geometry) and under the grip/block flank.
 
 ## Still open (waiting on Darren)
 Action thread depth (`act_thread_engage`, sets the bedding-bolt seat), safety-lever side (`safety_side`, assumed the

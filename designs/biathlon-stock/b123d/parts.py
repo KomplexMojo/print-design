@@ -1,0 +1,650 @@
+"""Forestock, hand stop, rear stock, bungee clamp, bolt caps, marking and the bought parts in build123d, stage by stage
+like the Fusion build (stock_build/forestock.py, hand_stop.py, rear_stock.py, bungee_clamp.py, option_c.py,
+marking.py, hardware.py, assembly.py). The heart (main body + cradle + lower unit) is in heart.py.
+
+Two switches follow the code history, so the same port can rebuild the Fusion oc8 document exactly and the current
+design: zero_support (PR 55's D1-D4, D6) and fuse_handstop (r55 fused hand stop, dropped by D4).
+"""
+
+from __future__ import annotations
+
+import math
+
+import build123d as bd
+from build123d import Pos, Vector
+
+import kernel as K
+import ops as Q
+from heart import O, OC
+from kernel import box, cyl_y, cyl_z, face_xy, face_yz_sketch, one, prism_sym, prism_x
+
+
+class Flags:
+    def __init__(self, zero_support=True, fuse_handstop=False):
+        self.zero_support = zero_support
+        self.fuse_handstop = fuse_handstop
+
+
+def outline_face(p):
+    pts = [(p.ev(x), p.ev(y)) for x, y in O.outline_points()]
+    return pts, face_xy(pts, {0: p.top_hook_radius, 20: p.hook_radius, 21: p.buttplate_curve_radius})
+
+
+def _ch(p, ribs, yc, zc="0 mm", fit="oc_fit", roof=None):
+    pts = [(p.ev(u), p.ev(v)) for u, v in OC.channel_points(yc, ribs, zc, fit, roof)]
+    return face_yz_sketch(pts)
+
+
+# ================================================================================================ forestock
+def forestock(p, R, F):
+    pts, outline = outline_face(p)
+    region = outline & face_xy([(p.front_split, -400), (p.forend_tip + 100, -400), (p.forend_tip + 100, 200), (p.front_split, 200)])
+    f = one(prism_sym(region.faces()[0] if hasattr(region, "faces") else region, p.body_width))
+    # Fusion rounds the four corners, then chamfers the belly along its tangent chain, which there ends before the
+    # nose round (PT10). OCCT would carry the chamfer on round the nose and along the top, so the belly is chamfered
+    # before the nose corners are rounded: the chain then stops at the sharp nose corner, as Fusion's does.
+    for i, r in ((12, p.belly_sweep_r), (13, p.belly_sweep_r)):
+        f = R.fillet(f, Q.corner_edges(f, *pts[i]), r, f"fore_corner_{i}")
+    f = Q.belly(f, R, "fore", (-p.forend_depth, -p.forend_fore_depth), p.body_width / 2, p.belly_w, p.belly_h)
+    for i, r in ((9, p.tip_round), (10, p.tip_round + p.body_round)):
+        f = R.fillet(f, Q.corner_edges(f, *pts[i]), r, f"fore_corner_{i}")
+    f = R.fillet(f, Q.round_faces(f, p.body_width / 2, facets=True, skip_x=(p.front_split,)), p.body_round, "fore_round")
+
+    r = p.barrel_r
+    bc = face_yz_sketch([(-r, 5), (-r, 0), (r, 0), (r, 5)], {1: r})
+    f = K.cut(f, prism_x(bc, p.action_front, p.forend_tip + p.tip_round - p.action_front))
+
+    f = mags_top(p, R, F, f)
+    f = harness(p, R, F, f)
+    return f
+
+
+def mags_top(p, R, F, f):
+    """forestock.mags_top: option C top-loading spare-mag slots in a raised pad on the mag side."""
+    t = p.mag_slot_tilt
+    ct, st = math.cos(t), math.sin(t)
+    top = p.stock_top_y
+    sgn = 1 if p.mag_side > 0 else -1
+
+    def pt(xc, w, d):
+        return (xc + w * ct - d * st, top - w * st - d * ct)
+
+    px0 = p.mag_holder_start - p.mag_slot_depth * st - p.mag_pad_end
+    px1 = p.mag_holder_start + p.mag_holder_count * p.mag_slot_len + (p.mag_holder_count - 1) * p.mag_holder_wall + p.mag_pad_end
+    py0 = top - p.mag_slot_depth - p.oc_mag_floor
+    pad = Q.slab_z([(px0, py0), (px1, py0), (px1, top), (px0, top)], sgn * (r0 := p.barrel_r + 0.5), sgn * p.mag_mouth_z)
+    f = K.fuse(f, pad)
+    low = [e for e in f.edges() if (xy := Q.z_edge(e)) and abs(xy[1] - py0) < 0.01
+           and (abs(xy[0] - px0) < 0.01 or abs(xy[0] - px1) < 0.01) and K.sharp(e, f)]
+    f = R.fillet(f, low, p.mag_pad_r, "mag_pad_corners", split=False)
+    bx0, bx1, by0, by1 = px0 - 0.1, px1 + 0.1, py0 - 0.1, top + 0.1
+
+    def off_pad(e):
+        m = K.mid(e)
+        return not (m.Z * sgn > 0 and bx0 < m.X < bx1 and by0 < m.Y < by1)
+    f = R.fillet(f, Q.round_faces(f, p.mag_mouth_z, skip=off_pad), p.mag_pad_round, "mag_pad_round")
+    if F.zero_support:
+        f = ramp(p, f, px0, p.body_width / 2 - 0.5, p.mag_mouth_z, py0 + p.mag_pad_r, top, sgn)
+
+    z0 = sgn * p.oc_mag_z0
+    zin = lambda d: z0 - sgn * d        # toward the centre plane
+
+    def quad(xc, w0, w1, d0, d1):
+        return [pt(xc, w0, d0), pt(xc, w1, d0), pt(xc, w1, d1), pt(xc, w0, d1)]
+
+    for i in range(round(p.mag_holder_count)):
+        xc = p.mag_holder_start + p.mag_slot_len / 2 + i * (p.mag_slot_len + p.mag_holder_wall)
+        # slot: the cut's four long edges (along the slot axis) rounded mag_slot_r = a cutter with rounded edges.
+        # Local frame: x along the slot (w), y along its axis going in (from d = -6), z = -Z.
+        zl = (0, p.mag_slot_h) if sgn < 0 else (-p.mag_slot_h, 0)
+        sl = box(-p.mag_slot_len / 2, p.mag_slot_len / 2, 0, p.mag_slot_depth + 6, *zl)
+        sl = sl.fillet(p.mag_slot_r, [e for e in sl.edges() if K.along(e, "y")])
+        sl = sl.moved(bd.Location(bd.Plane(origin=(*pt(xc, 0, -6), z0), x_dir=(ct, -st, 0), z_dir=(0, 0, -1))))
+        f = K.cut(f, sl)
+        rq = quad(xc, -(p.mtab_w / 2 + p.mtab_slit), p.mtab_w / 2 + p.mtab_slit, p.mtab_d0 - p.mtab_slit, p.mtab_d0 + p.mtab_len)
+        f = K.cut(f, Q.slab_z(rq, z0, zin(p.mtab_t + p.mtab_gap)))
+        tq = quad(xc, -p.mtab_w / 2, p.mtab_w / 2, p.mtab_d0, p.mtab_d0 + p.mtab_len + 1)
+        f = K.fuse(f, Q.slab_z(tq, z0, zin(p.mtab_t)))
+        nx, ny = pt(xc, 0, p.mnub_depth)
+        f = K.fuse(f, Q.sphere((nx, ny, sgn * (p.oc_mag_z0 - (p.mnub_d / 2 - p.mnub_proud))), p.mnub_d))
+    zlo, zhi = p.oc_mag_z0 - 0.01, p.oc_mag_z0 + p.mag_slot_h + 0.01
+    mx0, mx1 = p.mag_holder_start - 3, px1 - 2
+    mouth = [e for e in f.edges() if all(abs(v.Y - top) < 1e-3 for v in (*Q.ends(e), K.mid(e)))
+             and mx0 < K.mid(e).X < mx1 and zlo <= K.mid(e).Z * sgn <= zhi and K.sharp(e, f)]
+    f = R.fillet(f, mouth, p.oc_mag_lead, "mag_slot_lead_in", split=False)
+    return f
+
+
+def ramp(p, f, x_face, z_base, z_top, y0, y1, sgn, op="join"):
+    """forestock.ramp (zero-support D3): a 45 degree wedge below a butt-facing step, or a 45 degree chamfer off an
+    edge's outer corner. z values are distances from the centre plane on side sgn."""
+    h = z_top - z_base
+    if op == "join":
+        pts = [(x_face - h, z_base), (x_face, z_top), (x_face + 0.1, z_top), (x_face + 0.1, z_base - 0.5), (x_face - h, z_base - 0.5)]
+    else:
+        pts = [(x_face - 0.1, z_base - 0.1), (x_face + h + 0.1, z_top + 0.1), (x_face - 0.1, z_top + 0.1)]
+    s = Q.slab_y([(x, sgn * z) for x, z in pts], y0, y1)
+    return K.fuse(f, s) if op == "join" else K.cut(f, s)
+
+
+def harness(p, R, F, f):
+    """forestock.py harness module: raised boss with the T-slot on the side away from the mags."""
+    aw = -1 if p.mag_side > 0 else 1                 # sign of the harness side
+    hx, hy = p.harness_front_position, p.mini_y
+    x_stop = hx + p.mini_block_len / 2 + 0.5
+    x_lips = hx - p.mini_block_len / 2 - 1
+    x_end = hx - p.mini_block_len / 2 - p.mini_entry_len
+    half = p.mini_track_w / 2 + p.mini_wall
+    low = p.mini_track_w / 2 + p.oc_boss_low
+    zf, zt = p.body_width / 2, p.body_width / 2 + p.mini_boss_h
+    boss = box(x_end - p.mini_wall, x_stop + p.mini_wall, hy - low, hy + half, aw * zf, aw * zt)
+    f = K.fuse(f, boss)
+    bc_ = [e for x in (x_end - p.mini_wall, x_stop + p.mini_wall) for y in (hy - low, hy + half)
+           for e in Q.corner_edges(f, x, y, 1e-3) if K.sharp(e, f)]
+    f = R.fillet(f, bc_, p.mini_boss_corner, "harness_boss_corners", split=False)
+    rim = [e for e in f.edges() if K.sharp(e, f) and all(abs(abs(v.Z) - zt) < 1e-3 for v in Q.ends(e))]
+    f = R.fillet(f, rim, p.mini_boss_round, "harness_boss_round", split=False)
+    zl = aw * (zt - p.mini_lip_t)
+    f = K.cut(f, box(x_end, x_stop, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, zl, zl - aw * p.mini_track_h))
+    nw = p.mini_neck_w / 2 + p.fit_slide
+    neck = Q.round_box_z(x_end, hx + p.mini_neck_w / 2, hy - nw, hy + nw, aw * zt, aw * (zt - p.mini_lip_t - 0.1),
+                         p.mini_neck_w / 2 - 0.5)
+    f = K.cut(f, neck)
+    f = K.cut(f, box(x_end, x_lips, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, aw * zt, aw * (zt - p.mini_lip_t - 0.1)))
+    if F.zero_support:
+        f = ramp(p, f, x_end - p.mini_wall, p.body_width / 2 - 0.5, zt, hy - low + p.mini_boss_corner,
+                 hy + half - p.mini_boss_corner, aw)
+        # no lip chamfer (Darren 2026-12-10): it thinned the lips under the block's rear 4 mm (harness-lips check);
+        # the lip end prints as a 1.6 mm bridge without support
+    return f
+
+
+# ================================================================================================ hand stop
+def hand_stop(p, R):
+    hp, ffd = p.handstop_position, -p.forend_fore_depth
+    hs_top, hs_bot = ffd + p.belly_h + 2, p.hs_bot_y
+    toe, top = (hp + p.handstop_length, hs_bot), (p.tip_sweep_x, ffd)
+    way = K.away(top, toe, (p.tip_sweep_x, ffd - p.hs_sweep_r))
+    prof = [(hp, hs_top), (p.tip_sweep_x, hs_top), top, toe, (hp, hs_bot)]
+    h = one(prism_sym(face_xy(prof, {2: (p.hs_sweep_r, way)}), p.hs_width))
+    h = R.fillet(h, Q.corner_edges(h, *toe), p.hs_toe_r, "hand_stop_toe")
+    rear = [e for e in h.edges() if K.along(e, "y") and abs(K.mid(e).X - hp) < 0.01
+            and abs(abs(K.mid(e).Z) - p.hs_width / 2) < 0.01 and K.sharp(e, h)]
+    h = R.fillet(h, rear, p.hs_rear_r, "hand_stop_rear")
+    h = R.fillet(h, Q.round_faces(h, p.hs_width / 2, skip_y=(hs_top, hs_bot),
+                                  skip=lambda e: max(v.Y for v in Q.ends(e)) > ffd + 0.01), p.hs_round, "hand_stop_round")
+
+    def pocket(y, x_end, r, hgt):
+        xr, xc = hp - 1, x_end - r
+        w = bd.Wire([bd.Edge.make_line((xr, y, -r), (xc, y, -r)),
+                     bd.Edge.make_three_point_arc((xc, y, -r), (xc + r, y, 0), (xc, y, r)),
+                     bd.Edge.make_line((xc, y, r), (xr, y, r)), bd.Edge.make_line((xr, y, r), (xr, y, -r))])
+        return bd.Solid.extrude(bd.Face(w), Vector(0, hgt, 0))
+    h = K.cut(h, pocket(p.sling_slot_y, p.sling_tip_x, p.sling_slot_r, p.sling_slot_h))
+    h = K.cut(h, pocket(p.sling_chan_y, p.sling_hole_x + p.sling_chan_w / 2, p.sling_chan_w / 2, p.sling_chan_h))
+    return h
+
+
+def hand_stop_key(p, R, hs, fore):
+    """option_c.py, zero-support D4: key on the separate hand stop, pocket in the forestock's underside."""
+    kx0, kx1 = p.sling_hole_x - p.hs_key_l / 2, p.sling_hole_x + p.hs_key_l / 2
+    y0 = -p.forend_fore_depth - 1
+    key = Q.round_box_y(kx0, kx1, -p.hs_key_w / 2, p.hs_key_w / 2, y0, y0 + p.hs_key_h + 1, 0)
+    hs = K.fuse(hs, key)
+    hs = R.fillet(hs, K.cut_corner_edges(hs, key), 2.5, "hand_stop_key_corners", split=False)
+    g = p.hs_key_fit
+    pk = box(kx0 - g, kx1 + g, y0, y0 + p.hs_key_h + g + 1, -(p.hs_key_w / 2 + g), p.hs_key_w / 2 + g)
+    fore = K.cut(fore, pk)
+    fore = R.fillet(fore, K.cut_corner_edges(fore, pk), 2, "hand_stop_key_pocket_corners", split=False)
+    return hs, fore
+
+
+# ================================================================================================ option C fasteners
+class Kit:
+    """Bought and printed loose parts made along the way: hardware_beams (profiles + screws), bolt_caps, hardware_bought."""
+
+    def __init__(self):
+        self.beams = []
+        self.caps = []
+        self.bought = []
+
+
+def _cap_y(p, x, zc, c0):
+    """Cap from c0 up by oc_cap_t (a screw from below), with its bead."""
+    c = cyl_y(x, zc, p.oc_cap_d, c0 + p.oc_cap_t, p.oc_cap_t)
+    yb = c0 + p.oc_cap_t / 2 - p.oc_cap_bead_h / 2
+    return K.fuse(c, cyl_y(x, zc, p.oc_cap_d + 2 * p.oc_cap_bead, yb + p.oc_cap_bead_h, p.oc_cap_bead_h))
+
+
+def under(p, kit, parts, x, bot, length, zc=0.0, cap=True, cut=True):
+    """option_c.under: DIN 7984 M5 up from the underside into the beam's bottom slot. Cuts every solid in parts."""
+    seat = bot + p.oc_tip - length
+    cutters = [cyl_y(x, zc, p.cap_screw_d, bot + 1, length - p.oc_tip + 1), cyl_y(x, zc, p.cap_head_d + 1, seat, 15)]
+    kit.beams += [cyl_y(x, zc, p.cap_head_d, seat, p.cap_head_h), cyl_y(x, zc, 5, seat + length, length)]
+    if cap:
+        c0 = seat - p.cap_head_h - p.oc_cap_gap - p.oc_cap_t
+        cutters.append(cyl_y(x, zc, p.oc_cap_groove_d, c0 + p.oc_cap_t / 2 + p.oc_cap_groove_h / 2, p.oc_cap_groove_h))
+        kit.caps.append(_cap_y(p, x, zc, c0))
+    if cut:
+        for c in cutters:
+            parts = [K.cut(s, c) for s in parts]
+    return parts
+
+
+def side(p, kit, s, x, y, length, sg, zc=0.0, out=None, inner=None, cap=True, cut=True):
+    """option_c.side: DIN 7984 M5 from the side into the beam's side slot (sg = +1 / -1)."""
+    out = p.body_width / 2 + 2 if out is None else out
+    inner = p.oc_w / 2 - 1 if inner is None else inner
+    seat = p.oc_w / 2 - p.oc_tip + length
+    z = lambda d: zc + sg * d
+    if cut:
+        s = K.cut(s, cyl_z(x, y, p.cap_screw_d, z(inner), z(seat)))
+        s = K.cut(s, cyl_z(x, y, p.cap_head_d + 1, z(seat), z(out)))
+    kit.beams += [cyl_z(x, y, p.cap_head_d, z(seat), z(seat + p.cap_head_h)), cyl_z(x, y, 5, z(seat - length), z(seat))]
+    if cap:
+        c0 = seat + p.cap_head_h + p.oc_cap_gap
+        g0 = c0 + p.oc_cap_t / 2 - p.oc_cap_groove_h / 2
+        if cut:
+            s = K.cut(s, cyl_z(x, y, p.oc_cap_groove_d, z(g0), z(g0 + p.oc_cap_groove_h)))
+        b0 = c0 + p.oc_cap_t / 2 - p.oc_cap_bead_h / 2
+        kit.caps.append(K.fuse(cyl_z(x, y, p.oc_cap_d, z(c0), z(c0 + p.oc_cap_t)),
+                               cyl_z(x, y, p.oc_cap_d + 2 * p.oc_cap_bead, z(b0), z(b0 + p.oc_cap_bead_h))))
+    return s
+
+
+def beams(p, kit):
+    for pre in ("oc_fb", "oc_rb"):
+        pts = [(p.ev(u), p.ev(v)) for u, v in OC.beam_points(f"{pre}_y")]
+        sec = face_yz_sketch(pts)
+        hole = bd.Face(bd.Wire([bd.Edge.make_circle(2.1)])).moved(
+            bd.Location(bd.Plane(origin=(0, p[f"{pre}_y"], 0), x_dir=(0, 0, -1), z_dir=(1, 0, 0))))
+        kit.beams.append(prism_x(sec - hole, p[f"{pre}_x0"], p[f"{pre}_len"]))
+
+
+def option_c_fore(p, R, F, kit, fore, hs):
+    """option_c.py for the forestock: beam channel (+ D1 end roof), F1, F3, the sling bolt, F4; D4 key when the hand
+    stop prints apart. hs is None when the hand stop is fused (r55)."""
+    mag = "zp" if p.mag_side > 0 else "zn"
+    fore = K.cut(fore, prism_x(_ch(p, ("yp", mag), "oc_fb_y"), p.front_split - 1, p.oc_fb_x1 + p.oc_end_gap - p.front_split + 1))
+    if F.zero_support:
+        fore = K.cut(fore, Q.frustum_x(p.oc_fb_x1 + p.oc_end_gap, p.oc_fb_y, 0, p.oc_w / 2 + p.oc_fit, p.oc_end_roof_f, 1))
+    fore, = under(p, kit, [fore], p.oc_f1_x, p.oc_fb_bot, p.oc_f1_len)
+    fore, = under(p, kit, [fore], p.oc_f3_x, p.oc_fb_bot, p.oc_f3_len)
+    if hs is not None:
+        hs, fore = hand_stop_key(p, R, hs, fore)
+        fore, hs = under(p, kit, [fore, hs], p.sling_hole_x, p.oc_fb_bot, p.sling_bolt_len)
+    else:
+        fore, = under(p, kit, [fore], p.sling_hole_x, p.oc_fb_bot, p.sling_bolt_len)
+    fore = side(p, kit, fore, p.harness_front_position, p.oc_fb_y, p.oc_f4_len, -p.mag_side,
+                out=p.body_width / 2 + 0.5, cap=False)
+    return fore, hs
+
+
+def option_c_heart_hw(p, kit):
+    """The heart's screws and caps (heart.py already cut their holes)."""
+    for x, yc, sg in ((p.oc_hf_x, p.oc_fb_y, p.mag_side), (p.oc_hf_x, p.oc_fb_y, -p.mag_side),
+                      (p.oc_hr_x, p.oc_rb_y, p.mag_side), (p.oc_hr_x, p.oc_rb_y, -p.mag_side)):
+        side(p, kit, None, x, yc, p.oc_hs_len, sg, cut=False)
+    under(p, kit, [], p.oc_tf_x, p.oc_fb_bot, p.oc_tf_len, cut=False)
+
+
+# ================================================================================================ rear stock
+def fork_face(p):
+    PF = [(p.ev(x), p.ev(y)) for x, y in O.fork_points()]
+    fc = (p.fork_cx, p.fork_cy)
+    return face_xy(PF, {0: p.top_hook_radius, 18: (p.fork_arm_r, K.away(PF[18], PF[19], fc)), 21: p.hook_radius,
+                        22: p.buttplate_curve_radius})
+
+
+def graded_round(p, R, s):
+    """Builder.joint_grade_round: body_round at the rear joint easing to butt_round where the taper reaches butt_w;
+    each edge's radius follows its x (variable-radius fillet). Fusion rounds only these edges and its later butt_round
+    chain carries on from the same radius; OCCT always runs a round on along the tangent chain, so the rest of each
+    chain takes butt_round here, in the same fillet."""
+    Rb, rb = p.body_round, p.butt_round
+    xs, xl, xf = p.rear_split, p.rear_split - p.butt_flare_land, p.butt_flare_x
+    half = (p.body_width - p.butt_w) / 2
+    t = p.kink_r * math.tan(math.atan(half / (xl - xf)) / 2)
+    xa, xb, x_end = xl - t, xf + t, xf - t - 0.01
+
+    def rad(x):
+        return Rb if x >= xa else rb if x <= xb else rb + (Rb - rb) * (x - xb) / (xa - xb)
+
+    def pick(s):
+        out = []
+        for e in s.edges():
+            fs = Q.faces_of(e, s)
+            if len(fs) != 2 or not K.sharp(e, s):
+                continue
+            a, c = e.position_at(0).X, e.position_at(1).X
+            if min(a, c) < x_end or (abs(a - xs) < 0.06 and abs(c - xs) < 0.06):
+                continue
+            m = K.mid(e)
+            s1, s2 = (abs(Q.normal(f, m).Z) > 0.9 for f in fs)
+            if s1 != s2:
+                out.append((e, rad))
+        return out
+    n = len(pick(s))
+    out, carved = K.fillet_contours(s, pick, rb, carve=3 * rb)
+    if out is None:
+        R.square.append(f"rear_joint_round: not taken ({n} edges)")
+        return s
+    R.notes.append(f"rear_joint_round: {n} edges graded {Rb:g} -> {rb:g}, rest of their chains {rb:g}")
+    if carved:
+        R.square.append("rear_joint_round chains: round missing in a " + f"{3 * rb:g} mm cube at "
+                        + " ".join(f"({x:.0f},{y:.0f},{z:.0f})" for x, y, z in carved))
+    return out
+
+
+def rear_stock(p, R, F):
+    L = p.lop_heel
+    heel_y = -p.buttplate_drop + p.buttplate_length / 2
+    cz = p.cast_z
+    PT = [(p.ev(x), p.ev(y)) for x, y in O.outline_points()]
+    region = fork_face(p) & face_xy([(p.rear_split, -400), (p.rear_split, 200), (-800, 200), (-800, -400)])
+    r = one(prism_sym(region.faces()[0] if hasattr(region, "faces") else region, p.body_width))
+    # top-view flare (main-body width at the joint, narrowing to butt_w) and the bottom hook's taper
+    far = -L - p.hook_reach - 20
+    ytop, ybot = p.sight_line_above_bore + 40, p.sight_line_above_bore + 40 - (p.sight_line_above_bore + p.ibu_depth_max + 120)
+    for sg in (1, -1):
+        out = sg * (p.body_width / 2 + 2)
+        pts = [(p.rear_split, out), (p.rear_split, sg * p.body_width / 2), (p.rear_split - p.butt_flare_land, sg * p.body_width / 2),
+               (p.butt_flare_x, cz + sg * p.butt_w / 2), (far, cz + sg * p.butt_w / 2), (far, out)]
+        r = K.cut(r, Q.slab_y(pts, ybot, ytop))
+    for sg in (1, -1):
+        out = cz + sg * (p.plate_w / 2 + 5)
+        pts = [(-L, cz + sg * p.butt_w / 2), (-L - p.hook_reach, cz + sg * p.hook_tip_w / 2), (far, cz + sg * p.hook_tip_w / 2),
+               (far, out), (-L, out)]
+        r = K.cut(r, Q.slab_y(pts, p.butt_bot_y - 80, p.butt_bot_y))
+    corners = [(0, p.tip_round), (1, p.hook_round), (2, p.hook_round), (3, p.heel_sweep_r), (4, p.heel_sweep_r),
+               (5, p.comb_front_r), (6, p.comb_front_r), (18, p.hook_sweep_r), (19, p.hook_round), (20, p.hook_round),
+               (21, p.hook_round)]
+    for i, rr in corners:
+        r = R.fillet(r, Q.corner_edges(r, *PT[i]), rr, f"rear_corner_{i}")
+    # top-view kinks first (large round, then smaller), then the graded joint round. Fusion adds the plate flange
+    # before these; OCCT cannot end the joint round's chain where the hook meets the flange, so the flange is added
+    # after them here (it covers the end of that chain), then bevelled; rear_round below rounds it as Fusion does.
+    kinks = [e for e in r.edges() if K.sharp(e, r) and Q.side_like(e, r)]
+    pts = [K.mid(e) for e in kinks]
+    for rr in (p.kink_r, p.kink_r / 4, 3):
+        if not pts:
+            break
+        r, pts = _round_pts(R, r, pts, rr, "rear_kinks")
+    if pts:
+        R.square.append("rear_kinks: left sharp at " + " ".join(f"({q.X:.0f},{q.Y:.0f},{q.Z:.0f})" for q in pts))
+    r = graded_round(p, R, r)
+    tf = -L + p.plate_flange
+    fl = prism_sym(face_xy([(-L, p.butt_bot_y), (-L, heel_y), (tf, heel_y), (tf, p.butt_bot_y)],
+                           {0: p.buttplate_curve_radius, 2: (p.buttplate_curve_radius, -1)}), p.plate_w)
+    fe = [e for e in fl.edges() if all(abs(abs(v.Z) - p.plate_w / 2) < 1e-3 for v in Q.ends(e))
+          and K.mid(e).X > -L + p.butt_sagitta + p.plate_flange / 2 and not Q.z_edge(e)]
+    fl = Pos(0, 0, 0) * fl.chamfer(p.plate_w / 2 - p.butt_w / 2 - 0.5, None, fe)
+    r = K.fuse(r, fl)
+    r = R.fillet(r, Q.round_faces(r, p.hook_tip_w / 2, zc=cz, skip_x=(p.rear_split,), half_max=p.body_width / 2 + p.comb_cast),
+                 p.butt_round, "rear_round")
+    r = bungee_slot(p, R, r)
+    r = fork_window(p, R, F, r)
+    r = spare_rounds(p, r)
+    # prone-strap tie-off hole through the toe, rims rounded
+    hole = K.cyl_z(p.strap_hole_x, p.strap_hole_y, p.strap_hole_d, -p.body_width, p.body_width)
+    r = K.cut(r, hole)
+    rims = [e for e in r.edges() if e.geom_type == bd.GeomType.CIRCLE and abs(e.radius - p.strap_hole_d / 2) < 0.01
+            and abs(e.arc_center.X - p.strap_hole_x) < 0.01 and abs(e.arc_center.Y - p.strap_hole_y) < 0.01]
+    r = R.fillet(r, rims, p.strap_hole_round, "strap_hole_round", split=False)
+    return r
+
+
+def _round_pts(R, s, pts, r, label):
+    """Builder.fillet_split on points: round the sharp edges through pts, halving the set on failure; returns the
+    points left."""
+    edges = R.find(s, pts)
+    if not edges:
+        return s, []
+    out = R._try(s, edges, r)
+    if out is not None:
+        return out, []
+    if len(pts) == 1:
+        return s, pts
+    h = len(pts) // 2
+    s, a = _round_pts(R, s, pts[:h], r, label)
+    s, b = _round_pts(R, s, pts[h:], r, label)
+    return s, a + b
+
+
+def skin_z(p, d):
+    """z at depth d below the butt's back (mag-side) face."""
+    return p.cast_z + p.mag_side * p.butt_w / 2 - p.mag_side * d
+
+
+def stadium_face(cx, cy, w, l):
+    rect = face_xy([(cx - w / 2, cy - l / 2 + w / 2), (cx + w / 2, cy - l / 2 + w / 2), (cx + w / 2, cy + l / 2 - w / 2),
+                    (cx - w / 2, cy + l / 2 - w / 2)])
+    f = rect
+    for sg in (1, -1):
+        f = f + bd.Face(bd.Wire([bd.Edge.make_circle(w / 2)])).moved(bd.Location((cx, cy + sg * (l / 2 - w / 2), 0)))
+    return f
+
+
+def circle_face(cx, cy, d):
+    return bd.Face(bd.Wire([bd.Edge.make_circle(d / 2)])).moved(bd.Location((cx, cy, 0)))
+
+
+def hex_face(cx, cy, af):
+    h, c2 = af / 2, af / 2 / (2 * math.cos(math.radians(30)))
+    return face_xy([(cx + u, cy + v) for u, v in ((0, -2 * c2), (h, -c2), (h, c2), (0, 2 * c2), (-h, c2), (-h, -c2))])
+
+
+def zcut_solid(p, face, d0, d1):
+    z0, z1 = skin_z(p, d0), skin_z(p, d1)
+    lo, hi = min(z0, z1), max(z0, z1)
+    return Pos(0, 0, lo) * bd.extrude(face, amount=hi - lo, dir=(0, 0, 1))
+
+
+def bungee_slot(p, R, r):
+    bx, by_, pit = p.bungee_x_fork, p.bungee_y_fork, p.bungee_pitch / 2
+    z0 = p.cast_z - p.mag_side * (p.butt_w / 2 + 1)
+    z1 = z0 + p.mag_side * (p.butt_w / 2 + 3)
+    sl = Pos(0, 0, min(z0, z1)) * bd.extrude(stadium_face(bx, by_, p.bungee_slot_w, 2 * pit + p.bungee_slot_w),
+                                             amount=abs(z1 - z0), dir=(0, 0, 1))
+    r = K.cut(r, sl)
+    rims = [e for e in Q.edges_on(r, sl) if K.sharp(e, r)]
+    for rr in (p.bungee_flare, p.bungee_flare / 2):
+        s = R._try(r, rims, rr)
+        if s is not None:
+            if rr != p.bungee_flare:
+                R.notes.append(f"bungee_hole_rims took r {rr:g}")
+            r = s
+            break
+    else:
+        R.square.append("bungee_hole_rims: left square")
+    xc = bx - p.bcp_conv
+    xbar = xc - p.bcp_bar_w / 2 - 1
+    xe = xc - p.bcp_bar_w - 1 - p.bcp_tail
+    hw = p.bungee_hole_d / 2
+    g = None
+    for sg in (1, -1):
+        yh, yc = by_ + sg * pit, by_ + sg * p.bcp_cord_dy
+        for f in (face_xy([(bx, yh - hw), (bx, yh + hw), (xc, yc + hw), (xc, yc - hw)]),
+                  face_xy([(xe, yc - hw), (xc, yc - hw), (xc, yc + hw), (xe, yc + hw)]),
+                  circle_face(xc, yc, p.bungee_hole_d), circle_face(xe, yc, p.bungee_hole_d)):
+            g = f if g is None else g + f
+    r = K.cut(r, zcut_solid(p, g, -1, p.bcp_groove_d))
+    r = K.cut(r, zcut_solid(p, stadium_face(xbar, by_, p.bcp_bar_w + 2 * p.fit_slide, p.bcp_bar_l + 2 * p.fit_slide), -1, p.bcp_bar_t))
+    for sg in (1, -1):
+        r = K.cut(r, zcut_solid(p, circle_face(xbar, by_ + sg * p.bcp_bolt_dy, p.cap_screw_d), p.bcp_bar_t - 0.5, p.bcp_nut_z + 0.5))
+        r = K.cut(r, zcut_solid(p, hex_face(xbar, by_ + sg * p.bcp_bolt_dy, p.m5_nut_af + 2 * p.fit_snug),
+                                p.bcp_nut_z - p.fit_snug, p.butt_w + 1))
+    return r
+
+
+def fork_window(p, R, F, r):
+    T = (p.fork_tip_x, p.fork_tip_y)
+    fc = (p.fork_cx, p.fork_cy)
+    plate_c = (-p.lop_heel - math.sqrt(p.buttplate_curve_radius ** 2 - p.buttplate_length ** 2 / 4) + p.plate_thickness,
+               -p.buttplate_drop)
+    roof, on_roof = None, (lambda m: False)
+    if F.zero_support:
+        # echo window (Darren 2026-12-10): top edge tip -> comb corner, rear edge parallel to the butt plate, lower edge
+        # parallel to the arm. The rear edge would be a ceiling in the upright print, so it gets a 45 degree gable roof:
+        # ridge fork_echo_post ahead of the plate face on the centre plane, side outline fork_roof_d further forward.
+        Rp, hd = p.buttplate_curve_radius, p.fork_roof_d
+        pcx = plate_c[0] + (p.fork_echo_post - p.plate_thickness)
+        rear_x = lambda y, s=0.0: pcx + s + math.sqrt(Rp ** 2 - (y - plate_c[1]) ** 2)
+        arm_x = lambda y: fc[0] - math.sqrt(p.fork_win_r ** 2 - (y - fc[1]) ** 2)
+        U = (rear_x(p.fork_win_top, hd), p.fork_win_top)
+        lo, hi = p.fork_win_low_y - 20, p.fork_tip_y        # brackets the upper crossing only
+        for _ in range(80):                          # rear edge meets the arm edge (bisection on y)
+            m = (lo + hi) / 2
+            if rear_x(m, hd) < arm_x(m):
+                hi = m
+            else:
+                lo = m
+        L = (arm_x(lo), lo)
+        side_c = (pcx + hd, plate_c[1])
+        w = face_xy([T, U, L], {1: (Rp, K.away(U, L, side_c)), 2: (p.fork_win_r, K.away(L, T, fc))})
+        corners = ((T, p.fork_echo_tip_r), (U, p.fork_rtip_r), (L, p.fork_rtip_r))
+        box_ = (min(L[0], U[0]) - hd - 3, p.fork_tip_x + 0.05, L[1] - 0.005, U[1] + 0.005)
+        # roof: the band behind the rear edge swept at 45 degrees toward both side faces from the ridge on the centre
+        # plane, clipped to the band itself; kept clear of the two corner rounds
+        m_ = p.fork_rtip_r
+        y0, y1 = L[1] + m_, U[1] - m_
+        ys = [y0 + (y1 - y0) * i / 24 for i in range(25)]
+
+        def band(s0, s1, z=0.0):
+            back = [bd.Vector(rear_x(y, s0), y, z) for y in ys]
+            front = [bd.Vector(rear_x(y, s1), y, z) for y in reversed(ys)]
+            return bd.Face(bd.Wire([bd.Spline(*back), bd.Line(back[-1], front[0]), bd.Spline(*front),
+                                    bd.Line(front[-1], back[0])]))
+        g = hd + 1.0
+        ridge = band(0.0, 3 * hd)
+        sheared = K.fuse(bd.Solid.extrude(ridge, bd.Vector(g, 0, g)), bd.Solid.extrude(ridge, bd.Vector(g, 0, -g)))
+        clip = prism_sym(band(-0.5, hd + 0.5), 2 * p.body_width)
+        roof = one(sheared & clip)
+        on_roof = lambda m: L[1] - 1 < m.Y < U[1] + 1 and m.X < rear_x(m.Y, hd) + 0.5   # its 45 degree faces stay sharp
+    else:
+        C1, C2 = (p.fork_post_top_x, p.fork_win_top), (p.fork_win_low_x, p.fork_win_low_y)
+        w = face_xy([T, C1, C2], {1: (p.buttplate_curve_radius, K.away(C1, C2, plate_c)), 2: (p.fork_win_r, K.away(C2, T, fc))})
+        corners = ((T, p.fork_tip_r), (C1, p.win_round), (C2, p.win_round * 2 / 3))
+        box_ = (p.fork_win_low_x - 3, p.fork_tip_x + 0.05, p.fork_win_low_y - 0.005, p.fork_win_top + 0.005)
+    r = K.cut(r, prism_sym(w, 2 * p.body_width))
+    for i, (pt, rr) in enumerate(corners):
+        for r_ in (rr, rr / 2, rr / 4):
+            s = R._try(r, Q.corner_edges(r, *pt), r_)
+            if s is not None:
+                if r_ != rr:
+                    R.notes.append(f"fork_window_corner_{i} took r {r_:g}")
+                r = s
+                break
+        else:
+            R.square.append(f"fork_window_corner_{i}: left square")
+    if roof is not None:
+        r = K.cut(r, roof)
+    x0, x1, y0, y1 = box_
+
+    def not_window(e):
+        m = K.mid(e)
+        return not (x0 < m.X < x1 and y0 < m.Y < y1) or on_roof(m)
+    return R.fillet(r, Q.round_faces(r, p.butt_w / 2, zc=p.cast_z, skip=not_window, half_max=p.plate_w / 2),
+                    p.strut_round, "strut_round")
+
+
+def spare_rounds(p, r):
+    side = 1 if p.round_side > 0 else -1
+    t = p.round_tilt
+    d = Vector(-math.sin(t), 0, -side * math.cos(t))
+    zs = p.cast_z + side * p.butt_w / 2
+    lip_end = p.round_lip_h + p.round_bore_d / 2 * math.tan(t)
+    for i in range(round(p.round_count)):
+        P0 = Vector(p.round_x0 - i * p.round_pitch, p.round_y0, zs)
+        for a, b, dia in ((-3, lip_end, p.round_lip_d), (lip_end, p.round_depth, p.round_bore_d)):
+            c = bd.Solid.make_cylinder(dia / 2, b - a, bd.Plane(origin=P0 + d * a, z_dir=d))
+            r = K.cut(r, c)
+    return r
+
+
+def option_c_rear(p, R, F, kit, r):
+    """option_c.py for the rear stock: the thicker core pad along the rear beam, the channel (+ D1 end roof), R1 (both
+    sides), R2, R3."""
+    cz = p.cast_z
+    y0, y1 = p.oc_rb_y - p.oc_w / 2 - p.oc_pad_m, p.oc_rb_y + p.oc_w / 2 + p.oc_pad_m
+    pad = box(p.oc_pad_x0, p.oc_pad_x1, y0, y1, cz - p.oc_pad_w / 2, cz + p.oc_pad_w / 2)
+    r = K.fuse(r, pad)
+    ce = [e for x in (p.oc_pad_x0, p.oc_pad_x1) for y in (y0, y1) for e in Q.corner_edges(r, x, y, 1e-3) if K.sharp(e, r)]
+    r = R.fillet(r, ce, p.oc_pad_r, "beam_core_corners", split=False)
+    px0, py0, py1 = p.oc_pad_x0 - 0.1, y0 - 0.1, y1 + 0.1
+
+    def off_core(e):
+        m = K.mid(e)
+        if not (px0 < m.X and py0 < m.Y < py1):
+            return True
+        a, b = Q.ends(e)
+        return abs(a.Y - b.Y) > 0.05 and m.X > px0 + 0.6
+    r = R.fillet(r, Q.round_faces(r, p.oc_pad_w / 2, zc=cz, skip=off_core), p.oc_pad_round, "beam_core_round")
+    away = "zn" if p.mag_side > 0 else "zp"
+    x0 = p.oc_rb_x0 - p.oc_end_gap
+    r = K.cut(r, prism_x(_ch(p, ("yp", away), "oc_rb_y", zc="cast_z"), x0, p.rear_split - x0 + 1))
+    if F.zero_support:
+        r = K.cut(r, Q.frustum_x(x0, p.oc_rb_y, cz, p.oc_w / 2 + p.oc_fit, p.oc_end_roof_r, -1))
+    r = side(p, kit, r, p.oc_r1_x, p.oc_rb_y, p.oc_r1_len, p.mag_side, zc=cz)
+    r = side(p, kit, r, p.oc_r1_x, p.oc_rb_y, p.oc_r1_len, -p.mag_side, zc=cz, inner=p.oc_w / 2 - p.oc_rib_h - 1)
+    r, = under(p, kit, [r], p.oc_r2_x, p.oc_rb_bot, p.oc_r2_len, zc=cz)
+    r, = under(p, kit, [r], p.oc_r3_x, p.oc_rb_bot, p.oc_r3_len, zc=cz)
+    return r
+
+
+# ================================================================================================ small parts
+def bungee_clamp(p):
+    """bungee_clamp.py: the bar that clamps the harness bungees on the fork butt's back face (BUTT_TYPE 2)."""
+    xbar = p.bungee_x_fork - p.bcp_conv - p.bcp_bar_w / 2 - 1
+    by_ = p.bungee_y_fork
+    c = zcut_solid(p, stadium_face(xbar, by_, p.bcp_bar_w, p.bcp_bar_l), 0, p.bcp_bar_t)
+    for sg in (1, -1):
+        c = K.cut(c, zcut_solid(p, circle_face(xbar, by_ + sg * p.bcp_bolt_dy, p.cap_screw_d), -1, p.bcp_bar_t + 1))
+        c = K.cut(c, zcut_solid(p, circle_face(xbar, by_ + sg * p.bcp_bolt_dy, p.cap_head_d + 0.5), -1, p.bcp_cbore))
+    return c
+
+
+def hardware_bought(p, kit):
+    """hardware.py (option C): bungee clamp bolts and nuts, bedding pillars and the two bedding bolts."""
+    bx = p.bungee_x - p.bcp_conv - p.bcp_bar_w / 2 - 1
+    for d0, d1, dia in ((p.bcp_cbore - p.cap_head_h, p.bcp_cbore, p.cap_head_d), (p.bcp_cbore, p.bcp_cbore + p.bcp_bolt_len, 5)):
+        for sg in (1, -1):
+            kit.bought.append(zcut_solid(p, circle_face(bx, p.bungee_y + sg * p.bcp_bolt_dy, dia), d0, d1))
+    for sg in (1, -1):
+        kit.bought.append(zcut_solid(p, hex_face(bx, p.bungee_y + sg * p.bcp_bolt_dy, p.m5_nut_af), p.bcp_nut_z, p.bcp_nut_z + p.m5_nut_m))
+    fd = -p.forend_depth
+    y0 = fd + p.act_cbore
+    for x in (p.act_screw_front_x, p.act_screw_rear_x):
+        ring = K.cut(cyl_y(x, 0, p.act_pillar_d, y0 + p.act_pillar_len, p.act_pillar_len),
+                     cyl_y(x, 0, p.act_pillar_id, y0 + p.act_pillar_len + 1, p.act_pillar_len + 2))
+        kit.bought.append(ring)
+    for x in (p.act_screw_front_x, p.act_screw_rear_x):
+        kit.bought.append(cyl_y(x, 0, p.act_head_d, y0, p.act_head_h))
+        kit.bought.append(cyl_y(x, 0, p.act_screw_d, y0 + p.act_bolt_len - 0.5, p.act_bolt_len - 0.5))
+
+
+FONT = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"    # metric twin of Arial Bold (MARK_FONT)
+FONT_SCALE = 1.4    # font size / mark_text_h, calibrated so the oc8 name line is as long as Fusion's
+
+
+def marking(p, f, lines):
+    """marking.py: athlete name and club + serial debossed on the spare-mag pad's outer face (option C), centred in the
+    band mark_x0..mark_x1, each line mark_text_h tall, read from the mark side (mirrored when that is -Z)."""
+    side = 1 if p.mark_side > 0 else -1
+    z0 = p.mark_face - p.mark_depth if side > 0 else -p.mark_face - 1
+    xm = (p.mark_x0 + p.mark_x1) / 2
+    size = FONT_SCALE * p.mark_text_h
+    cap = bd.Compound.make_text("H", size, font_path=FONT, align=None).bounding_box().size.Y
+    for i, line in enumerate(lines):
+        if not line:
+            continue
+        y1 = p.mark_top - i * (p.mark_text_h + p.mark_gap)
+        txt = bd.Compound.make_text(line, size, font_path=FONT, align=None)
+        bb = txt.bounding_box()
+        # Fusion's middle alignment centres the capitals in the line's box (a descender hangs below it)
+        txt = txt.moved(bd.Location((xm - (bb.min.X + bb.max.X) / 2, y1 - p.mark_text_h / 2 + cap / 2 - bb.max.Y, 0)))
+        if side < 0:
+            txt = txt.mirror(bd.Plane(origin=(xm, 0, 0), z_dir=(1, 0, 0)))
+        tools = [Pos(0, 0, z0) * bd.extrude(face, amount=p.mark_depth + 1, dir=(0, 0, 1)) for face in txt.faces()]
+        f = K.cut(f, bd.Compound(tools))
+    return f

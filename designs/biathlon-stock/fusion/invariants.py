@@ -242,7 +242,10 @@ def check_fits(mdl: Model, chk: dict) -> tuple[bool, str]:
     vol = [float(v) for v in chk["build_volume"]]           # plate X, plate Y, height
     margin = float(chk.get("margin", 0.0))
     bad, notes = [], []
+    skip = set(chk.get("skip", []))
     for name, mesh in mdl.meshes.items():
+        if name in skip:            # loose small parts exported in place (option C bolt caps), printed as a batch
+            continue
         size = sorted(float(s) for s in mesh.extents)
         if all(s <= v for s, v in zip(size, sorted(vol))):
             continue

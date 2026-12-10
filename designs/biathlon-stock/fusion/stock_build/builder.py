@@ -769,7 +769,7 @@ class Builder:
         rigid, dark = "Plastic - Matte (Gray)", "Plastic - Matte (Black)"
         # one colour for every rigid printed part, so the stock reads as one design; the small ASA parts differ
         names = {"rear": rigid, "rear_alt": rigid, "main": rigid, "fore": rigid, "action": rigid, "block": rigid, "hstop": rigid,
-                 "ccover": dark}
+                 "ccover": dark, "caps": dark}
         for key, name in names.items():
             a = lib.appearances.itemByName(name) if lib else None
             if a and key in occs:
@@ -930,13 +930,13 @@ class Builder:
 
 
 IDENT = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
-OCC_KEYS = ("layout", "tubes", "beams", "rear", "rear_alt", "main", "fore", "action", "block", "hstop", "ccover", "hw")
+OCC_KEYS = ("layout", "tubes", "beams", "caps", "rear", "rear_alt", "main", "fore", "action", "block", "hstop", "ccover", "hw")
 
 
 def occ_label(key):
     if key == "rear_alt":
         return f"rear_stock_{P.BUTT_TYPES[P._BUTT_ALT]['label']}"
-    return {"layout": "layout", "tubes": "hardware_tubes", "beams": "hardware_beams", "rear": "rear_stock", "main": "main_body", "fore": "forestock", "action": "action_cradle",
+    return {"layout": "layout", "tubes": "hardware_tubes", "beams": "hardware_beams", "caps": "bolt_caps", "rear": "rear_stock", "main": "main_body", "fore": "forestock", "action": "action_cradle",
             "block": "lower_unit", "hstop": "hand_stop", "ccover": "bungee_clamp", "hw": "hardware_bought"}[key]
 
 

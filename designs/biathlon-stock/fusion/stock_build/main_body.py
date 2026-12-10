@@ -153,12 +153,17 @@ def build(b):
 
     # flutes: shallow recesses on both sides of the main body, on the line of the spare-mag slots. They stop
     # short of the IBU marking surface. The forestock's harness side is plain (Darren 2026-11-24: no indents).
-    sk = b.sketch("body_flute")
-    b.rect(sk, "flute_x0", "flute_x1", "mag_holder_top - mag_slot_h", "mag_holder_top")
-    b.done(sk)
-    for nm, start in (("p", "body_width / 2 - flute_d"), ("n", "-(body_width / 2) - 1 mm")):
-        fl_ = b.extrude(main, sk.profiles.item(0), CUT, start=start, dist="flute_d + 1 mm", name=f"body_flute_{nm}")
-        b.fillet_z_edges(main, fl_, "mag_slot_r", f"body_flute_corners_{nm}")
+    # Option C: none on the main body (Darren 2026-12-09: remove them from both sides)
+    if not P.OPTION_C:
+        sk = b.sketch("body_flute")
+        b.rect(sk, "flute_x0", "flute_x1", "mag_holder_top - mag_slot_h", "mag_holder_top")
+        b.done(sk)
+        for nm, start in (("p", "body_width / 2 - flute_d"), ("n", "-(body_width / 2) - 1 mm")):
+            fl_ = b.extrude(main, sk.profiles.item(0), CUT, start=start, dist="flute_d + 1 mm", name=f"body_flute_{nm}")
+            b.fillet_z_edges(main, fl_, "mag_slot_r", f"body_flute_corners_{nm}")
+
+    if P.OPTION_C:
+        _grip_scallop(b, main)
 
     if P.OPTION_C:
         return      # option C: no joint bolts (the forestock and rear stock are screwed to the beams)
@@ -180,3 +185,29 @@ def build(b):
     b.hex_y(sk, fx, "rjg_x", "nut_slot_af")
     b.done(sk)
     b.extrude(main, sk.profiles.item(0), CUT, dist=b.up(down, "stock_top_y - rjg_nut_y0 + 1 mm"), name="rjg_nut_pocket")
+
+
+def _grip_scallop(b, main):
+    """Grip scallop (Darren 2026-12-09): a concave cylindrical cut on each flank, X grip_sc_x0..grip_sc_x1, between
+    grip_sc_top and grip_sc_bot, grip_sc_d deep at its middle; its two end walls are rounded into the flank."""
+    CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
+    ymid = "(grip_sc_top + grip_sc_bot) / 2"
+    for nm, side in (("p", 1), ("n", -1)):
+        # yz sketch: sketch x = -Z, so the +Z flank is at sketch x = -body_width / 2
+        sx = "-" if side > 0 else ""
+        edge = f"{sx}(body_width / 2)"
+        out = f"{sx}(body_width / 2 + 2 mm)"
+        sk = b.yz_sketch(f"grip_scallop_{nm}", "grip_sc_x0")
+        a, c = (edge, "grip_sc_top"), (edge, "grip_sc_bot")
+        way = b.away(a, c, (b.ev(out), b.ev(ymid)))
+        b.poly(sk, [a, c, (out, "grip_sc_bot"), (out, "grip_sc_top")], arcs={0: ("grip_sc_r", way)})
+        b.done(sk)
+        f = b.extrude(main, sk.profiles.item(0), CUT, dist="grip_sc_x1 - grip_sc_x0", name=f"grip_scallop_{nm}")
+        ends = {}
+        for fc in f.faces:
+            g = fc.geometry
+            if isinstance(g, adsk.core.Plane) and abs(g.normal.x) > 0.99:
+                for e in fc.edges:
+                    if b.sharp(e):
+                        ends[e.tempId] = e
+        b.fillet(main.component, [(list(ends.values()), "grip_sc_end_r")], f"grip_scallop_ends_{nm}")
