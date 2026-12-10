@@ -496,6 +496,32 @@ Standing height (A) drives nothing by itself; the stock follows the rifle-fit me
   (`chk_handstop_min`), which needs AG of about 347 mm or more with J = 80. Smaller shooters need the front joint or the
   spare-mag row laid out differently; the butt and grip already scale.
 
+### Butt size and rear cross bolts (Darren, 2026-11-26, r42)
+- **Size.** Compared with typical biathlon butts the length of pull (335), plate height (150) and drop (60) were fine.
+  The butt looked small because the comb fell 25 mm to the heel over 35 mm and the hook only reached 20 mm. Now the
+  comb runs level almost to the heel (`heel_sweep` 12, `heel_sweep_r` 15), the hook reaches 55 mm (`hook_reach`)
+  with a 14 mm rounded nose (`hook_tip_t`) and a flatter armpit hollow (`hook_radius` 90). The rear stock fits the
+  plate (`chk_rear_plate`). Sketch of the options: project files `design/butt-options/butt-options-sketch.png`.
+- **Rear joint, option C.** The old axial studs had their nuts in the butt's front window and needed a socket along
+  the bolt, which the rib and plate post blocked. Revised the same day (Darren): no pass-through bolt. At each of two
+  stations (`cb_x1`, `cb_x2`) a DIN 7984 M6 x 16 low-head bolt comes in from each side through the socket wall into
+  its own ISO 4032 nut, dropped into a slot in the top of the 30 mm tongue before assembly; the socket roof traps the
+  nuts. 4 bolts, 4 nuts, 4 mm hex key from either side with the stock assembled. Checks: `chk_cb_head`,
+  `chk_cb_wall_head`, `chk_cb_tongue_wall`, `chk_cb_web`, `chk_cb_pitch`.
+
+- **Prone-strap tie-off** (Darren 2026-11-26, r44). The prone strap runs from the hand stop under the grip and the
+  standing block to the back of the stock. Its bungee end ties through a 6 mm hole (`strap_hole_d`) side to side
+  through the toe of the butt, below the rear window, with 1.5 mm rounded edges so the cord does not chafe.
+  Checks: `chk_strap_hole_low`, `chk_strap_hole_win`.
+
+- **Harness bungee clamp** (Darren 2026-11-26, r46). The harness bungee cords come in on the harness side (opposite
+  the mags) through two holes behind the rear joint, one above the other on the stock, so they sit side by side like
+  backpack straps when the rifle is carried muzzle up. On the mag side each cord turns back into its own groove in a
+  recessed pocket, and a printed clamp plate (`bungee_clamp`) held by one DIN 7984 M5 x 10 screw into a heat-set insert
+  squeezes them (the cords stand 1.5 mm proud of the grooves). Everything follows `bungee_d`, PENDING Darren's
+  measurement (9 mm placeholder; he expects 8 to 10 mm). The clamp follows `mag_side`, so it swaps with handedness.
+  Checks: `chk_bclamp_*`.
+
 ## 11. Action cradle (2026-11-24)
 Darren's requirement: the stock must take a real barrelled action on its mounting screws, and a different action must
 not mean redoing the design. Everything that depends on the action now lives in one component, `action_cradle`.
@@ -541,22 +567,118 @@ not mean redoing the design. Everything that depends on the action now lives in 
   `bolt_notch_depth`) with a deeper step at its rear for the lever (`act_bolt_step_len`, `act_bolt_step_depth`). It is cut
   on the side given by `bolt_dir`, which comes from the rifle's bolt side in the fit record and is not a mirror of the
   shooter's handedness. All sizes are placeholders.
-- **Scan to come.** Darren will supply a 3D scan of the inlet; it then becomes the primary source for the cradle.
+- **Scan of the factory stock (2026-11-27, r47).** Darren scanned the stock his action fits. Registered on the bore
+  (the Ø30.0 receiver bed and the Ø27.96 barrel channel are concentric cylinders, fit residual under 0.05 mm) with the
+  trigger slot's front edge at +14. The scan is now the source for every inlet position; the r46 numbers above were
+  placeholders about 18 to 20 mm too far forward. r47 values: magazine well 56 to 116 with the release lever over its
+  rear 19 mm (`act_rel_zone`), so the standing block now ends at 73 and is 71 mm long; mounting bolts at 122.5 (front
+  end of the well) and 37.4 (just behind the cross key), 85.1 mm apart from Darren's calipers (far edges 92 mm, holes
+  6.92 mm); cross key 45 to 49.5; locating pin 131 (estimate); receiver front step 137; stock top 1.0 mm below the bore
+  (`act_wall_h` 14.1); trigger pocket −51 to 20, its centre 1.2 mm toward the bolt side (`act_trig_off`; walls at −14.3 and +11.9, Darren 2026-11-27) while the slot, nose and stock outside stay centred, with a 16 mm wide rear nose to −63, floor 15 mm below the bed
+  (`act_trig_nose_*`); pocket ledge 44.5 mm below the bore (`act_trig_drop` 29.4, which also gives Darren's 43 mm from
+  the top); trigger slot −44 to 14; Fortner notch −71 to 2, floor 17.6 mm below the bore, no extra step. The rear bolt
+  now sits under the guard's rigid sweep, as on the factory stock, so its key hole runs from the main body's underside
+  through the sweep and heel (`chk_sweep_bolt` now checks it against the guard leg), and `belly_ramp` is 16 mm.
+  Not taken into r47 (Darren chose inlet only): the factory finger opening (58 × 30) and its thumb room behind the
+  action (the top falls to 52 mm below the bore within 37 mm). Files: project `design/scan-1827f/`.
 - **Adding an action.** Add a preset. Write a new cradle builder only if the receiver is not a round one on two vertical screws.
-- **Still needed**, all from the stock that fits the action: see the list in the project thread (positions from the
-  receiver's front step, pocket depths, cross key size, screw head size, barrel channel diameter).
+- **Still needed:** cross key size (scan suggests about 4.5 mm along the bore), screw head size and counterbore depth,
+  and whether there is a locating pin at all.
+
+## 12. All rigid, no TPU (decided 2026-11-28, built in r48)
+Darren: no TPU anywhere. The TPU grip sleeve, standing-block sock, prone pad and the planned butt pad become part of
+the rigid segments (PAHT-CF final, PLA/PETG prototypes). This replaces §10's TPU inserts, the r25 sock and the r35
+sleeve edges.
+- The outside shapes stay the same and the rigid part fills the volume the TPU had. Grip girth, length and swell
+  (M, J, G) now size the rigid grip directly, and the block keeps `block_height`, so `chk_depth_grip` and the block
+  depth against `ibu_depth_max` are unchanged (block 116 mm below the bore at r47, against the 140 mm limit). There
+  was never a modelled butt pad, so `lop` is unchanged.
+- Removed with it: the `grip_core_*`, `tpu_wall`, `sleeve_tuck`, `lip_*`, `cap_*`, `pad_t`/`pad_wrap`/`keel_*` and
+  `detent_*` parameters, their `chk_` rows, the `tpu_grip`, `tpu_block_cover`, `tpu_prone_pad` and `grip_cap`
+  components, the grip M5 screw and its insert.
+- Texture: a fuzzy-skin modifier on the grip and the prone hand area in Bambu Studio. No CAD texture.
+- Weight: the solid fill adds a little mass, which helps toward the 3.5 kg minimum.
+
+## 13. Design invariants and snapshot diff (2026-11-28)
+Darren asked for unit tests for the design: changes must not move what is inviolable (trigger, magazine, action
+bed, bolt travel, IBU limits). Two layers:
+
+- **Hard: geometry invariants** (`invariants.yaml`, `invariants.py`, `test_invariants.py`). Locked reference
+  volumes and points, written as literal numbers from the 1827F scan, Darren's calipers, the parts list, the IBU
+  catalogue and the decided rules. They run on the exported bodies (`exports/rNN/`: one STL per component, each bought
+  part under `hardware/`, and `params.json`), so pytest needs no Fusion. Kinds: `keep_out` (no material inside),
+  `filled` (material present: must-contact, or a thin slab just past a wall that pins its position together with
+  a keep-out on the other side), `params` (locked values), `fits` (H2S volume) and `hardware` (bought parts clear of
+  the print and inside the local outline, i.e. no snag). Every failure prints the check id, the constraint
+  in words, the part and the bounding box of the intruding material. Mutation tests move a part 1 mm, block the
+  magazine, deepen the block or flip a side on purpose and check the right constraint fails.
+- **Soft: snapshot diff** (`snapshot_diff.py`, `test_snapshots.py`, `../views-golden/`). Compares the rendered
+  views to the approved golden set with SSIM and a changed-pixel share; above the threshold it warns and writes an
+  overlay per view (red removed, blue added). It never blocks a commit. Calibration: r46 against r47 (the 18 mm inlet
+  move) gives SSIM 0.976 and 1.1 % changed on the side views, against thresholds 0.985 and 0.4 %.
+
+After each build: run `fusion_export_bodies.py` (exports to `exports/rNN/`), then
+`python3 invariants.py --export ../exports/rNN --report ../out/invariants-rNN.md` and
+`python3 snapshot_diff.py --candidate ../views-rNN`. When Darren approves the new look,
+`snapshot_diff.py --candidate ../views-rNN --approve`. To change a locked value on purpose, edit `invariants.yaml`
+in the same commit and say why. Athlete-fitted positions (thumb room, harness) and the mag/bolt side mirrors read
+from `params.json`, so a new athlete's fit still passes.
+
+## 14. r48 sweep (2026-11-28): every queued change in one rebuild
+Darren approved the batch on 2026-11-28. Issue numbers are on KomplexMojo/print-design.
+- **Fit (#15, #16, #32).** Bore to rear sight 45 (was 67 pending), so with `cheek_to_eye` 47 the comb top is 2 mm below
+  the bore. Thumb room 26.5 behind the retracted bolt; the riser front face stays raked back over `comb_rise`.
+  Length of pull 355, measured like the factory rifle: trigger blade to the butt-plate **centre**. The plate is concave,
+  so its heel and toe sit `butt_sagitta` (20.1) further back: `lop_heel = lop + butt_sagitta` places them. `m_AA` is
+  set to 355 in the build script; re-running the loader with an older record would reset it.
+- **Butt (#25, #36).** Body and struts 25 wide (`butt_w`), a plate flange 40 wide (`plate_w`) and 12 deep behind the
+  plate face, bevelled back to the body. Bottom hook reach 80 (82 measured; 2026-11-29 shortened with the top hook so the rear stock fits the plate on its side), tapering to 10 at the tip (`hook_tip_w`), its hollow
+  flattened to R150 so it stays about 13 mm thick. New top hook, reach 36 (44 measured), 25 wide. Side rounds 4 (`butt_round`).
+- **Joints (#24).** Printed tapered sliding dovetails at both joints: tail on the rear stock / forestock, socket in the
+  main body, 60° flanks, 1:20 taper, 45 long, snug fit, 1.5 mm past the tip. One hidden ISO 4762 M6 per joint into a
+  captive ISO 4032 nut, ISO 7089 washer + DIN 2093 disc spring under the head, 2 mm EPDM cord in a groove round each
+  tail. Rear: M6 x 150, head recessed in the front window wall, nut in a slot that opens into the trigger nose pocket.
+  Front: M6 x 80, head in the pocket under the forestock (snap-in `pocket_cover`), nut in a slot that opens into the
+  barrel channel. The belly ramp now starts after the pocket, so the cover sits on the flat underside.
+- **Cradle (#7, #8, #12, #21, #23, #26, #35).** Bedding bolts DIN 7984 M6 x 25: head counterbore 11, seat 29.9 up from
+  the underside so the bolt reaches `act_thread_engage` (8, placeholder) into the action. Hole pair 85.1 c-c moved 2 mm
+  back (120.5 / 35.4); pocket and magazine well unchanged. Rear pillar only: a 10 mm pillar at 120.5 would break into
+  the magazine well. Cusps where the front counterbore meets the well and its flare are rounded (`cusp_r`). Cross key
+  seat 20 x 5.41 (+fit), rounded ends, 4.5 under the bed. Safety-lever notch 18 x 4.5 in the cradle wall, centred 86.6
+  ahead of the action rear, down to 6 mm under the bed line, on `safety_side` (assumed the bolt side).
+- **Barrel channel (#9, #22).** `barrel_float` 3: channel dia 28. The spare-mag slots drop 1 mm to keep a 6 mm web.
+- **Spare mags (#10, #18, #19).** Slots stay 36 x 9.5 x 42 with 4 mm corners, now each built on its own with the axis
+  tilted 7° toward the butt going in, so the base plate sits flush. Each has a tab cut free on three sides in its lower
+  long wall with a 1.8 mm nub standing 0.8 proud, 14 mm in from the mouth, centred across the mag face.
+- **Spare rounds (#11, #20).** Six .22 LR bores, two rows of three, in the main body underside at X 136 and 145 (the
+  forestock just behind the slots has the joint and its bolt, so the row sits ahead of the action instead). Snug, 22
+  deep, rim lip at the mouth; about 4 mm of case and the rim stand proud to grip.
+- **Harness (#13, #14, #17, #37).** T-slot lip 5, undercut 2.5, track for the 12.9 x 18 block. Rear harness = the two
+  8 mm bungees only: 9.5 holes 28 c-c with rounded mouths on the harness side, each cord turning into a V-jam cleat
+  inside the butt (jaw 6.5 at the well, 9.5 at the tail end, running away from the joint bolt), under a flush snap-in
+  `cleat_cover` on the mag side. Rear harness inserts and the M5 clamp are gone.
+- **Hand stop (#29).** Its own component `hand_stop`, nested under the forend, located by a 32 x 26 x 3 tenon and held
+  by two DIN 7984 M5 x 30 into heat-set inserts; heads under the sling tab and clamp.
+- **All rigid (#30).** See §12. The block is the heel under the guard plus the front part, cut from one rounded shape.
+- Checks: `../reference/r48-checks.md` (invariants 76/76, snapshot diff, bed fit, strength). The rear stock (392 x 197)
+  fits the H2S lying on its side, turned about 58° on the plate, with the hooks at 80 / 36; `invariants.py` now checks
+  turned and upright poses (`fits` with `allow_rotation`).
 
 ## Files
 | File | Purpose |
 |---|---|
 | `stock_params.py` | Registry and resolver (stdlib only), the parameter source for both models. CLI preview, `--csv` for ParameterIO, `params_from_fit()` for part.py |
 | `fusion_load_params.py` | Fusion script: create or update User Parameters from a fit record |
-| `fusion_build_demo.py` | Fusion script: skeleton, the three rigid components and the TPU inserts, fully parameter-driven |
+| `fusion_build_demo.py` | Fusion script: skeleton and the rigid components, fully parameter-driven (all rigid from r48) |
 | `fusion_render_views.py` | Fusion script: saves the review images (sides, top, bottom, isos, exploded) |
 | `fusion_balance.py` | Fusion script (read-only): mass and centre of gravity of the assembled rifle against the standing block |
 | `make_param_table.py` | Regenerates `PARAMETERS.md` |
 | `PARAMETERS.md` | JSON field → Fusion name, unit, expression |
 | `test_stock_params.py` | Tests (no Fusion needed) |
+| `fusion_export_bodies.py` | Fusion script (read-only): one STL per component, bought parts under `hardware/`, `params.json` |
+| `invariants.yaml` / `invariants.py` | Locked design invariants and the checker (CLI writes a Markdown report) |
+| `test_invariants.py` | One pytest per invariant, plus mutation tests |
+| `snapshot_diff.py` / `test_snapshots.py` | Soft visual diff against `../views-golden/`, with overlays |
 | `samples/fit-sample.json` | Sample export from biathlon-fit-pwa 1.0.0 (placeholder values) |
 
 ## Running it

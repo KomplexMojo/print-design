@@ -228,3 +228,4 @@ Check notes:
 | Rev | Change | Why |
 |---|---|---|
 | 1 | Brief, then r1 rough 3-part model from 178 cm LH estimates | proportions and split check before measurements; see r1 notes above |
+| r48 (Fusion) | All-rigid sweep: dovetail joints, LOP 355, 25 mm butt with 40 mm plate and two hooks, tilted mag slots with printed retention, spare rounds, cord cleats, hand stop as its own part, cradle fixes | issues #7-#27, #29-#32, #35-#37; checks in reference/r48-checks.md |

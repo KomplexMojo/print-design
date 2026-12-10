@@ -7,6 +7,7 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
   then `Builder.build()`, which builds every component in order. `OBSOLETE_PARAMS` lists names to delete.
 - `stock_params.py`: the parameter registry and the action presets (`ACTIONS`). `PARAMETERS.md` is generated from it.
 - `fusion_render_views.py`: saves the standard views. `fusion_balance.py`: centre of gravity estimate.
+- `invariants.yaml`: the locked design invariants (unit tests for the geometry). `snapshot_diff.py`: soft visual diff.
 - `../PARTS.md`: every bought part. `../brief.md`: requirements. `../part.py`: the older build123d model (not current).
 
 ## How to change and check
@@ -16,8 +17,13 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
    `run('')`, then the same for `fusion_render_views.py` (set `STOCK_VIEWS_DIR`). A full run takes about five
    minutes and can outlast the MCP timeout; it still finishes. Write stdout to a log file and wait for it.
 3. A build is good only if the report shows every body `valid=True lumps=1`, `chk_* below zero: none`,
-   `timeline problems: none` and `skipped rounds: none`. Then look at the rendered views.
-4. `python3 make_param_table.py`, run `pytest` here, update `README.md` and `PARTS.md`, commit.
+   `timeline problems: none` and `skipped rounds: none`. `notes:` lists soft results (a round that took a smaller
+   radius, a kink left sharp); read them. Then look at the rendered views.
+4. Export with `fusion_export_bodies.py` (`STOCK_EXPORT_DIR` = `../exports/rNN`), then
+   `python3 invariants.py --export ../exports/rNN --report ../out/invariants-rNN.md`. Every check must pass before
+   a commit; a failure names the constraint it broke. Then `python3 snapshot_diff.py --candidate ../views-rNN` and
+   look at any flagged overlay (soft, never blocks). README §13.
+5. `python3 make_param_table.py`, run `pytest` here, update `README.md` and `PARTS.md`, commit.
 
 ## Rules that bite
 - A new parameter must be defined above every parameter that uses it. A unitless parameter cannot be evaluated
@@ -27,25 +33,43 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
 - Rebuilds cost credits. Batch changes, one rebuild per request where possible.
 
 ## Decided. Do not revert
-- Only stock length, cheek height, hand stop, harness positions, spare-mag side and the grip (TPU sleeve only: girth M,
-  length J, palm swell G; plus thumb room N) follow the athlete. Everything
+- Only stock length, cheek height, hand stop, harness positions, spare-mag side and the grip (girth M, length J,
+  palm swell G; plus thumb room N) follow the athlete. Everything
   else is a fixed dimension, above all whatever meets the action and barrel.
-- Standing block: rigid heel plus a plain rectangular tongue; the TPU is a sock over front, top, bottom and sides.
-- Grip sleeve edges (r35): top edge tucked into a pocket in the stock (`sleeve_tuck`), front edges under a rigid lip
-  (`lip_t`, `lip_len`). Do not go back to plain butt joints between the sleeve and rigid parts.
-- Guard-to-block sweep (r33): the guard's front leg flows into the block top on a rigid concave sweep (`sweep_len`)
-  that ends at the heel front, where the sock starts. Not an L-shape. The sock keeps its full front, top, bottom and
-  sides on the tongue ahead of the sweep; never cut it back under a rigid top skin.
+- All rigid, no TPU (Darren 2026-11-28, built in r48; replaces the r25 block sock, the r35 grip sleeve and the
+  "every TPU part mounts on a rigid feature" rule). The grip, standing block, prone hand area and butt plate are
+  solid surfaces of the rigid parts (PAHT-CF final, PLA/PETG prototypes), with the same outside shape the TPU
+  had, so the IBU depth and length of pull don't change. Grip texture comes from a fuzzy-skin modifier in the slicer,
+  not from CAD. Removed: `tpu_grip`, `tpu_block_cover`, `tpu_prone_pad`, `grip_cap` and their mounts (grip core,
+  sleeve tuck pocket and lip, tongue and detent groove, pad keel dovetail, cap screw and insert).
+- Guard-to-block sweep (r33): the guard's front leg flows into the block top on a smooth concave sweep (`sweep_len`).
+  Not an L-shape. The block is now one rigid piece from the heel to the front face.
+- Joints (Darren 2026-11-28, replaces the r43 rear cross bolts and the front M6 studs; built in r48): a printed
+  tapered sliding dovetail carries the load at both joints, with one hidden, recessed axial ISO 4762 M6 bolt per joint
+  into a captive ISO 4032 nut. It has a DIN 2093 disc spring for PAHT-CF creep, an EPDM cord seal, and is serviceable.
+  The rear stock length must stay changeable (reprint it). Plan: designs/biathlon-stock/reference/dovetail-joint-plan.md.
+  r48: rear bolt M6 x 150 from the butt's front window wall, front M6 x 80 from the pocket under the forestock; ISO 7089
+  washers (the 18 mm ISO 7093 does not pass the 25 mm butt).
 - Lower unit and action cradle are separate components, joined to the main body for printing. No fasteners.
 - Harness: a raised boss on the forestock side opposite the mags, with a T-slot, mouth toward the butt, stop toward
   the muzzle, at the measured position. No rail, no through-hole, no added part.
 - Behind the action the stock stays below the bolt for its 45 mm travel plus thumb room.
 - Butt: one thickness, two rounded windows, rounded struts, plate post follows the butt plate curve.
-- Spare-mag slots: 36 x 9.5 x 42 mm deep with rounded mouths, on the side away from the face. No indents opposite.
+  Darren 2026-11-28 (r48): body and struts 25 mm (`butt_w`), a 40 mm plate flange (`plate_w`); bottom hook reach 80,
+  tapering to 10 mm wide below the toe; top hook reach 36 (2026-11-29: shortened from 82 / 44 so the rear stock fits
+  the H2S lying on its side).
+- Length of pull (`lop`, 355) runs to the butt-plate centre; `lop_heel` places the concave plate's heel and toe.
+- Spare-mag slots: 36 x 9.5 x 42 mm deep, 4 mm corners, rounded mouths, axis tilted 7° toward the butt (base plate
+  flush), a printed flex tab with a nub in each; on the side away from the face. No indents opposite.
+- Rear harness = the two 8 mm bungees only, through 9.5 holes 28 c-c into hidden V-jam cleats under a snap cover. No
+  screws, no inserts.
+- Hand stop is its own printed part (tenon + two recessed M5 screws).
 - No snag: every fastener head or nut is recessed. Every bought part is a real catalogue size, listed in PARTS.md.
-- Every TPU part mounts on a rigid feature. No thumb shelf on the grip. Action bolt positions are explicit.
+- No thumb shelf on the grip. Action bolt positions are explicit.
 - IBU: 140 mm depth below the bore (block, guard and magazine count), cheek 40 mm, marking surface from 150 mm.
 
 ## Still open (waiting on Darren)
-Harness block sizes and thread, rear harness attachment, bore-to-sight height, thumb room, action measurements and
-3D scan, exact action bolt positions, release-lever zone, magazine slot corner radius.
+Action thread depth (`act_thread_engage`, sets the bedding-bolt seat), safety-lever side (`safety_side`, assumed the
+bolt side), harness neck width and stem thread, the front bedding bolt head 0.75 mm into the magazine path (holes moved
+back 2 mm), mag tilt direction and nub depth (check at the test print), spare-round position (main body ahead of the
+action instead of behind the mag slots), top hook shape.

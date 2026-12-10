@@ -77,26 +77,32 @@ ACTIONS = {
     "anschutz_1827f": {
         "label": "Anschütz 1827 F / 1825 Fortner", "code": 1, "family": 1,
         "match": ("1827", "1825", "fortner"),
-        # Layout read from Darren's own 1827 F stock (2026-11-24), muzzle to butt: round barrel channel, step,
-        # receiver bed, FRONT mounting bolt, locating pin, magazine well, steel cross key, REAR mounting bolt,
-        # trigger pocket. The two bolts straddle the magazine well, centred on it, heads recessed from below
-        # (Darren, 2026-11-24). MEASURED: act_bed_w, magazine well 60 x 15, act_screw_hole_d, act_trig_w, trigger opening 20 x 60, stock top to pocket floor 43, bed bottom to pocket floor 31. Every
-        # position, length and depth is still a placeholder.
-        "values": {"act_bed_w": "30.19 mm", "act_screw_hole_d": "6.84 mm", "act_trig_w": "26.2 mm",
-                   # magazine well, seen from the underside: one slot 60 x 15 mm that takes the magazine and, in its
-                   # rear part, the release lever (Darren, measured 2026-11-24; an earlier top reading gave 16.00 wide)
-                   "mag_well_width": "15 mm", "mag_well_x0": "74 mm", "mag_well_x1": "134 mm",
-                   "action_rear": "-105 mm", "action_front": "164 mm", "action_width": "32 mm",
-                   "act_screw_front_x": "156 mm", "act_pin_x": "143 mm",
-                   "act_key_x": "62 mm", "act_screw_rear_x": "52 mm",
-                   # trigger opening: 20 x 60 mm (Darren, measured), ending at the rear of the guard opening by the grip
-                   # outer pocket: its front step is 12.5 mm ahead of the opening (Darren's third depth photo, as read)
-                   "act_trig_x0": "-48 mm", "act_trig_x1": "26.5 mm", "act_wall_h": "12 mm", "act_trig_drop": "31 mm",
-                   "trigger_slot_x0": "-46 mm", "trigger_slot_x1": "14 mm", "trigger_slot_width": "20 mm",
+        # Layout from the 3D scan of Darren's factory stock (2026-11-27, design/scan-1827f/), registered on the bore
+        # (receiver bed cylinder) with the trigger slot front at +14. Muzzle to butt: receiver front step, locating
+        # pin, front mounting bolt at the front end of the magazine well, magazine well, steel cross key, rear
+        # mounting bolt, trigger pocket with a narrower rear nose. Caliper readings (2026-11-24): act_bed_w,
+        # magazine well 60 x 15, act_screw_hole_d, act_trig_w, trigger opening 20 x 60, stock top to ledge 43.
+        "values": {"act_bed_w": "30.19 mm", "act_screw_hole_d": "6.92 mm", "act_trig_w": "26.2 mm",
+                   # magazine well: one slot 60 x 15 mm; its rear 19 mm (over the factory guard pad) holds the release lever
+                   "mag_well_width": "15 mm", "mag_well_x0": "56 mm", "mag_well_x1": "116 mm", "act_rel_zone": "19 mm",
+                   # receiver bed (dia 30.0 in the scan) ends at the front step, then the dia 28 barrel channel
+                   "action_rear": "-105 mm", "action_front": "137 mm", "action_width": "32 mm",
+                   # mounting bolts: 85.1 mm centre to centre (Darren's calipers 2026-11-27: far edges 92, holes 6.92).
+                   # r48 (PLA cradle test, #12 / #26): the pair moves 2 mm back so each hole centres on its thread
+                   # (front 122.5 -> 120.5, rear 37.4 -> 35.4); the pocket and magazine well stay where they are
+                   "act_screw_front_x": "120.5 mm", "act_pin_x": "131 mm",
+                   # steel cross key (recoil abutment, #8 / #21): 20.0 across x 5.41 along the bore, rounded ends,
+                   # stands 4 mm proud of the bed (seat 0.5 deeper)
+                   "act_key_x": "45 mm", "act_key_w": "5.41 mm", "act_key_len": "20 mm", "act_key_d": "4.5 mm",
+                   "act_screw_rear_x": "35.4 mm",
+                   # trigger pocket 26.2 wide -51..20, 1.2 mm off centre toward the bolt side (scan walls -14.3 / +11.9; Darren 2026-11-27), ledge 44.5 below the bore (29.4 below the bed, 43.5 below the top)
+                   "act_trig_x0": "-51 mm", "act_trig_x1": "20 mm", "act_trig_off": "1.2 mm", "act_wall_h": "14.1 mm", "act_trig_drop": "29.4 mm",
+                   "act_trig_nose_x0": "-63 mm", "act_trig_nose_w": "16 mm", "act_trig_nose_drop": "14.9 mm",
+                   "trigger_slot_x0": "-44 mm", "trigger_slot_x1": "14 mm", "trigger_slot_width": "20 mm",
                    "act_screw_d": "6 mm", "act_head_d": "10 mm", "act_pillar_d": "10 mm",
-                   # Fortner straight-pull handle: long notch in the bolt-side wall, deeper step for the lever (placeholders)
-                   "bolt_notch_x": "-50 mm", "bolt_notch_length": "70 mm", "bolt_notch_depth": "14 mm",
-                   "act_bolt_step_len": "25 mm", "act_bolt_step_depth": "18 mm",
+                   # Fortner straight-pull handle: one notch in the bolt-side wall, -71..2, floor 17.6 below the bore
+                   "bolt_notch_x": "-34.5 mm", "bolt_notch_length": "73 mm", "bolt_notch_depth": "17.6 mm",
+                   "act_bolt_step_len": "0 mm", "act_bolt_step_depth": "18 mm",
                    "act_bolt_travel": "45 mm",      # Fortner bolt, rearward travel past the action's rear (43.16 measured, Darren 2026-11-24)
                    "act_rel_len": "0 mm"},     # no separate release scoop: the lever sits inside the 60 mm well
     },
@@ -225,8 +231,8 @@ REGISTRY: list[P] = [
     _p("action_type", "", "1", "action", "action preset code: 1 = Anschütz 1827 F / 1825 Fortner, 2 = Izhmash BI-7-4", sources=("rifle.action_type",)),
     _p("action_family", "", "1", "action", "cradle builder: 1 = round receiver, half-round bed, two vertical screws"),
     _p("act_bed_w", "mm", "30.19 mm", "action", "width across the half-round receiver bed"),
-    _p("act_screw_front_x", "mm", "156 mm", "action", "PENDING MEASUREMENT: trigger to the front mounting bolt. Must match the action's threaded hole exactly; never derived"),
-    _p("act_screw_rear_x", "mm", "52 mm", "action", "PENDING MEASUREMENT: trigger to the rear mounting bolt. Must match the action's threaded hole exactly; never derived"),
+    _p("act_screw_front_x", "mm", "156 mm", "action", "MEASURED (scan + calipers, 85.1 c-c): trigger to the front mounting bolt. Must match the action's threaded hole exactly; never derived"),
+    _p("act_screw_rear_x", "mm", "52 mm", "action", "MEASURED (scan + calipers, 85.1 c-c): trigger to the rear mounting bolt. Must match the action's threaded hole exactly; never derived"),
     _p("act_pin_x", "mm", "122 mm", "action", "trigger to the locating pin behind the receiver's front step"),
     _p("act_pin_d", "mm", "4 mm", "action", "locating pin hole"),
     _p("act_key_x", "mm", "62 mm", "action", "trigger to the rear face of the steel cross key (recoil bearing)"),
@@ -237,6 +243,10 @@ REGISTRY: list[P] = [
     _p("act_trig_x0", "mm", "-42 mm", "action", "trigger to the rear of the trigger pocket"),
     _p("act_trig_x1", "mm", "22 mm", "action", "trigger to the front of the trigger pocket"),
     _p("act_trig_w", "mm", "26.2 mm", "action", "trigger pocket width"),
+    _p("act_trig_off", "mm", "0 mm", "action", "trigger pocket centre offset from the bore centre plane, toward the bolt side"),
+    _p("act_trig_nose_x0", "mm", "-63 mm", "action", "trigger to the rear end of the narrow nose behind the trigger pocket"),
+    _p("act_trig_nose_w", "mm", "16 mm", "action", "width of that nose"),
+    _p("act_trig_nose_drop", "mm", "14.9 mm", "action", "bottom of the receiver bed down to the nose floor"),
     _p("act_bolt_travel", "mm", "45 mm", "action", "how far the bolt travels back past the rear of the action; the stock stays below it"),
     _p("act_bolt_step_len", "mm", "0 mm", "action", "length of the deeper step at the rear of the bolt-handle notch (0 = none)"),
     _p("act_bolt_step_depth", "mm", "18 mm", "action", "bore to the floor of that step"),
