@@ -664,6 +664,28 @@ Darren approved the batch on 2026-11-28. Issue numbers are on KomplexMojo/print-
   fits the H2S lying on its side, turned about 58° on the plate, with the hooks at 80 / 36; `invariants.py` now checks
   turned and upright poses (`fits` with `allow_rotation`).
 
+## 15. Marking: name, club and serial (2026-11-29, r49)
+Darren chose the main body's spare-mag side, on the flat below the flute (`mark_side` = `mag_side`). Two debossed lines,
+0.6 mm deep, 6 mm bold sans, centred between `mark_x0` (20 mm) and `mark_x1` (= `flute_x1`, 140 mm ahead of the trigger):
+line 1 the athlete's name, line 2 club and serial. Debossed, so nothing stands proud (no-snag rule).
+
+- **Inputs.** Name and club come from the fit record (`client.name`, `client.club_nation`). Text cannot be a Fusion
+  user parameter, so `fusion_load_params.py` stores them as design attributes (group `biathlon_stock`). `MARKING` at the
+  top of `fusion_build_demo.py` overrides them when non-empty, like a `[manual]` parameter; the prototype sets
+  "Darren Ditto" / "CNSC". Set them to `""` to take the fit record.
+- **Serial.** `stock_params.config_serial()`: SHA-256 of a canonical JSON of every user parameter value (rounded to
+  1e-6 internal units; `chk_*` left out), the name and club (upper case, spaces collapsed) and `STOCK_REVISION`; the first
+  30 bits in Crockford base 32 (no I, L, O, U). Format `R49-XXXXXX`. Same configuration, same serial; any change of fit,
+  action preset, design parameter, name, club or revision gives a new one. The build writes it to the design attributes
+  (`serial`, `revision`), prints it in the log (`marking:` line) and the export puts it in `params.json` (`marking`).
+  Bump `STOCK_REVISION` (or set the environment variable) with each design revision.
+- **IBU.** Markings are not regulated, but MC 3.1.6.4 l reserves the flat marking surface (from 150 mm ahead of the
+  trigger) for the control sticker. `chk_mark_ibu` keeps the text 10 mm short of it. `chk_mark_floor` keeps line 2 on the
+  flat; `chk_mark_wall` keeps 3 mm of wall behind the letters beside the action pocket.
+- **Printing.** The main body prints on its side; if the marked side is on the plate the letters print as small
+  recesses in the first layers (fine at 0.6 mm), otherwise they are clean top-surface recesses. A contrasting colour fill
+  is a slicer choice (AMS colour change by height), not CAD.
+
 ## Files
 | File | Purpose |
 |---|---|
