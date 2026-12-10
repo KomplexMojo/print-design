@@ -385,6 +385,8 @@ def rear_stock(p, R, F):
     r = bungee_slot(p, R, r)
     r = fork_window(p, R, F, r)
     r = spare_rounds(p, r)
+    if F.zero_support:
+        return tie_off(p, r)
     # prone-strap tie-off hole through the toe, rims rounded
     hole = K.cyl_z(p.strap_hole_x, p.strap_hole_y, p.strap_hole_d, -p.body_width, p.body_width)
     r = K.cut(r, hole)
@@ -392,6 +394,25 @@ def rear_stock(p, R, F):
             and abs(e.arc_center.X - p.strap_hole_x) < 0.01 and abs(e.arc_center.Y - p.strap_hole_y) < 0.01]
     r = R.fillet(r, rims, p.strap_hole_round, "strap_hole_round", split=False)
     return r
+
+
+def tie_off(p, r):
+    """Sling-cable tie-off (Darren 2026-12-10): a small hole from the underside of the toe, leaning tie_tilt toward the
+    tie_side face. Its section is a teardrop pointing at the butt (up in the upright print), so it needs no support."""
+    side = 1 if p.tie_side > 0 else -1
+    t = math.radians(p.tie_tilt) if p.tie_tilt > 2 else p.tie_tilt          # deg row evaluates to radians
+    axis = Vector(0, math.cos(t), side * math.sin(t))
+    exit_ = Vector(p.strap_hole_x, p.strap_hole_y, side * p.butt_w / 2)          # leaves the side face at the old hole
+    entry = exit_ - axis * 40                                                     # starts well below the toe
+    rr = p.tie_d / 2
+    pl = bd.Plane(origin=entry, x_dir=(-1, 0, 0), z_dir=axis)
+    apex = (rr * math.sqrt(2), 0)
+    a1, a2 = (rr / math.sqrt(2), rr / math.sqrt(2)), (rr / math.sqrt(2), -rr / math.sqrt(2))
+    w = bd.Wire([bd.Edge.make_line((*apex, 0), (*a1, 0)), bd.Edge.make_three_point_arc((*a1, 0), (-rr, 0, 0), (*a2, 0)),
+                 bd.Edge.make_line((*a2, 0), (*apex, 0))])
+    f = bd.Face(w).moved(bd.Location(pl))
+    hole = bd.Solid.extrude(f, axis * 80)
+    return K.cut(r, hole)
 
 
 def _round_pts(R, s, pts, r, label):
@@ -487,26 +508,38 @@ def fork_window(p, R, F, r):
         # teardrop windows (Darren 2026-12-10, supersede the echo window): one large drop near the main stock and three
         # small drops on an arc concentric with the butt plate. Every drop points at the butt (up in the upright print)
         # with 45 degree flanks, so no edge needs support.
-        def drop(cx, cy, rr):
-            apex = (cx - rr * math.sqrt(2), cy)
-            a1 = (cx - rr / math.sqrt(2), cy + rr / math.sqrt(2))
-            a2 = (cx - rr / math.sqrt(2), cy - rr / math.sqrt(2))
-            arc = bd.Edge.make_three_point_arc((*a1, 0), (cx + rr, cy, 0), (*a2, 0))
-            wire = bd.Wire([bd.Edge.make_line((*apex, 0), (*a1, 0)), arc, bd.Edge.make_line((*a2, 0), (*apex, 0))])
+        def drop(cx, cy, rr, tilt=0.0):
+            """Teardrop pointing toward -X, its axis turned by tilt (rad, + = point up); the point sits just far enough
+            out that both flanks stay at 45 degrees to X (the upright print's limit)."""
+            d = rr / math.sin(math.pi / 4 - abs(tilt))
+            apex = (cx - d * math.cos(tilt), cy + d * math.sin(tilt))
+            th = math.atan2(apex[1] - cy, apex[0] - cx)
+            al = math.acos(rr / d)
+            t1, t2 = (cx + rr * math.cos(th + al), cy + rr * math.sin(th + al)), (cx + rr * math.cos(th - al), cy + rr * math.sin(th - al))
+            far = (cx - rr * math.cos(th), cy - rr * math.sin(th))
+            arc = bd.Edge.make_three_point_arc((*t1, 0), (*far, 0), (*t2, 0))
+            wire = bd.Wire([bd.Edge.make_line((*apex, 0), (*t1, 0)), arc, bd.Edge.make_line((*t2, 0), (*apex, 0))])
             return bd.Face(wire), apex
         Rp = p.buttplate_curve_radius
         pcx = plate_c[0] + (p.fork_drops_wall - p.plate_thickness)
-        drops = [(p.fork_drop_cx, p.fork_drop_cy, p.fork_drop_r)]
+        small = []
+        tw = math.radians(p.fork_drops_tilt) if p.fork_drops_tilt > 2 else p.fork_drops_tilt   # deg row -> rad
         for k in (-1, 0, 1):
-            y = plate_c[1] + k * p.fork_drops_pitch
+            y = p.fork_drops_y0 + k * p.fork_drops_pitch
             ax_ = pcx + math.sqrt(Rp ** 2 - (y - plate_c[1]) ** 2)          # point on the plate arc
-            drops.append((ax_ + p.fork_drops_r * math.sqrt(2), y, p.fork_drops_r))
+            tl = k * tw                                                    # upper drop points up, lower down
+            d = p.fork_drops_r / math.sin(math.pi / 4 - abs(tl))
+            small.append((ax_ + d * math.cos(tl), y - d * math.sin(tl), p.fork_drops_r, tl))
+        mx, my = small[1][0], small[1][1]
+        aim = math.atan2(my - p.fork_drop_cy, -(mx - p.fork_drop_cx))      # + = point up
+        drops = [(p.fork_drop_cx, p.fork_drop_cy, p.fork_drop_r, aim)] + small
         corners = []
-        for cx, cy, rr in drops:
-            f, apex = drop(cx, cy, rr)
+        for cx, cy, rr, tl in drops:
+            f, apex = drop(cx, cy, rr, tl)
             r = K.cut(r, prism_sym(f, 2 * p.body_width))
             corners.append((apex, p.fork_drop_tip_r))
-        x0_ = min(c[0] - c[2] * 1.5 for c in drops) - 1
+        R.notes.append(f"large drop point tilted {math.degrees(aim):.1f} deg toward the middle drop")
+        x0_ = min(c[0] - c[2] * 3 for c in drops) - 1
         box_ = (x0_, max(c[0] + c[2] for c in drops) + 1, min(c[1] - c[2] for c in drops) - 1,
                 max(c[1] + c[2] for c in drops) + 1)
     else:

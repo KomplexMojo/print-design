@@ -145,7 +145,11 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
   C): held by the sling bolt, located by a key in a forestock pocket (`hs_key_*`), no new screws; D6 top hook falls to the comb at 45 degrees (`top_hook_fall`). Fork windows (Darren 2026-12-10, supersede the D6
   diamond and the echo window, whose rear edge was a ceiling): one large teardrop near the main stock (`fork_drop_*`)
   and three small drops on an arc concentric with the butt plate (`fork_drops_*`), all pointing at the butt with 45
-  degree flanks, so the upright print needs no support (only a 2 mm crown at each 1.5 mm point round). Rear stock stays upright (D5): 100 % infill behind the beam and a
+  degree flanks, so the upright print needs no support (only a 2 mm crown at each 1.5 mm point round). The large drop
+  sits between the bungee clamp nut holes and its point aims at the middle small drop (tilted 14.5 deg); the upper and
+  lower small drops point 15 deg up and down (`fork_drops_tilt`).
+- Sling-cable tie-off (Darren 2026-12-10, zero-support builds): 3.5 mm teardrop-section hole from the underside of
+  the toe, leaning 45 deg out to the right side (`tie_*`), replacing the side-to-side strap hole. Rear stock stays upright (D5): 100 % infill behind the beam and a
   250 N hook proof load on a PETG print before PAHT-CF. The main body keeps supports only in the mag well, trigger
   pocket (locked action geometry) and under the grip/block flank.
 
