@@ -145,7 +145,8 @@ def serve(repo: Path, port: int, poll: int):
         events.put("exit")
     threading.Thread(target=pump, daemon=True).start()
 
-    current, nodes, title, last_poll = None, None, "", 0.0
+    current, nodes, title, last_poll, pending, pending_last = None, None, "", 0.0, None, None
+    import auto_export
     while True:
         try:
             ev = events.get(timeout=5)
@@ -169,9 +170,18 @@ def serve(repo: Path, port: int, poll: int):
                              f"({time.strftime('%Y-%m-%d %H:%M', time.localtime(when))})")
                     (SUPPORT / "current.txt").write_text(title + "\n")
                     current = sha
+                    pending = pending_last = (sha, build, branch)
                     ev = "new"
             except Exception as e:  # network down, auth prompt, half-pushed branch: try again next poll
                 print(f"poll failed: {e}", flush=True)
+            if current and not pending:     # a print/ or guide commit after the build: export again
+                pending = pending_last
+            if pending:             # print files to the export drive; retried every poll until it is mounted
+                try:
+                    if auto_export.export(repo, *pending, state=SUPPORT, log=lambda m: print(m, flush=True)):
+                        pending = None
+                except Exception as e:
+                    print(f"export failed, will retry: {e}", flush=True)
         if ev in ("page", "new") and nodes:
             time.sleep(0.5 if ev == "page" else 0)      # let a fresh page finish setting up
             try:
@@ -193,6 +203,7 @@ def install_service(poll: int):
         subprocess.run(["git", "clone", "--quiet", "--filter=blob:none", "--no-checkout", url, str(repo)], check=True)
     script = SUPPORT / "view.py"
     shutil.copy2(__file__, script)
+    shutil.copy2(HERE / "auto_export.py", SUPPORT / "auto_export.py")
     PLIST.parent.mkdir(parents=True, exist_ok=True)
     plist = {"Label": LABEL, "ProgramArguments": [str(py), "-u", str(script), "--serve", "--repo", str(repo),
                                                   "--poll", str(poll)],
