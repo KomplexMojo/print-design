@@ -1,10 +1,6 @@
 # Design invariants: b1
 
-**FAIL**: 99 of 100 checks pass.
-
-## Broken constraints
-
-- **harness-lips** (harness): The 5 mm T-slot lips hold the harness block at its measured position. only 93% solid (needs 95%) in X 392.0..404.0  Y -35.4..-22.6  Z 28.0..32.2
+**PASS**: 100 of 100 checks pass.
 
 ## All checks
 
@@ -104,7 +100,7 @@
 | ok | spare-rounds-main-body-closed | The main body has no spare-round bores any more (r56/r57 side column and the old underside bores are gone) | 99% solid |
 | ok | harness-t-slot-open | Harness T-slot track (13.4 wide, 2.5 undercut) and neck are open at the measured harness position | clear |
 | ok | harness-entry-toward-butt | Harness block drops in through the entry window at the butt end of the T-slot | clear |
-| FAIL | harness-lips | The 5 mm T-slot lips hold the harness block at its measured position | only 93% solid (needs 95%) in X 392.0..404.0  Y -35.4..-22.6  Z 28.0..32.2 |
+| ok | harness-lips | The 5 mm T-slot lips hold the harness block at its measured position | 100% solid |
 | ok | harness-stop-muzzle | Harness T-slot is closed toward the muzzle (a loose nut cannot let the rifle fall) | 100% solid |
 | ok | sling-slot-open | The sling's end tab slides in from the rear of the hand stop to past the bolt line, and the brass grommet's centre channel is open to the bolt (r59, Darren 2026-12-07) | clear |
 | ok | sling-bolt-floor | Solid hand stop under the sling slot on each side of the bolt recess (no separate clamp plate, r59) | 100% solid |

@@ -154,7 +154,8 @@ def harness(p, R, F, f):
     if F.zero_support:
         f = ramp(p, f, x_end - p.mini_wall, p.body_width / 2 - 0.5, zt, hy - low + p.mini_boss_corner,
                  hy + half - p.mini_boss_corner, aw)
-        f = ramp(p, f, x_lips, zt - p.mini_lip_t, zt, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, aw, op="cut")
+        # no lip chamfer (Darren 2026-12-10): it thinned the lips under the block's rear 4 mm (harness-lips check);
+        # the lip end prints as a 1.6 mm bridge without support
     return f
 
 

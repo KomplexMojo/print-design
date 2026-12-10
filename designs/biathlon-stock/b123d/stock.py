@@ -80,6 +80,26 @@ def build(p, F, mark_lines):
     return out, kit, R, time.time() - t0
 
 
+VIEW_COLORS = {"main_body": (0.80, 0.78, 0.71), "forestock": (0.62, 0.72, 0.80), "rear_stock": (0.74, 0.80, 0.64),
+               "hand_stop": (0.86, 0.66, 0.52), "bungee_clamp": (0.70, 0.62, 0.80), "bolt_caps": (0.35, 0.35, 0.35)}
+
+
+def assembly_step(out_dir: Path, parts, kit):
+    """One STEP of the whole stock for viewing in Fusion (File > Open or Insert): one named, coloured component
+    per printed part, plus the beams and bought hardware. View only; the parts' own STEPs are for printing."""
+    kids = []
+    for name, s in parts.items():
+        c = bd.Compound(children=[x for x in s.solids()], label=name)
+        c.color = bd.Color(*VIEW_COLORS.get(name, (0.7, 0.7, 0.7)))
+        kids.append(c)
+    for tag, bodies, col in (("beams", kit.beams, (0.85, 0.85, 0.88)), ("hardware", kit.bought, (0.25, 0.25, 0.27))):
+        if bodies:
+            kids.append(bd.Compound(children=[bd.Solid(b.wrapped) if not isinstance(b, bd.Solid) else b
+                                              for b in bodies], label=tag))
+            kids[-1].color = bd.Color(*col)
+    bd.export_step(bd.Compound(children=kids, label="biathlon_stock"), str(out_dir / "stock_assembly.step"))
+
+
 def export(out_dir: Path, parts, kit, p, R, seconds, meta):
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "hardware").mkdir(exist_ok=True)
@@ -105,6 +125,7 @@ def export(out_dir: Path, parts, kit, p, R, seconds, meta):
     for tag, bodies in (("hardware_beams", kit.beams), ("hardware_bought", kit.bought)):
         for i, b in enumerate(bodies):
             K.export_stl(b, out_dir / "hardware" / f"{tag}_{i + 1:02d}.stl", max_edge=0)
+    assembly_step(out_dir, parts, kit)
     params = {n: {"expression": expr, "unit": unit, "value_mm": round(p[n], 4)} for n, (unit, expr) in p.rows.items()}
     (out_dir / "params.json").write_text(json.dumps(
         {"document": "build123d " + meta.get("tag", ""), "components": list(parts), "params": params,

@@ -1,5 +1,9 @@
 # biathlon-stock: fit record → Fusion 360 parametric model
 
+> **Frozen at oc8 (Darren 2026-12-10).** The design is now built in build123d (`../b123d/`, see its README and
+> `HANDOFF.md`). Fusion is a viewer only: open `b123d/out/<build>/stock_assembly.step`. This document is the
+> design history; the parameter files it describes (`stock_params.py`, `stock_build/params.py`) are still live.
+
 Design doc for driving the stock's Fusion 360 model entirely from User Parameters that
 are loaded from the fit app's JSON export. Status: proposal plus a working parameter
 loader (tested outside Fusion; not yet run inside Fusion, see "Verified so far").
@@ -1026,7 +1030,7 @@ the forestock and rear stock are bodies that slide over the beams and screw to t
   channel's closed end (forestock pyramid `oc_end_roof_f` 9.7, rear stock 6 mm chamfer to an 8 mm flat clear of the
   bungee slot); D2 `oc_roof_gap` 0.2 more on the heart sockets' up face (bridge sag; the V ribs still locate the beam);
   D3 45 degree wedges ahead of the mag pad's rear end and the harness boss's rear face, and a 45 degree chamfer on the
-  outer corner of the lips' rear ends (`forestock.ramp`, check `chk_mag_ramp_joint`); D4 the hand stop prints apart
+  outer corner of the lips' rear ends (lip chamfer later dropped, Darren 2026-12-10) (`forestock.ramp`, check `chk_mag_ramp_joint`); D4 the hand stop prints apart
   (`FUSE_HANDSTOP = False` under option C): the nest cut still shapes its top, slivers left beside the belly facet are
   removed, a 30 x 12 x 4 key on its top sits in a pocket (0.15 per side) in the forestock's underside, and the M5 x 35
   sling bolt now passes through both parts (`hs_key_*`, `chk_hs_key_roof`); D6 the fork window's rear corner points at

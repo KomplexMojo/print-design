@@ -1,7 +1,8 @@
-# build123d port of the whole Option C stock
+# Biathlon stock in build123d (source of truth)
 
-A build123d port of every printed part and all hardware of the Option C stock, built side by side with the Fusion
-model. **Nothing in `fusion/` or `params.py` is changed**; the Fusion build is untouched (rebuilds are on hold).
+Since 2026-12-10 (Darren) this is **the** build of the stock: every printed part and all hardware of the Option C
+stock. The Fusion build is frozen at oc8 and kept only as the reference this port was verified against; Fusion is
+now a viewer (open `out/<build>/stock_assembly.step`). Workflow: `../fusion/HANDOFF.md`.
 
 ## What it builds
 
@@ -28,6 +29,12 @@ cd ../b123d && python3 verify.py --ours out/oc8 --fusion ../exports/oc8 --report
 python3 render.py out/b1 --stock               # views/10..15, whole stock, one colour per part
 ```
 
+### Viewing in Fusion
+
+Each build writes `stock_assembly.step`: one named, coloured component per printed part, plus the beams and the
+bought hardware. In Fusion use File > Open (or upload it) to inspect, measure or section it. It is view only:
+never model in that document, change the code and rebuild. Print from the per-part STEP/STL files.
+
 Each output folder has a STEP and STL per part, `hardware/`, `params.json` (same shape as a Fusion export, so
 `invariants.py` reads it) and `build_report.json` (validity, timing, every simplified round). Fusion took ~8 min
 for oc8.
@@ -52,11 +59,11 @@ counterbores, mag well, trigger pocket, notch, key seat, pin, beam sockets) is w
 
 ### Current design r66 (PR 54 + PR 55)
 
-**Invariants: 99 of 100.** `harness-lips` fails (93 % solid, needs 95 %): PR 55's D3 lip chamfer thins the T-slot
-lips over the rear 4 mm of the harness block. The port matches PR 55's code, so this is a design finding, not a
-port error (decision pending). Compared with oc8, the parts differ only where PR 54/55 changed something: grip
+**Invariants: 100 of 100** (out/b1/invariants.md). PR 55's D3 lip chamfer thinned the T-slot lips under the rear
+4 mm of the harness block and failed `harness-lips` (93 % solid); Darren dropped it (2026-12-10), the lip end prints
+as a 1.6 mm bridge. Compared with oc8, the parts differ only where PR 54/55 changed something: grip
 scallop start (X 73), block ramp 15, release scoop, 0.2 mm socket roof gaps, 45° beam-channel end roofs, mag pad
-and harness ramps, separate hand stop with key, fork window, hook fall 35 (out/b1/diff_vs_oc8.md).
+and harness boss ramps, separate hand stop with key, fork window, hook fall 35 (out/b1/diff_vs_oc8.md).
 
 ## Simplified rounds and known differences (cosmetic only)
 
