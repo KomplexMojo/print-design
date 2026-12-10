@@ -46,7 +46,7 @@ every page load or refresh. It uses its own Python env and blobless clone in
 
 The same service exports print files: each new pushed build (and any later commit to its `print/` folder or to
 `PRINT_GUIDE.md`) is copied to `/Volumes/Darren_Ditto_Ext/3D Print Exports/biathlon_stock_v1_<PR>_<issue>/`
-as `front`, `mid`, `butt`, `handstop`, `clamp`, `caps` (.stl and .3mf, both in print orientation), `print_guide.md`,
+as `front`, `mid`, `butt`, `handstop`, `clamp`, `caps` (.3mf in print orientation on the plate; .stl in the same orientation, centred for float32 precision), `print_guide.md`,
 `print_orientations.md` and `version.json`. PR is the highest pull request with a commit in the build, issue the
 highest GitHub issue those PRs or the build's commits reference (#N). If the drive is not mounted the export waits
 and retries every minute; an older export of the same version moves to `Superseded/`. Details: `auto_export.py`.

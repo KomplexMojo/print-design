@@ -105,6 +105,14 @@ def _mesh_3mf(data: bytes):
 
 
 def _stl_bytes(vs, ts, name):
+    """Binary STL, centred on the origin. STL stores float32: at the plate position (up to 340 mm) a few vertices
+    less than 3e-5 mm apart merge and the mesh opens; centred, float32 keeps them apart. Bambu Studio sets an STL
+    on the plate itself; the 3MF keeps the plate position."""
+    lo = [min(v[i] for v in vs) for i in range(3)]
+    hi = [max(v[i] for v in vs) for i in range(3)]
+    vs = [tuple(v[i] - (lo[i] + hi[i]) / 2 for i in range(3)) for v in vs]
+    if len({struct.pack("<3f", *v) for v in vs}) != len(set(vs)):
+        raise ValueError(f"{name}: vertices merge in float32, the STL would not be closed")
     out = bytearray(struct.pack("<80sI", name.encode()[:80], len(ts)))
     for a, b, c in ts:
         p, q, r = vs[a], vs[b], vs[c]
@@ -152,7 +160,10 @@ def export(repo: Path, sha: str, build: str, branch: str, state: Path, log=print
         if tdmf in files:
             data = _git(repo, "show", f"{sha}:{tdmf}", binary=True)
             (tmp / f"{name}.3mf").write_bytes(data)
-            (tmp / f"{name}.stl").write_bytes(_stl_bytes(*_mesh_3mf(data), name))
+            try:
+                (tmp / f"{name}.stl").write_bytes(_stl_bytes(*_mesh_3mf(data), name))
+            except ValueError as e:      # the 3MF is still right; say so rather than ship an open STL
+                log(f"export: {e}; {name}.stl left out, use {name}.3mf")
         elif stl in files:
             oriented = False
             (tmp / f"{name}.stl").write_bytes(_git(repo, "show", f"{sha}:{stl}", binary=True))
