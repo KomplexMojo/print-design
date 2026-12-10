@@ -139,8 +139,8 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
 
 - Zero supports (Darren 2026-12-10, print guide "Option C print guide (Bambu H2S)", README §22): goal is a design that
   prints with no support. D1 45 degree roofs past both channel ends (`oc_end_roof_f`, `oc_end_roof_r`); D2 +0.2 mm on the
-  heart sockets' up face (`oc_roof_gap`, bridged roof); D3 45 degree wedges on the mag pad's rear end and the harness
-  boss's rear face (Darren 2026-12-10: NO lip chamfer; it thinned the T-slot lips under the block and failed
+  heart sockets' up face (`oc_roof_gap`, bridged roof); D3 45 degree wedge on the harness boss's rear face, and a 45 degree
+  chamfer cut into the mag pad's rear end (build123d; Darren 2026-12-10: the added wedge there read as a separate block) (Darren 2026-12-10: NO lip chamfer; it thinned the T-slot lips under the block and failed
   `harness-lips`; the lip end prints as a 1.6 mm bridge); D4 hand stop printed apart (option C `FUSE_HANDSTOP = False`, supersedes r55 for
   C): held by the sling bolt, located by a key in a forestock pocket (`hs_key_*`), no new screws; D6 top hook falls to the comb at 45 degrees (`top_hook_fall`). Fork windows (Darren 2026-12-10, supersede the D6
   diamond and the echo window, whose rear edge was a ceiling): one large teardrop near the main stock (`fork_drop_*`)

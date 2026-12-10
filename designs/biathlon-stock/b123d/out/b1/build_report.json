@@ -1,5 +1,5 @@
 {
- "seconds": 145.8,
+ "seconds": 152.6,
  "parts": {
   "rear_stock": {
    "bodies": 1,
@@ -14,7 +14,7 @@
   "forestock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 498391.8
+   "volume_mm3": 496648.6
   },
   "bungee_clamp": {
    "bodies": 1,

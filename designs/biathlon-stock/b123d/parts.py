@@ -77,14 +77,18 @@ def mags_top(p, R, F, f):
     low = [e for e in f.edges() if (xy := Q.z_edge(e)) and abs(xy[1] - py0) < 0.01
            and (abs(xy[0] - px0) < 0.01 or abs(xy[0] - px1) < 0.01) and K.sharp(e, f)]
     f = R.fillet(f, low, p.mag_pad_r, "mag_pad_corners", split=False)
+    if F.zero_support:
+        # 45 degree chamfer cut into the pad's rear end (prints upright, +X up): it was a wedge added behind the pad,
+        # which read as a separate block (Darren 2026-12-10). Cut before the pad rounds so they blend it in.
+        zb, zt_, h = p.body_width / 2, p.mag_mouth_z, p.mag_mouth_z - p.body_width / 2
+        tri = [(px0 - 1, zb), (px0, zb), (px0 + h + 1, zt_ + 1), (px0 - 1, zt_ + 1)]
+        f = K.cut(f, Q.slab_y([(x, sgn * z) for x, z in tri], py0 - 1, top + 1))
     bx0, bx1, by0, by1 = px0 - 0.1, px1 + 0.1, py0 - 0.1, top + 0.1
 
     def off_pad(e):
         m = K.mid(e)
         return not (m.Z * sgn > 0 and bx0 < m.X < bx1 and by0 < m.Y < by1)
     f = R.fillet(f, Q.round_faces(f, p.mag_mouth_z, skip=off_pad), p.mag_pad_round, "mag_pad_round")
-    if F.zero_support:
-        f = ramp(p, f, px0, p.body_width / 2 - 0.5, p.mag_mouth_z, py0 + p.mag_pad_r, top, sgn)
 
     z0 = sgn * p.oc_mag_z0
     zin = lambda d: z0 - sgn * d        # toward the centre plane
