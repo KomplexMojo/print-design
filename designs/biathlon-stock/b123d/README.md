@@ -29,6 +29,20 @@ cd ../b123d && python3 verify.py --ours out/oc8 --fusion ../exports/oc8 --report
 python3 render.py out/b1 --stock               # views/10..15, whole stock, one colour per part
 ```
 
+### Viewing locally (browser)
+
+```
+uv pip install --python .venv/bin/python ocp_viewer      # once, from the repo root
+.venv/bin/python designs/biathlon-stock/b123d/view.py                # newest build under out/
+.venv/bin/python designs/biathlon-stock/b123d/view.py --pull         # git pull --ff-only first
+.venv/bin/python designs/biathlon-stock/b123d/view.py --build b1     # rebuild out/b1 (~5 min), then view
+```
+
+Loads `stock_assembly.step` and shows each printed part, the beams and the bought hardware as its own coloured node in
+OCP CAD Viewer at http://127.0.0.1:3939/viewer (tree to hide parts, measure, clip, explode). The viewer starts and
+opens the browser on first use and keeps running; later runs replace the model in the open page. Stop it with
+`pkill -f "ocp_viewer --port 3939"`. View only, like Fusion: change the code and rebuild.
+
 ### Viewing in Fusion
 
 Each build writes `stock_assembly.step`: one named, coloured component per printed part, plus the beams and the
