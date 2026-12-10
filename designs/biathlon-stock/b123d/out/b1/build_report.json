@@ -1,10 +1,10 @@
 {
- "seconds": 116.9,
+ "seconds": 131.7,
  "parts": {
   "rear_stock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 452512.6
+   "volume_mm3": 469123.2
   },
   "main_body": {
    "bodies": 1,
@@ -14,7 +14,7 @@
   "forestock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 498384.9
+   "volume_mm3": 498388.8
   },
   "bungee_clamp": {
    "bodies": 1,
@@ -40,7 +40,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-A9ZWW9",
+  "serial": "R66-0NQNP2",
   "revision": "r66"
  },
  "rounds_reduced": [
@@ -51,7 +51,8 @@
   "hand stop: removed a 50 mm3 sliver left by the nest cut",
   "rear_joint_round: 22 edges graded 6 -> 4, rest of their chains 4",
   "rear_round: 2 edges took 1/2 of r 4",
-  "rear_round: 2 edges took 1/4 of r 4"
+  "rear_round: 2 edges took 1/4 of r 4",
+  "strut_round: 10 edges took 1/2 of r 5"
  ],
  "rounds_left_square": [
   "grip_scallop_ends_p_x73: left square (3 edges, r 3)",

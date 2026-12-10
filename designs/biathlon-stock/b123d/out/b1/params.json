@@ -2264,20 +2264,50 @@
    "unit": "mm",
    "value_mm": 6.0
   },
-  "fork_echo_post": {
+  "fork_drop_r": {
+   "expression": "14 mm",
+   "unit": "mm",
+   "value_mm": 14.0
+  },
+  "fork_drop_cx": {
+   "expression": "fork_tip_x - fork_drop_r",
+   "unit": "mm",
+   "value_mm": -300.0
+  },
+  "fork_drop_cy": {
+   "expression": "-52 mm",
+   "unit": "mm",
+   "value_mm": -52.0
+  },
+  "fork_drops_r": {
+   "expression": "6 mm",
+   "unit": "mm",
+   "value_mm": 6.0
+  },
+  "fork_drops_pitch": {
+   "expression": "24 mm",
+   "unit": "mm",
+   "value_mm": 24.0
+  },
+  "fork_drops_wall": {
    "expression": "plate_thickness",
    "unit": "mm",
    "value_mm": 14.0
   },
-  "fork_echo_tip_r": {
-   "expression": "8 mm",
+  "fork_drop_tip_r": {
+   "expression": "1.5 mm",
    "unit": "mm",
-   "value_mm": 8.0
+   "value_mm": 1.5
   },
-  "fork_roof_d": {
-   "expression": "butt_w / 2",
+  "chk_fork_drop_comb": {
+   "expression": "(comb_top - fork_comb_h) - (fork_drop_cy + fork_drop_r)",
    "unit": "mm",
-   "value_mm": 12.5
+   "value_mm": 14.0
+  },
+  "chk_fork_drop_arm": {
+   "expression": "sqrt((fork_drop_cx - fork_cx) ^ 2 + (fork_drop_cy - fork_cy) ^ 2) - fork_win_r - fork_drop_r",
+   "unit": "mm",
+   "value_mm": 2.9644
   },
   "fork_post_low_x": {
    "expression": "-lop_heel + plate_thickness + sqrt(buttplate_curve_radius ^ 2 - (fork_win_low_y + buttplate_drop) ^ 2) - sqrt(buttplate_curve_radius ^ 2 - buttplate_length ^ 2 / 4)",
@@ -3413,7 +3443,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-A9ZWW9",
+  "serial": "R66-0NQNP2",
   "revision": "r66"
  }
 }

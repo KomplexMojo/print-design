@@ -484,49 +484,38 @@ def fork_window(p, R, F, r):
                -p.buttplate_drop)
     roof, on_roof = None, (lambda m: False)
     if F.zero_support:
-        # echo window (Darren 2026-12-10): top edge tip -> comb corner, rear edge parallel to the butt plate, lower edge
-        # parallel to the arm. The rear edge would be a ceiling in the upright print, so it gets a 45 degree gable roof:
-        # ridge fork_echo_post ahead of the plate face on the centre plane, side outline fork_roof_d further forward.
-        Rp, hd = p.buttplate_curve_radius, p.fork_roof_d
-        pcx = plate_c[0] + (p.fork_echo_post - p.plate_thickness)
-        rear_x = lambda y, s=0.0: pcx + s + math.sqrt(Rp ** 2 - (y - plate_c[1]) ** 2)
-        arm_x = lambda y: fc[0] - math.sqrt(p.fork_win_r ** 2 - (y - fc[1]) ** 2)
-        U = (rear_x(p.fork_win_top, hd), p.fork_win_top)
-        lo, hi = p.fork_win_low_y - 20, p.fork_tip_y        # brackets the upper crossing only
-        for _ in range(80):                          # rear edge meets the arm edge (bisection on y)
-            m = (lo + hi) / 2
-            if rear_x(m, hd) < arm_x(m):
-                hi = m
-            else:
-                lo = m
-        L = (arm_x(lo), lo)
-        side_c = (pcx + hd, plate_c[1])
-        w = face_xy([T, U, L], {1: (Rp, K.away(U, L, side_c)), 2: (p.fork_win_r, K.away(L, T, fc))})
-        corners = ((T, p.fork_echo_tip_r), (U, p.fork_rtip_r), (L, p.fork_rtip_r))
-        box_ = (min(L[0], U[0]) - hd - 3, p.fork_tip_x + 0.05, L[1] - 0.005, U[1] + 0.005)
-        # roof: the band behind the rear edge swept at 45 degrees toward both side faces from the ridge on the centre
-        # plane, clipped to the band itself; kept clear of the two corner rounds
-        m_ = p.fork_rtip_r
-        y0, y1 = L[1] + m_, U[1] - m_
-        ys = [y0 + (y1 - y0) * i / 24 for i in range(25)]
-
-        def band(s0, s1, z=0.0):
-            back = [bd.Vector(rear_x(y, s0), y, z) for y in ys]
-            front = [bd.Vector(rear_x(y, s1), y, z) for y in reversed(ys)]
-            return bd.Face(bd.Wire([bd.Spline(*back), bd.Line(back[-1], front[0]), bd.Spline(*front),
-                                    bd.Line(front[-1], back[0])]))
-        g = hd + 1.0
-        ridge = band(0.0, 3 * hd)
-        sheared = K.fuse(bd.Solid.extrude(ridge, bd.Vector(g, 0, g)), bd.Solid.extrude(ridge, bd.Vector(g, 0, -g)))
-        clip = prism_sym(band(-0.5, hd + 0.5), 2 * p.body_width)
-        roof = one(sheared & clip)
-        on_roof = lambda m: L[1] - 1 < m.Y < U[1] + 1 and m.X < rear_x(m.Y, hd) + 0.5   # its 45 degree faces stay sharp
+        # teardrop windows (Darren 2026-12-10, supersede the echo window): one large drop near the main stock and three
+        # small drops on an arc concentric with the butt plate. Every drop points at the butt (up in the upright print)
+        # with 45 degree flanks, so no edge needs support.
+        def drop(cx, cy, rr):
+            apex = (cx - rr * math.sqrt(2), cy)
+            a1 = (cx - rr / math.sqrt(2), cy + rr / math.sqrt(2))
+            a2 = (cx - rr / math.sqrt(2), cy - rr / math.sqrt(2))
+            arc = bd.Edge.make_three_point_arc((*a1, 0), (cx + rr, cy, 0), (*a2, 0))
+            wire = bd.Wire([bd.Edge.make_line((*apex, 0), (*a1, 0)), arc, bd.Edge.make_line((*a2, 0), (*apex, 0))])
+            return bd.Face(wire), apex
+        Rp = p.buttplate_curve_radius
+        pcx = plate_c[0] + (p.fork_drops_wall - p.plate_thickness)
+        drops = [(p.fork_drop_cx, p.fork_drop_cy, p.fork_drop_r)]
+        for k in (-1, 0, 1):
+            y = plate_c[1] + k * p.fork_drops_pitch
+            ax_ = pcx + math.sqrt(Rp ** 2 - (y - plate_c[1]) ** 2)          # point on the plate arc
+            drops.append((ax_ + p.fork_drops_r * math.sqrt(2), y, p.fork_drops_r))
+        corners = []
+        for cx, cy, rr in drops:
+            f, apex = drop(cx, cy, rr)
+            r = K.cut(r, prism_sym(f, 2 * p.body_width))
+            corners.append((apex, p.fork_drop_tip_r))
+        x0_ = min(c[0] - c[2] * 1.5 for c in drops) - 1
+        box_ = (x0_, max(c[0] + c[2] for c in drops) + 1, min(c[1] - c[2] for c in drops) - 1,
+                max(c[1] + c[2] for c in drops) + 1)
     else:
         C1, C2 = (p.fork_post_top_x, p.fork_win_top), (p.fork_win_low_x, p.fork_win_low_y)
         w = face_xy([T, C1, C2], {1: (p.buttplate_curve_radius, K.away(C1, C2, plate_c)), 2: (p.fork_win_r, K.away(C2, T, fc))})
         corners = ((T, p.fork_tip_r), (C1, p.win_round), (C2, p.win_round * 2 / 3))
         box_ = (p.fork_win_low_x - 3, p.fork_tip_x + 0.05, p.fork_win_low_y - 0.005, p.fork_win_top + 0.005)
-    r = K.cut(r, prism_sym(w, 2 * p.body_width))
+    if not F.zero_support:
+        r = K.cut(r, prism_sym(w, 2 * p.body_width))
     for i, (pt, rr) in enumerate(corners):
         for r_ in (rr, rr / 2, rr / 4):
             s = R._try(r, Q.corner_edges(r, *pt), r_)
