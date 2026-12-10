@@ -44,7 +44,15 @@ every page load or refresh. It uses its own Python env and blobless clone in
 `~/Library/Application Support/BiathlonStockViewer` (log: `service.log`), so it never touches your checkout.
 `view.py --status` says what it is showing; `view.py --uninstall-service` removes it.
 
-So a design change reaches the viewer when its rebuilt exports are committed and pushed (HANDOFF.md, step 6).
+The same service exports print files: each new pushed build (and any later commit to its `print/` folder or to
+`PRINT_GUIDE.md`) is copied to `/Volumes/Darren_Ditto_Ext/3D Print Exports/biathlon_stock_v1_<PR>_<issue>/`
+as `front`, `mid`, `butt`, `handstop`, `clamp`, `caps` (.stl and .3mf, both in print orientation), `print_guide.md`,
+`print_orientations.md` and `version.json`. PR is the highest pull request with a commit in the build, issue the
+highest GitHub issue those PRs or the build's commits reference (#N). If the drive is not mounted the export waits
+and retries every minute; an older export of the same version moves to `Superseded/`. Details: `auto_export.py`.
+
+So a design change reaches the viewer and the drive when its rebuilt exports are committed and pushed (HANDOFF.md,
+step 6).
 To look at an uncommitted local build once: `view.py [build]` or `view.py --build b1` (rebuilds, ~5 min); the next
 refresh or commit brings the committed build back. View only, like Fusion: change the code and rebuild.
 

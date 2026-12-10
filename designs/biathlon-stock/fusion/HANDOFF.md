@@ -37,11 +37,19 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
    (cells table shows where they differ).
 5. `python3 render.py out/<tag> --stock`, look at the views. Then `python3 -m pytest test_b123d.py`, update the
    b123d README, `PARTS.md` and the decision list below, commit.
-6. **Every completed design change commits its exports**: the rebuilt `b123d/out/<tag>/` folder (per-part STEP/STL,
-   `stock_assembly.step`, `params.json`, `build_report.json`, `invariants.md`, views) goes in the same commit as the
-   code, and is pushed. Darren's local viewer (http://127.0.0.1:3939/viewer, `b123d/view.py --install-service`)
-   shows the newest pushed `stock_assembly.step` on any branch within a minute; an unpushed or uncommitted build
-   never reaches it. Say "open it in the viewer" in the reply only after the push.
+6. **Every completed design change commits its exports and its print guide**, in the same commit as the code, and
+   pushes:
+   - the rebuilt `b123d/out/<tag>/` folder (per-part STEP/STL, `stock_assembly.step`, `params.json`,
+     `build_report.json`, `invariants.md`, views) and its `print/` folder (`python3 print_export.py out/<tag>`);
+   - `b123d/PRINT_GUIDE.md` brought in line with the build (plates and orientations, supports per part, settings,
+     modifiers, anything the change moved), and the same edit made in the Claude Doc "Option C print guide (Bambu
+     H2S)" (https://claude.ai/artifact/CebEMjS8KqrgXksvJicFmm). The repo file is what ships; the doc is for reading.
+   Darren's Mac then does the rest within a minute (`b123d/view.py --install-service`): the viewer
+   (http://127.0.0.1:3939/viewer) shows the newest pushed `stock_assembly.step`, and `b123d/auto_export.py` copies
+   the build to `/Volumes/Darren_Ditto_Ext/3D Print Exports/biathlon_stock_v1_<PR>_<issue>/` (front, mid, butt,
+   handstop, clamp, caps as .stl + .3mf, print_guide.md, print_orientations.md, version.json; PR = highest PR in the
+   build, issue = highest issue it references; see auto_export.py). An unpushed build reaches neither. Say "open it
+   in the viewer" or "it is on the export drive" only after the push.
 7. To print: `python3 print_export.py out/<tag>` writes `out/<tag>/print/<part>.3mf` already in print
    orientation on the H2S plate (do not auto-orient in Bambu Studio).
 8. To look at it in Fusion: open `out/<tag>/stock_assembly.step` (named, coloured component per part, beams and
