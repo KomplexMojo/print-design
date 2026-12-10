@@ -897,7 +897,15 @@ below).
   parts just either side of each joint face, and `joint mismatch` must read `none` (0.5 mm tolerance). Invariants and
   the snapshot diff run on the exports as before.
 - **Proof of no change.** An offline trace (the old and new code against a stubbed Fusion) runs the same operations,
-  in the same order, on every part, apart from the three cuts above. In Fusion: VERIFY_PLACEHOLDER
+  in the same order, on every part, apart from the three cuts above. In Fusion (Darren's r63 design, 2026-12-08): a
+  full build matches `exports/r63` part for part (`compare_exports.py`: SAME GEOMETRY), 83/83 invariants, every body
+  valid, `joint mismatch: none` (rear joint sections agree to 0.11 mm, front 0.00). Timings: full 216 s, no change
+  67 s, main body only 92 s, lower unit only 71 s. A main-body-only rebuild gives exactly the full build.
+- **Known: one unstable corner.** A lower-unit-only rebuild can land on a second, equally valid result at the trigger
+  slot's front corner, where the lower unit's top meets the main body (y -50 to -49): about 6 mm³ moves between the
+  lower unit and the main body. The old single script does the same: run with its sketch-point nudge counter started
+  at 3 instead of 0 it gives exactly that result. Both results pass every check; making that corner deterministic is
+  a follow-up. Until then, run `STOCK_REBUILD=full` before exporting parts to print.
 - **`compare_exports.py`** checks two exports part by part (volume, bounding box, symmetric difference of the solids,
   hardware, parameters); use it whenever a code change must not move geometry.
 - Fixed on the way: with `BUTT_TYPE = 1` the old script stopped (`tag` undefined in the skeleton butt's window sketch).
