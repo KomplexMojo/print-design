@@ -686,6 +686,23 @@ line 1 the athlete's name, line 2 club and serial. Debossed, so nothing stands p
   recesses in the first layers (fine at 0.6 mm), otherwise they are clean top-surface recesses. A contrasting colour fill
   is a slicer choice (AMS colour change by height), not CAD.
 
+## 16. Cradle fit fixes (2026-11-29, r50)
+
+From Darren's PLA fit test of the r48/r49 cradle (photos in the project thread):
+
+- **Safety cutout.** The r48 notch sat 26 mm too far back, inside the bolt notch, so it cut almost nothing. It now
+  centres 6 mm ahead of the bolt notch's front end (`safety_x`), 24 long (`safety_len`, margin for the photo
+  estimate), 4.5 deep, down past the bed line, on the bolt side (confirmed by photo).
+- **Bolt side open to the rear.** Like the factory stock, the bolt-side cut runs from the notch back past the action's
+  rear (`action_rear - 1 mm`), so the bolt's rear end and the thumb pass when closing the bolt.
+- **Rear action bolt.** The cradle has a shank hole (`act_bolt_hole_d`) instead of the 10.2 pillar bore. The pillar
+  stops at the cradle's underside (`act_pillar_len` ~9.1).
+
+### r51 (2026-11-30)
+- Safety notch front end 6 mm further forward (now -4 to +26 from the bolt-notch front; the lever could not swing
+  its full travel on the r50 print).
+- The bolt notch's vertical corners are rounded 3 mm (the sharp corner where it meets the cradle wall chipped).
+
 ## Files
 | File | Purpose |
 |---|---|

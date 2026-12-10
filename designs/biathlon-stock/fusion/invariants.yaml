@@ -105,7 +105,17 @@ groups:
     kind: keep_out
     constraint: Rear action bolt / pillar bore is at X 35.4 on the centreline
     source: Darren's calipers 2026-11-27 (85.1 c-c); r48 pair 2 mm back (#12, #26)
-    region: {cyl: {axis: y, at: [35.4, 0], r: 4.95, span: [-62.5, -1]}}
+    region: {cyl: {axis: y, at: [35.4, 0], r: 4.95, span: [-62.5, -23.5]}}
+  - id: rear-bolt-bore-cradle
+    kind: keep_out
+    constraint: Rear action bolt passes the cradle in a shank hole (pillar stops at the cradle underside)
+    source: Darren PLA fit 2026-11-29
+    region: {cyl: {axis: y, at: [35.4, 0], r: 3.2, span: [-22.5, -1]}}
+  - id: rear-bolt-cradle-shank
+    kind: filled
+    constraint: Cradle hole at the rear bolt is shank size, not head size
+    source: Darren PLA fit 2026-11-29
+    region: {cyl: {axis: y, at: [35.4, 0], r: 4.8, r_in: 3.6, span: [-22, -16]}}
   - id: rear-bolt-position
     kind: filled
     constraint: Stock surrounds the rear bolt bore above the head seat (bore not moved or enlarged)
@@ -236,10 +246,16 @@ groups:
     region: {box: {x: [-50, -28.5], y: [-18.5, -18.0], z: [-22, -17]}}
   - id: safety-lever-notch
     kind: keep_out
-    constraint: Safety-lever notch in the cradle wall, 18 long x 4.5 deep, centred 86.6 ahead of the action rear, down past the bed line
-    source: Darren 2026-11-28 (#35); side assumed = bolt side (safety_side)
+    constraint: Safety-lever notch in the cradle wall, 30 long x 4.5 deep, -4 to +26 from the bolt-notch front, down past the bed line
+    source: Darren 2026-11-28 (#35); moved per PLA fit photo 2026-11-29; bolt side confirmed by photo
     mirror_if: {param: safety_side, equals: 1}
-    region: {box: {x: [-25.2, -11.6], y: [-20.8, -2], z: [-19.3, -15.4]}}
+    region: {box: {x: [-1.8, 23.8], y: [-20.8, -2], z: [-19.3, -15.4]}}     # inset 2.2 past the 2 mm corner rounds
+  - id: bolt-side-open-rear
+    kind: keep_out
+    constraint: Bolt side is open from the bolt notch back past the action rear, like the factory stock (bolt end and thumb pass)
+    source: Darren PLA fit 2026-11-29 + factory stock photo
+    mirror_if: {param: bolt_dir, equals: 1}
+    region: {box: {x: [-104.5, -70], y: [-17.3, 10], z: [-40, -0.5]}}
   - id: no-notch-far-side
     kind: filled
     constraint: The side away from the bolt keeps its wall up to the stock top
