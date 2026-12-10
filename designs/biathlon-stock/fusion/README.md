@@ -657,8 +657,8 @@ Darren approved the batch on 2026-11-28. Issue numbers are on KomplexMojo/print-
   8 mm bungees only: 9.5 holes 28 c-c with rounded mouths on the harness side, each cord turning into a V-jam cleat
   inside the butt (jaw 6.5 at the well, 9.5 at the tail end, running away from the joint bolt), under a flush snap-in
   `cleat_cover` on the mag side. Rear harness inserts and the M5 clamp are gone.
-- **Hand stop (#29).** Its own component `hand_stop`, nested under the forend, located by a 32 x 26 x 3 tenon and held
-  by two DIN 7984 M5 x 30 into heat-set inserts; heads under the sling tab and clamp.
+- **Hand stop (#29).** Its own component `hand_stop`, nested under the forend. (r55: the tenon, screws and inserts are
+  gone; it is joined to the forestock for printing.)
 - **All rigid (#30).** See §12. The block is the heel under the guard plus the front part, cut from one rounded shape.
 - Checks: `../reference/r48-checks.md` (invariants 76/76, snapshot diff, bed fit, strength). The rear stock (392 x 197)
   fits the H2S lying on its side, turned about 58° on the plate, with the hooks at 80 / 36; `invariants.py` now checks
@@ -734,6 +734,13 @@ From Darren's PLA fit test of the r48/r49 cradle (photos in the project thread):
   (flare at most about 1 in 4 per side). Still behind the magazine well (`chk_block_mag`) and inside IBU 140.
 - A new variant is one more `BLOCK_TYPES` entry, plus builder code only if its shape needs more than depth, flare
   and saddle.
+
+### r55 (2026-11-30): hand stop printed with the forestock
+Darren: the hand stop is its own component only so it can be modelled and fitted; it prints as one piece with the
+forestock, like the lower unit and the action cradle. Removed: the 32 x 26 x 3 tenon and its pocket, the two DIN 7984
+M5 x 30 screws, their counterbores and the two heat-set inserts (`hs_tenon_*`, `hs_screw_*`, `hs_cbore`,
+`chk_hs_screws`, `chk_hs_sling`, now in `OBSOLETE_PARAMS`). `FUSE_HANDSTOP` joins it into `forestock`. The
+sling seat, clamp plate, M5 sling bolt and captive nut are unchanged; `handstop_position` stays athlete-fitted.
 
 ## Files
 | File | Purpose |
