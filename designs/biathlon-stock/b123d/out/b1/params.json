@@ -1254,6 +1254,11 @@
    "unit": "mm",
    "value_mm": 24.0
   },
+  "notch_sweep": {
+   "expression": "24 mm",
+   "unit": "mm",
+   "value_mm": 24.0
+  },
   "comb_front_r": {
    "expression": "24 mm",
    "unit": "mm",
@@ -3478,7 +3483,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-PJR7CW",
+  "serial": "R66-ZY7SGJ",
   "revision": "r66"
  }
 }

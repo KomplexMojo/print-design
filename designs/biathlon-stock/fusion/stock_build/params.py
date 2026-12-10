@@ -182,6 +182,7 @@ DEMO_PARAMS = [
     ("comb_rise", "mm", "18 mm", "[demo] length of the ramp from the bolt flat up to the comb"),
     ("wrist_step", "mm", "10 mm", "[demo] length of the ramp from the bolt flat up to the stock top beside the action; it starts at the action's rear"),
     ("wrist_sweep", "mm", "24 mm", "[demo] build123d: beside the action the stock rises from the bolt flat at the action's rear to the stock top in an S-curve of two equal rounds over this length, matching the comb's S-curve (Darren 2026-12-10: the 10 mm ramp read as a hard angle)"),
+    ("notch_sweep", "mm", "24 mm", "[demo] build123d: the bolt notch's front end rises from the notch floor to the stock top in an S-curve over this length ahead of the notch, bolt side only (Darren 2026-12-10: square step beside the safety read as a hard angle)"),
     ("comb_length", "mm", "lop_heel + bolt_clear_x - comb_rise", "[manual] derived: the comb starts behind the bolt's travel and the thumb, whatever the length of pull"),
     ("chk_wrist_socket", "mm", "wrist_top - (rear_tongue_y + rear_tongue_height / 2) - 5 mm", "[demo] 5 mm of wall between the bolt flat and the rear joint socket"),
     ("comb_front_r", "mm", "24 mm", "[demo] the comb turns down to the bolt flat in an S-curve of two of these rounds"),

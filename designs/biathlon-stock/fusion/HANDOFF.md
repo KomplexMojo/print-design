@@ -15,6 +15,35 @@ edit parameters there. Geometry lives in `b123d/parts.py` (forestock, hand stop,
 hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets), `b123d/ops.py` and
 `b123d/kernel.py` (OCCT helpers, rounds), assembled by `b123d/stock.py`.
 
+## How Darren works (2026-12-10)
+- **Pinned image comments are change requests** on the current build. Find the feature, make the change, rebuild.
+  If the spot is unclear, ask in one line.
+- **Options only when asked.** When he asks for options, show sketches and a decision card; change nothing until he
+  picks. Otherwise make the change directly.
+- **Report in one or two lines** (what changed, checks pass, PR link). **No renders or diagrams** unless he asks
+  or he must choose between options; he reviews in the viewer.
+- **Zero supports, 45 degree rule.** Every overhang must be 45 degrees or steeper *in that part's print
+  orientation* (main body 46 deg on its right side; forestock upright on its joint face, +X up; rear stock upright,
+  butt up, -X up). Use teardrop or diamond tops on horizontal holes and 45 degree roofs or chamfers on down-facing
+  steps; cut chamfers into a part rather than adding wedges. Keep strength and the smooth, curved style: no hard
+  angles or flat-faced blocks; transitions are S-curves of two rounds (comb, wrist step, bolt notch end).
+- Locked: every action and barrel interface (measured 1827F), IBU limits (marking panel = flat sticker area),
+  bought parts in round catalogue sizes. Flag anything that would touch them.
+- One change request = one batched build when several arrive together.
+
+## Per-change checklist (all on the PR branch, then push)
+1. Parameters in `stock_build/params.py` / `stock_params.py`; geometry in `b123d/`.
+2. `cd b123d && python3 stock.py --out out/b1` (about 3 to 5 min). Every part valid and the STL export closes.
+3. `cd fusion && python3 invariants.py --export ../b123d/out/b1 --report ../b123d/out/b1/invariants.md`: 100 of 100.
+   `python3 -m pytest -q` in `fusion/` and `python3 -m pytest -q test_b123d.py` in `b123d/`.
+4. `python3 print_export.py out/b1` (3MF + STL per part in print orientation, plus `print/<part>.png` and
+   `print/plates.png` images of each part on its plate; the drive export copies them) and
+   `python3 render.py out/b1 --stock` (views stay in the repo, not in replies).
+5. Update `b123d/PRINT_GUIDE.md` (and the Claude Doc print guide) where the change touches printing, the decision
+   list below, `b123d/README.md` and `../PARTS.md` where they change.
+6. Commit code and `out/b1` together, push (fetch and merge first if rejected, never force). The viewer and the
+   drive export pick it up from the push (step 6 below).
+
 ## Where things are
 - `../b123d/stock.py`: the build. `--out out/<tag>` builds params.py as it stands; `--as-built` reproduces oc8.
 - `../b123d/verify.py`: part-by-part comparison against any export; `render.py DIR --stock`: whole-stock views.
@@ -66,6 +95,8 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
 - Bought parts get round sizes (Darren 2026-11-30). A pillar, tube, rod or anything cut to length is a whole millimetre
   (32, not 31.234): make the cut length the parameter and derive the printed geometry from it, never the other way round.
   Bolts are catalogue lengths. Fit clearances stay as calculated; they are printed, not bought.
+- A cut that splits faces can leave a mesh that will not close (STL export raises) far from the change; `solid.clean()`
+  after the cut fixes it (the bolt-notch S-curve needed it).
 - Batch changes into one build where possible. OCCT rounds can fail where Fusion's succeed: order operations so a
   round's tangent chain ends where it should, and list any round you reduce in the build report.
 

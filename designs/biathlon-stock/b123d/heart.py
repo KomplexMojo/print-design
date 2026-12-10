@@ -441,22 +441,43 @@ def heart_option_c(p, R, h, zero_support=False):
 
 
 # ------------------------------------------------------------------------------------------------ build
+def s_curve(x0, y0, y1, L, z0, z1, sgn=1):
+    """Cutter above an S-curve of two equal rounds (horizontal at both ends) from (x0, y0) up to y1 over L along
+    +X (sgn 1) or -X (sgn -1), between z0 and z1."""
+    H = y1 - y0
+    r = (L * L + H * H) / (4 * H)
+    a = math.asin(L / (2 * r))                      # angle swept by each round
+    X = lambda u: x0 + sgn * u
+    mid = (X(L / 2), y0 + H / 2)
+    q1 = (X(r * math.sin(a / 2)), y0 + r * (1 - math.cos(a / 2)))
+    q2 = (X(L - r * math.sin(a / 2)), y1 - r * (1 - math.cos(a / 2)))
+    e1, e2 = (X(L), y1), (X(L + 0.01), y1)
+    w = bd.Wire([bd.Edge.make_three_point_arc((x0, y0), q1, mid), bd.Edge.make_three_point_arc(mid, q2, e1),
+                 bd.Edge.make_line(e1, e2), bd.Edge.make_line(e2, (e2[0], 30)), bd.Edge.make_line((e2[0], 30), (x0, 30)),
+                 bd.Edge.make_line((x0, 30), (x0, y0))])
+    f = bd.Face(w)
+    if sgn < 0:
+        f = bd.Face(w.reversed()) if hasattr(w, "reversed") else f
+    return K.prism_z(f, z0, z1)
+
+
 def wrist_sweep(p):
     """Cutter: the bolt flat rises to the stock top beside the action in an S-curve (two equal rounds, horizontal at
     both ends) starting at the action's rear, so nothing stands behind the action (bolt and thumb room), like the
     comb's S-curve. Replaces the 10 mm ramp's hard angle (Darren 2026-12-10)."""
-    x0, y0 = p.action_rear, p.wrist_top
-    L, H = p.wrist_sweep, p.stock_top_y - p.wrist_top
-    r = (L * L + H * H) / (4 * H)
-    a = math.asin(L / (2 * r))                      # angle swept by each round
-    mid = (x0 + L / 2, y0 + H / 2)
-    q1 = (x0 + r * math.sin(a / 2), y0 + r * (1 - math.cos(a / 2)))
-    q2 = (x0 + L - r * math.sin(a / 2), p.stock_top_y - r * (1 - math.cos(a / 2)))
-    e1, e2 = (x0 + L, p.stock_top_y), (x0 + L + 0.01, p.stock_top_y)
-    w = bd.Wire([bd.Edge.make_three_point_arc((x0, y0), q1, mid), bd.Edge.make_three_point_arc(mid, q2, e1),
-                 bd.Edge.make_line(e1, e2), bd.Edge.make_line(e2, (e2[0], 30)), bd.Edge.make_line((e2[0], 30), (x0, 30)),
-                 bd.Edge.make_line((x0, 30), (x0, y0))])
-    return K.prism_sym(bd.Face(w), p.body_width + 4)
+    w = p.body_width / 2 + 2
+    return s_curve(p.action_rear, p.wrist_top, p.stock_top_y, p.wrist_sweep, -w, w)
+
+
+def notch_sweep(p):
+    """Cutter: the bolt notch's front end rises from the notch floor to the stock top in the same kind of S-curve,
+    ahead of the notch (its length is locked by the bolt handle), on the bolt side only. The bed floor under the
+    action stays (Darren 2026-12-10: the square step beside the safety read as a hard angle)."""
+    xn = p.bolt_notch_x + p.bolt_notch_length / 2
+    zb = p.bolt_dir * (p.body_width / 2 + 2)
+    cut = s_curve(xn, -p.bolt_notch_depth, p.stock_top_y, p.notch_sweep, min(0, zb), max(0, zb))
+    r = p.act_bed_r
+    return K.cut(cut, box(xn - 1, xn + p.notch_sweep + 1, -60, -r, -r, r))
 
 
 def build(p, zero_support=False):
@@ -473,4 +494,12 @@ def build(p, zero_support=False):
     h = K.fuse(m, c)
     h = K.fuse(h, lu)
     h = heart_option_c(p, R, h, zero_support)
+    if zero_support and "notch_sweep" in p.rows:      # r66 builds; oc8 keeps the square notch end
+        h = K.cut(h, notch_sweep(p))
+        zh = p.body_width / 2
+        x0, x1 = p.bolt_notch_x + p.bolt_notch_length / 2, p.bolt_notch_x + p.bolt_notch_length / 2 + p.notch_sweep
+        side = [e for e in h.edges() if x0 - 0.01 < K.mid(e).X < x1 + 0.01 and abs(K.mid(e).Z * p.bolt_dir - zh) < 0.6
+                and K.mid(e).Y > -p.bolt_notch_depth - 0.5 and K.sharp(e, h) and not K.along(e, "z")]
+        h = R.fillet(h, side, p.body_round, "notch_sweep_round")
+        h = h.clean()      # unify split faces: without it OCCT's mesh opens at the trigger slot's front corner
     return h, R
