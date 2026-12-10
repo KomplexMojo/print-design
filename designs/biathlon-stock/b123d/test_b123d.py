@@ -12,7 +12,8 @@ EXPORT = HERE.parent / "exports" / "oc8"
 STEP = HERE / "out" / "oc8" / "main_body.step"
 
 # Known, explained differences between params.py today and the oc8 Fusion document (see README).
-KNOWN = {"act_rel_depth", "block_ramp", "rel_scoop_r", "grip_sc_x0"}
+KNOWN = {"act_rel_depth", "block_ramp", "rel_scoop_r", "grip_sc_x0",       # PR 54 6cb70ee, PR 55
+         "top_hook_fall", "chk_comb_flat"}                                    # PR 55 D6 (derived fall 35)
 LEGACY = ("oc_pin_", "oc_pf_x", "oc_pr", "oc_nut_", "chk_oc_pin", "chk_oc_pr", "chk_oc_pf")
 
 

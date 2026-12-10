@@ -1,53 +1,66 @@
-# build123d sample: Option C main body ("heart")
+# build123d port of the whole Option C stock
 
-A build123d port of the Option C main body, built side by side with the Fusion model to test whether the stock
-can move off Fusion without losing the measured action fit. **Nothing in `fusion/` or `params.py` is changed**;
-the Fusion build stays the live model.
+A build123d port of every printed part and all hardware of the Option C stock, built side by side with the Fusion
+model. **Nothing in `fusion/` or `params.py` is changed**; the Fusion build is untouched (rebuilds are on hold).
 
 ## What it builds
 
-The printed heart exactly as the Fusion assembly fuses it: main body (wrist, grip, belly) minus the cradle pocket,
-plus the 1827F action cradle and the lower unit (trigger guard, standing block, grip), plus the Option C beam
-sockets with V-slot ribs, side screws into T-nuts, the T-nut screw from below and the cap grooves.
+- **main_body** (heart): main body minus cradle pocket, plus the 1827F action cradle, the lower unit and the
+  Option C beam sockets, side screws, T-nut screw and cap grooves.
+- **forestock**: front region, belly, barrel channel, mag pad with 4 slots, harness boss and T-slot, beam channel,
+  hand stop nest, IBU marking deboss.
+- **hand_stop**: fused into the forestock (oc8) or printed separately with its key (PR 55 D4).
+- **rear_stock**: blank, hook taper, graded joint round, flange, bungee slot, fork window, spare rounds, strap
+  hole, beam channel, R1 to R3 screws.
+- **bungee_clamp**, **bolt_caps**, and hardware (beams, T-nuts, screws, bought parts) under `hardware/`.
 
-Parameters are **not copied**: `stock_params_eval.py` loads `fusion/stock_params.py` (registry, action presets,
-printer fits) and `fusion/stock_build/params.py` (DEMO_PARAMS) and evaluates the same expressions Fusion does, so
-both models change together. Fit inputs come from an export's `params.json` or a fit JSON.
+Parameters are **not copied**: `stock_params_eval.py` evaluates `fusion/stock_params.py` and
+`fusion/stock_build/params.py` the same way Fusion does, so both models change together.
 
 ## Run
 
 ```
 pip install build123d trimesh manifold3d matplotlib
-python3 build.py --as-built --out out/oc8           # ~1 min: STEP, STL, build_report.json
-python3 fidelity.py --ours out/oc8/main_body.step --report out/oc8/fidelity.md
-python3 render.py out/oc8                           # views/01..08
-python3 -m pytest test_b123d.py                     # params parity + measured features of the STEP
+python3 stock.py --as-built --out out/oc8      # ~4.5 min, reproduces the Fusion oc8 document
+python3 stock.py --out out/b1                  # ~4.8 min, params.py today = PR 54 + PR 55 (zero support), r66
+cd ../fusion && python3 invariants.py --export ../b123d/out/b1 --report ../b123d/out/b1/invariants.md
+cd ../b123d && python3 verify.py --ours out/oc8 --fusion ../exports/oc8 --report out/oc8/verify.md
+python3 render.py out/b1 --stock               # views/10..15, whole stock, one colour per part
 ```
 
-`--as-built` reproduces the oc8 document (it pins `grip_sc_x0` to 35, the queued 6cb70ee change is not built in
-oc8). Without it the build uses params.py as it stands today.
+Each output folder has a STEP and STL per part, `hardware/`, `params.json` (same shape as a Fusion export, so
+`invariants.py` reads it) and `build_report.json` (validity, timing, every simplified round). Fusion took ~8 min
+for oc8.
 
-## Fidelity vs Fusion oc8 (full table: out/oc8/fidelity.md)
+## Verification
 
-Deviation = largest distance from a Fusion export vertex to the build123d surface.
+### oc8 as built vs Fusion oc8 (out/oc8/verify.md)
 
-| Measured feature | Fusion | build123d | Max dev (mm) |
-|---|---|---|---|
-| Receiver bed (Ø 30.19) and inlet walls | r 15.095 | r 15.095 | 0.002 |
-| Action bolt bores Ø10.2, c-c 85.1 | 10.199 / 10.198, 85.100 | 10.200, 85.100 | 0.001 |
-| Counterbore head seats Ø11 | 11.000 | 11.000 | 0.0004 |
-| Mag well 60.5 x 15.5 | walls exact | walls exact | 0.000 (0.028 at cusp rounds) |
-| Trigger pocket 71 x 26.2, ledge -44.495 | exact | exact | 0.002 |
-| Trigger slot 58 x 20 | exact | exact | 0.000 (0.066 at reduced corner rounds) |
-| Bolt-handle notch floor -17.6 | exact | exact | 0.0004 |
-| Cross-key seat, locating pin Ø4 | exact | exact | 0.0005 |
-| Beam sockets 20.2 sq, side and T-nut screws | exact | exact | 0.0004 |
+Distance from each Fusion STL vertex (on Fusion's exact surface) to the build123d surface.
 
-Median deviation over all 5818 Fusion vertices: 0.0003 mm; 86.5 % within 0.02 mm. Every larger difference is a
-cosmetic round (below). **Invariants: 100 of 100 pass** with this STL swapped into the oc8 export
-(out/oc8/invariants.md).
+| Part | Volume build123d / Fusion (cm³) | Median (mm) | Within 0.02 mm | Max (mm) | Where the max is |
+|---|---|---|---|---|---|
+| main_body | 890.63 / 889.70 | 0.0003 | 86.5 % | 1.41 | cosmetic rounds below |
+| forestock | 554.95 / 556.69 | 0.0006 | 85.7 % | 2.46 | belly facet end at the nose |
+| rear_stock | 454.11 / 451.48 | 0.0003 | 82.4 % | 2.32 | flange and plate edge rounds |
+| bungee_clamp | 2.31 / 2.31 | 0.0000 | 100 % | 0.000 | |
+| bolt_caps | 1.69 / 1.69 | 0.0002 | 100 % | 0.000 | |
 
-## Simplified rounds (cosmetic only)
+Hardware: 40 of 40 bodies match to 0.006 mm. Every measured action feature (bed, bolt bores 85.1 c-c,
+counterbores, mag well, trigger pocket, notch, key seat, pin, beam sockets) is within 0.002 mm (out/oc8/fidelity.md).
+**Invariants: 100 of 100 pass** on the whole build123d oc8 export.
+
+### Current design r66 (PR 54 + PR 55)
+
+**Invariants: 99 of 100.** `harness-lips` fails (93 % solid, needs 95 %): PR 55's D3 lip chamfer thins the T-slot
+lips over the rear 4 mm of the harness block. The port matches PR 55's code, so this is a design finding, not a
+port error (decision pending). Compared with oc8, the parts differ only where PR 54/55 changed something: grip
+scallop start (X 73), block ramp 15, release scoop, 0.2 mm socket roof gaps, 45° beam-channel end roofs, mag pad
+and harness ramps, separate hand stop with key, fork window, hook fall 35 (out/b1/diff_vs_oc8.md).
+
+## Simplified rounds and known differences (cosmetic only)
+
+Heart:
 
 OCCT could not make some Fusion fillets; they were reduced or left square (listed in build_report.json):
 
@@ -58,16 +71,12 @@ OCCT could not make some Fusion fillets; they were reduced or left square (liste
 - Safety-lever notch corner r2: one edge at r1 (0.6 mm).
 - Trigger slot corners in the block r5: two edges at r1.25.
 
-Volume 890.53 cm³ vs 889.70 cm³ from Fusion's STL (the STL's chord error plus the square corners above).
 
-## Porting the rest (estimate)
+Forestock and rear stock (oc8 vs Fusion):
 
-| Part | Fusion code | Estimate | Main risk |
-|---|---|---|---|
-| Forestock + hand stop (Option C, beam channel, mag pad, harness boss) | ~370 lines | 1 session | blended mag pad rounds |
-| Rear stock (butt windows, hook taper, cheek, beam channel) | ~320 lines | 1 session | window/strut rounds and joint grade round in OCCT |
-| Bungee clamp, bolt caps, hardware, marking text deboss | ~190 lines | half a session | font match for the serial |
-| Assembly, export folder, report, invariants wiring | | half a session | none |
+- Forestock belly chamfer ends differently at the nose (up to 2.5 mm, X 450..495): OCCT chains the chamfer round
+  the nose, so it is cut before the nose corners are rounded.
+- Marking text: LiberationSans Bold instead of Fusion's font (letters up to 0.6 mm apart).
+- Rear stock: 6 of 14 rear rounds and 2 strut rounds left square round the flange junction (X -375..-345).
+- One harness-mouth spot 1.3 mm at X ~371.
 
-About three sessions in total. OCCT fillets are the real cost: each failed round needs a workaround or a decision
-to simplify it, as above. The measured action interface itself ported with no compromise.

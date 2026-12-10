@@ -2,3 +2,5 @@ out/*/main_body_fine.stl
 out/*/fusion_vertex_deviation.npy
 out/heart/
 __pycache__/
+out/*/deviation_*.npy
+out/*/views/_*.stl

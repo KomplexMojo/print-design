@@ -160,3 +160,8 @@ if __name__ == "__main__":
     print(f"{len(p.rows)} rows; {len(bad)} differ from {exp.name}/params.json")
     for b in bad:
         print("  ", b)
+
+
+def marking_inputs():
+    """(athlete name, club) for the marking: params.MARKING (a value there overrides the fit record, as in Fusion)."""
+    return BP.MARKING.get("athlete_name", "").strip(), BP.MARKING.get("athlete_club", "").strip()

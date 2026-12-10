@@ -205,6 +205,7 @@ class Rounder:
         self.notes: list[str] = []       # rounds that took a smaller radius
         self.square: list[str] = []      # rounds left square (cosmetic simplifications)
         self.crashes = 0                 # fillet attempts that crashed the kernel (caught in a child process)
+        self.carve = True                # allow fillet_contours' carve fallback
 
     def _try(self, solid, edges, r):
         """OCCT's fillet can crash the process on some edge sets: probe in a forked child first, then do it here."""
@@ -253,6 +254,21 @@ class Rounder:
             if len(still) < len(bad):
                 self.notes.append(f"{label}: {len(bad) - len(still)} edges took 1/{frac} of r {r:g}")
             bad = still
+        if bad and self.carve:
+            # last resort: where OCCT cannot end a round at a vertex, round everything but a small cube there
+            still = []
+            for q in bad:
+                if not self.find(solid, [q]):
+                    continue        # a neighbour's round took it
+                out, carved = fillet_contours(solid, lambda s, q=q: [(e, r) for e in self.find(s, [q])], r, carve=2.5 * r)
+                if out is None:
+                    still.append(q)
+                    continue
+                solid = out
+                if carved:
+                    self.square.append(f"{label}: round at ({q.X:.0f},{q.Y:.0f},{q.Z:.0f}) stops short of a "
+                                       f"{2.5 * r:g} mm cube at " + " ".join(f"({x:.0f},{y:.0f},{z:.0f})" for x, y, z in carved))
+            bad = still
         if bad:
             self.square.append(f"{label}: {len(bad)} of {len(pts)} edges left square at "
                                + " ".join(f"({p.X:.0f},{p.Y:.0f},{p.Z:.0f})" for p in bad))
@@ -284,26 +300,34 @@ class Rounder:
 
 
 # ---------------------------------------------------------------------------------------------------- export
-def export_stl(solid, path, tol=0.02, ang=0.1, max_edge=20.0):
+def export_stl(solid, path, tol=0.02, ang=0.1, max_edge=20.0, watertight=True):
     """Watertight STL: one OCCT mesh of the whole solid (shared edges), near-coincident vertices merged and the
     zero-area triangles that leaves dropped. Returns the trimesh (raises if it is still open)."""
     import trimesh
     from OCP.BRepMesh import BRepMesh_IncrementalMesh
     from OCP.BRepTools import BRepTools
     from OCP.StlAPI import StlAPI_Writer
+    from OCP.BRep import BRep_Tool
+    from OCP.TopLoc import TopLoc_Location
     s = solid.wrapped
-    BRepTools.Clean_s(s)
-    BRepMesh_IncrementalMesh(s, tol, False, ang, False)
+    # OCCT occasionally leaves a face untriangulated at a fine angular deflection (a "null triangulation", which
+    # opens the mesh); the linear deflection tol keeps the accuracy, so a coarser angle is tried for those
+    for a in (ang, 0.2, 0.35, 0.5):
+        BRepTools.Clean_s(s)
+        BRepMesh_IncrementalMesh(s, tol, False, a, False)
+        if all((t := BRep_Tool.Triangulation_s(f.wrapped, TopLoc_Location())) is not None and t.NbTriangles() > 0
+               for f in solid.faces()):
+            break
     w = StlAPI_Writer()
     w.ASCIIMode = False
     w.Write(s, str(path))
     m = trimesh.load(str(path))
-    m.merge_vertices(digits_vertex=4)
+    m.merge_vertices(digits_vertex=5)
     m.update_faces(m.nondegenerate_faces())
     m.remove_unreferenced_vertices()
     if max_edge:
         m = refine_long_edges(m, max_edge)
-    if not m.is_watertight:
+    if watertight and not m.is_watertight:
         raise RuntimeError(f"{path}: mesh not watertight")
     m.export(str(path))
     return m
@@ -350,3 +374,105 @@ def refine_long_edges(m, max_len):
                     out += [(a, mab, mca), (mab, b, c), (mab, c, mca)]
         F = np.array(out, int)
     return trimesh.Trimesh(V, F, process=False)
+
+
+def cut_all(a, b):
+    """a - b keeping every piece (Fusion keeps every body a cut leaves)."""
+    out = a - b
+    return sorted(out.solids(), key=lambda s: -s.volume)
+
+
+# ---------------------------------------------------------------------------------------------------- contour fillets
+GRADE_ORIENTED = True
+
+
+def _mk_fillet(s, pick, r_default):
+    """One BRepFilletAPI_MakeFillet: pick(s) -> [(edge, radius or (r_start, r_end))]. Each picked edge starts a contour
+    (OCCT always carries a contour on along tangent edges, as Fusion's chain option does); edges of a contour that were
+    not picked get r_default, picked ones their own (graded) radius. Returns (solid or None, faulty vertex points)."""
+    from OCP.BRep import BRep_Tool
+    from OCP.BRepFilletAPI import BRepFilletAPI_MakeFillet
+    from OCP.TopExp import TopExp
+    sel = pick(s)
+    mk = BRepFilletAPI_MakeFillet(s.wrapped)
+    for e, _ in sel:
+        if mk.Contour(e.wrapped) == 0:
+            mk.Add(r_default, e.wrapped)
+    for ic in range(1, mk.NbContours() + 1):
+        for j in range(1, mk.NbEdges(ic) + 1):
+            E = mk.Edge(ic, j)
+            rr = next((r for e, r in sel if E.IsSame(e.wrapped)), r_default)
+            if callable(rr):        # radius as a function of x, graded along the edge
+                ra = rr(BRep_Tool.Pnt_s(TopExp.FirstVertex_s(E, GRADE_ORIENTED)).X())
+                rb = rr(BRep_Tool.Pnt_s(TopExp.LastVertex_s(E, GRADE_ORIENTED)).X())
+                if abs(ra - rb) < 0.005:
+                    mk.SetRadius(ra, ic, j)
+                else:
+                    mk.SetRadius(ra, rb, ic, j)
+            else:
+                mk.SetRadius(rr, ic, j)
+    try:
+        mk.Build()
+        ok = mk.IsDone()
+    except Exception:
+        ok = False
+    if ok:
+        sh = mk.Shape()
+        out = one(bd.Solid(sh) if sh.ShapeType() == 2 else bd.Compound(sh))
+        if out.is_valid:
+            return out, []
+    faulty = []
+    for i in range(1, mk.NbFaultyVertices() + 1):
+        q = BRep_Tool.Pnt_s(mk.FaultyVertex(i))
+        faulty.append((q.X(), q.Y(), q.Z()))
+    return None, faulty
+
+
+def _forked(fn):
+    """Run fn() in a child first (OCCT fillets can crash the process); returns its JSON-able result, or None."""
+    import json
+    rfd, wfd = os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        os.close(rfd)
+        try:
+            res = fn()
+            os.write(wfd, json.dumps(res).encode())
+        except BaseException:
+            pass
+        os._exit(0)
+    os.close(wfd)
+    data = b""
+    while chunk := os.read(rfd, 65536):
+        data += chunk
+    os.close(rfd)
+    os.waitpid(pid, 0)
+    return json.loads(data) if data else None
+
+
+def fillet_contours(s, pick, r_default, carve=None):
+    """Contour fillet (see _mk_fillet). If OCCT cannot end a contour at some vertex, a cube of side `carve` round each
+    faulty vertex is taken out, the rest is filleted, and the cube's original (sharp) material is put back: the round is
+    then missing only inside those small cubes. Returns (solid or None, carved vertex points)."""
+    probe = _forked(lambda: (lambda o: [o[0] is not None, o[1]])(_mk_fillet(s, pick, r_default)))
+    if probe is None:
+        return None, []
+    if probe[0]:
+        return _mk_fillet(s, pick, r_default)[0], []
+    faulty = probe[1]
+    if not faulty or not carve:
+        return None, []
+    h = carve / 2
+    boxes = [box(x - h, x + h, y - h, y + h, z - h, z + h) for x, y, z in faulty]
+    s2 = s
+    for b in boxes:
+        s2 = cut(s2, b)
+    probe = _forked(lambda: _mk_fillet(s2, pick, r_default)[0] is not None)
+    if not probe:
+        return None, []
+    out = _mk_fillet(s2, pick, r_default)[0]
+    for b in boxes:
+        piece = s & b
+        for sol in piece.solids():
+            out = fuse(out, sol)
+    return out, faulty

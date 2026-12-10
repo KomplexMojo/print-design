@@ -401,14 +401,16 @@ def _side_like(e, s):
 
 
 # ------------------------------------------------------------------------------------------------ option C heart
-def heart_option_c(p, R, h):
+def heart_option_c(p, R, h, zero_support=False):
     """Beam sockets (profile + oc_sock_fit per side, printed ribs in the top, bottom and plate-side slots) and the heart's
     screws into slide-in T-nuts: X oc_hf_x both flanks (front beam), X oc_hr_x both flanks (rear beam), oc_tf_x from below."""
     plate = "zp" if p.bolt_dir < 0 else "zn"
     ribs = ("yp", "yn", plate)
+    # zero-support D2 (PR 55): the face that is up in print (the open bolt side) stands oc_roof_gap further out
+    roof = ("zn" if plate == "zp" else "zp", "oc_roof_gap") if zero_support else None
 
     def channel(x_plane, length, yc_expr):
-        pts = [(p.ev(u), p.ev(v)) for u, v in OC.channel_points(yc_expr, ribs, "0 mm", "oc_sock_fit")]
+        pts = [(p.ev(u), p.ev(v)) for u, v in OC.channel_points(yc_expr, ribs, "0 mm", "oc_sock_fit", roof)]
         return prism_x(face_yz_sketch(pts), x_plane, length)
     h = K.cut(h, channel(p.oc_fb_x0 - p.oc_end_gap, p.front_split - p.oc_fb_x0 + p.oc_end_gap + 1, "oc_fb_y"))
     h = K.cut(h, channel(p.rear_split - 1, p.oc_rb_x1 + p.oc_end_gap - p.rear_split + 1, "oc_rb_y"))
@@ -435,7 +437,7 @@ def heart_option_c(p, R, h):
 
 
 # ------------------------------------------------------------------------------------------------ build
-def build(p):
+def build(p, zero_support=False):
     """(heart solid, Rounder report). The parts are fused as the Fusion assembly stage does (FUSE_ACTION, FUSE_BLOCK)."""
     R = K.Rounder()
     m = main_body(p, R)
@@ -443,5 +445,5 @@ def build(p):
     lu = lower_unit(p, R)
     h = K.fuse(m, c)
     h = K.fuse(h, lu)
-    h = heart_option_c(p, R, h)
+    h = heart_option_c(p, R, h, zero_support)
     return h, R

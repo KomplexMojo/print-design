@@ -1,0 +1,149 @@
+"""The whole Option C stock in build123d: every printed part and every bought part, exported the way
+fusion_export_bodies.py exports a Fusion build (one STL per part, hardware/ one STL per body, params.json), so the
+Fusion tools (invariants.py, compare_exports.py) run on it unchanged.
+
+    python3 stock.py --as-built oc8 --out out/oc8        # rebuild the Fusion oc8 document (its code and parameters)
+    python3 stock.py --out out/b1                         # the current design (params.py as it stands, PR 54 + 55)
+
+--as-built pins every parameter that differs from params.py to the export's value and turns off the code changes
+made since that build (zero-support D1-D4 and D6, separate hand stop), so the result is comparable vertex for vertex.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import build123d as bd
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import heart as H  # noqa: E402
+import kernel as K  # noqa: E402
+import parts as PA  # noqa: E402
+import stock_params_eval as SP  # noqa: E402
+
+LEGACY = ("oc_pin_", "oc_pf_x", "oc_pr", "oc_nut_", "chk_oc_pin", "chk_oc_pr", "chk_oc_pf")
+
+
+def load_params(export: Path | None, fit: Path | None, as_built: bool):
+    p = SP.from_export(export) if export else SP.from_fit(fit)
+    pinned = {}
+    if as_built:
+        for name, ours, theirs, _, expr in p.check_against(export / "params.json"):
+            if name.startswith(LEGACY) or ours is None:
+                continue
+            pinned[name] = expr
+        p = p.override(**pinned)
+    return p, pinned
+
+
+def serial(p, name, club, revision):
+    """stock_params.config_serial from our parameter values (Fusion internal units: mm -> cm)."""
+    vals = {n: (p[n] / 10 if unit in ("mm", "cm") else p[n]) for n, (unit, _) in p.rows.items()}
+    return SP.SP.config_serial(vals, name, club, revision)
+
+
+def build(p, F, mark_lines):
+    t0 = time.time()
+    R = K.Rounder()
+    kit = PA.Kit()
+    heart, RH = H.build(p, zero_support=F.zero_support)
+    R.notes += RH.notes
+    R.square += RH.square
+    fore = PA.forestock(p, R, F)
+    fore = PA.marking(p, fore, mark_lines)
+    hs = PA.hand_stop(p, R)
+    pieces = K.cut_all(hs, fore)                       # assembly: hand stop nested under the forend
+    if F.fuse_handstop:
+        for x in pieces:
+            fore = K.fuse(fore, x)
+        hs = None
+    else:
+        hs = pieces[0]
+        for x in pieces[1:]:
+            R.notes.append(f"hand stop: removed a {x.volume:.0f} mm3 sliver left by the nest cut")
+    rear = PA.rear_stock(p, R, F)
+    PA.beams(p, kit)
+    fore, hs = PA.option_c_fore(p, R, F, kit, fore, hs)
+    rear = PA.option_c_rear(p, R, F, kit, rear)
+    PA.option_c_heart_hw(p, kit)
+    PA.hardware_bought(p, kit)
+    out = {"rear_stock": rear, "main_body": heart, "forestock": fore, "bungee_clamp": PA.bungee_clamp(p),
+           "bolt_caps": bd.Compound(kit.caps)}
+    if hs is not None:
+        out["hand_stop"] = hs
+    return out, kit, R, time.time() - t0
+
+
+def export(out_dir: Path, parts, kit, p, R, seconds, meta):
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "hardware").mkdir(exist_ok=True)
+    for old in list(out_dir.glob("*.stl")) + list((out_dir / "hardware").glob("*.stl")):
+        old.unlink()
+    rep = {"seconds": round(seconds, 1), "parts": {}, **meta}
+    for name, s in parts.items():
+        bd.export_step(s, str(out_dir / f"{name}.step"))
+        st = bd.import_step(str(out_dir / f"{name}.step"))
+        sols = st.solids()
+        if len(sols) == 1:
+            K.export_stl(sols[0], out_dir / f"{name}.stl")
+        else:       # bolt caps: one STL of several closed bodies
+            import trimesh
+            ms = []
+            for i, so in enumerate(sols):
+                tmp = out_dir / f"_{name}_{i}.stl"
+                ms.append(K.export_stl(so, tmp))
+                tmp.unlink()
+            trimesh.util.concatenate(ms).export(str(out_dir / f"{name}.stl"))
+        rep["parts"][name] = {"bodies": len(sols), "valid": all(x.is_valid for x in sols),
+                              "volume_mm3": round(sum(x.volume for x in sols), 1)}
+    for tag, bodies in (("hardware_beams", kit.beams), ("hardware_bought", kit.bought)):
+        for i, b in enumerate(bodies):
+            K.export_stl(b, out_dir / "hardware" / f"{tag}_{i + 1:02d}.stl", max_edge=0)
+    params = {n: {"expression": expr, "unit": unit, "value_mm": round(p[n], 4)} for n, (unit, expr) in p.rows.items()}
+    (out_dir / "params.json").write_text(json.dumps(
+        {"document": "build123d " + meta.get("tag", ""), "components": list(parts), "params": params,
+         "marking": meta.get("marking", {})}, indent=1))
+    rep["rounds_reduced"] = R.notes
+    rep["rounds_left_square"] = R.square
+    rep["kernel_crashes_caught"] = R.crashes
+    rep["fuzzy_booleans_mm"] = K.FUZZY
+    (out_dir / "build_report.json").write_text(json.dumps(rep, indent=1))
+    return rep
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--export", default=str(SP.STOCK / "exports" / "oc8"), help="Fusion export with the fit inputs")
+    ap.add_argument("--as-built", action="store_true", help="rebuild that export's document exactly")
+    ap.add_argument("--revision", default="r66", help="design revision for the serial (current builds)")
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args(argv)
+    export_dir = Path(a.export)
+    p, pinned = load_params(export_dir, None, a.as_built)
+    pj = json.loads((export_dir / "params.json").read_text())
+    name, club = SP.marking_inputs()
+    if a.as_built:
+        F = PA.Flags(zero_support=False, fuse_handstop=True)
+        mk = dict(pj.get("marking", {}))
+        rev, ser = mk.get("revision", "r65"), mk.get("serial", "")
+    else:
+        F = PA.Flags(zero_support=True, fuse_handstop=False)
+        rev = a.revision
+        ser = serial(p, name, club, rev)
+    lines = [name.upper(), "  ·  ".join(t for t in (club.upper(), ser) if t)]
+    parts, kit, R, dt = build(p, F, lines)
+    meta = {"tag": Path(a.out).name, "as_built": a.as_built, "pinned_params": pinned,
+            "zero_support": F.zero_support, "fuse_handstop": F.fuse_handstop,
+            "marking": {"athlete_name": name, "athlete_club": club, "serial": ser, "revision": rev}}
+    rep = export(Path(a.out), parts, kit, p, R, dt, meta)
+    print(json.dumps({k: v for k, v in rep.items()}, indent=1))
+
+
+if __name__ == "__main__":
+    main()

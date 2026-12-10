@@ -52,7 +52,7 @@ def _rotation(elev, azim):
     return np.stack([right, up, view])
 
 
-def draw(mesh, path, title, elev, azim, box=None, width=1800):
+def draw(mesh, path, title, elev, azim, box=None, width=1800, colors=None):
     """Z-buffered software render (matplotlib's own 3D sorts whole triangles and shows the wrong ones in front)."""
     m = mesh
     R = _rotation(elev, azim)
@@ -71,7 +71,8 @@ def draw(mesh, path, title, elev, azim, box=None, width=1800):
     lam = np.abs(n @ light)
     col = 0.30 + 0.62 * lam
     base = np.array([0.80, 0.78, 0.71])
-    for f, c in zip(m.faces, col):
+    bases = colors if colors is not None else np.tile(base, (len(m.faces), 1))
+    for f, c, base in zip(m.faces, col, bases):
         xs, ys, zs = px[f], py[f], P[f, 2]
         x0_, x1_ = max(int(np.floor(xs.min())), 0), min(int(np.ceil(xs.max())), W - 1)
         y0_, y1_ = max(int(np.floor(ys.min())), 0), min(int(np.ceil(ys.max())), H - 1)
@@ -152,5 +153,47 @@ def main(out_dir, fusion_stl=None):
     rm.unlink()
 
 
+STOCK_VIEWS = [
+    ("10_stock_left.png", "Whole stock, left side (bolt side)", 0, -90),
+    ("11_stock_right.png", "Whole stock, right side", 0, 90),
+    ("12_stock_top.png", "Whole stock, top", 90, -90),
+    ("13_stock_bottom.png", "Whole stock, bottom", -90, -90),
+    ("14_stock_iso_left.png", "Whole stock, iso left above", 28, -125),
+    ("15_stock_iso_right_below.png", "Whole stock, iso right below", -25, 55),
+]
+PART_COLORS = {"main_body": (0.80, 0.78, 0.71), "forestock": (0.62, 0.72, 0.80), "rear_stock": (0.74, 0.80, 0.64),
+               "hand_stop": (0.86, 0.66, 0.52), "bungee_clamp": (0.70, 0.62, 0.80), "bolt_caps": (0.55, 0.55, 0.55),
+               "beams": (0.82, 0.82, 0.86)}
+
+
+def stock_views(out_dir):
+    """Every printed part plus the aluminium beams, one colour per part."""
+    import build123d as bd
+    sys.path.insert(0, str(HERE))
+    import kernel as K
+    out = Path(out_dir)
+    (out / "views").mkdir(exist_ok=True)
+    tmp = out / "views" / "_part.stl"
+    meshes, cols = [], []
+    srcs = [(n, out / f"{n}.step") for n in PART_COLORS if (out / f"{n}.step").exists()]
+    srcs += [("beams", f) for f in sorted((out / "hardware").glob("hardware_beams*.stl"))]
+    for name, f in srcs:
+        if f.suffix == ".stl":
+            m = trimesh.load(f)
+        else:
+            K.export_stl(bd.import_step(str(f)), tmp, tol=0.08, ang=0.3, max_edge=None, watertight=False)
+            m = trimesh.load(tmp)
+        meshes.append(m)
+        cols.append(np.tile(PART_COLORS[name], (len(m.faces), 1)))
+    tmp.unlink(missing_ok=True)
+    mesh = trimesh.util.concatenate(meshes)
+    colors = np.vstack(cols)
+    for f, title, el, az in STOCK_VIEWS:
+        draw(mesh, out / "views" / f, f"build123d {out.name}: {title}", el, az, width=2400, colors=colors)
+
+
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else HERE / "out" / "oc8")
+    if len(sys.argv) > 2 and sys.argv[2] == "--stock":
+        stock_views(sys.argv[1])
+    else:
+        main(sys.argv[1] if len(sys.argv) > 1 else HERE / "out" / "oc8")
