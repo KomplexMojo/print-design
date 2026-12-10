@@ -22,8 +22,11 @@ def build(b):
     hp = "handstop_position"
     sk = b.sketch("hand_stop")
     hs_top, hs_bot = f"{ffd} + belly_h + 2 mm", "hs_bot_y"
-    b.poly(sk, [(hp, hs_top), (f"{hp} + handstop_length + hs_rake", hs_top), (f"{hp} + handstop_length + hs_rake", ffd),
-                   (f"{hp} + handstop_length", hs_bot), (hp, hs_bot)])
+    # front face (Darren 2026-12-08): a concave sweep from the toe up into the forend underside, tangent to it where the
+    # underside turns up to the nose (tip_sweep_x), so the hand stop flows into the nose. The stop face (rear) is unchanged.
+    toe, top = (f"{hp} + handstop_length", hs_bot), ("tip_sweep_x", ffd)
+    way = b.away(top, toe, (b.ev("tip_sweep_x"), b.ev(f"{ffd} - hs_sweep_r")))
+    b.poly(sk, [(hp, hs_top), ("tip_sweep_x", hs_top), top, toe, (hp, hs_bot)], arcs={2: ("hs_sweep_r", way)})
     b.done(sk)
     b.extrude(hs, sk.profiles.item(0), NEW, sym="hs_width", name="hand_stop")
     b.corners(hs, [(f"{hp} + handstop_length", hs_bot, "hs_toe_r")], "hand_stop_toe")

@@ -30,5 +30,12 @@ def build(b):
         b.combine((o["main"], body("main")), [(o["action"], body("action"))], JOIN, "action_cradle_fused", keep=False)
     if P.FUSE_HANDSTOP:
         b.combine((o["fore"], body("fore")), [(o["hstop"], body("hstop"))], JOIN, "hand_stop_fused", keep=False)
+    # option B (per-component layout): the main body is grounded and every other part is held to it, or to the part
+    # it mounts on, by an as-built rigid joint, so the parts stay together when any one of them is moved
+    from .option_b import joint
+    o["main"].isGrounded = True
+    for a, c in (("main", "rear"), ("main", "rear_alt"), ("main", "fore"), ("main", "action"), ("main", "block"),
+                 ("fore", "hstop"), ("rear", "ccover"), ("main", "hw"), ("main", "layout")):
+        joint(b, o[a], o[c], f"{c}_to_{a}")
     b.colour(o)
     o["rear_alt"].isLightBulbOn = False      # r58: the other butt is kept, hidden (not exported or rendered)

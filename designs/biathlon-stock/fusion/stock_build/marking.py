@@ -20,6 +20,11 @@ def settings(b):
 
 
 def build(b):
+    with b.at(b.occs["main"]):          # option B: the marking sketches live in the main body
+        _build(b)
+
+
+def _build(b):
     """Debossed athlete name (line 1) and club + configuration serial (line 2) on the main body's flat below the
     flute, mark_side. Viewed from -Z the XY sketch reads mirrored, so the text is flipped there."""
     CUT = adsk.fusion.FeatureOperations.CutFeatureOperation

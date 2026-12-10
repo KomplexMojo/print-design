@@ -24,7 +24,7 @@ def run(_context: str):
     written = []
     for occ in root.occurrences:
         name = occ.component.name
-        if not occ.isLightBulbOn:
+        if not occ.isLightBulbOn or not occ.bRepBodies.count:     # hidden, or no bodies (option B layout component)
             continue
         if name.startswith(HARDWARE):
             os.makedirs(os.path.join(OUT_DIR, "hardware"), exist_ok=True)

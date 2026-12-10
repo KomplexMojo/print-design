@@ -23,13 +23,19 @@ def settings(b):
 
 
 def build(b):
+    # option B: each butt (the visible one and the hidden alternative) is built from sketches in its own component
+    for occ, kind in ((b.occs["rear"], P.BUTT_TYPE), (b.occs["rear_alt"], P._BUTT_ALT)):
+        with b.at(occ):
+            _build(b, ((occ, kind),))
+
+
+def _build(b, rears):
     NEW = adsk.fusion.FeatureOperations.NewBodyFeatureOperation
     JOIN = adsk.fusion.FeatureOperations.JoinFeatureOperation
     CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
     xz_sketch, zcut, stadium, hexagon = b.xz_sketch, b.zcut, b.stadium, b.hexagon
     rear = b.occs["rear"]
-    # r58: both butts are built; every rear-stock feature runs on each. rear = the visible one (BUTT_TYPE).
-    rears = ((rear, P.BUTT_TYPE), (b.occs["rear_alt"], P._BUTT_ALT))
+    # r58: both butts are built; rear = the visible one (BUTT_TYPE). rears holds the one butt this call builds.
     L, heel_y = O.L, O.HEEL_Y
     rear_pr = skeleton.regions(b)[0]
     fork_pr = skeleton.fork_region(b)
@@ -102,7 +108,12 @@ def build(b):
     # rear joint (#24, Darren 2026-11-28): a printed, tapered sliding dovetail; the tail is on the rear stock, the socket
     # and seal groove are cut in the main body, the bolt goes up through the grip (r53)
     ry, rh, rw, rl = "rear_tongue_y", "rear_tongue_height", "rear_tongue_width", "rear_tongue_length"
-    b.dovetail("rear", tuple(o for o, _ in rears), "rear_split - 1 mm", f"{rl} + 1 mm", False, ry, rh, rw)
+    if P.OPTION_B:      # option B (Darren 2026-12-08): flipped, the main body's key slides into a socket here
+        for o_, _ in rears:
+            b.socket(o_, "rear", f"rear_split - {rl} - dt_tip_gap", f"{rl} + 1 mm + dt_tip_gap", True, ry, rh, rw)
+            b.seal(o_, "rear", "rear_split", -1, ry, rh, rw)
+    else:
+        b.dovetail("rear", tuple(o for o, _ in rears), "rear_split - 1 mm", f"{rl} + 1 mm", False, ry, rh, rw)
 
     skin_pl = b.skin_plane("_rear")
 
@@ -232,8 +243,9 @@ def build(b):
         b.fillet(occ.component, [(rims, "strap_hole_round")], "strap_hole_round")
 
     # rear joint bolt (r53): up from the grip base through the tail into a nut in the main body
-    b.drill("rjg_hole", "rjg_tip_y + 1 mm", "rjg_x", "hole_d_bolt", "rjg_tip_y + 2 mm - (grip_top_y - grip_length)",
-            tuple(o for o, _ in rears))
+    if not P.OPTION_B:  # option B: no tail here, the grip bolt stays in the main body
+        b.drill("rjg_hole", "rjg_tip_y + 1 mm", "rjg_x", "hole_d_bolt", "rjg_tip_y + 2 mm - (grip_top_y - grip_length)",
+                tuple(o for o, _ in rears))
 
 
 def spare_rounds(b, butt):
@@ -247,9 +259,9 @@ def spare_rounds(b, butt):
     d = (-math.sin(t), 0.0, -side * math.cos(t))                     # bore axis, going in
     pl = None
     for sgn in (1, -1):
-        inp = b.root.constructionPlanes.createInput()
-        inp.setByAngle(b.root.yConstructionAxis, b.vi(f"{sgn} * round_tilt"), b.root.xYConstructionPlane)
-        pl = b.root.constructionPlanes.add(inp)
+        inp = b.home.constructionPlanes.createInput()
+        inp.setByAngle(b.home.yConstructionAxis, b.vi(f"{sgn} * round_tilt"), b.home.xYConstructionPlane)
+        pl = b.home.constructionPlanes.add(inp)
         n = pl.geometry.normal
         if abs(n.x * d[0] + n.y * d[1] + n.z * d[2]) > 0.999:
             break

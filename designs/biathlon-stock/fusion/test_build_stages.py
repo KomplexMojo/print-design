@@ -30,11 +30,12 @@ def names(sb):
 
 def test_order_and_dependencies(sb):
     order = names(sb)
-    assert order[0] == "skeleton" and order[-1] == "assembly"
+    assert order[0] == "skeleton" and order[-2:] == ["assembly", "option_b"]
     for i, st in enumerate(sb.STAGES):
         for d in st.depends:
             assert d in order[:i], f"{st.name} depends on {d}, which is built after it"
-    assert set(sb.STAGES[-1].depends) == set(order[1:-1]), "assembly must follow every part"
+    assert set(sb.STAGES[-2].depends) == set(order[1:-2]), "assembly must follow every part"
+    assert sb.STAGES[-1].depends == ("assembly",), "option B runs last, on the assembled parts"
 
 
 def test_every_part_has_one_owner(sb):
@@ -44,10 +45,10 @@ def test_every_part_has_one_owner(sb):
 
 
 @pytest.mark.parametrize("changed, expected", [
-    (["hand_stop"], ["hand_stop", "assembly"]),
-    (["main_body"], ["main_body", "marking", "assembly"]),
-    (["skeleton"], ["skeleton", "rear_stock", "main_body", "forestock", "marking", "assembly"]),
-    (["marking"], ["marking", "assembly"]),
+    (["hand_stop"], ["hand_stop", "assembly", "option_b"]),
+    (["main_body"], ["main_body", "marking", "assembly", "option_b"]),
+    (["skeleton"], ["skeleton", "rear_stock", "main_body", "forestock", "marking", "assembly", "option_b"]),
+    (["marking"], ["marking", "assembly", "option_b"]),
 ])
 def test_partial_rebuild_takes_dependents(sb, changed, expected):
     assert sb.closure(changed) == expected
