@@ -223,7 +223,7 @@ DEMO_PARAMS = [
     ("chk_flute_mark", "mm", "marking_start - flute_x1 - 5 mm", "[demo] MC 3.1.6.4 l: the flutes stop before the marking surface"),
     # ---- grip scallop (Darren 2026-12-09, option A raised): a concave finger scallop on both flanks of the main body,
     # behind the IBU marking surface, so the hand gets a grip on the stock ahead of the trigger guard
-    ("grip_sc_x0", "mm", "35 mm", "[demo] grip scallop: rear end, just ahead of the trigger guard (Darren 2026-12-09: extended back from 95)"),
+    ("grip_sc_x0", "mm", "blk_front_x", "[demo] grip scallop: rear end in line with the standing block's front end (Darren 2026-12-10; was 35, 95)"),
     ("grip_sc_x1", "mm", "marking_start - 2 mm", "[demo] derived: grip scallop front end, short of the IBU marking surface"),
     ("grip_sc_top", "mm", "-35 mm", "[demo] grip scallop: top edge (Darren 2026-12-09: raised from -40)"),
     ("grip_sc_bot", "mm", "-55 mm", "[demo] grip scallop: bottom edge, above the underside round"),
