@@ -37,7 +37,12 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
    (cells table shows where they differ).
 5. `python3 render.py out/<tag> --stock`, look at the views. Then `python3 -m pytest test_b123d.py`, update the
    b123d README, `PARTS.md` and the decision list below, commit.
-6. To look at it in Fusion: open `out/<tag>/stock_assembly.step` (named, coloured component per part, beams and
+6. **Every completed design change commits its exports**: the rebuilt `b123d/out/<tag>/` folder (per-part STEP/STL,
+   `stock_assembly.step`, `params.json`, `build_report.json`, `invariants.md`, views) goes in the same commit as the
+   code, and is pushed. Darren's local viewer (http://127.0.0.1:3939/viewer, `b123d/view.py --install-service`)
+   shows the newest pushed `stock_assembly.step` on any branch within a minute; an unpushed or uncommitted build
+   never reaches it. Say "open it in the viewer" in the reply only after the push.
+7. To look at it in Fusion: open `out/<tag>/stock_assembly.step` (named, coloured component per part, beams and
    hardware). Never model in that document; changes go into the code.
 
 ## Rules that bite
