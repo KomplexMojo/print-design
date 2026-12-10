@@ -4,3 +4,4 @@ out/heart/
 __pycache__/
 out/*/deviation_*.npy
 out/*/views/_*.stl
+out/viewer.log
