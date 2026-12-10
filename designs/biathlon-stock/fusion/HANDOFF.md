@@ -62,7 +62,12 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
 - Harness: a raised boss on the forestock side opposite the mags, with a T-slot, mouth toward the butt, stop toward
   the muzzle, at the measured position. No rail, no through-hole, no added part.
 - Behind the action the stock stays below the bolt for its 45 mm travel plus thumb room.
-- Butt: one thickness, two rounded windows, rounded struts, plate post follows the butt plate curve.
+- Butt (Darren 2026-12-04, r58): `butt_type` picks the visible rear stock (set `BUTT_TYPE` before the build, default 2).
+  Both are built every time; the other one is kept as a hidden component (`rear_stock_skeleton` or `rear_stock_fork`,
+  lightbulb off, skipped by the export, the renders and the balance). 2 = swept fork (concept B): solid core from the rear
+  joint to a fork node, open belly under it, one rounded teardrop window, a 20 mm lower arm sweeping into the hook root
+  (`fork_*`, `chk_fork_*`, README §17). 1 = skeleton (unchanged):
+  one thickness, two rounded windows, rounded struts, plate post follows the butt plate curve.
   Darren 2026-11-28 (r48): body and struts 25 mm (`butt_w`), a 40 mm plate flange (`plate_w`); bottom hook reach 80,
   tapering to 10 mm wide below the toe; top hook reach 36 (2026-11-29: shortened from 82 / 44 so the rear stock fits
   the H2S lying on its side).
@@ -77,11 +82,13 @@ Read this before touching `fusion_build_demo.py`. The longer history is in `READ
 - Marking (Darren 2026-11-29, r49): name, club and a derived serial debossed 0.6 mm on the main body's mag side below
   the flute, clear of the IBU marking surface. Name/club from the fit record (`MARKING` overrides); serial from
   `stock_params.config_serial`. Bump `STOCK_REVISION` each revision. README §15.
-- Spare rounds (Darren 2026-11-30, r56): two columns of five .22 LR bores in the marking side, just behind the IBU
-  marking surface, leaning 20° toward the trigger going in. Printed bores only, no holder.
+- Spare rounds (Darren 2026-12-04, r58; replaces the r56/r57 main-body column): one horizontal row of six .22 LR bores
+  in the swept-fork butt's comb, on the side away from the cheek (`round_side` = -`face_side`), X -202 to -252 at 10 mm,
+  15 mm below the comb top, 21 deep, leaning 20° so a round settles in muzzle up. The main body is solid there again
+  and the flutes and marking band run to their pre-r56 end. Swept fork only. Printed bores only, no holder.
 - IBU: 140 mm depth below the bore (block, guard and magazine count), cheek 40 mm, marking surface from 150 mm.
 
 ## Still open (waiting on Darren)
 Action thread depth (`act_thread_engage`, sets the bedding-bolt seat), safety-lever side (`safety_side`, assumed the
 bolt side), harness neck width and stem thread, the front bedding bolt head 0.75 mm into the magazine path (holes moved
-back 2 mm), mag tilt direction and nub depth (check at the test print), spare-round grip (r56: 2 x 5 on the marking side, leaning 20° toward the trigger; check the lip fit at the test print), top hook shape.
+back 2 mm), mag tilt direction and nub depth (check at the test print), spare-round grip (r58: row of six in the butt comb; check the lip fit at the test print), fork harness bungee position (r58 moved it to X -276), top hook shape.
