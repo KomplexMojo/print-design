@@ -1,0 +1,4 @@
+out/*/main_body_fine.stl
+out/*/fusion_vertex_deviation.npy
+out/heart/
+__pycache__/

@@ -1,0 +1,39 @@
+{
+ "seconds": 53.8,
+ "volume_mm3": 890531.0,
+ "valid": true,
+ "solids": 1,
+ "bbox": [
+  [
+   -140.0,
+   -155.0,
+   -25.0
+  ],
+  [
+   215.0,
+   -0.995,
+   25.0
+  ]
+ ],
+ "rounds_reduced": [
+  "safety_notch_corners: 1 edges took 1/2 of r 2",
+  "guard_round: 13 edges took 1/2 of r 4",
+  "trigger_slot_corners_block: 2 edges took 1/4 of r 5"
+ ],
+ "rounds_left_square": [
+  "grip_scallop_ends_p_x35: left square (3 edges, r 3)",
+  "grip_scallop_ends_p_x148: left square (3 edges, r 3)",
+  "grip_scallop_ends_n_x35: left square (3 edges, r 3)",
+  "grip_scallop_ends_n_x148: left square (3 edges, r 3)",
+  "notch_front_round z=-21.0: left square",
+  "guard_sweep_round: left square (4 edges, r 4)"
+ ],
+ "kernel_crashes_caught": 0,
+ "fuzzy_booleans_mm": [
+  1e-05
+ ],
+ "params_source": "oc8/params.json fit inputs + params.py",
+ "overrides": {
+  "grip_sc_x0": "35 mm"
+ }
+}

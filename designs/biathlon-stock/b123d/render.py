@@ -1,0 +1,156 @@
+"""Shaded views of the build123d heart, and a deviation map against the Fusion export (matplotlib, no GUI).
+
+    python3 render.py out/oc8            # reads out/oc8/main_body.stl (+ fusion_vertex_deviation.npy if fidelity ran)
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import trimesh  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+
+# (file, title, elevation, azimuth, zoom box or None); frame X forward, Y up, Z right -> plotted as (X, Z, Y)
+VIEWS = [
+    ("01_left_side.png", "Left side (bolt side)", 0, -90, None),
+    ("02_right_side.png", "Right side", 0, 90, None),
+    ("03_top_inlet.png", "Top: action inlet, mag well, trigger pocket", 90, -90, None),
+    ("04_bottom.png", "Bottom", -90, -90, None),
+    ("05_iso_left_above.png", "Iso, left above", 28, -125, None),
+    ("06_iso_right_below.png", "Iso, right below", -25, 55, None),
+    ("07_inlet_closeup.png", "Action inlet close-up, cut at Y -40 (iso, bolt side)", 40, -115, ((-110, 142), (-40, 5), (-26, 26))),
+]
+
+
+def shade(mesh, elev, azim):
+    n = mesh.face_normals
+    el, az = np.radians(elev), np.radians(azim)
+    view = np.array([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)])     # plot axes (X, Z, Y)
+    light = view + np.array([0.3, -0.2, 0.6])
+    light /= np.linalg.norm(light)
+    nn = n[:, [0, 2, 1]]
+    lam = np.clip(nn @ light, 0, 1)
+    c = 0.35 + 0.6 * lam
+    return np.c_[c * 0.80, c * 0.78, c * 0.72, np.ones_like(c)]
+
+
+def _rotation(elev, azim):
+    """Camera rotation for plot axes (X, Z, Y): looking from azimuth/elevation like matplotlib's view_init."""
+    el, az = np.radians(elev), np.radians(azim)
+    view = np.array([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)])        # toward the camera
+    up = np.array([0.0, 0.0, 1.0]) if abs(np.sin(el)) < 0.99 else np.array([-np.sin(az), np.cos(az), 0.0]) * np.sign(np.sin(el))
+    right = np.cross(up, view)
+    right /= np.linalg.norm(right)
+    up = np.cross(view, right)
+    return np.stack([right, up, view])
+
+
+def draw(mesh, path, title, elev, azim, box=None, width=1800):
+    """Z-buffered software render (matplotlib's own 3D sorts whole triangles and shows the wrong ones in front)."""
+    m = mesh
+    R = _rotation(elev, azim)
+    P = m.vertices[:, [0, 2, 1]] @ R.T                      # screen x, screen y, depth (toward camera)
+    lo, hi = P.min(0), P.max(0)
+    pad = 0.04 * (hi[:2] - lo[:2]).max()
+    sc = (width - 1) / ((hi[0] - lo[0]) + 2 * pad)
+    W, H = width, int(((hi[1] - lo[1]) + 2 * pad) * sc) + 1
+    px = (P[:, 0] - lo[0] + pad) * sc
+    py = (hi[1] + pad - P[:, 1]) * sc
+    zb = np.full((H, W), -np.inf)
+    img = np.ones((H, W, 3))
+    n = m.face_normals[:, [0, 2, 1]] @ R.T
+    light = np.array([-0.35, 0.55, 0.75])
+    light /= np.linalg.norm(light)
+    lam = np.abs(n @ light)
+    col = 0.30 + 0.62 * lam
+    base = np.array([0.80, 0.78, 0.71])
+    for f, c in zip(m.faces, col):
+        xs, ys, zs = px[f], py[f], P[f, 2]
+        x0_, x1_ = max(int(np.floor(xs.min())), 0), min(int(np.ceil(xs.max())), W - 1)
+        y0_, y1_ = max(int(np.floor(ys.min())), 0), min(int(np.ceil(ys.max())), H - 1)
+        if x1_ < x0_ or y1_ < y0_:
+            continue
+        gx, gy = np.meshgrid(np.arange(x0_, x1_ + 1) + 0.5, np.arange(y0_, y1_ + 1) + 0.5)
+        d = (ys[1] - ys[2]) * (xs[0] - xs[2]) + (xs[2] - xs[1]) * (ys[0] - ys[2])
+        if abs(d) < 1e-12:
+            continue
+        w0 = ((ys[1] - ys[2]) * (gx - xs[2]) + (xs[2] - xs[1]) * (gy - ys[2])) / d
+        w1 = ((ys[2] - ys[0]) * (gx - xs[2]) + (xs[0] - xs[2]) * (gy - ys[2])) / d
+        w2 = 1 - w0 - w1
+        inside = (w0 >= -1e-9) & (w1 >= -1e-9) & (w2 >= -1e-9)
+        if not inside.any():
+            continue
+        z = w0 * zs[0] + w1 * zs[1] + w2 * zs[2]
+        sub = zb[y0_:y1_ + 1, x0_:x1_ + 1]
+        upd = inside & (z > sub)
+        sub[upd] = z[upd]
+        img[y0_:y1_ + 1, x0_:x1_ + 1][upd] = base * c
+    # outline: darken pixels where depth jumps (silhouettes and creases)
+    z = np.where(np.isfinite(zb), zb, np.nan)
+    edge = np.zeros((H, W), bool)
+    for dy, dx in ((0, 1), (1, 0)):
+        a_ = z[: H - dy, : W - dx]
+        b_ = z[dy:, dx:]
+        jump = (np.isnan(a_) != np.isnan(b_)) | (np.abs(a_ - b_) > 2.0 / 1)
+        edge[: H - dy, : W - dx] |= np.nan_to_num(jump, nan=0).astype(bool)
+    img[edge] = img[edge] * 0.35
+    fig = plt.figure(figsize=(W / 150, H / 150 + 0.4), dpi=150)
+    ax = fig.add_axes([0, 0, 1, H / (H + 60)])
+    ax.imshow(img, interpolation="antialiased")
+    ax.set_axis_off()
+    fig.suptitle(title, y=0.995, fontsize=10)
+    fig.savefig(path)
+    plt.close(fig)
+
+
+def deviation_map(fusion_stl, dev, path):
+    v = trimesh.load(fusion_stl).vertices
+    fig, axs = plt.subplots(2, 1, figsize=(16, 9), dpi=110)
+    for ax, side, title in ((axs[0], v[:, 2] < 0, "left half (Z < 0)"), (axs[1], v[:, 2] >= 0, "right half (Z ≥ 0)")):
+        q, d = v[side], dev[side]
+        order = np.argsort(d)
+        sc = ax.scatter(q[order, 0], q[order, 1], c=np.clip(d[order], 0, 1.5), cmap="viridis", s=6, vmin=0, vmax=1.5)
+        ax.set_aspect("equal")
+        ax.set_title(f"Fusion oc8 vertices coloured by distance to the build123d surface (mm), side view, {title}")
+        ax.set_xlabel("X (mm, 0 = trigger)")
+        ax.set_ylabel("Y (mm, 0 = bore)")
+        fig.colorbar(sc, ax=ax, shrink=0.8)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+
+
+def main(out_dir, fusion_stl=None):
+    out = Path(out_dir)
+    import build123d as bd
+    sys.path.insert(0, str(HERE))
+    import kernel as K
+    rm = out / "views" / "_render.stl"
+    (out / "views").mkdir(exist_ok=True)
+    K.export_stl(bd.import_step(str(out / "main_body.step")), rm, tol=0.03, ang=0.2, max_edge=None)
+    mesh = trimesh.load(rm)
+    (out / "views").mkdir(exist_ok=True)
+    solid = bd.import_step(str(out / "main_body.step"))
+    for f, title, el, az, box in VIEWS:
+        m = mesh
+        if box:      # clip the solid itself, so no long triangle pokes out of the close-up
+            (x0, x1), (y0, y1), (z0, z1) = box
+            part = solid & K.box(x0, x1, y0, y1, z0, z1)
+            K.export_stl(K.one(part), rm, tol=0.02, ang=0.15, max_edge=None)
+            m = trimesh.load(rm)
+        draw(m, out / "views" / f, f"build123d heart: {title}", el, az)
+    dev = out / "fusion_vertex_deviation.npy"
+    if dev.exists():
+        deviation_map(fusion_stl or (HERE.parent / "exports" / "oc8" / "main_body.stl"), np.load(dev), out / "views" / "08_deviation_map.png")
+    rm.unlink()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else HERE / "out" / "oc8")
