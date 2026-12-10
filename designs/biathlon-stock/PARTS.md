@@ -1,8 +1,8 @@
 # biathlon-stock: parts list
 
 Everything that is not printed, plus the printed parts for reference. Sizes come from the Fusion build
-(`fusion/fusion_build_demo.py`); the parameter that sets each size is named so the list can be re-checked after a change.
-Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49 (2026-11-29) adds only the debossed name, club and serial, no bought part. r53 (2026-11-30) replaces both joint bolts with ones a key reaches straight up from below, and adds a pillar at the grip bolt. r59 (2026-12-07) prints the sling clamp plate as part of the hand stop: same M5 x 20 bolt and nut, no separate plate. r55 (2026-11-30) prints the hand stop with the forestock: its two M5 x 30 screws and two inserts are gone. r62 (2026-12-07) adds two DIN 7984 M5 x 20 and two ISO 4032 M5 nuts for the bungee clamp bar.
+(`fusion/stock_build/params.py`, built by `fusion/fusion_build_demo.py`); the parameter that sets each size is named so the list can be re-checked after a change.
+Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49 (2026-11-29) adds only the debossed name, club and serial, no bought part. r53 (2026-11-30) replaces both joint bolts with ones a key reaches straight up from below, and adds a pillar at the grip bolt. r59 (2026-12-07) prints the sling clamp plate as part of the hand stop: same M5 x 20 bolt and nut, no separate plate. r55 (2026-11-30) prints the hand stop with the forestock: its two M5 x 30 screws and two inserts are gone. r62 (2026-12-07) adds two DIN 7984 M5 x 20 and two ISO 4032 M5 nuts for the bungee clamp bar. The 2026-12-08 split of the build into one module per part changes no part.
 
 ## Fasteners and hardware to buy
 

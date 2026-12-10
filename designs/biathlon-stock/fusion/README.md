@@ -858,12 +858,64 @@ window and the wrist flare (rework it if `butt_type` 1 comes back). Checks: `chk
 
 Darren (2026-12-08): the bungee clamp sat too close to the underside of the butt. The spare-round row centre moves from 15 to 10 mm below the comb top (`round_y0`), and the cord pair follows it (`bungee_y_fork = round_y0 - 29`). Clearance from the lower cord hole to the underside goes from 1.2 to 6.2 mm, and the comb above the bores keeps 7 mm (4 mm round included). The spare-round-bores invariant now locks the 10 mm depth, and the pytest mutation baseline is r63. Clean build, 83/83 invariants, 108 tests.
 
+## 20. One module per part, partial rebuilds (2026-12-08)
+
+Darren: every change rebuilt the whole stock (about 5 minutes). The single script is now a package, `stock_build/`,
+with one module per part, still building into one Fusion document. The geometry is unchanged (checked against r63,
+below).
+
+| Module | What it builds |
+|---|---|
+| `params.py` | every User Parameter the build writes (`DEMO_PARAMS`), `OBSOLETE_PARAMS`, the block, butt and sling presets, `FUSE_*`, `MARKING`, `STOCK_REVISION` |
+| `outline.py` | shared outline expressions: the 22 outline points, `gf`, `gb`, `lf`, `strut_y`, `rib_hit` (no Fusion calls) |
+| `builder.py` | `Builder`: the sketch, extrude, fillet and edge helpers, the parameter writer and the stage runner |
+| `skeleton.py` | the side outline with the two split lines, and the swept-fork outline |
+| `rear_stock.py` | both butts (visible and hidden), rear tail, bungee pass-through and clamp pocket, windows, spare rounds, strap hole |
+| `main_body.py` | blank, belly, cradle pocket, inlet openings, pillar bores, flare, barrel channel, sockets and seals, flutes, joint bolt holes |
+| `forestock.py` | blank, nose, belly, barrel channel, front tail, mag pad and slots, harness boss, front bolt hole |
+| `hand_stop.py`, `lower_unit.py`, `action_cradle.py`, `bungee_clamp.py`, `hardware.py` | one component each |
+| `marking.py` | name, club and serial on the main body (its own stage: the serial reads every parameter) |
+| `assembly.py` | the cuts that need two parts (hand stop nested under the forestock, the lower unit's pocket in the main body), `FUSE_*`, colours, hiding the other butt |
+
+- **Stages.** Each module is one stage: a run of timeline features. After a stage the design stores (attribute group
+  `stock_build`) its features' entity tokens and a fingerprint: the module's code plus `builder.py` and `outline.py`,
+  its non-parameter settings (`BUTT_TYPE`, `FUSE_*`, marking text) and the value of every user parameter its
+  expressions named. `run('')` deletes and rebuilds only the stages whose fingerprint changed, plus the stages that
+  depend on them: the skeleton feeds the rear stock, main body and forestock, the main body feeds the marking, and the
+  assembly follows any rebuild. A design built by the old single script, or one whose recorded features are missing,
+  is rebuilt in full. `STOCK_REBUILD=full` forces a full rebuild, `STOCK_PARTS=hand_stop,main_body` forces those parts.
+- **Parts stay independent.** A part's features only use its own bodies, the parameters and the skeleton; anything that
+  needs two parts is in `assembly.py`. Three cuts moved to the end for this (hand stop nest, lower-unit pocket,
+  marking): each only follows other cuts on the same body, so the result is the same.
+- **Checks still cover the whole assembly.** The report lists every body, IBU depths, every `chk_*`, timeline health,
+  and the skipped rounds and notes of every stage (stored with it, so a part that was not rebuilt still reports its
+  last build), plus `rebuilt this run`. New cross-part check: `joint section` compares the outer section of the two
+  parts just either side of each joint face, and `joint mismatch` must read `none` (0.5 mm tolerance). Invariants and
+  the snapshot diff run on the exports as before.
+- **Proof of no change.** An offline trace (the old and new code against a stubbed Fusion) runs the same operations,
+  in the same order, on every part, apart from the three cuts above. In Fusion (Darren's r63 design, 2026-12-08): a
+  full build matches `exports/r63` part for part (`compare_exports.py`: SAME GEOMETRY), 83/83 invariants, every body
+  valid, `joint mismatch: none` (rear joint sections agree to 0.11 mm, front 0.00). Timings: full 216 s, no change
+  67 s, main body only 92 s, lower unit only 71 s. A main-body-only rebuild gives exactly the full build.
+- **Known: one unstable corner.** A lower-unit-only rebuild can land on a second, equally valid result at the trigger
+  slot's front corner, where the lower unit's top meets the main body (y -50 to -49): about 6 mm³ moves between the
+  lower unit and the main body. The old single script does the same: run with its sketch-point nudge counter started
+  at 3 instead of 0 it gives exactly that result. Both results pass every check; making that corner deterministic is
+  a follow-up. Until then, run `STOCK_REBUILD=full` before exporting parts to print.
+- **`compare_exports.py`** checks two exports part by part (volume, bounding box, symmetric difference of the solids,
+  hardware, parameters); use it whenever a code change must not move geometry.
+- Fixed on the way: with `BUTT_TYPE = 1` the old script stopped (`tag` undefined in the skeleton butt's window sketch).
+  Unused helpers `nut_slot`, `x_hole`, `hw_x`, `hw_nut` are gone.
+
 ## Files
 | File | Purpose |
 |---|---|
 | `stock_params.py` | Registry and resolver (stdlib only), the parameter source for both models. CLI preview, `--csv` for ParameterIO, `params_from_fit()` for part.py |
 | `fusion_load_params.py` | Fusion script: create or update User Parameters from a fit record |
-| `fusion_build_demo.py` | Fusion script: skeleton and the rigid components, fully parameter-driven (all rigid from r48) |
+| `fusion_build_demo.py` | Fusion script: builds the stock from `stock_build/`, only the parts that changed (§20) |
+| `stock_build/` | the model: `params.py` (every parameter), `builder.py`, one module per part, `marking.py`, `assembly.py` (§20) |
+| `compare_exports.py` | proves two exports hold the same geometry, part by part (§20) |
+| `test_build_stages.py` | stage order, dependencies and what a partial rebuild takes along (no Fusion needed) |
 | `fusion_render_views.py` | Fusion script: saves the review images (sides, top, bottom, isos, exploded) |
 | `fusion_balance.py` | Fusion script (read-only): mass and centre of gravity of the assembled rifle against the standing block |
 | `make_param_table.py` | Regenerates `PARAMETERS.md` |
