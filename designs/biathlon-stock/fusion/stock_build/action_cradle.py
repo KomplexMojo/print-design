@@ -7,6 +7,8 @@ act_* parameters, filled from the action preset (stock_params.ACTIONS)."""
 import adsk.core
 import adsk.fusion
 
+from . import params as P
+
 NAME = "action_cradle"
 OWNS = ("action",)
 DEPENDS = ()
@@ -100,6 +102,8 @@ def build(b):
     drill("rear_pillar_bore", "0 mm", "act_screw_rear_x", "act_pillar_bore_d", "ibu_depth_max", comps)
     drill("locating_pin", "-act_bed_r + 1 mm", "act_pin_x", "act_pin_d", "7 mm", comps)
 
+    if P.OPTION_C:
+        return      # option C: no grip bolt, so no nut pocket through the cradle floor
     # rear joint bolt (r53): its nut drops in from the action inlet through the cradle floor
     sk, fx, down = xz_sketch("rjg_nut_pocket", "rjg_nut_y0")
     b.hex_y(sk, fx, "rjg_x", "nut_slot_af")

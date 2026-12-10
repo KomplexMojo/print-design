@@ -37,8 +37,14 @@ FUSE_ACTION = False  # True joins the action cradle into the main body (the prin
 # split into left and right halves on its centre plane and printed cut-face down, so no outside face touches the plate
 # or a support. Two pairs of aluminium tubes bridge the two joints; M5 cross bolts and epoxy join the halves.
 # False builds the design exactly as before (the per-component sketches and rigid joints stay either way).
-OPTION_B = os.environ.get("OPTION_B", "1") != "0"
-if OPTION_B:
+OPTION_B = os.environ.get("OPTION_B", "0") != "0"
+# Option C (Darren 2026-12-08, design/option-c-backbone/, README §22): the "heart" (main body with the action cradle,
+# both wells, guard, standing block and grip, one PAHT-CF print) carries two 20 x 20 slot-6 aluminium profiles bonded
+# into it with epoxy: the backbone. The forestock and rear stock are one-piece bodies that slide over the beams and are
+# held by DIN 7984 M5 screws into drop-in T-nuts. No dovetails, no joint bolts, no centre split. The default on this
+# branch; OPTION_B=1 builds option B instead (never both).
+OPTION_C = not OPTION_B and os.environ.get("OPTION_C", "1") != "0"
+if OPTION_B or OPTION_C:
     # review F-05 (Darren 2026-12-08): lower unit, action cradle and hand stop join their segment before the split, so
     # each half prints as one piece with its share of them, cut face down (JNT-5 with JNT-6)
     FUSE_BLOCK = FUSE_ACTION = FUSE_HANDSTOP = True
@@ -133,6 +139,26 @@ DEMO_PARAMS = [
     ("mag_holder_wall", "mm", "8 mm", "[manual] web between the spare-mag slots, re-spaced for the 36 mm slots"),
     ("mag_holder_top", "mm", "-20 mm", "[manual] r48: 1 mm lower, so the Ø28 barrel channel keeps a 6 mm web over the slots"),
     ("min_wall", "mm", "6 mm", "[demo] thinnest structural web allowed in PAHT-CF"),
+    # ---- option C backbone (Darren 2026-12-08): sizes of the bought profile and where the two beams sit. Defined here,
+    # above every row that uses them. Unused (but harmless) when OPTION_C is off.
+    ("oc_w", "mm", "20 mm", "[demo] option C backbone: 20 x 20 V-slot aluminium profile, nominal size (Darren 2026-12-08: use the manufacturer's sizes; his bar measures 19.85); M5 slide-in T-nuts 15 x 10 x 4.2"),
+    ("oc_slot_w", "mm", "6.2 mm", "[demo] option C: V-slot throat width, below the 45 degree lips (V-slot drawing value, rounded)"),
+    ("oc_v_w", "mm", "9.2 mm", "[demo] option C: V-slot opening width at the profile's face (V-slot drawing value, rounded)"),
+    ("oc_slot_d", "mm", "6 mm", "[demo] option C: slot depth from the face to its floor (as modelled; the real slot widens to 11 behind the 1.8 mm lips, where the 10 mm T-nut slides)"),
+    ("oc_fit", "mm", "0.2 mm", "[demo] option C: gap per side between the profile and its printed channel (the epoxy bond line in the heart, a close slide fit in the forestock and rear stock)"),
+    ("oc_rib_w", "mm", "oc_v_w - 2 * oc_fit", "[demo] derived option C: printed rib that fills a slot's V opening (Darren 2026-12-08: no gap between print and extrusion), width at its root"),
+    ("oc_rib_tip", "mm", "oc_slot_w - 2 * oc_fit", "[demo] derived option C: rib width at its tip (the V's 45 degree flanks, so it prints in any orientation)"),
+    ("oc_rib_h", "mm", "(oc_v_w - oc_slot_w) / 2", "[demo] derived option C: rib height = depth of the V"),
+    ("oc_end_gap", "mm", "0.5 mm", "[demo] option C: room past each beam end in its channel"),
+    ("oc_tip", "mm", "5 mm", "[demo] option C: every beam screw ends this far inside the slot: through the 1.8 lip and the 4.2 mm T-nut (measured), 1 mm short of the slot floor"),
+    ("oc_fb_len", "mm", "330 mm", "[demo] option C front beam: cut length; ONE cut of a 500 mm bar at 330 (Darren 2026-12-08), the rest is the rear beam"),
+    ("oc_fb_x0", "mm", "action_front + 3 mm", "[demo] option C front beam: rear end, 3 mm ahead of the cradle pocket (clear of the front bedding pillar)"),
+    ("oc_fb_x1", "mm", "oc_fb_x0 + oc_fb_len", "[demo] derived option C: front beam front end"),
+    ("oc_fb_y", "mm", "-29 mm", "[demo] option C front beam: centre height, under the barrel channel; 1 mm up (oc2) so the harness boss on its centre line clears the belly facet's round"),
+    ("oc_rb_len", "mm", "168 mm", "[demo] option C rear beam: the rest of the 500 mm bar after the one cut (167 to 169 with the saw kerf; its channel is 169 long)"),
+    ("oc_rb_x1", "mm", "act_trig_nose_x0 - 5 mm", "[demo] option C rear beam: front end, 5 mm behind the trigger pocket's nose"),
+    ("oc_rb_x0", "mm", "oc_rb_x1 - oc_rb_len", "[demo] derived option C: rear beam rear end, ahead of the harness bungee holes"),
+    ("oc_rb_y", "mm", "-36 mm", "[demo] option C rear beam: centre height, under the cradle floor and the bolt flat"),
     # ---- body section
     ("butt_round", "mm", "4 mm", "[demo] edge round on the rear stock's sides (r48: smaller, so the 10 mm hook tip keeps a flat)"),
     ("body_round", "mm", "6 mm", "[demo] edge round on the side faces of every rigid part"),
@@ -228,6 +254,7 @@ DEMO_PARAMS = [
     ("guard_round", "mm", "4 mm", "[demo] edge round on the guard and on the standing block (one radius, so their surfaces line up)"),
     ("rel_front_x", "mm", "guard_front_x - guard_rake - guard_bar", "[demo] derived: front of the trigger opening"),
     ("finger_hole_x1", "mm", "rel_front_x", "[manual] trigger opening front"),
+    ("blk_front_x", "mm", "mag_well_x0 + act_rel_zone - 2 mm", "[demo] derived: front face of the standing block, 2 mm behind the magazine release zone (the row was missing from params.py; documents kept it from r55)"),
     ("blk_rear_x", "mm", "rel_front_x - blk_tuck", "[demo] derived: rear face of the standing block, under the front of the trigger opening"),
     ("blk_rake", "mm", "0 mm", "[demo] the block's rear face is vertical, so the rail's quarter-round meets it tangentially"),
     ("blk_front_rake", "mm", "2 mm", "[demo] block and front-leg face lean (near vertical)"),
@@ -710,6 +737,157 @@ if OPTION_B:
     for _i, (_n, _u, _e, _c) in enumerate(DEMO_PARAMS):
         if _n in OPTION_B_PARAMS:
             DEMO_PARAMS[_i] = (_n, _u, *OPTION_B_PARAMS[_n])
+
+
+# Option C (Darren 2026-12-08): rows that change, rows that no longer apply (the dovetails, joint bolts and side-loading
+# mag slots are gone, so their checks are parked at 0), and the new rows for the beams' screws, the rear stock's
+# thicker core and the top-loading spare-mag slots.
+_OC_OFF = "[demo] option C: not used (no dovetail, joint bolt or side-loading mag slot)"
+OPTION_C_PARAMS = {
+    "wrist_under_y": ("-55 mm", "[demo] option C: wrist underside, where it always was (it used to hang off the rear dovetail's height)"),
+    "bungee_y_skel": ("-40 mm", "[demo] skeleton butt (not built in option C): cord pair height"),
+    "forend_tip": ("495 mm", "[manual] option C (Darren 2026-12-08): forestock 40 mm longer, so the 330 mm front beam fits and one cut of a 500 mm bar gives both beams"),
+    "tip_depth": ("45 mm", "[demo] option C: deeper nose, so the forend floor stays under the front beam to its end"),
+    "plug_x0": ("act_trig_nose_x0 + 2 mm", "[demo] option C: the lower unit's plate starts where it always did (X -61); the rear joint moved back"),
+    "chk_rear_plate": ("330 mm - (rear_split + lop_heel + hook_reach)", "[demo] option C, USER-FITTED RANGE: the rear stock prints upright on its joint face (Darren 2026-12-08), 340 mm tall less 10 mm"),
+    "sling_cbore": ("oc_fb_y - oc_w / 2 + oc_tip - 35 mm + forend_fore_depth + handstop_height", "[demo] derived option C: head recess for the M5 x 35 sling bolt, so its tip ends oc_tip inside the front beam's slot (5 mm)"),
+    "sling_bolt_len": ("35 mm", "[demo] option C: DIN 7984 M5 x 35 sling bolt, up through the hand stop into a T-nut in the front beam (the sling load goes straight into the aluminium)"),
+    "chk_sling_nut": ("sling_cbore - cap_head_h - 0.5 mm", "[demo] option C: the sling bolt head is recessed (no snag); there is no captive nut"),
+    "chk_sling_top": ("oc_fb_x1 - sling_hole_x - 10 mm", "[demo] option C, USER-FITTED RANGE: the sling bolt lands on the front beam, 10 mm from its end"),
+    "mini_y": ("oc_fb_y", "[demo] option C: the harness module sits on the front beam's centre line, so its screw meets the beam's side slot"),
+    "chk_mag_pad_joint": ("mag_holder_start - mag_slot_depth * sin(mag_slot_tilt) - mag_pad_end - front_split - 2 mm", "[demo] option C: the pad stays ahead of the front joint face"),
+    "mag_pad_h": ("6.5 mm", "[demo] option C: the raised pad is the outer wall of the top-loading spare-mag slots"),
+}
+for _n in ("chk_dt_rear_top", "chk_dt_front_top", "chk_rj_seal_side", "chk_rj_seal_low", "chk_fj_seal_belly", "chk_fj_tongue_floor",
+           "chk_wrist_socket", "chk_bolt_step_socket", "chk_rjg_nut", "chk_rjg_pillar_back", "chk_rjg_head", "chk_rjg_tip",
+           "chk_rjg_grip_back", "chk_rjg_grip_front", "chk_rjg_grip_side", "chk_rjg_tail_tip", "chk_rjg_tail_rear",
+           "chk_rjg_trig_nose", "chk_rjg_action_rear", "chk_rjg_tail_top", "chk_fjv_head", "chk_fjv_nut", "chk_fjv_channel",
+           "chk_fjv_tail_tip", "chk_fjv_flat", "chk_slot_wall", "chk_slot_channel", "chk_rail_slots"):
+    OPTION_C_PARAMS[_n] = ("0 mm", _OC_OFF)
+_OC_UNDER = "(wrist_heel_y + ({x} - wrist_heel_x) * (fork_core_y - wrist_heel_y) / (fork_core_x - wrist_heel_x))"
+OPTION_C_HEAD = [
+    ("rear_split", "mm", "-140 mm", "[manual] option C (Darren 2026-12-08): rear joint face 32 mm further back, so the rear beam is bonded 72 mm into the heart and the rear stock fits the H2S upright"),
+    ("chk_main_body_plate", "mm", "0 mm", "[manual] option C: the 355 mm heart prints on its side, turned on the plate (invariant fits-h2s checks it)"),
+]
+OPTION_C_TAIL = [
+    # screws into the beams: DIN 7984 M5 (A2) into M5 slot-6 drop-in T-nuts; every head recessed
+    ("oc_f1_x", "mm", "front_split + 13 mm", "[demo] option C F1: forestock's fixed screw, up from the underside just ahead of the joint"),
+    ("oc_f1_len", "mm", "20 mm", "[demo] option C F1: DIN 7984 M5 x 20"),
+    ("oc_f3_x", "mm", "300 mm", "[demo] option C F3: forestock screw up from the underside, between the forend rise and the hand stop"),
+    ("oc_f3_len", "mm", "10 mm", "[demo] option C F3: DIN 7984 M5 x 10"),
+    ("oc_f4_len", "mm", "16 mm", "[demo] option C F4: DIN 7984 M5 x 16 through the harness track's floor into the beam's side slot (hidden under the harness block)"),
+    ("oc_r1_x", "mm", "rear_split - 17 mm", "[demo] option C R1: rear stock's fixed screw, from the mag side into the beam's side slot"),
+    ("oc_r1_len", "mm", "12 mm", "[demo] option C R1: DIN 7984 M5 x 12"),
+    ("oc_r2_x", "mm", "-190 mm", "[demo] option C R2: rear stock screw up from the core's underside"),
+    ("oc_r2_len", "mm", "12 mm", "[demo] option C R2: DIN 7984 M5 x 12"),
+    ("oc_r3_x", "mm", "oc_rb_x0 + 10 mm", "[demo] option C R3: rear stock screw up from the core's underside, 10 mm from the beam's end, just ahead of the harness bungee holes"),
+    ("oc_r3_len", "mm", "20 mm", "[demo] option C R3: DIN 7984 M5 x 20"),
+    ("oc_boss_low", "mm", "5 mm", "[demo] option C: lower wall of the harness boss (the upper wall stays mini_wall)"),
+    ("chk_oc_boss_facet", "mm", "(mini_y - mini_track_w / 2 - oc_boss_low) - (-forend_fore_depth + belly_h + body_round * tan(atan(belly_w / belly_h) / 2)) - 0.5 mm", "[demo] option C: the harness boss stays on the flat side, above the belly facet's round"),
+    ("oc_fb_bot", "mm", "oc_fb_y - oc_w / 2", "[demo] derived option C: front beam underside"),
+    ("oc_rb_bot", "mm", "oc_rb_y - oc_w / 2", "[demo] derived option C: rear beam underside"),
+    # rear stock: the 25 mm butt gets a thicker core along the beam
+    ("oc_pad_w", "mm", "32 mm", "[demo] option C: rear stock width along the rear beam (6 mm walls beside the 20 mm profile; the butt stays 25 elsewhere)"),
+    ("oc_pad_m", "mm", "3 mm", "[demo] option C: the thicker core reaches this far above and below the beam"),
+    ("oc_pad_x0", "mm", "oc_rb_x0 - 4 mm", "[demo] derived option C: rear end of the thicker core"),
+    ("oc_pad_x1", "mm", "rear_split - butt_flare_land - 12 mm", "[demo] derived option C: front end of the thicker core, buried in the joint flare"),
+    ("oc_pad_r", "mm", "8 mm", "[demo] option C: corner radius of the thicker core seen from the side"),
+    ("oc_pad_round", "mm", "2 mm", "[demo] option C: round on the thicker core's outer edges"),
+    # forestock: top-loading spare-mag slots beside the beam (Darren 2026-12-08: the side-loading slots crossed the beam)
+    ("oc_mag_z0", "mm", "17.5 mm", "[demo] option C: inner wall of the top-loading spare-mag slots, from the centre plane (between the barrel channel and the pad face)"),
+    ("oc_mag_lead", "mm", "1.5 mm", "[demo] option C: rounded lead-in round each slot mouth on the top face"),
+    ("oc_mag_floor", "mm", "5 mm", "[demo] option C: the pad reaches this far below the slots' depth"),
+    # checks
+    ("chk_oc_fb_channel", "mm", "-barrel_r - (oc_fb_y + oc_w / 2 + oc_fit) - 4 mm", "[demo] option C: at least 4 mm between the barrel channel and the front beam"),
+    ("chk_oc_fb_action", "mm", "oc_fb_x0 - oc_end_gap - action_front - 2 mm", "[demo] option C: the front beam's channel ends ahead of the cradle pocket"),
+    ("chk_oc_fb_nose", "mm", "forend_fore_depth - (forend_fore_depth - tip_depth) * (oc_fb_x1 + oc_end_gap - tip_sweep_x) / (forend_tip - tip_rake - tip_sweep_x) + (oc_fb_bot - oc_fit) - min_wall", "[demo] option C, USER-FITTED RANGE: forend floor under the front beam's end, where the underside rises to the nose"),
+    ("chk_oc_fb_tip", "mm", "forend_tip - tip_rake - tip_round - (oc_fb_x1 + oc_end_gap) - min_wall", "[demo] option C: solid nose ahead of the front beam's channel"),
+    ("chk_oc_fb_floor", "mm", "(oc_fb_bot - oc_fit) + forend_fore_depth - min_wall", "[demo] option C: forend floor under the front beam"),
+    ("chk_oc_fb_bond", "mm", "front_split - oc_fb_x0 - 60 mm", "[demo] option C: the front beam is bonded at least 60 mm into the heart"),
+    ("chk_oc_rb_bond", "mm", "oc_rb_x1 - rear_split - 60 mm", "[demo] option C: the rear beam is bonded at least 60 mm into the heart"),
+    ("chk_oc_rb_cradle", "mm", "cradle_y - (oc_rb_y + oc_w / 2 + oc_fit) - 2.5 mm", "[demo] option C: rear beam under the cradle pocket's floor (the cradle is fused in above it)"),
+    ("chk_oc_rb_top", "mm", "wrist_top - (oc_rb_y + oc_w / 2 + oc_fit) - min_wall", "[demo] option C: rear beam under the bolt flat"),
+    ("chk_oc_rb_under", "mm", "(oc_rb_bot - oc_fit) - wrist_under_y - min_wall", "[demo] option C: rear beam above the wrist underside"),
+    ("chk_oc_rb_nose", "mm", "act_trig_nose_x0 - (oc_rb_x1 + oc_end_gap) - 4 mm", "[demo] option C: the rear beam's channel ends behind the trigger pocket's nose"),
+    ("chk_oc_rb_bungee", "mm", "(oc_rb_x0 - oc_end_gap) - (bungee_x_fork + bungee_hole_d / 2) - 3 mm", "[demo] option C: the rear beam ends ahead of the harness bungee holes"),
+    ("chk_oc_pad_ibu", "mm", "ibu_cheek_max - oc_pad_w", "[demo] IBU MC 3.1.6.4 b: the rear stock is at most 40 mm thick"),
+    ("chk_oc_pad_wall", "mm", "(oc_pad_w - oc_w) / 2 - oc_fit - 5 mm", "[demo] option C: side wall beside the rear beam"),
+    ("chk_oc_pad_rounds", "mm", "(round_y0 - round_bore_d / 2) - (oc_rb_y + oc_w / 2 + oc_pad_m) - 3 mm", "[demo] option C: the thicker core stays below the spare-round mouths"),
+    ("chk_oc_mag_channel", "mm", "oc_mag_z0 - barrel_r - 3 mm", "[demo] option C: wall between the barrel channel and the spare-mag slots"),
+    ("chk_oc_mag_beam", "mm", "oc_mag_z0 - mtab_t - mtab_gap - (oc_w / 2 + oc_fit) - 3 mm", "[demo] option C: wall between the mag tabs' relief and the front beam"),
+    ("chk_oc_mag_outer", "mm", "mag_mouth_z - (oc_mag_z0 + mag_slot_h) - 4 mm", "[demo] option C: outer wall of the spare-mag slots"),
+    ("chk_oc_mag_floor", "mm", "forend_fore_depth + stock_top_y - mag_slot_depth * cos(mag_slot_tilt) - mag_slot_len / 2 * sin(mag_slot_tilt) - 3 mm", "[demo] option C: forend left under the deepest corner of the top-loading slots"),
+    ("chk_oc_f1_seat", "mm", "forend_depth + (oc_fb_bot + oc_tip - oc_f1_len) - cap_head_h - 0.5 mm", "[demo] option C: F1 head recessed in the underside (no snag)"),
+    ("chk_oc_f1_belly", "mm", "belly_x0 - oc_f1_x - (cap_head_d + 1 mm) / 2", "[demo] option C, USER-FITTED RANGE: F1's recess sits on the level underside, behind the forend rise"),
+    ("chk_oc_f3_seat", "mm", "forend_fore_depth + (oc_fb_bot + oc_tip - oc_f3_len) - cap_head_h - 0.5 mm", "[demo] option C: F3 head recessed in the underside (no snag)"),
+    ("chk_oc_f3_rise", "mm", "oc_f3_x - (cap_head_d + 1 mm) / 2 - belly_x1", "[demo] option C, USER-FITTED RANGE: F3's recess sits ahead of the forend rise"),
+    ("chk_oc_f3_hand", "mm", "handstop_position - oc_f3_x - (cap_head_d + 1 mm) / 2 - 5 mm", "[demo] option C, USER-FITTED RANGE: F3 sits behind the hand stop"),
+    ("chk_oc_f4_seat", "mm", "body_width / 2 - (oc_w / 2 - oc_tip + oc_f4_len) - cap_head_h - 0.3 mm", "[demo] option C: F4 head below the harness track's floor, so the block slides over it"),
+    ("chk_oc_f4_beam", "mm", "oc_fb_x1 - harness_front_position - 10 mm", "[demo] option C, USER-FITTED RANGE: the harness screw lands on the front beam, 10 mm from its end"),
+    ("chk_oc_r2_seat", "mm", "(oc_rb_bot + oc_tip - oc_r2_len) - " + _OC_UNDER.format(x="oc_r2_x") + " - cap_head_h - 0.5 mm", "[demo] option C: R2 head recessed in the core's underside (no snag)"),
+    ("chk_oc_r3_seat", "mm", "(oc_rb_bot + oc_tip - oc_r3_len) - " + _OC_UNDER.format(x="oc_r3_x") + " - cap_head_h - 0.5 mm", "[demo] option C: R3 head recessed in the core's underside (no snag)"),
+    ("chk_oc_r1_seat", "mm", "body_width / 2 - (body_width - butt_w) / 2 * (rear_split - butt_flare_land - oc_r1_x) / butt_flare_len - (oc_w / 2 - oc_tip + oc_r1_len) - cap_head_h - 0.5 mm", "[demo] option C: R1 head recessed in the rear stock's side (no snag)"),
+]
+if OPTION_C:
+    for _i, (_n, _u, _e, _c) in enumerate(DEMO_PARAMS):
+        if _n in OPTION_C_PARAMS:
+            DEMO_PARAMS[_i] = (_n, _u, *OPTION_C_PARAMS[_n])
+        elif _n.startswith("chk_ob_"):
+            DEMO_PARAMS[_i] = (_n, _u, "0 mm", "[demo] option B only")
+    DEMO_PARAMS[:0] = OPTION_C_HEAD
+    DEMO_PARAMS.extend(OPTION_C_TAIL)
+    # Legacy rows (Darren 2026-12-09: no leftovers from earlier versions in option C): the dovetails, seal grooves,
+    # joint bolts, grip bolt and pillar, tubes, cross bolts and their parked checks are not built, and no stage reads
+    # their parameters (checked against the oc4 stage records), so the rows are not written and a document that still
+    # has them gets them deleted (OBSOLETE_PARAMS). A row that a kept row still uses stays.
+    import re as _re
+    _OC_LEGACY = ("ob_", "chk_ob_", "rjg_", "fjv_", "chk_rjg", "chk_fjv", "seal_", "dt_", "chk_dt", "washer_", "disc_",
+                  "stack_", "rear_tongue", "front_tongue", "nut_slot", "rj_")
+    _drop = {_n for _n, _u, _e, _c in DEMO_PARAMS if _n.startswith(_OC_LEGACY) or _c == _OC_OFF}
+    while True:
+        _used = set()
+        for _n, _u, _e, _c in DEMO_PARAMS:
+            if _n not in _drop:
+                _used |= set(_re.findall(r"[A-Za-z_][A-Za-z_0-9]*", _e)) & _drop
+        if not _used:
+            break
+        _drop -= _used
+    OPTION_C_DROPPED = tuple(sorted(_drop))
+    DEMO_PARAMS[:] = [_r for _r in DEMO_PARAMS if _r[0] not in _drop]
+    OBSOLETE_PARAMS = tuple(OBSOLETE_PARAMS) + OPTION_C_DROPPED
+
+
+def _ordered(rows):
+    """One row per name (the last expression wins, at the first row's place), then every row after the rows it uses,
+    otherwise in the written order. A new, empty document can then take the rows top to bottom: Fusion refuses an
+    expression that names a parameter it does not have yet (found 2026-12-09 building option C in a new document)."""
+    import re
+    last = {r[0]: r for r in rows}
+    seq, seen = [], set()
+    for r in rows:
+        if r[0] not in seen:
+            seen.add(r[0])
+            seq.append(last[r[0]])
+    by = {r[0]: r for r in seq}
+    out, done, busy = [], set(), set()
+
+    def put(r):
+        if r[0] in done or r[0] in busy:
+            return
+        busy.add(r[0])
+        for t in re.findall(r"[A-Za-z_][A-Za-z_0-9]*", r[2]):
+            if t in by and t != r[0]:
+                put(by[t])
+        busy.discard(r[0])
+        done.add(r[0])
+        out.append(r)
+
+    for r in seq:
+        put(r)
+    return out
+
+
+DEMO_PARAMS[:] = _ordered(DEMO_PARAMS)
 
 
 def use_sling_type(design):

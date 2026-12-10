@@ -738,6 +738,30 @@ class Builder:
                     pass              # its occurrence goes below anyway
         for i in range(self.root.occurrences.count - 1, -1, -1):
             self.root.occurrences.item(i).deleteMe()
+        # A component whose occurrence was made later in the timeline cannot be deleted while the timeline is rolled
+        # back, so earlier full rebuilds left their emptied components (with every sketch and plane) behind and the
+        # next build added "name (1)", "name (2)"... Second pass with the timeline at its end: whatever is left goes,
+        # newest first, until nothing more can be deleted.
+        tl.moveToEnd()
+        for _ in range(4):
+            before = tl.count + self.root.occurrences.count
+            for i in range(self.root.occurrences.count - 1, -1, -1):
+                try:
+                    self.root.occurrences.item(i).deleteMe()
+                except Exception:
+                    pass
+            for i in range(tl.count - 1, -1, -1):
+                e = tl.item(i).entity
+                if e is not None:
+                    try:
+                        e.deleteMe()
+                    except Exception:
+                        pass
+            if tl.count + self.root.occurrences.count in (0, before):
+                break
+        left = self.root.occurrences.count
+        if left or tl.count:
+            self.notes.append(f"clear: {left} old components and {tl.count} timeline items could not be removed")
 
     def colour(self, occs):
         app = adsk.core.Application.get()
@@ -748,7 +772,7 @@ class Builder:
                  "ccover": dark}
         for key, name in names.items():
             a = lib.appearances.itemByName(name) if lib else None
-            if a:
+            if a and key in occs:
                 occs[key].appearance = self.d.appearances.itemByName(a.name) or self.d.appearances.addByCopy(a, a.name)
         self.root.isSketchFolderLightBulbOn = False
         self.root.isConstructionFolderLightBulbOn = False
@@ -882,9 +906,9 @@ class Builder:
                 if st.name in parts or self.fingerprint(st, recs[st.name]["refs"]) != recs[st.name]["fp"]:
                     todo.append(st.name)
             todo = closure(todo)
-            if todo and P.OPTION_B:
-                # option B fuses the lower unit, cradle and hand stop into their segment and then splits it: a partial
-                # rebuild cannot roll that back reliably (2026-12-08), so any change rebuilds everything
+            if todo and (P.OPTION_B or P.OPTION_C):
+                # options B and C fuse the lower unit, cradle and hand stop into their segment (B then splits it): a
+                # partial rebuild cannot roll that back reliably (2026-12-08), so any change rebuilds everything
                 full = True
             elif todo:
                 self.find_occs()
@@ -906,13 +930,13 @@ class Builder:
 
 
 IDENT = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
-OCC_KEYS = ("layout", "tubes", "rear", "rear_alt", "main", "fore", "action", "block", "hstop", "ccover", "hw")
+OCC_KEYS = ("layout", "tubes", "beams", "rear", "rear_alt", "main", "fore", "action", "block", "hstop", "ccover", "hw")
 
 
 def occ_label(key):
     if key == "rear_alt":
         return f"rear_stock_{P.BUTT_TYPES[P._BUTT_ALT]['label']}"
-    return {"layout": "layout", "tubes": "hardware_tubes", "rear": "rear_stock", "main": "main_body", "fore": "forestock", "action": "action_cradle",
+    return {"layout": "layout", "tubes": "hardware_tubes", "beams": "hardware_beams", "rear": "rear_stock", "main": "main_body", "fore": "forestock", "action": "action_cradle",
             "block": "lower_unit", "hstop": "hand_stop", "ccover": "bungee_clamp", "hw": "hardware_bought"}[key]
 
 

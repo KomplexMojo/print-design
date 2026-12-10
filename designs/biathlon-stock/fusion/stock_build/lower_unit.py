@@ -195,6 +195,8 @@ def build(b):
     b.combine((blk, bc.item(0)), wedges, CUT, "rail_taper_cut", keep=False)
     b.combine((blk, bc.item(0)), [(blk, bc.item(1))], JOIN, "grip_join", keep=False)
 
+    if P.OPTION_C:
+        return      # option C: no grip bolt (the rear stock is screwed to the rear beam)
     # ---- rear joint bolt (r53): straight up from the grip base through the tail into a nut above it
     gbase = "grip_top_y - grip_length"
     drill("rjg_hole", "rjg_tip_y + 1 mm", "rjg_x", "hole_d_bolt", f"rjg_tip_y + 2 mm - ({gbase})", (blk,))

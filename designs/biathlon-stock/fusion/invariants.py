@@ -348,6 +348,12 @@ def run_check(mdl: Model, group: dict, chk: dict) -> Result:
     need = chk.get("needs_parts") or chk.get("parts") or []
     missing = [p for p in need if p not in mdl.parts]
     base = dict(id=chk["id"], group=group["name"], constraint=chk["constraint"], source=chk.get("source", ""))
+    # option-specific checks: needs_param runs the check only when the export has that parameter, absent_param only
+    # when it does not (option C's top-loading mag slots replace the side-loading ones)
+    for key, want in (("needs_param", True), ("absent_param", False)):
+        name = chk.get(key)
+        if name and (name in (mdl.params or {})) != want:
+            return Result(ok=True, skipped=True, detail=f"skipped: not this build option ({key} {name})", **base)
     if missing and chk.get("needs_parts"):
         return Result(ok=True, skipped=True, detail=f"skipped: {', '.join(missing)} not in this export", **base)
     ok, detail = KINDS[chk["kind"]](mdl, chk)
