@@ -188,8 +188,8 @@ def install_service(poll: int):
         subprocess.run(["uv", "venv", "--python", "3.13", str(SUPPORT / "venv")], check=True)
     subprocess.run(["uv", "pip", "install", "--python", str(py), "build123d", "ocp_viewer"], check=True)
     repo = SUPPORT / "repo"
-    url = git(HERE, "remote", "get-url", "origin").strip()
     if not (repo / ".git").exists():
+        url = git(HERE, "remote", "get-url", "origin").strip()
         subprocess.run(["git", "clone", "--quiet", "--filter=blob:none", "--no-checkout", url, str(repo)], check=True)
     script = SUPPORT / "view.py"
     shutil.copy2(__file__, script)
