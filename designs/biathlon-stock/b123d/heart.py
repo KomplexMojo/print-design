@@ -46,7 +46,7 @@ O, OC = _fusion_modules()
 
 
 # ------------------------------------------------------------------------------------------------ main body
-def main_body(p, R):
+def main_body(p, R, sweep=None, scallop=True):
     ev = p.ev
     pts = [(ev(x), ev(y)) for x, y in O.outline_points()]
     outline = face_xy(pts, {0: p.top_hook_radius, 20: p.hook_radius, 21: p.buttplate_curve_radius})
@@ -62,6 +62,9 @@ def main_body(p, R):
     hx, hy = pts[17]
     m = R.fillet(m, [e for e in m.edges() if K.along(e, "z") and abs(K.mid(e).X - hx) < 0.03 and abs(K.mid(e).Y - hy) < 0.03],
                  p.wrist_heel_r, "main_wrist_corner")
+
+    if sweep is not None:
+        m = K.cut(m, sweep)
 
     # faceted belly: two-distance chamfer of the straight bottom edges at -forend_depth (belly_w on the bottom face)
     yb, zh = -p.forend_depth, p.body_width / 2
@@ -150,7 +153,8 @@ def main_body(p, R):
     bc = face_yz_sketch([(-r, 5), (-r, 0), (r, 0), (r, 5)], {1: r})
     m = K.cut(m, prism_x(bc, p.action_front, p.forend_tip + p.tip_round - p.action_front))
 
-    m = grip_scallop(p, R, m)
+    if scallop:
+        m = grip_scallop(p, R, m)
     return m
 
 
@@ -437,13 +441,65 @@ def heart_option_c(p, R, h, zero_support=False):
 
 
 # ------------------------------------------------------------------------------------------------ build
+def s_curve(x0, y0, y1, L, z0, z1, sgn=1):
+    """Cutter above an S-curve of two equal rounds (horizontal at both ends) from (x0, y0) up to y1 over L along
+    +X (sgn 1) or -X (sgn -1), between z0 and z1."""
+    H = y1 - y0
+    r = (L * L + H * H) / (4 * H)
+    a = math.asin(L / (2 * r))                      # angle swept by each round
+    X = lambda u: x0 + sgn * u
+    mid = (X(L / 2), y0 + H / 2)
+    q1 = (X(r * math.sin(a / 2)), y0 + r * (1 - math.cos(a / 2)))
+    q2 = (X(L - r * math.sin(a / 2)), y1 - r * (1 - math.cos(a / 2)))
+    e1, e2 = (X(L), y1), (X(L + 0.01), y1)
+    w = bd.Wire([bd.Edge.make_three_point_arc((x0, y0), q1, mid), bd.Edge.make_three_point_arc(mid, q2, e1),
+                 bd.Edge.make_line(e1, e2), bd.Edge.make_line(e2, (e2[0], 30)), bd.Edge.make_line((e2[0], 30), (x0, 30)),
+                 bd.Edge.make_line((x0, 30), (x0, y0))])
+    f = bd.Face(w)
+    if sgn < 0:
+        f = bd.Face(w.reversed()) if hasattr(w, "reversed") else f
+    return K.prism_z(f, z0, z1)
+
+
+def wrist_sweep(p):
+    """Cutter: the bolt flat rises to the stock top beside the action in an S-curve (two equal rounds, horizontal at
+    both ends) starting at the action's rear, so nothing stands behind the action (bolt and thumb room), like the
+    comb's S-curve. Replaces the 10 mm ramp's hard angle (Darren 2026-12-10)."""
+    w = p.body_width / 2 + 2
+    return s_curve(p.action_rear, p.wrist_top, p.stock_top_y, p.wrist_sweep, -w, w)
+
+
+def notch_sweep(p):
+    """Cutter: the bolt notch's front end rises from the notch floor to the stock top in the same kind of S-curve,
+    ahead of the notch (its length is locked by the bolt handle), on the bolt side only. The bed floor under the
+    action stays (Darren 2026-12-10: the square step beside the safety read as a hard angle)."""
+    xn = p.bolt_notch_x + p.bolt_notch_length / 2
+    zb = p.bolt_dir * (p.body_width / 2 + 2)
+    cut = s_curve(xn, -p.bolt_notch_depth, p.stock_top_y, p.notch_sweep, min(0, zb), max(0, zb))
+    r = p.act_bed_r
+    return K.cut(cut, box(xn - 1, xn + p.notch_sweep + 1, -60, -r, -r, r))
+
+
 def build(p, zero_support=False):
     """(heart solid, Rounder report). The parts are fused as the Fusion assembly stage does (FUSE_ACTION, FUSE_BLOCK)."""
     R = K.Rounder()
-    m = main_body(p, R)
+    sweep = wrist_sweep(p) if zero_support and "wrist_sweep" in p.rows else None   # r66 builds; oc8 keeps the ramp
+    # Darren 2026-12-10: no grip scallop (r66 builds; grip_scallop = 0); oc8 as built keeps it
+    scallop = not (zero_support and "grip_scallop" in p.rows and p.grip_scallop == 0)
+    m = main_body(p, R, sweep, scallop)
     c = action_cradle(p, R)
+    if sweep is not None:      # the bed floor under the action stays (a 2 mm shelf under the action's rear, hidden)
+        c = K.cut(c, K.cut(sweep, box(p.action_rear - 1, p.action_rear + p.wrist_sweep + 1, -60, -p.act_bed_r, -40, 40)))
     lu = lower_unit(p, R)
     h = K.fuse(m, c)
     h = K.fuse(h, lu)
     h = heart_option_c(p, R, h, zero_support)
+    if zero_support and "notch_sweep" in p.rows:      # r66 builds; oc8 keeps the square notch end
+        h = K.cut(h, notch_sweep(p))
+        zh = p.body_width / 2
+        x0, x1 = p.bolt_notch_x + p.bolt_notch_length / 2, p.bolt_notch_x + p.bolt_notch_length / 2 + p.notch_sweep
+        side = [e for e in h.edges() if x0 - 0.01 < K.mid(e).X < x1 + 0.01 and abs(K.mid(e).Z * p.bolt_dir - zh) < 0.6
+                and K.mid(e).Y > -p.bolt_notch_depth - 0.5 and K.sharp(e, h) and not K.along(e, "z")]
+        h = R.fillet(h, side, p.body_round, "notch_sweep_round")
+        h = h.clean()      # unify split faces: without it OCCT's mesh opens at the trigger slot's front corner
     return h, R

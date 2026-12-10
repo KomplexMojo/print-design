@@ -1,6 +1,10 @@
 """Export a build's printed parts for Bambu Studio, each turned into its print orientation and set on the plate.
 
-    python3 print_export.py out/b1          # writes out/b1/print/<part>.3mf + .stl and print/README.md
+    python3 print_export.py out/b1          # writes out/b1/print/<part>.3mf + .stl + .png and print/README.md
+    python3 print_export.py out/b1 --no-images
+
+Each part also gets print/<part>.png, an image of it on the H2S plate in print orientation (Darren 2026-12-10), and
+print/plates.png puts all of them on one sheet.
 
 Orientations follow the Option C print guide (Bambu H2S): main body right side down (marking side up), turned on the
 plate to fit; forestock and rear stock upright on their joint face (beam opening down); the small parts (hand stop,
@@ -98,7 +102,30 @@ def fit_on_plate(m):
     return t, float(a)
 
 
-def main(build_dir):
+def plate_image(m, path, title):
+    """The part on a 340 x 320 plate, seen from the front-left above (printer frame Z up)."""
+    import render as RN
+    plate = trimesh.creation.box(extents=(PLATE[0], PLATE[1], 1.0))
+    plate.apply_translation([PLATE[0] / 2, PLATE[1] / 2, -0.5])
+    both = trimesh.util.concatenate([m, plate])
+    v = both.vertices
+    view = trimesh.Trimesh(np.column_stack([v[:, 0], v[:, 2], v[:, 1]]), both.faces, process=False)   # draw: Y up
+    cols = np.vstack([np.tile([0.80, 0.78, 0.71], (len(m.faces), 1)), np.tile([0.45, 0.47, 0.50], (len(plate.faces), 1))])
+    RN.draw(view, str(path), title, 28, -60, width=900, colors=cols)
+
+
+def contact_sheet(paths, out, cols=3):
+    from PIL import Image
+    ims = [Image.open(p).convert("RGB") for p in paths]
+    w, h = max(i.width for i in ims), max(i.height for i in ims)
+    rows = (len(ims) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * w, rows * h), "white")
+    for k, im in enumerate(ims):
+        sheet.paste(im, ((k % cols) * w, (k // cols) * h))
+    sheet.save(out)
+
+
+def main(build_dir, images=True):
     out = Path(build_dir)
     pdir = out / "print"
     pdir.mkdir(exist_ok=True)
@@ -128,6 +155,8 @@ def main(build_dir):
         m.export(pdir / f"{name}.stl")
         write_3mf(m, pdir / f"{name}.3mf", name)
         ex = m.extents
+        if images:
+            plate_image(m, pdir / f"{name}.png", f"{name}: {how}, turned {turn:g} deg ({MATERIAL[name]})")
         rows.append({"part": name, "orientation": how, "turned_deg": turn, "size_mm": [round(v, 1) for v in ex],
                      "material": MATERIAL[name], "overhang_cm2": round(overhang_area(m) / 100, 1),
                      "watertight": bool(m.is_watertight)})
@@ -141,9 +170,14 @@ def main(build_dir):
     for r in rows:
         lines.append(f"| {r['part']} | {r['orientation']} | {r['turned_deg']:g}° | "
                      f"{' x '.join(str(v) for v in r['size_mm'])} | {r['material']} | {r['overhang_cm2']} |")
+    if images and rows:
+        contact_sheet([pdir / f"{r['part']}.png" for r in rows], pdir / "plates.png")
+        lines += ["", "Images: `plates.png` (every part on its plate) and `<part>.png` for each part.", ""]
+        lines += [f"![{r['part']}]({r['part']}.png)" for r in rows]
     (pdir / "README.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "out/b1")
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    main(args[0] if args else "out/b1", images="--no-images" not in sys.argv)

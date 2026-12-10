@@ -103,7 +103,7 @@ counterbores, mag well, trigger pocket, notch, key seat, pin, beam sockets) is w
 4 mm of the harness block and failed `harness-lips` (93 % solid); Darren dropped it (2026-12-10), the lip end prints
 as a 1.6 mm bridge. Compared with oc8, the parts differ only where PR 54/55 changed something: grip
 scallop start (X 73), block ramp 15, release scoop, 0.2 mm socket roof gaps, 45° beam-channel end roofs, mag pad
-and harness boss ramps, separate hand stop with key, echo fork window with a 45° roof (Darren 2026-12-10), hook fall 35 (out/b1/diff_vs_oc8.md).
+and harness boss ramps, separate hand stop with key, teardrop fork windows (1 large + 3 small on the butt plate arc, Darren 2026-12-10), hook fall 35 (out/b1/diff_vs_oc8.md).
 
 ## Simplified rounds and known differences (cosmetic only)
 
