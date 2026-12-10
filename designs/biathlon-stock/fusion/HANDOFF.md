@@ -124,9 +124,10 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
   heart sockets' up face (`oc_roof_gap`, bridged roof); D3 45 degree wedges on the mag pad's rear end and the harness
   boss's rear face (Darren 2026-12-10: NO lip chamfer; it thinned the T-slot lips under the block and failed
   `harness-lips`; the lip end prints as a 1.6 mm bridge); D4 hand stop printed apart (option C `FUSE_HANDSTOP = False`, supersedes r55 for
-  C): held by the sling bolt, located by a key in a forestock pocket (`hs_key_*`), no new screws; D6 fork window's rear
-  corner points at the butt with 45 degree rear edges (`fork_rtip_*`, `fork_win_u_*`, `fork_win_l_*`) and the top hook
-  falls to the comb at 45 degrees (`top_hook_fall`). Rear stock stays upright (D5): 100 % infill behind the beam and a
+  C): held by the sling bolt, located by a key in a forestock pocket (`hs_key_*`), no new screws; D6 top hook falls to the comb at 45 degrees (`top_hook_fall`). Fork window (Darren 2026-12-10,
+  supersedes the D6 diamond): an echo of the rear stock, top edge from the tip to the comb corner, rear edge parallel
+  to the butt plate, lower edge parallel to the arm; the rear edge has a 45 degree gable roof through the depth
+  (`fork_echo_post` ridge wall, `fork_roof_d`, `fork_echo_tip_r`) so the upright print needs no support. Rear stock stays upright (D5): 100 % infill behind the beam and a
   250 N hook proof load on a PETG print before PAHT-CF. The main body keeps supports only in the mag well, trigger
   pocket (locked action geometry) and under the grip/block flank.
 

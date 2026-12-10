@@ -2264,6 +2264,21 @@
    "unit": "mm",
    "value_mm": 6.0
   },
+  "fork_echo_post": {
+   "expression": "plate_thickness",
+   "unit": "mm",
+   "value_mm": 14.0
+  },
+  "fork_echo_tip_r": {
+   "expression": "8 mm",
+   "unit": "mm",
+   "value_mm": 8.0
+  },
+  "fork_roof_d": {
+   "expression": "butt_w / 2",
+   "unit": "mm",
+   "value_mm": 12.5
+  },
   "fork_post_low_x": {
    "expression": "-lop_heel + plate_thickness + sqrt(buttplate_curve_radius ^ 2 - (fork_win_low_y + buttplate_drop) ^ 2) - sqrt(buttplate_curve_radius ^ 2 - buttplate_length ^ 2 / 4)",
    "unit": "mm",
@@ -3398,7 +3413,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-9DYHQ6",
+  "serial": "R66-A9ZWW9",
   "revision": "r66"
  }
 }

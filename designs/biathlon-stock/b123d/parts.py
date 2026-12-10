@@ -480,15 +480,49 @@ def bungee_slot(p, R, r):
 def fork_window(p, R, F, r):
     T = (p.fork_tip_x, p.fork_tip_y)
     fc = (p.fork_cx, p.fork_cy)
+    plate_c = (-p.lop_heel - math.sqrt(p.buttplate_curve_radius ** 2 - p.buttplate_length ** 2 / 4) + p.plate_thickness,
+               -p.buttplate_drop)
+    roof, on_roof = None, (lambda m: False)
     if F.zero_support:
-        U, Rt, Lw = (p.fork_win_u_x, p.fork_win_u_y), (p.fork_rtip_x, p.fork_rtip_y), (p.fork_win_l_x, p.fork_win_l_y)
-        w = face_xy([T, U, Rt, Lw], {3: (p.fork_win_r, K.away(Lw, T, fc))})
-        corners = ((T, p.fork_tip_r), (U, p.win_round), (Rt, p.fork_rtip_r), (Lw, p.win_round * 2 / 3))
-        box_ = (p.fork_rtip_x - 3, p.fork_tip_x + 0.05, p.fork_win_l_y - 0.005, p.fork_win_u_y + 0.005)
+        # echo window (Darren 2026-12-10): top edge tip -> comb corner, rear edge parallel to the butt plate, lower edge
+        # parallel to the arm. The rear edge would be a ceiling in the upright print, so it gets a 45 degree gable roof:
+        # ridge fork_echo_post ahead of the plate face on the centre plane, side outline fork_roof_d further forward.
+        Rp, hd = p.buttplate_curve_radius, p.fork_roof_d
+        pcx = plate_c[0] + (p.fork_echo_post - p.plate_thickness)
+        rear_x = lambda y, s=0.0: pcx + s + math.sqrt(Rp ** 2 - (y - plate_c[1]) ** 2)
+        arm_x = lambda y: fc[0] - math.sqrt(p.fork_win_r ** 2 - (y - fc[1]) ** 2)
+        U = (rear_x(p.fork_win_top, hd), p.fork_win_top)
+        lo, hi = p.fork_win_low_y - 20, p.fork_tip_y        # brackets the upper crossing only
+        for _ in range(80):                          # rear edge meets the arm edge (bisection on y)
+            m = (lo + hi) / 2
+            if rear_x(m, hd) < arm_x(m):
+                hi = m
+            else:
+                lo = m
+        L = (arm_x(lo), lo)
+        side_c = (pcx + hd, plate_c[1])
+        w = face_xy([T, U, L], {1: (Rp, K.away(U, L, side_c)), 2: (p.fork_win_r, K.away(L, T, fc))})
+        corners = ((T, p.fork_echo_tip_r), (U, p.fork_rtip_r), (L, p.fork_rtip_r))
+        box_ = (min(L[0], U[0]) - hd - 3, p.fork_tip_x + 0.05, L[1] - 0.005, U[1] + 0.005)
+        # roof: the band behind the rear edge swept at 45 degrees toward both side faces from the ridge on the centre
+        # plane, clipped to the band itself; kept clear of the two corner rounds
+        m_ = p.fork_rtip_r
+        y0, y1 = L[1] + m_, U[1] - m_
+        ys = [y0 + (y1 - y0) * i / 24 for i in range(25)]
+
+        def band(s0, s1, z=0.0):
+            back = [bd.Vector(rear_x(y, s0), y, z) for y in ys]
+            front = [bd.Vector(rear_x(y, s1), y, z) for y in reversed(ys)]
+            return bd.Face(bd.Wire([bd.Spline(*back), bd.Line(back[-1], front[0]), bd.Spline(*front),
+                                    bd.Line(front[-1], back[0])]))
+        g = hd + 1.0
+        ridge = band(0.0, 3 * hd)
+        sheared = K.fuse(bd.Solid.extrude(ridge, bd.Vector(g, 0, g)), bd.Solid.extrude(ridge, bd.Vector(g, 0, -g)))
+        clip = prism_sym(band(-0.5, hd + 0.5), 2 * p.body_width)
+        roof = one(sheared & clip)
+        on_roof = lambda m: L[1] - 1 < m.Y < U[1] + 1 and m.X < rear_x(m.Y, hd) + 0.5   # its 45 degree faces stay sharp
     else:
         C1, C2 = (p.fork_post_top_x, p.fork_win_top), (p.fork_win_low_x, p.fork_win_low_y)
-        plate_c = (-p.lop_heel - math.sqrt(p.buttplate_curve_radius ** 2 - p.buttplate_length ** 2 / 4) + p.plate_thickness,
-                   -p.buttplate_drop)
         w = face_xy([T, C1, C2], {1: (p.buttplate_curve_radius, K.away(C1, C2, plate_c)), 2: (p.fork_win_r, K.away(C2, T, fc))})
         corners = ((T, p.fork_tip_r), (C1, p.win_round), (C2, p.win_round * 2 / 3))
         box_ = (p.fork_win_low_x - 3, p.fork_tip_x + 0.05, p.fork_win_low_y - 0.005, p.fork_win_top + 0.005)
@@ -503,11 +537,13 @@ def fork_window(p, R, F, r):
                 break
         else:
             R.square.append(f"fork_window_corner_{i}: left square")
+    if roof is not None:
+        r = K.cut(r, roof)
     x0, x1, y0, y1 = box_
 
     def not_window(e):
         m = K.mid(e)
-        return not (x0 < m.X < x1 and y0 < m.Y < y1)
+        return not (x0 < m.X < x1 and y0 < m.Y < y1) or on_roof(m)
     return R.fillet(r, Q.round_faces(r, p.butt_w / 2, zc=p.cast_z, skip=not_window, half_max=p.plate_w / 2),
                     p.strut_round, "strut_round")
 
