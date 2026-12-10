@@ -38,7 +38,9 @@ import adsk.core
 import adsk.fusion
 
 DATUM = 1000.0  # mm
-OBSOLETE_PARAMS = ("chk_pillar_mag", "act_receiver_d", "sling_tab_r", "rel_len", "guard_div",
+OBSOLETE_PARAMS = ("fj_head_wall", "fj_bolt_len", "fj_nut_x1", "fj_pocket_w", "chk_fj_nut_gap", "chk_fj_pocket_slots",
+                   "chk_fj_pocket_flat", "fj_pocket_len", "fj_head_x", "chk_fj_pocket_hand", "chk_round_bolt", "rj_nut_x0", "rj_bolt_len", "rj_head_x", "chk_rj_nut_gap", "chk_rj_nut_nose", "chk_rj_nut_nose_f",
+                   "chk_pillar_mag", "act_receiver_d", "sling_tab_r", "rel_len", "guard_div",
                    "block_top_len", "grip_toe", "rs_rib_x", "saddle_h", "block_bolt_x", "block_insert_depth",
                    "chk_slot_pillar", "chk_key_slot", "act_slot_x0", "act_slot_x1", "act_slot_w",
                    "wrist_facet_w", "wrist_facet_h", "chk_belly_step", "chk_rel_travel", "chk_bolts_centred", "sling_head_h", "finger_clear", "blk_scoop_d", "chk_comb_length", "chk_pad_pocket", "guard_gusset_r", "collar_h", "nose_cap", "core_neck", "chk_gusset_bolt", "rail_w", "rail_h", "rail_y", "chk_rail_barrel", "chk_rail_web", "rail_x0", "rail_len", "rail_screw_inset", "rail_nut_depth", "chk_rail_nose", "anchor_y", "anchor_sleeve_d", "anchor_head_d", "anchor_head_h", "anchor_washer_d", "anchor_washer_t", "blk_win_web", "block_slot_r", "chk_block_top_flat", "collar_round", "rear_cap", "wrist_round", "heel_len", "cb_nut_depth", "chk_cb_tail", "chk_cb_wall_nut", "bungee_pocket_w", "bungee_pocket_d", "chk_bungee_window", "chk_bungee_under", "chk_bungee_floor", "bclamp_bolt_y", "rj_bolt_z", "rj_engage", "rj_seat_x", "chk_head_rear_joint", "chk_rj_head_window",
@@ -155,7 +157,9 @@ DEMO_PARAMS = [
     ("grip_front_x", "mm", "-trigger_reach + 20 mm", "[demo] derived: grip front at its top; fixed, so the trigger reach and the rigid front strip never move with the hand"),
     ("grip_offset", "mm", "0 mm", "[demo] grip centre offset toward the away (palm) side"),
     ("butt_flare_len", "mm", "45 mm", "[demo] the butt is as wide as the main body at the rear joint and narrows to comb_width over this length, so there is no step at the joint"),
-    ("butt_flare_x", "mm", "rear_split - butt_flare_len", "[demo] derived: where the butt reaches comb_width"),
+    ("butt_flare_land", "mm", "8 mm", "[demo] r52 joint flow: the butt keeps the main-body width this far behind the rear joint before it narrows, so the taper's large kink round sits wholly on the rear stock and the sides run tangent across the joint"),
+    ("butt_flare_x", "mm", "rear_split - butt_flare_land - butt_flare_len", "[demo] derived: where the butt reaches comb_width"),
+    ("chk_flare_land", "mm", "butt_flare_land - kink_r * (body_width - butt_w) / (4 * butt_flare_len) - 1 mm", "[demo] r52: the kink round at the start of the butt taper stays behind the rear joint face"),
     ("flute_d", "mm", "1.5 mm", "[demo] depth of the side flutes that carry the spare-mag slot line along the main body and the forestock's face side"),
     ("flute_x0", "mm", "0 mm", "[demo] rear end of the main body's flutes (ahead of the bolt-handle notch)"),
     ("flute_x1", "mm", "marking_start - 10 mm", "[demo] derived: front end of the main body's flutes, short of the IBU marking surface"),
@@ -310,25 +314,12 @@ DEMO_PARAMS = [
     ("disc_d", "mm", "12.5 mm", "[demo] DIN 2093 A 12.5 x 6.2 x 0.7 disc spring, outside diameter"),
     ("disc_h", "mm", "1 mm", "[demo] DIN 2093 A 12.5 disc spring free height (0.7 thick)"),
     ("stack_h", "mm", "bolt_head_h + disc_h + washer_t", "[demo] derived: head + disc spring + washer"),
-    ("rj_nut_x0", "mm", "rear_split + rear_tongue_length + dt_tip_gap + 4 mm + fit_slide", "[demo] derived: rear face of the rear joint's captive nut (in the trigger nose pocket, hidden under the action)"),
-    ("rj_bolt_len", "mm", "150 mm", "[demo] ISO 4762 M6 x 150 (A2): from the butt's front window wall to the nut"),
-    ("rj_head_x", "mm", "rj_nut_x0 + nut_m + 2 mm - rj_bolt_len + washer_t + disc_h", "[demo] derived: rear bolt head seat, recessed in the butt's front window wall"),
-    ("rj_cbore_d", "mm", "13.5 mm", "[demo] head recess in the window wall: takes the head, disc spring, washer and a 5 mm key"),
-    ("fj_head_wall", "mm", "18 mm", "[demo] forestock material between the joint face and the front bolt's head seat"),
-    ("fj_bolt_len", "mm", "80 mm", "[demo] ISO 4762 M6 x 80 (A2)"),
-    ("fj_nut_x1", "mm", "front_split + fj_head_wall + washer_t + disc_h - fj_bolt_len + 2 mm + nut_m", "[demo] derived: front face of the front joint's captive nut (slot opens up into the barrel channel)"),
-    ("fj_pocket_w", "mm", "disc_d + 3.5 mm", "[demo] head pocket width"),
+    ("rj_cbore_d", "mm", "13.5 mm", "[demo] rear joint bolt head recess in the grip base: takes the head, disc spring, washer and a 5 mm key"),
     ("chk_dt_rear_top", "mm", "rear_tongue_width - 2 * rear_tongue_height / tan(dt_angle) - 10 mm", "[demo] rear tail top >= 10 mm wide"),
     ("chk_dt_front_top", "mm", "front_tongue_width - 2 * front_tongue_height / tan(dt_angle) - 10 mm", "[demo] front tail top >= 10 mm wide"),
-    ("chk_rj_nut_gap", "mm", "rj_nut_x0 - fit_slide - (rear_split + rear_tongue_length + dt_tip_gap) - 4 mm", "[demo] wall between the rear socket's end and the nut slot"),
-    ("chk_rj_nut_nose", "mm", "rj_nut_x0 - fit_slide - act_trig_nose_x0", "[demo] the rear nut slot opens into the trigger nose pocket (rear end)"),
-    ("chk_rj_nut_nose_f", "mm", "act_trig_x0 + pocket_r - (rj_nut_x0 - fit_slide + nut_slot_len)", "[demo] the rear nut slot opens into the trigger nose pocket (front end)"),
-    ("chk_fj_nut_gap", "mm", "(front_split - front_tongue_length - dt_tip_gap) - (fj_nut_x1 + fit_slide) - 4 mm", "[demo] wall between the front socket's end and the nut slot"),
     ("chk_rj_seal_side", "mm", "body_width / 2 - (rear_tongue_width / 2 + sqrt(3) * (seal_off + seal_w)) - 2 mm", "[demo] rear seal groove inside the joint face"),
     ("chk_rj_seal_low", "mm", "(rear_tongue_y - rear_tongue_height / 2 - seal_off - seal_w) - wrist_under_y - 2 mm", "[demo] rear seal groove above the wrist underside"),
     ("chk_fj_seal_belly", "mm", "(front_tongue_y - front_tongue_height / 2 - seal_off - seal_w) - (-forend_depth + belly_h * (front_tongue_width / 2 + sqrt(3) * (seal_off + seal_w) - (body_width / 2 - belly_w)) / belly_w) - 1.5 mm", "[demo] front seal groove inside the faceted belly"),
-    ("chk_fj_pocket_slots", "mm", "(mag_holder_top - mag_slot_h - mtab_t - mtab_gap) - (front_tongue_y + disc_d / 2 + 1 mm) - min_wall", "[demo] head pocket keeps >= min_wall under the mag slots and their tabs"),
-    ("chk_fj_pocket_flat", "mm", "(body_width / 2 - belly_w) - fj_pocket_w / 2 - snap_lip - 2 mm", "[demo] the pocket cover sits on the flat underside"),
     ("rear_tongue_y", "mm", "-40 mm", "[manual] dovetail tail centre height; the hidden bolt runs on this line"),
     # rear joint, cross bolts (Darren 2026-11-26, option C, revised): at each of two stations a short bolt comes in from
     # each side through the main body's socket wall into its own hex nut, dropped into a slot in the tongue's top before
@@ -339,12 +330,12 @@ DEMO_PARAMS = [
     ("act_head_h", "mm", "4.3 mm", "[demo] measured (#7): DIN 7984 M6 low head, 9.97 x 4.29"),
     ("act_bolt_len", "mm", "25 mm", "[demo] measured (#7): DIN 7984 M6 x 25 bedding bolts"),
     ("act_thread_engage", "mm", "8 mm", "[demo] PLACEHOLDER: bolt thread inside the action; sets the head seat height"),
-    ("act_cbore", "mm", "forend_depth - (act_bed_r + act_bolt_len - act_thread_engage)", "[demo] derived (#12): head seat depth from the underside, so the 25 mm bolt reaches the action"),
+    ("act_pillar_len", "mm", "17 mm", "[demo] bedding pillars (front and rear), whole-mm cut length (Darren 2026-11-30): from the head seat up through the cradle to the bed, so the action bears on it (r50's shank-only cradle hole reverted); it sets act_cbore"),
+    ("act_cbore", "mm", "forend_depth - act_bed_w / 2 - act_pillar_len", "[demo] derived: head seat depth from the underside, set by the 17 mm pillar ending at the bed (29.905; #12 bolt reach was 29.91)"),
     ("act_cbore_d", "mm", "act_head_d + 1 mm", "[demo] #12: head counterbore dia 11 for the 10 mm DIN 7984 head"),
     ("act_bolt_hole_d", "mm", "act_screw_d + 2 * fit_slide + hole_shrink", "[demo] derived: printed clearance hole for the 6 mm action bolt (the 6.84 mm reading was the hole in the wood stock)"),
     ("act_pillar_id", "mm", "7 mm", "[demo] bedding pillar bore: 10 x 1.5 mm aluminium tube"),
     ("act_pillar_bore_d", "mm", "act_pillar_d + 2 * fit_press", "[demo] derived: printed bore for the pillar, press fit and bedded in epoxy"),
-    ("act_pillar_len", "mm", "forend_depth - act_cbore - bore_above_inlet_floor - cradle_floor", "[demo] derived (cradle fit 2026-11-29): rear pillar length, head seat up to the cradle's underside; the cradle itself has only the shank hole (no front pillar: it would break into the magazine well)"),
     ("chk_pillar_head", "mm", "act_pillar_d - act_head_d", "[demo] the bolt head bears on the pillar, not on plastic"),
     ("chk_pillar_bolt", "mm", "act_pillar_id - act_screw_d - 0.5 mm", "[demo] the bolt passes through the pillar"),
     ("chk_bolt_clamp", "mm", "forend_depth - act_cbore - act_bed_r - 15 mm", "[demo] at least 15 mm of solid stock between the bolt head seat and the bed"),
@@ -363,11 +354,8 @@ DEMO_PARAMS = [
     ("front_tongue_height", "mm", "16 mm", "[manual] dovetail tail height (60 degree flanks, #24)"),
     ("front_tongue_y", "mm", "-46 mm", "[manual] dovetail tail centre height; the hidden bolt runs on this line"),
     ("front_tongue_width", "mm", "30 mm", "[manual] dovetail tail width at its base (bottom)"),
-    ("fj_pocket_len", "mm", "34 mm", "[demo] head pocket length under the forestock (hex key room ahead of the head)"),
-    ("fj_head_x", "mm", "front_split + fj_head_wall", "[demo] derived: front bolt head seat (the pocket's rear face)"),
     ("chk_fj_tongue_floor", "mm", "forend_depth + front_tongue_y - front_tongue_height / 2 - min_wall",
      "[demo] socket floor under the front tongue >= min_wall"),
-    ("chk_fj_pocket_hand", "mm", "handstop_position - (fj_head_x + fj_pocket_len)", "[demo] head pocket behind the hand stop"),
     # ---- TPU inserts (Darren 2026-11-24): surfaces shaped purely by the athlete's body are separate TPU parts
     # sleeve edges held down (Darren 2026-11-25, options A + B): the top edge tucks into the stock, and the front
     # edges, where the sleeve meets the rigid front strip, tuck under a rigid lip
@@ -388,7 +376,7 @@ DEMO_PARAMS = [
     ("chk_trig_front", "mm", "rel_front_x - trigger_slot_x1", "[demo] the trigger opening stays inside the guard opening"),
     ("chk_trig_pocket", "mm", "(act_trig_w - trigger_slot_width) / 2 - act_trig_off - 1.5 mm", "[demo] the trigger opening is inside the off-centre trigger pocket, with at least a 1.5 mm ledge each side (factory stock: 1.6)"),
     ("chk_trig_floor", "mm", "-finger_hole_y1 - act_trig_depth - min_wall", "[demo] floor under the trigger pocket"),
-    ("pad_x0", "mm", "fj_head_x + fj_pocket_len + 4 mm", "[demo] locked: the prone hand zone starts just ahead of the front joint's head pocket and runs to the hand stop"),
+    ("pad_x0", "mm", "front_split + 56 mm", "[demo] locked: the prone hand zone starts here (where the old front-bolt pocket ended) and runs to the hand stop"),
     ("chk_handstop_min", "mm", "handstop_position - pad_x0 - 40 mm", "[demo] USER-FITTED RANGE: furthest back the hand stop can sit"),
     ("chk_handstop_max", "mm", "forend_tip - tip_rake - 4 mm - tip_sweep_x", "[demo] USER-FITTED RANGE: furthest forward the hand stop can sit"),
     # ---- harness module (Darren 2026-11-24): a raised boss on the forestock's side, opposite the spare mags, printed
@@ -415,7 +403,7 @@ DEMO_PARAMS = [
     ("chk_mini_lip", "mm", "(mini_track_w - mini_neck_w) / 2 - 1.5 mm", "[demo] each lip overhangs the block by at least 1.5 mm"),
     ("chk_lop_min", "mm", "comb_length - 80 mm", "[demo] USER-FITTED RANGE: shortest stock the butt takes"),
     ("forend_fore_depth", "mm", "50 mm", "[demo] bore to the forend underside ahead of the drop belly (the hand's forend)"),
-    ("belly_x0", "mm", "fj_head_x + fj_pocket_len + 8 mm", "[demo] derived: the drop belly starts to rise just ahead of the head pocket, so the pocket and its cover sit on the flat underside"),
+    ("belly_x0", "mm", "front_split + 60 mm", "[demo] the drop belly starts to rise here (unchanged from r52)"),
     ("belly_x1", "mm", "belly_x0 + 32 mm", "[demo] derived: the underside reaches forend_fore_depth here"),
     ("belly_sweep_r", "mm", "30 mm", "[demo] sweep radius at both ends of the drop-belly ramp"),
     ("wrist_under_y", "mm", "rear_tongue_y - rear_tongue_height / 2 - min_wall - 1 mm", "[demo] derived: wrist underside, min_wall below the rear joint socket"),
@@ -452,7 +440,6 @@ DEMO_PARAMS = [
     ("round_dx", "mm", "9 mm", "[demo] #20: two rows of three (factory: six), row pitch"),
     ("round_dz", "mm", "8.5 mm", "[demo] #20: bore pitch across the stock"),
     ("chk_round_cbore", "mm", "round_x0 - round_bore_d / 2 - (act_screw_front_x + act_cbore_d / 2) - 3 mm", "[demo] spare rounds clear of the front bolt counterbore"),
-    ("chk_round_bolt", "mm", "(front_split + fj_head_wall + washer_t + disc_h - fj_bolt_len - 2 mm) - (round_x0 + round_dx + round_bore_d / 2) - 3 mm", "[demo] spare rounds clear of the front joint bolt's hole"),
     ("chk_round_flat", "mm", "(body_width / 2 - belly_w) - (round_dz + round_bore_d / 2) - 1.5 mm", "[demo] spare rounds on the flat underside"),
     ("chk_round_channel", "mm", "-barrel_r - (-forend_depth + round_depth) - min_wall", "[demo] spare-round bores stop below the barrel channel"),
     ("hs_tenon_len", "mm", "32 mm", "[demo] #29: locating tenon on the hand stop's top, into a pocket in the forestock"),
@@ -489,6 +476,46 @@ DEMO_PARAMS = [
     ("mark_bot", "mm", "mark_top - 2 * mark_text_h - mark_gap", "[demo] derived: bottom of line 2"),
     ("chk_mark_ibu", "mm", "marking_start - mark_x1 - 5 mm", "[demo] MC 3.1.6.4 l: the name and serial stay off the IBU marking surface (its sticker area)"),
     ("chk_mark_floor", "mm", "mark_bot - (-forend_depth + body_round + belly_h + 1 mm)", "[demo] line 2 stays on the flat, above the bottom round and belly facet"),
+    # ---- rear joint bolt (Darren 2026-11-30, r53): replaces the M6 x 150 along the bore, whose head no key could reach.
+    # One ISO 4762 M6 x 100 runs straight up from a recess in the grip base, through the lower unit, the main body under
+    # the socket, the rear stock's dovetail tail, into a captive ISO 4032 nut above the tail. The nut drops in from the
+    # action inlet (through the cradle floor) and the receiver sits over it. The bolt locks the tail; the 1:20 taper seats it.
+    ("rjg_bolt_len", "mm", "100 mm", "[demo] ISO 4762 M6 x 100 (A2), rear joint bolt up through the grip"),
+    ("rjg_x", "mm", "((grip_front_x - grip_depth + hole_d_bolt / 2) + (grip_front_x - grip_lean * grip_length - rj_cbore_d / 2)) / 2", "[demo] derived: bolt line, midway between the grip's back at its top and its front at its base"),
+    ("rjg_nut_y0", "mm", "rear_tongue_y + rear_tongue_height / 2 + fit_snug + 2.5 mm", "[demo] derived: underside of the captive nut, 2.5 mm of main body above the socket roof"),
+    ("rjg_pillar_top", "mm", "rear_tongue_y - rear_tongue_height / 2 + (rjg_x - act_pillar_d / 2 - rear_split + 1 mm) * tan(dt_taper) - fit_snug", "[demo] derived: the socket floor at the pillar's rear edge (the tapered socket rises toward its tip)"),
+    ("rjg_pillar_len", "mm", "73 mm", "[demo] grip-bolt pillar, aluminium tube 10 x 1.5 cut to a whole 73 mm (Darren 2026-11-30: no odd sizes on bought parts), from the grip-base seat up to the dovetail tail"),
+    ("rjg_seat_y", "mm", "rjg_pillar_top - rjg_pillar_len", "[demo] derived: washer seat at the top of the grip-base recess (the pillar's lower end)"),
+    ("rjg_head_y", "mm", "rjg_seat_y - disc_h - washer_t", "[demo] derived: underside of the bolt head"),
+    ("rjg_tip_y", "mm", "rjg_head_y + rjg_bolt_len", "[demo] derived: bolt tip"),
+    ("chk_rjg_nut", "mm", "rjg_tip_y - (rjg_nut_y0 + nut_m) - 0.5 mm", "[demo] the bolt passes through the nut"),
+    ("chk_rjg_pillar_back", "mm", "rjg_x - act_pillar_bore_d / 2 - (grip_front_x - grip_depth) - 3 mm", "[demo] wall between the grip pillar and the grip's back at its top"),
+    ("chk_rjg_head", "mm", "rjg_head_y - bolt_head_h - (grip_top_y - grip_length) - 1 mm", "[demo] the bolt head sits fully inside the grip base (no snag)"),
+    ("chk_rjg_tip", "mm", "cradle_y - rjg_tip_y", "[demo] the bolt tip stays below the cradle (clear of the receiver)"),
+    ("chk_rjg_grip_back", "mm", "rjg_x - hole_d_bolt / 2 - (grip_front_x - grip_depth) - 3 mm", "[demo] wall between the bolt hole and the grip's back at its top"),
+    ("chk_rjg_grip_front", "mm", "grip_front_x - grip_lean * grip_length - (rjg_x + rj_cbore_d / 2) - 3 mm", "[demo] wall between the head recess and the grip's front at its base"),
+    ("chk_rjg_grip_side", "mm", "grip_width / 2 - abs(grip_offset) - rj_cbore_d / 2 - 3 mm", "[demo] the head recess stays inside the grip's width"),
+    ("chk_rjg_tail_tip", "mm", "rear_split + rear_tongue_length - (rjg_x + hole_d_bolt / 2) - 8 mm", "[demo] at least 8 mm of tail ahead of the bolt hole"),
+    ("chk_rjg_tail_rear", "mm", "rjg_x - hole_d_bolt / 2 - rear_split - 8 mm", "[demo] the bolt crosses the tail behind the joint face"),
+    ("chk_rjg_trig_nose", "mm", "act_trig_nose_x0 - (rjg_x + nut_slot_af / cos(30 deg) / 2) - 3 mm", "[demo] nut pocket clear of the trigger pocket's nose"),
+    ("chk_rjg_action_rear", "mm", "rjg_x - nut_slot_af / cos(30 deg) / 2 - action_rear - 3 mm", "[demo] nut pocket under the receiver, ahead of its rear end"),
+    ("chk_rjg_tail_top", "mm", "rear_tongue_width - 2 * rear_tongue_height / tan(dt_angle) - hole_d_bolt - 6 mm", "[demo] 3 mm of tail each side of the bolt hole at the tail's narrow top"),
+    # ---- front joint bolt (Darren 2026-11-30, r53): replaces the axial M6 x 80, whose head no key could reach in its
+    # pocket. A DIN 7984 M6 x 30 goes straight up through a recess in the main body's underside behind the joint; its
+    # head bears (washer, disc spring) on the forestock tail's underside and pulls the tail up into the socket's
+    # converging flanks, into a captive ISO 4032 nut that drops in from the barrel channel. 4 mm key straight up.
+    ("fjv_bolt_len", "mm", "30 mm", "[demo] DIN 7984 M6 x 30 (A2), front joint bolt"),
+    ("fjv_x", "mm", "front_split - 25 mm", "[demo] front joint bolt line, 25 mm behind the joint face (20 mm from the tail tip)"),
+    ("fjv_tail_y", "mm", "front_tongue_y - front_tongue_height / 2 + (front_split + 1 mm - (fjv_x + washer_d / 2)) * tan(dt_taper)", "[demo] derived: tail underside at the washer's front edge (the tapered tail is lowest toward the joint), where the washer bears"),
+    ("fjv_head_y", "mm", "fjv_tail_y - washer_t - disc_h", "[demo] derived: underside of the head's bearing face"),
+    ("fjv_nut_y0", "mm", "front_tongue_y + front_tongue_height / 2 + fit_snug + 2.5 mm", "[demo] derived: underside of the captive nut"),
+    ("fjv_tip_y", "mm", "fjv_head_y + fjv_bolt_len", "[demo] derived: bolt tip"),
+    ("chk_fjv_head", "mm", "fjv_head_y - act_head_h + forend_depth - 0.5 mm", "[demo] the head stays recessed in the underside (no snag)"),
+    ("chk_fjv_nut", "mm", "fjv_tip_y - (fjv_nut_y0 + nut_m) - 1 mm", "[demo] the bolt passes through the nut"),
+    ("chk_fjv_channel", "mm", "-barrel_r - fjv_tip_y - 3 mm", "[demo] the bolt tip stays below the barrel channel"),
+    ("chk_fjv_tail_tip", "mm", "fjv_x - rj_cbore_d / 2 - (front_split - front_tongue_length) - 3 mm", "[demo] the head recess stays on the tail"),
+    ("chk_fjv_rounds", "mm", "fjv_x - rj_cbore_d / 2 - (round_x0 + 2 * round_dx + round_bore_d / 2) - 3 mm", "[demo] spare-round bores clear of the head recess"),
+    ("chk_fjv_flat", "mm", "(body_width / 2 - belly_w) - rj_cbore_d / 2 - 2 mm", "[demo] the head recess sits on the flat underside, inside the belly facets"),
     ("chk_mark_wall", "mm", "body_width / 2 - cradle_w / 2 - mark_depth - 3 mm", "[demo] at least 3 mm of side wall left behind the letters, beside the action pocket"),
 ]
 
@@ -851,6 +878,74 @@ class Builder:
                 return False
         return True
 
+    def joint_grade_round(self, occ, name="rear_joint_round"):
+        """r52 joint flow: the rear stock's side edges between the rear joint and the end of the butt taper take
+        body_round at the joint (the main body's round, so the edge runs on across the seam) and ease linearly to
+        butt_round where the taper reaches butt_w. Each edge's radius at its two ends follows its x, so neighbouring
+        edges agree at every vertex, and the later butt_round chain carries on from the same radius. If Fusion will
+        not take it, the rear stock keeps the uniform butt_round (as r51) and the note says so."""
+        comp = occ.component
+        b = comp.bRepBodies.item(0)
+        R, r = self.ev("body_round"), self.ev("butt_round")
+        xs, xl, xf = self.ev("rear_split"), self.ev("rear_split - butt_flare_land"), self.ev("butt_flare_x")
+        half = (self.ev("body_width") - self.ev("butt_w")) / 2
+        t = self.ev("kink_r") * math.tan(math.atan(half / (xl - xf)) / 2)      # kink-round tangent length
+        xa, xb, x_end = xl - t, xf + t, xf - t - 0.01
+
+        def rad(x):
+            if x >= xa:
+                return R
+            if x <= xb:
+                return r
+            return r + (R - r) * (x - xb) / (xa - xb)
+
+        def sideways(f, p):
+            ok, n = f.evaluator.getNormalAtPoint(p)
+            return ok and abs(n.z) > 0.9
+
+        const, var = {}, []
+        for e in b.edges:
+            if e.faces.count != 2 or not self.sharp(e):
+                continue
+            a, c = e.startVertex.geometry.x, e.endVertex.geometry.x
+            if min(a, c) < x_end or (abs(a - xs) < 0.06 and abs(c - xs) < 0.06):
+                continue
+            p = self.mid(e)
+            s1, s2 = (sideways(f, p) for f in e.faces)
+            if s1 == s2:                     # need one side face and one top / bottom face
+                continue
+            ra, rc = rad(a), rad(c)
+            if abs(ra - rc) < 0.005:
+                const.setdefault(round(ra, 3), []).append(e)
+            else:
+                var.append((e, ra, rc))
+        if not const and not var:
+            self.notes.append(f"{name}: no edges found")
+            return None
+        fil = comp.features.filletFeatures
+        inp = fil.createInput()
+        for rv, edges in const.items():
+            col = adsk.core.ObjectCollection.create()
+            for e in edges:
+                col.add(e)
+            inp.edgeSetInputs.addConstantRadiusEdgeSet(col, adsk.core.ValueInput.createByReal(rv), False)
+        for e, ra, rc in var:
+            col = adsk.core.ObjectCollection.create()
+            col.add(e)
+            v0, v1 = adsk.core.ValueInput.createByReal(ra), adsk.core.ValueInput.createByReal(rc)
+            try:
+                inp.edgeSetInputs.addVariableRadiusEdgeSet(col, v0, v1, False)
+            except (AttributeError, TypeError):
+                inp.addVariableRadiusEdgeSet(col, v0, v1, [], [], False)
+        try:
+            f = fil.add(inp)
+            f.name = name
+            self.notes.append(f"{name}: {sum(len(v) for v in const.values())} constant + {len(var)} graded edges")
+            return f
+        except Exception as ex:
+            self.notes.append(f"{name}: not taken, rear stock keeps butt_round ({str(ex).splitlines()[0][:90]})")
+            return None
+
     def round_kinks(self, occ, r, name, body=None):
         """Round the top-view kinks of a part's sides (where a flat side meets a taper) with a large radius first, so
         the edge rounds that follow run over smooth sides."""
@@ -1008,7 +1103,7 @@ class Builder:
         occs = {}
         for key, label in (("rear", "rear_stock"), ("main", "main_body"), ("fore", "forestock"),
                            ("action", "action_cradle"), ("block", "lower_unit"), ("hstop", "hand_stop"),
-                           ("clamp", "sling_clamp"), ("ccover", "cleat_cover"), ("pcover", "pocket_cover")):
+                           ("clamp", "sling_clamp"), ("ccover", "cleat_cover")):
             occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
             occ.component.name = label
             occs[key] = occ
@@ -1085,6 +1180,7 @@ class Builder:
         for op in ("+", "-"):
             out = f"0 mm {op} (body_width / 2 + 2 mm)"
             self.poly(sk, [(fx("rear_split"), sk._fz(out)), (fx("rear_split"), sk._fz(f"0 mm {op} body_width / 2")),
+                           (fx("rear_split - butt_flare_land"), sk._fz(f"0 mm {op} body_width / 2")),
                            (fx("butt_flare_x"), sk._fz(f"cast_z {op} butt_w / 2")), (fx(far), sk._fz(f"cast_z {op} butt_w / 2")),
                            (fx(far), sk._fz(out))])
         self.done(sk)
@@ -1139,6 +1235,7 @@ class Builder:
         self.belly(main, "main")
         self.belly(fore, "fore")
 
+        self.joint_grade_round(rear)
         self.round_faces(rear, "hook_tip_w / 2", "butt_round", "rear_round", zc="cast_z", skip_x=("rear_split",),
                          half_max="body_width / 2 + comb_cast", chain=True)
         self.round_faces(main, "body_width / 2", "body_round", "main_round", facets=True, skip_x=("rear_split", "front_split"))
@@ -1370,8 +1467,8 @@ class Builder:
 
         # mounting bolts (#7, #12, #26): DIN 7984 M6 x 25. The head seat sits act_cbore up from the underside, so the
         # 25 mm bolt reaches act_thread_engage into the action. The rear bolt runs in an aluminium bedding pillar from
-        # the bed down to the head seat (head on the pillar, metal to metal). The front hole has no pillar: the hole
-        # pair moved 2 mm back, and a 10 mm pillar there would break into the magazine well.
+        # the bed down to the head seat (head on the pillar, metal to metal). Both holes get one (Darren 2026-11-30):
+        # the front pillar breaks about 0.5 mm into the magazine well's front wall, as on his factory stock.
         def drill(name, y_expr, x_expr, d_expr, depth, comps, z_expr="0 mm"):
             sk, fx, down = xz_sketch(name, y_expr)
             self.circle(sk, fx(x_expr), sk._fz(z_expr), d_expr)
@@ -1379,10 +1476,9 @@ class Builder:
             for occ in comps:
                 self.extrude(occ, sk.profiles.item(0), CUT, dist=depth if down > 0 else f"-({depth})", name=name)
 
-        drill("front_bolt_bore", "0 mm", "act_screw_front_x", "act_bolt_hole_d", "ibu_depth_max", both)
-        drill("rear_pillar_bore", "0 mm", "act_screw_rear_x", "act_pillar_bore_d", "ibu_depth_max", (main,))
-        # cradle fit 2026-11-29: the cradle has a shank hole only; the pillar stops at the cradle's underside
-        drill("rear_bolt_bore", "0 mm", "act_screw_rear_x", "act_bolt_hole_d", "ibu_depth_max", (act,))
+        drill("front_pillar_bore", "0 mm", "act_screw_front_x", "act_pillar_bore_d", "ibu_depth_max", both)
+        drill("rear_pillar_bore", "0 mm", "act_screw_rear_x", "act_pillar_bore_d", "ibu_depth_max", both)
+        # Darren 2026-11-30: the rear pillar runs up through the cradle to the bed again (r50's shank-only hole reverted)
         for nm, x in (("front", "act_screw_front_x"), ("rear", "act_screw_rear_x")):
             drill(f"{nm}_screw_counterbore", f"{fd} + act_cbore", x, "act_cbore_d", "act_cbore + 2 mm", (main,))
         # flared magazine entry: a 45 degree funnel round the bottom of the well
@@ -1561,29 +1657,19 @@ class Builder:
             for occ in comps:
                 self.extrude(occ, sk.profiles.item(0), CUT, dist=length, name=label)
 
-        # rear joint: the rear stock's tail into the main body; the bolt head is recessed in the butt's front window
-        # wall (reached with a 5 mm key through the window) and the nut drops into a slot that opens into the trigger
-        # pocket's nose, hidden under the action
+        # rear joint: the rear stock's tail into the main body; it is locked by the bolt up through the grip (r53, cut
+        # after the grip is built)
         ry, rh, rw, rl = "rear_tongue_y", "rear_tongue_height", "rear_tongue_width", "rear_tongue_length"
         dovetail("rear", rear, "rear_split - 1 mm", f"{rl} + 1 mm", False, ry, rh, rw)
         socket("rear", "rear_split - 1 mm", f"{rl} + 1 mm + dt_tip_gap", False, ry, rh, rw)
         seal("rear", "rear_split", 1, ry, rh, rw)
-        nut_slot("rear", "rj_nut_x0 - fit_slide", ry, "-(act_bed_r + act_trig_nose_drop) + 1 mm", (main,))
-        x_hole("rear_bolt_hole", "rj_head_x - 1 mm", "rj_bolt_len + 1 mm", ry, "hole_d_bolt", (rear, main))
-        x_hole("rear_bolt_recess", "rj_head_x - 30 mm", "30 mm", ry, "rj_cbore_d", (rear,))
         # front joint: the forestock's tail into the main body; the head sits in a pocket under the forestock (closed by
         # a snap-in cover) and the nut drops into a slot that opens up into the barrel channel
         fy, fh, fw, fl = "front_tongue_y", "front_tongue_height", "front_tongue_width", "front_tongue_length"
         dovetail("front", fore, f"front_split - {fl}", f"{fl} + 1 mm", True, fy, fh, fw)
         socket("front", f"front_split - {fl} - dt_tip_gap", f"{fl} + 1 mm + dt_tip_gap", True, fy, fh, fw)
         seal("front", "front_split", -1, fy, fh, fw)
-        nut_slot("front", "fj_nut_x1 - nut_m - fit_slide", fy, "5 mm", (main,))
-        x_hole("front_bolt_hole", "fj_head_x + washer_t + disc_h - fj_bolt_len - 2 mm", "fj_bolt_len + 3 mm", fy, "hole_d_bolt", (main, fore))
-        sk = self.sketch("front_head_pocket")
-        self.rect(sk, "fj_head_x", "fj_head_x + fj_pocket_len", f"{fd} - 1 mm", f"{fy} + disc_d / 2 + 1 mm")
-        self.done(sk)
-        f_pk = self.extrude(fore, sk.profiles.item(0), CUT, sym="fj_pocket_w", name="front_head_pocket")
-        self.fillet_y_edges(fore, f_pk, "3 mm", "front_head_pocket_corners")
+        # r53: the front joint bolt goes straight up from the underside (cut below, with the rear one)
 
         # snap-in covers (ASA): a plate flush in a rebate round an opening, with a bead on its edge that clicks into an
         # undercut in the rebate wall. Prise out with a fingernail or a flat key at either end.
@@ -1617,9 +1703,6 @@ class Builder:
             under_sketch.inw = "-1" if down > 0 else "1"
             return sk, fx, sk._fz
 
-        under_sketch(f"pocket_cover_probe")
-        snap_cover(fore, occs["pcover"], "pocket_cover", under_sketch, "fj_head_x - snap_lip", "fj_head_x + fj_pocket_len + snap_lip",
-                   "-(fj_pocket_w / 2 + snap_lip)", "fj_pocket_w / 2 + snap_lip", under_sketch.inw, self.fillet_y_edges)
 
         # harness bungees (#14, #17, #37): two 8 mm cords, 28 c-c one above the other, come in through rounded holes on
         # the harness side (opposite the mags), turn inside the stock and wedge in a V-jam cleat each, running away from
@@ -1869,6 +1952,34 @@ class Builder:
         # the stock gets a pocket that matches everything the lower unit pushes up into it (plate, guard leg, grip top)
         self.combine((main, body("main")), [(blk, body("block"))], CUT, "lower_pocket")
 
+        # ---- front joint bolt (r53): up from the main body's underside, head on the tail, nut from the barrel channel
+        drill("fjv_hole", "fjv_tip_y + 1 mm", "fjv_x", "hole_d_bolt", "fjv_tip_y + 1 mm - fjv_tail_y + 1 mm", (main, fore))
+        drill("fjv_recess", "fjv_tail_y + 1.5 mm", "fjv_x", "rj_cbore_d", "fjv_tail_y + forend_depth + 2.5 mm", (main,))
+        sk, fx, down = xz_sketch("fjv_nut_pocket", "fjv_nut_y0")
+        h, c2 = "nut_slot_af / 2", "nut_slot_af / 2 / (2 * cos(30 deg))"
+        pts = [("0 mm", f"-2 * {c2}"), (h, f"-{c2}"), (h, c2), ("0 mm", f"2 * {c2}"), (f"-{h}", c2), (f"-{h}", f"-{c2}")]
+        self.poly(sk, [(fx(f"fjv_x + ({a})"), sk._fz(f"({b})")) for b, a in pts])
+        self.done(sk)
+        self.extrude(main, sk.profiles.item(0), CUT, dist=up(down, "-barrel_r - fjv_nut_y0 + 2 mm"), name="fjv_nut_pocket")
+
+        # ---- rear joint bolt (r53): straight up from the grip base through the tail into a nut above it
+        gbase = "grip_top_y - grip_length"
+        drill("rjg_hole", "rjg_tip_y + 1 mm", "rjg_x", "hole_d_bolt", f"rjg_tip_y + 2 mm - ({gbase})", (main, rear, blk))
+        drill("rjg_pillar_bore", "rjg_pillar_top", "rjg_x", "act_pillar_bore_d", "rjg_pillar_len + 0.5 mm", (main, blk))
+        sk, fx, down = xz_sketch("rjg_recess", gbase + " - 1 mm")
+        self.circle(sk, fx("rjg_x"), sk._fz("0 mm"), "rj_cbore_d")
+        self.done(sk)
+        self.extrude(blk, sk.profiles.item(0), CUT, dist=up(down, f"rjg_seat_y - ({gbase}) + 1 mm"), name="rjg_recess")
+        # hex nut pocket (flats along X, so it cannot turn) from the nut seat up through the cradle floor: the nut drops in
+        # from the action inlet and the receiver sits over it
+        sk, fx, down = xz_sketch("rjg_nut_pocket", "rjg_nut_y0")
+        h, c2 = "nut_slot_af / 2", "nut_slot_af / 2 / (2 * cos(30 deg))"
+        pts = [("0 mm", f"-2 * {c2}"), (h, f"-{c2}"), (h, c2), ("0 mm", f"2 * {c2}"), (f"-{h}", c2), (f"-{h}", f"-{c2}")]
+        self.poly(sk, [(fx(f"rjg_x + ({a})"), sk._fz(f"({b})")) for b, a in pts])
+        self.done(sk)
+        for occ in (main, act):
+            self.extrude(occ, sk.profiles.item(0), CUT, dist=up(down, "stock_top_y - rjg_nut_y0 + 1 mm"), name="rjg_nut_pocket")
+
         # ---- bought parts, so the joints read in the model and the no-snag check can test them; not printed
         hw = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
         hw.component.name = "hardware_bought"
@@ -1900,20 +2011,32 @@ class Builder:
             self.done(sk)
             self.extrude(hw, sk.profiles.item(0), NEW, dist="nut_m", name=f"hw_{label}")
 
-        # rear joint: seat at rj_head_x facing the window; washer, disc spring, head behind it
-        hw_x("rear_washer", "rj_head_x - washer_t", "washer_t", ry, "washer_d", "6.4 mm")
-        hw_x("rear_disc", "rj_head_x - washer_t - disc_h", "disc_h", ry, "disc_d", "6.2 mm")
-        hw_x("rear_head", "rj_head_x - stack_h", "bolt_head_h", ry, "bolt_head_d")
-        hw_x("rear_shank", "rj_head_x - washer_t - disc_h", "rj_bolt_len", ry, "bolt_d")
-        hw_nut("rear_nut", "rj_nut_x0", ry)
-        # front joint: seat at fj_head_x facing the pocket
-        hw_x("front_washer", "fj_head_x", "washer_t", fy, "washer_d", "6.4 mm")
-        hw_x("front_disc", "fj_head_x + washer_t", "disc_h", fy, "disc_d", "6.2 mm")
-        hw_x("front_head", "fj_head_x + washer_t + disc_h", "bolt_head_h", fy, "bolt_head_d")
-        hw_x("front_shank", "fj_head_x + washer_t + disc_h - fj_bolt_len", "fj_bolt_len", fy, "bolt_d")
-        hw_nut("front_nut", "fj_nut_x1 - nut_m", fy)
-        # bedding pillar (aluminium tube) under the rear action bolt, and the two DIN 7984 M6 x 25 bedding bolts
-        hw_y("rear_pillar", f"{fd} + act_cbore", "act_pillar_len", "act_screw_rear_x", "0 mm", "act_pillar_d", "act_pillar_id")
+        # rear joint (r53): up through the grip; washer on the recess seat, disc spring, head below, nut above the tail
+        hw_y("rear_joint_pillar", "rjg_seat_y", "rjg_pillar_len", "rjg_x", "0 mm", "act_pillar_d", "act_pillar_id")
+        hw_y("rear_washer", "rjg_seat_y - washer_t", "washer_t", "rjg_x", "0 mm", "washer_d", "6.4 mm")
+        hw_y("rear_disc", "rjg_head_y", "disc_h", "rjg_x", "0 mm", "disc_d", "6.2 mm")
+        hw_y("rear_head", "rjg_head_y - bolt_head_h", "bolt_head_h", "rjg_x", "0 mm", "bolt_head_d")
+        hw_y("rear_shank", "rjg_head_y", "rjg_bolt_len", "rjg_x", "0 mm", "bolt_d")
+        sk, fx, down = xz_sketch("hw_rear_nut", "rjg_nut_y0")
+        h, c2 = "nut_af / 2", "nut_af / 2 / (2 * cos(30 deg))"
+        pts = [("0 mm", f"-2 * {c2}"), (h, f"-{c2}"), (h, c2), ("0 mm", f"2 * {c2}"), (f"-{h}", c2), (f"-{h}", f"-{c2}")]
+        self.poly(sk, [(fx(f"rjg_x + ({a})"), sk._fz(f"({b})")) for b, a in pts])
+        self.done(sk)
+        self.extrude(hw, sk.profiles.item(0), NEW, dist=up(down, "nut_m"), name="hw_rear_nut")
+        # front joint (r53): DIN 7984 M6 x 30 up from the underside; washer and disc spring on the tail, nut above it
+        hw_y("front_washer", "fjv_tail_y - washer_t", "washer_t", "fjv_x", "0 mm", "washer_d", "6.4 mm")
+        hw_y("front_disc", "fjv_head_y", "disc_h", "fjv_x", "0 mm", "disc_d", "6.2 mm")
+        hw_y("front_head", "fjv_head_y - act_head_h", "act_head_h", "fjv_x", "0 mm", "act_head_d")
+        hw_y("front_shank", "fjv_head_y", "fjv_bolt_len", "fjv_x", "0 mm", "bolt_d")
+        sk, fx, down = xz_sketch("hw_front_nut", "fjv_nut_y0")
+        h, c2 = "nut_af / 2", "nut_af / 2 / (2 * cos(30 deg))"
+        pts = [("0 mm", f"-2 * {c2}"), (h, f"-{c2}"), (h, c2), ("0 mm", f"2 * {c2}"), (f"-{h}", c2), (f"-{h}", f"-{c2}")]
+        self.poly(sk, [(fx(f"fjv_x + ({a})"), sk._fz(f"({b})")) for b, a in pts])
+        self.done(sk)
+        self.extrude(hw, sk.profiles.item(0), NEW, dist=up(down, "nut_m"), name="hw_front_nut")
+        # bedding pillars (aluminium tube) under both action bolts, and the two DIN 7984 M6 x 25 bedding bolts
+        for nm, x in (("front", "act_screw_front_x"), ("rear", "act_screw_rear_x")):
+            hw_y(f"{nm}_pillar", f"{fd} + act_cbore", "act_pillar_len", x, "0 mm", "act_pillar_d", "act_pillar_id")
         for nm, x in (("front", "act_screw_front_x"), ("rear", "act_screw_rear_x")):
             hw_y(f"{nm}_bed_head", f"{fd} + act_cbore - act_head_h", "act_head_h", x, "0 mm", "act_head_d")
             hw_y(f"{nm}_bed_shank", f"{fd} + act_cbore", "act_bolt_len - 0.5 mm", x, "0 mm", "act_screw_d")
@@ -1975,7 +2098,7 @@ class Builder:
         rigid, dark = "Plastic - Matte (Gray)", "Plastic - Matte (Black)"
         # one colour for every rigid printed part, so the stock reads as one design; the small ASA parts differ
         names = {"rear": rigid, "main": rigid, "fore": rigid, "action": rigid, "block": rigid, "hstop": rigid,
-                 "clamp": dark, "ccover": dark, "pcover": dark}
+                 "clamp": dark, "ccover": dark}
         for key, name in names.items():
             a = lib.appearances.itemByName(name) if lib else None
             if a:
@@ -1995,7 +2118,7 @@ def report(design, occs, problems=(), log=print, notes=()):
             log(f"{occ.component.name}: {b.name} valid={b.isValid} lumps={b.lumps.count} size_mm={size} "
                 f"vol_cm3={b.volume:.0f} faces={b.faces.count}")
     log(f"hardware_bought: {occs['hw'].component.bRepBodies.count} bodies")
-    for key in ("rear", "main", "fore", "block", "hstop", "clamp", "ccover", "pcover"):
+    for key in ("rear", "main", "fore", "block", "hstop", "clamp", "ccover"):
         occ = occs[key]
         if not occ.component.bRepBodies.count:
             continue
@@ -2007,7 +2130,7 @@ def report(design, occs, problems=(), log=print, notes=()):
            if up.item(i).name.startswith("chk_") and up.item(i).value < -1e-7]
     log("chk_* below zero: " + (", ".join(bad) if bad else "none"))
     for n in ("action_type", "lop", "lop_heel", "comb_top", "act_screw_front_x", "act_screw_rear_x", "act_cbore", "cradle_w",
-              "rj_head_x", "rj_nut_x0", "rj_bolt_len", "fj_head_x", "fj_nut_x1", "fj_bolt_len", "bungee_x", "block_length",
+              "rjg_x", "rjg_nut_y0", "rjg_head_y", "fjv_x", "fjv_nut_y0", "fjv_head_y", "bungee_x", "block_length",
               "block_position", "grip_round", "barrel_r", "bolt_clear_x", "chk_rear_plate"):
         q = up.itemByName(n)
         log(f"{n} = {q.value * 10:.2f} mm" if q else f"{n}: missing")
