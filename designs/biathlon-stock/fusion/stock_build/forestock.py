@@ -182,6 +182,13 @@ def build(b):
     b.extrude(fore, sk.profiles.item(0), CUT, dist="mag_side * (mini_lip_t + 0.1 mm)", name="harness_mouth")
 
     if P.OPTION_C:
+        # zero-support D3 (Darren 2026-12-10): the boss's rear face gets a 45 degree wedge, and the lips' rear ends a
+        # 45 degree chamfer on their outer corner (their bearing face toward the track is unchanged)
+        zs, zt = "body_width / 2 - 0.5 mm", "body_width / 2 + mini_boss_h"
+        ramp(b, fore, "harness_boss_ramp", f"{x_end} - mini_wall", zs, zt, f"{hy} - {low} + mini_boss_corner",
+             f"{hy} + {half} - mini_boss_corner", "(-mag_side)")
+        ramp(b, fore, "harness_lip_chamfer", x_lips, f"{zt} - mini_lip_t", zt, f"{hy} - mini_track_w / 2",
+             f"{hy} + mini_track_w / 2", "(-mag_side)", op="cut")
         return          # option C: no joint bolt
     # front joint bolt (r53): through the tail, up from the main body's underside
     b.drill("fjv_hole", "fjv_tip_y + 1 mm", "fjv_x", "hole_d_bolt", "fjv_tip_y + 1 mm - fjv_tail_y + 1 mm", (fore,))
@@ -249,6 +256,9 @@ def mags_top(b, fore):
         return not (m.z * sgn > 0 and bx0 < m.x < bx1 and by0 < m.y < by1)
 
     soft("mag_pad_round", lambda: b.round_faces(fore, "mag_mouth_z", "mag_pad_round", "mag_pad_round", skip=off_pad))
+    # zero-support D3 (Darren 2026-12-10): the pad's rear end is a step that faces down in the upright print; a 45 degree
+    # wedge ahead of it makes it self-supporting
+    ramp(b, fore, "mag_pad_ramp", px0, "body_width / 2 - 0.5 mm", "mag_mouth_z", f"{py0} + mag_pad_r", top, "mag_side")
 
     in_pl = b.offset_plane("mag_slot_inner_plane", "mag_side * oc_mag_z0")       # the slots' inner wall
     tilt = b.evu("mag_slot_tilt", "deg")          # radians
@@ -304,3 +314,27 @@ def mags_top(b, fore):
         if all(abs(p.y - y_top) < 1e-3 for p in (m, *ends)) and mx0 < m.x < mx1 and z0 <= m.z * sgn <= z1:
             mouth.append(e)
     soft("mag_slot_lead_in", lambda: b.fillet(fore.component, [(mouth, "oc_mag_lead")], "mag_slot_lead_in"))
+
+
+def ramp(b, fore, name, x_face, z_base, z_top, y0, y1, side, op="join"):
+    """Zero-support D3 (Darren 2026-12-10): the forestock prints upright (+X up), so a step that faces the butt is a
+    ceiling. op "join": a 45 degree wedge ahead of (below) the step at x_face, from z_base out to z_top. op "cut": a
+    45 degree chamfer taken off the outer corner of an edge at x_face, rising from (x_face, z_base) to
+    (x_face + (z_top - z_base), z_top). z values are distances from the centre plane on `side` ("mag_side" or
+    "(-mag_side)"); y0..y1 is the wedge's height."""
+    h = f"(({z_top}) - ({z_base}))"
+    with b.at(fore):
+        sk, fx, down = b.xz_sketch(name, y0)
+        z = lambda e: sk._fz(f"{side} * ({e})")
+        if op == "join":
+            pts = [(f"{x_face} - {h}", z_base), (x_face, z_top), (f"{x_face} + 0.1 mm", z_top),
+                   (f"{x_face} + 0.1 mm", f"{z_base} - 0.5 mm"), (f"{x_face} - {h}", f"{z_base} - 0.5 mm")]
+        else:
+            pts = [(f"{x_face} - 0.1 mm", f"{z_base} - 0.1 mm"), (f"{x_face} + {h} + 0.1 mm", f"{z_top} + 0.1 mm"),
+                   (f"{x_face} - 0.1 mm", f"{z_top} + 0.1 mm")]
+        b.poly(sk, [(fx(x), z(zz)) for x, zz in pts])
+        b.done(sk)
+    OP = (adsk.fusion.FeatureOperations.JoinFeatureOperation if op == "join"
+          else adsk.fusion.FeatureOperations.CutFeatureOperation)
+    return b.extrude(fore, sk.profiles.item(0), OP, dist=b.up(down, f"({y1}) - ({y0})"), name=name,
+                     bodies=[b.body("fore")])

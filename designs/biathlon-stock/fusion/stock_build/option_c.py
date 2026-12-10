@@ -38,28 +38,31 @@ def _sx(z):
     return f"-({z})"
 
 
-def channel_points(yc, ribs, zc="0 mm", fit="oc_fit"):
+def channel_points(yc, ribs, zc="0 mm", fit="oc_fit", roof=None):
     """Outline of a beam channel in a yz_sketch: the profile's square plus `fit` per side, with a rib standing into
     each slot named in ribs ("yp" top, "yn" bottom, "zp" shooter's right, "zn" left). The ribs keep `fit` clear of the
-    V's flanks."""
+    V's flanks. roof = (side, extra): that side ("zp" or "zn") stands `extra` further out (zero-support D2: the heart's
+    up face is a bridged roof in print and gets room for sag)."""
     h, rh = f"(oc_w / 2 + {fit})", "oc_rib_h"
+    hp = f"({h} + {roof[1]})" if roof and roof[0] == "zp" else h      # z extent on the shooter's right
+    hn = f"({h} + {roof[1]})" if roof and roof[0] == "zn" else h      # z extent on the left
     bw, tw = f"(oc_v_w / 2 - {fit})", f"(oc_slot_w / 2 - {fit})"
 
     def p(z, y):
         return (_sx(f"{zc} + ({z})"), f"{yc} + ({y})")
 
-    pts = [p(f"-{h}", f"-{h}")]
+    pts = [p(f"-{hn}", f"-{h}")]
     if "yn" in ribs:
         pts += [p(f"-{bw}", f"-{h}"), p(f"-{tw}", f"-{h} + {rh}"), p(tw, f"-{h} + {rh}"), p(bw, f"-{h}")]
-    pts.append(p(h, f"-{h}"))
+    pts.append(p(hp, f"-{h}"))
     if "zp" in ribs:
-        pts += [p(h, f"-{bw}"), p(f"{h} - {rh}", f"-{tw}"), p(f"{h} - {rh}", tw), p(h, bw)]
-    pts.append(p(h, h))
+        pts += [p(hp, f"-{bw}"), p(f"{hp} - {rh}", f"-{tw}"), p(f"{hp} - {rh}", tw), p(hp, bw)]
+    pts.append(p(hp, h))
     if "yp" in ribs:
         pts += [p(bw, h), p(tw, f"{h} - {rh}"), p(f"-{tw}", f"{h} - {rh}"), p(f"-{bw}", h)]
-    pts.append(p(f"-{h}", h))
+    pts.append(p(f"-{hn}", h))
     if "zn" in ribs:
-        pts += [p(f"-{h}", bw), p(f"-{h} + {rh}", tw), p(f"-{h} + {rh}", f"-{tw}"), p(f"-{h}", f"-{bw}")]
+        pts += [p(f"-{hn}", bw), p(f"-{hn} + {rh}", tw), p(f"-{hn} + {rh}", f"-{tw}"), p(f"-{hn}", f"-{bw}")]
     return pts
 
 
@@ -120,23 +123,36 @@ def build(b):
                                                   skip=off_core))
 
     # ---- channels: the profile plus oc_fit per side, ribs in the slot openings
-    def channel(occ, name, x_plane, length, yc, ribs, zc="0 mm", fit="oc_fit"):
+    def channel(occ, name, x_plane, length, yc, ribs, zc="0 mm", fit="oc_fit", roof=None):
         with b.at(occ):
             sk = b.yz_sketch(name, x_plane)
-            b.poly(sk, channel_points(yc, ribs, zc, fit))
+            b.poly(sk, channel_points(yc, ribs, zc, fit, roof))
             b.done(sk)
         if sk.profiles.count != 1:
             raise RuntimeError(f"option_c: {name}: {sk.profiles.count} profiles, expected 1")
         b.extrude(occ, sk.profiles.item(0), CUT, dist=length, name=name)
 
+    def end_roof(occ, name, x_plane, yc, height, sg, zc="0 mm"):
+        """Zero-support D1 (Darren 2026-12-10): past a channel's closed end, a 45 degree roof (a tapered cut of the plain
+        channel square, sg = +1 toward +X, -1 toward -X), so an upright print needs no support inside the channel."""
+        h = "(oc_w / 2 + oc_fit)"
+        with b.at(occ):
+            sk = b.yz_sketch(name, x_plane)
+            b.rect(sk, _sx(f"{zc} + {h}"), _sx(f"{zc} - {h}"), f"{yc} - {h}", f"{yc} + {h}")
+            b.done(sk)
+        b.extrude(occ, sk.profiles.item(0), CUT, dist=f"{sg} * ({height})", taper="-45 deg", name=name)
+
     heart_ribs = ("yp", "yn", plate)
+    up_face = ("zn" if plate == "zp" else "zp", "oc_roof_gap")      # D2: the heart prints with this face up
     channel(main, "front_beam_socket", "oc_fb_x0 - oc_end_gap", "front_split - oc_fb_x0 + oc_end_gap + 1 mm", "oc_fb_y", heart_ribs,
-            fit="oc_sock_fit")
+            fit="oc_sock_fit", roof=up_face)
     channel(main, "rear_beam_socket", "rear_split - 1 mm", "oc_rb_x1 + oc_end_gap - rear_split + 1 mm", "oc_rb_y", heart_ribs,
-            fit="oc_sock_fit")
+            fit="oc_sock_fit", roof=up_face)
     channel(fore, "front_beam_channel", "front_split - 1 mm", "oc_fb_x1 + oc_end_gap - front_split + 1 mm", "oc_fb_y", ("yp", mag))
+    end_roof(fore, "front_channel_roof", "oc_fb_x1 + oc_end_gap", "oc_fb_y", "oc_end_roof_f", 1)
     channel(rear, "rear_beam_channel", "oc_rb_x0 - oc_end_gap", "rear_split - oc_rb_x0 + oc_end_gap + 1 mm", "oc_rb_y",
             ("yp", away), zc="cast_z")
+    end_roof(rear, "rear_channel_roof", "oc_rb_x0 - oc_end_gap", "oc_rb_y", "oc_end_roof_r", -1, zc="cast_z")
 
     # ---- the bought profiles
     for label, pre in BEAMS:
@@ -172,17 +188,18 @@ def build(b):
         b.extrude(caps, sk2.profiles.item(0), JOIN, dist=b.up(down2, "oc_cap_bead_h"), name=f"{label}_bead",
                   bodies=[f.bodies.item(0)])
 
-    def under(tag, occ, x, bot, length, zc="0 mm", cap=True):
-        """Screw up from the underside into the beam's bottom slot."""
+    def under(tag, occ, x, bot, length, zc="0 mm", cap=True, comps=None):
+        """Screw up from the underside into the beam's bottom slot (comps: every part it passes through)."""
+        comps = comps or (occ,)
         seat = f"({bot} + oc_tip - ({length}))"
-        b.drill(f"{tag}_hole", f"{bot} + 1 mm", x, "cap_screw_d", f"({length}) - oc_tip + 1 mm", (occ,), z_expr=zc)
-        b.drill(f"{tag}_counterbore", seat, x, "cap_head_d + 1 mm", "15 mm", (occ,), z_expr=zc)
+        b.drill(f"{tag}_hole", f"{bot} + 1 mm", x, "cap_screw_d", f"({length}) - oc_tip + 1 mm", comps, z_expr=zc)
+        b.drill(f"{tag}_counterbore", seat, x, "cap_head_d + 1 mm", "15 mm", comps, z_expr=zc)
         hw_up(f"{tag}_head", x, f"{seat} - cap_head_h", "cap_head_h", "cap_head_d", zc)
         hw_up(f"{tag}_shank", x, seat, length, "5 mm", zc)
         if cap:
             c0 = f"({seat} - cap_head_h - oc_cap_gap - oc_cap_t)"          # cap's outer face
             b.drill(f"{tag}_cap_groove", f"{c0} + oc_cap_t / 2 + oc_cap_groove_h / 2", x, "oc_cap_groove_d",
-                    "oc_cap_groove_h", (occ,), z_expr=zc)
+                    "oc_cap_groove_h", comps, z_expr=zc)
             cap_up(f"cap_{tag}", x, c0, zc)
 
     def side(tag, occ, x, y, length, sg, zc="0 mm", out="body_width / 2 + 2 mm", inner="oc_w / 2 - 1 mm", cap=True):
@@ -228,7 +245,32 @@ def build(b):
     # forestock: F1 fixed, F3, the sling bolt (through the fused hand stop) and F4 in the harness track's floor
     under("f1", fore, "oc_f1_x", "oc_fb_bot", "oc_f1_len")
     under("f3", fore, "oc_f3_x", "oc_fb_bot", "oc_f3_len")
-    under("sling_bolt", fore, "sling_hole_x", "oc_fb_bot", "sling_bolt_len")
+    hs = o["hstop"]
+    if not P.FUSE_HANDSTOP:
+        # zero-support D4 (Darren 2026-12-10): the hand stop prints apart. A key on its top (the nest cut has already
+        # shaped it to the forend's underside) sits in a pocket in the forestock, so the sling bolt only has to clamp;
+        # the key takes the sling and hand loads along the bore.
+        # the nest cut can leave slivers of the hand stop beside the belly facet (the fused build joined them to the
+        # forestock); a separate print keeps only the hand stop itself
+        hb = sorted((hs.component.bRepBodies.item(i) for i in range(hs.component.bRepBodies.count)),
+                    key=lambda bd: bd.volume, reverse=True)
+        for bd in hb[1:]:
+            b.notes.append(f"hand stop: removed a {bd.volume * 1000:.0f} mm3 sliver left by the nest cut")
+            hs.component.features.removeFeatures.add(bd)
+        kx0, kx1 = "sling_hole_x - hs_key_l / 2", "sling_hole_x + hs_key_l / 2"
+        for occ, name, grow, op, h in ((hs, "hand_stop_key", "0 mm", JOIN, "hs_key_h + 1 mm"),
+                                       (fore, "hand_stop_key_pocket", "hs_key_fit", CUT, "hs_key_h + hs_key_fit + 1 mm")):
+            with b.at(occ):
+                sk, fx, down = b.xz_sketch(name, "-forend_fore_depth - 1 mm")
+                b.rect(sk, fx(f"{kx0} - {grow}"), fx(f"{kx1} + {grow}"), sk._fz(f"-(hs_key_w / 2 + {grow})"),
+                       sk._fz(f"hs_key_w / 2 + {grow}"))
+                b.done(sk)
+            f = b.extrude(occ, sk.profiles.item(0), op, dist=b.up(down, h), name=name,
+                          bodies=[occ.component.bRepBodies.item(0)])
+            # rounded corners: the key's (convex) radius is larger than the pocket's, so they seat
+            b.fillet_y_edges(occ, f, "2 mm" if op == CUT else "2.5 mm", f"{name}_corners")
+    under("sling_bolt", fore, "sling_hole_x", "oc_fb_bot", "sling_bolt_len",
+          comps=(fore,) if P.FUSE_HANDSTOP else (fore, hs))
     side("f4", fore, "harness_front_position", "oc_fb_y", "oc_f4_len", "(-mag_side)", out="body_width / 2 + 0.5 mm",
          cap=False)       # hidden under the harness block
     # rear stock: R1 fixed (from the mag side), R2 and R3 up from the core's underside

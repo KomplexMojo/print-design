@@ -227,13 +227,25 @@ def _build(b, rears):
             plate_c = (b.ev("-lop_heel - sqrt(buttplate_curve_radius ^ 2 - buttplate_length ^ 2 / 4) + plate_thickness"),
                        b.ev("-buttplate_drop"))
             sk = b.sketch(f"fork_window{tag}")
-            b.poly(sk, [T, C1, C2], arcs={1: ("buttplate_curve_radius", b.away(C1, C2, plate_c)),
-                                             2: ("fork_win_r", b.away(C2, T, fork_c))})
-            b.done(sk)
-            b.extrude(occ, b.profiles(sk), CUT, sym="2 * body_width", name="fork_window")
-            rear_round_window(occ, ((T, "fork_tip_r"), (C1, "win_round"), (C2, "win_round * 2 / 3")),
-                              b.ev("fork_win_low_x") - 3, b.ev("fork_tip_x") + 0.05,
-                              b.ev("fork_win_low_y") - 0.005, b.ev("fork_win_top") + 0.005, "fork_window")
+            if P.OPTION_C:
+                # zero-support D6 (Darren 2026-12-10): the rear stock prints upright (butt up), so the window's rear edge
+                # was a ceiling. Its rear corner now points at the butt and both rear edges run at 45 degrees; the top
+                # edge and the arm-concentric lower edge are the same lines as before.
+                U, R, Lw = ("fork_win_u_x", "fork_win_u_y"), ("fork_rtip_x", "fork_rtip_y"), ("fork_win_l_x", "fork_win_l_y")
+                b.poly(sk, [T, U, R, Lw], arcs={3: ("fork_win_r", b.away(Lw, T, fork_c))})
+                b.done(sk)
+                b.extrude(occ, b.profiles(sk), CUT, sym="2 * body_width", name="fork_window")
+                rear_round_window(occ, ((T, "fork_tip_r"), (U, "win_round"), (R, "fork_rtip_r"), (Lw, "win_round * 2 / 3")),
+                                  b.ev("fork_rtip_x") - 3, b.ev("fork_tip_x") + 0.05,
+                                  b.ev("fork_win_l_y") - 0.005, b.ev("fork_win_u_y") + 0.005, "fork_window")
+            else:
+                b.poly(sk, [T, C1, C2], arcs={1: ("buttplate_curve_radius", b.away(C1, C2, plate_c)),
+                                                 2: ("fork_win_r", b.away(C2, T, fork_c))})
+                b.done(sk)
+                b.extrude(occ, b.profiles(sk), CUT, sym="2 * body_width", name="fork_window")
+                rear_round_window(occ, ((T, "fork_tip_r"), (C1, "win_round"), (C2, "win_round * 2 / 3")),
+                                  b.ev("fork_win_low_x") - 3, b.ev("fork_tip_x") + 0.05,
+                                  b.ev("fork_win_low_y") - 0.005, b.ev("fork_win_top") + 0.005, "fork_window")
             spare_rounds(b, occ)
 
     # prone-strap bungee tie-off: a small rounded hole side to side through the toe of the butt (both butts)

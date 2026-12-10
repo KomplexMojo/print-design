@@ -48,6 +48,11 @@ if OPTION_B or OPTION_C:
     # review F-05 (Darren 2026-12-08): lower unit, action cradle and hand stop join their segment before the split, so
     # each half prints as one piece with its share of them, cut face down (JNT-5 with JNT-6)
     FUSE_BLOCK = FUSE_ACTION = FUSE_HANDSTOP = True
+if OPTION_C:
+    # zero-support D4 (Darren 2026-12-10, supersedes r55 for option C): the hand stop is printed apart, on its side, so
+    # its stop face needs no support. It is held by the M5 sling bolt it already has (up into a T-nut in the front beam)
+    # and located by a printed key in a pocket in the forestock's underside. No new screws.
+    FUSE_HANDSTOP = False
 # Marking (Darren 2026-11-29): athlete name, club and a configuration serial, debossed on the main body's mag side
 # below the flute. Name and club come from the fit record (client.name / client.club_nation, stored by the loader as
 # design attributes); a non-empty value here overrides it, like a [manual] parameter. The serial is derived, never typed:
@@ -418,6 +423,13 @@ DEMO_PARAMS = [
      "[demo] derived: the window's rear edge starts plate_thickness ahead of the plate face"),
     ("fork_win_low_y", "mm", "-115 mm", "[demo] swept fork: lowest point of the window, where its rear edge meets the lower edge"),
     ("fork_win_low_x", "mm", "fork_cx - sqrt(fork_win_r ^ 2 - (fork_win_low_y - fork_cy) ^ 2)", "[demo] derived: on the lower edge"),
+    ("fork_rtip_y", "mm", "-66 mm", "[demo] zero-support D6 (Darren 2026-12-10, option C): the fork window's rear corner points at the butt, here; its two rear edges run at 45 degrees so the upright print needs no support in the window"),
+    ("fork_rtip_x", "mm", "-lop_heel + plate_thickness + sqrt(buttplate_curve_radius ^ 2 - (fork_rtip_y + buttplate_drop) ^ 2) - sqrt(buttplate_curve_radius ^ 2 - buttplate_length ^ 2 / 4)", "[demo] derived D6: the rear corner sits plate_thickness ahead of the plate's curved face"),
+    ("fork_win_u_x", "mm", "(fork_rtip_y - fork_rtip_x - fork_tip_y + ((fork_win_top - fork_tip_y) / (fork_post_top_x - fork_tip_x)) * fork_tip_x) / (((fork_win_top - fork_tip_y) / (fork_post_top_x - fork_tip_x)) - 1)", "[demo] derived D6: the upper 45 degree edge meets the window's top edge here"),
+    ("fork_win_u_y", "mm", "fork_rtip_y + (fork_win_u_x - fork_rtip_x)", "[demo] derived D6"),
+    ("fork_win_l_x", "mm", "fork_rtip_x + ((-((fork_rtip_x - fork_cx) - (fork_rtip_y - fork_cy)) - sqrt(((fork_rtip_x - fork_cx) - (fork_rtip_y - fork_cy)) ^ 2 - 2 * ((fork_rtip_x - fork_cx) ^ 2 + (fork_rtip_y - fork_cy) ^ 2 - fork_win_r ^ 2))) / 2)", "[demo] derived D6: the lower 45 degree edge meets the window's lower (arm) edge here"),
+    ("fork_win_l_y", "mm", "fork_rtip_y - (fork_win_l_x - fork_rtip_x)", "[demo] derived D6"),
+    ("fork_rtip_r", "mm", "6 mm", "[demo] D6: round of the window's rear corner (small, so its crown bridges about 8 mm)"),
     ("fork_post_low_x", "mm", "-lop_heel + plate_thickness + sqrt(buttplate_curve_radius ^ 2 - (fork_win_low_y + buttplate_drop) ^ 2) - sqrt(buttplate_curve_radius ^ 2 - buttplate_length ^ 2 / 4)",
      "[demo] derived: plate_thickness ahead of the plate face at the window's lowest point"),
     ("chk_fork_arm", "mm", "fork_arm_t - 16 mm", "[demo] r58: swept fork lower arm at least 16 mm thick, square to its edge"),
@@ -771,6 +783,7 @@ OPTION_C_PARAMS = {
     "chk_sling_top": ("oc_fb_x1 - sling_hole_x - 10 mm", "[demo] option C, USER-FITTED RANGE: the sling bolt lands on the front beam, 10 mm from its end"),
     "mini_y": ("oc_fb_y", "[demo] option C: the harness module sits on the front beam's centre line, so its screw meets the beam's side slot"),
     "chk_mag_pad_joint": ("mag_holder_start - mag_slot_depth * sin(mag_slot_tilt) - mag_pad_end - front_split - 2 mm", "[demo] option C: the pad stays ahead of the front joint face"),
+    "top_hook_fall": ("top_hook_rise + top_hook_t - buttplate_drop + buttplate_length / 2 - comb_top", "[demo] option C zero-support D6 (Darren 2026-12-10): the top hook's front falls to the comb at 45 degrees, so the upright rear stock prints it without support"),
     "mag_pad_h": ("6.5 mm", "[demo] option C: the raised pad is the outer wall of the top-loading spare-mag slots"),
     # marking (Darren 2026-12-09): off the main body, onto the spare-mag pad's outer face on the forestock
     "mark_x0": ("mag_holder_start", "[demo] option C (Darren 2026-12-09): the marking band runs along the spare-mag pad, from the first slot"),
@@ -853,6 +866,15 @@ OPTION_C_TAIL = [
     ("chk_oc_r3_seat", "mm", "(oc_rb_bot + oc_tip - oc_r3_len) - " + _OC_UNDER.format(x="oc_r3_x") + " - cap_head_h - oc_cap_recess", "[demo] option C: R3 head and its cap recessed in the core's underside (no snag)"),
     # heart: beams held by screws into T-nuts, no epoxy, nothing through the extrusion (Darren 2026-12-09)
     ("oc_sock_fit", "mm", "0.1 mm", "[demo] option C (Darren 2026-12-09, no epoxy): gap per side in the heart's beam sockets, a slip fit; the screws into T-nuts take the play out"),
+    ("oc_roof_gap", "mm", "0.2 mm", "[demo] option C zero-support D2 (Darren 2026-12-10): extra gap on the heart sockets' up face (the open bolt side, a bridged roof in print), room for bridge sag; the V ribs still locate the beam"),
+    ("oc_end_roof_f", "mm", "oc_w / 2 + oc_fit - 0.5 mm", "[demo] option C zero-support D1 (Darren 2026-12-10): 45 degree pyramid roof past the forestock channel's closed end, so the upright print needs no support inside the channel"),
+    ("oc_end_roof_r", "mm", "6 mm", "[demo] option C zero-support D1: 45 degree roof past the rear stock channel's closed end, 6 mm tall to an 8 mm flat (bridged), clear of the bungee slot"),
+    ("hs_key_l", "mm", "30 mm", "[demo] zero-support D4: key on the separate hand stop's top, length along the bore, centred on the sling bolt"),
+    ("hs_key_w", "mm", "12 mm", "[demo] zero-support D4: key width across the stock"),
+    ("hs_key_h", "mm", "4 mm", "[demo] zero-support D4: key height into the forestock's underside"),
+    ("hs_key_fit", "mm", "0.15 mm", "[demo] zero-support D4: gap per side round the key in its pocket"),
+    ("chk_hs_key_roof", "mm", "oc_fb_y - oc_w / 2 + forend_fore_depth - hs_key_h - hs_key_fit - 2 mm", "[demo] zero-support D4: plastic left between the key pocket and the front beam's channel"),
+    ("chk_mag_ramp_joint", "mm", "mag_holder_start - mag_slot_depth * sin(mag_slot_tilt) - mag_pad_end - (mag_pad_h + 0.5 mm) - front_split - 2 mm", "[demo] zero-support D3: the mag pad's 45 degree rear wedge stays ahead of the front joint face"),
     # bolt caps (Darren 2026-12-09): a printed snap-in cap over every exposed screw head
     ("oc_cap_t", "mm", "2 mm", "[demo] option C: bolt cap thickness (printed, ASA)"),
     ("oc_cap_gap", "mm", "0.3 mm", "[demo] option C: gap between a screw head and its cap"),

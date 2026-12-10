@@ -113,6 +113,16 @@ Read this before touching the build. The longer history is in `README.md` §10 a
   beams with M5 into T-nuts. No dovetails, joint bolts, grip bolt, tubes or halves; top-loading spare mags; rear joint
   at X -140; forend tip 495. OPTION_C is the default on that branch. Own Fusion document "Biathlon Stock Option C".
 
+- Zero supports (Darren 2026-12-10, print guide "Option C print guide (Bambu H2S)", README §22): goal is a design that
+  prints with no support. D1 45 degree roofs past both channel ends (`oc_end_roof_f`, `oc_end_roof_r`); D2 +0.2 mm on the
+  heart sockets' up face (`oc_roof_gap`, bridged roof); D3 45 degree wedges on the mag pad's rear end and the harness
+  boss's rear face, chamfered lip ends; D4 hand stop printed apart (option C `FUSE_HANDSTOP = False`, supersedes r55 for
+  C): held by the sling bolt, located by a key in a forestock pocket (`hs_key_*`), no new screws; D6 fork window's rear
+  corner points at the butt with 45 degree rear edges (`fork_rtip_*`, `fork_win_u_*`, `fork_win_l_*`) and the top hook
+  falls to the comb at 45 degrees (`top_hook_fall`). Rear stock stays upright (D5): 100 % infill behind the beam and a
+  250 N hook proof load on a PETG print before PAHT-CF. The main body keeps supports only in the mag well, trigger
+  pocket (locked action geometry) and under the grip/block flank.
+
 ## Still open (waiting on Darren)
 Action thread depth (`act_thread_engage`, sets the bedding-bolt seat), safety-lever side (`safety_side`, assumed the
 bolt side), harness neck width and stem thread, the front bedding bolt head 0.75 mm into the magazine path (holes moved

@@ -1020,6 +1020,19 @@ the forestock and rear stock are bodies that slide over the beams and screw to t
 - oc8 (r65, 2026-12-09): screws into T-nuts (symmetric), 12 snap-in caps, grip scallop X 35-148. Clean report, 463 s;
   invariants 100 of 100 (`exports/oc8/invariants-oc8.md`); `build_oc8.log`, `views-oc8/`, `exports/oc8/`. Cap sketches must
   live in the caps component (`b.at(caps)`), or the extrude fails with `bSet`.
+- Zero supports (Darren 2026-12-10, not yet built): the print guide (Claude Doc "Option C print guide (Bambu H2S)", project
+  files `design/print-guide-option-c/`) found that every channel's flat end and the heart sockets' up face drew support,
+  because Bambu Studio supports bridges past its 10 mm "Max bridge length". Picked changes: D1 a 45 degree roof past each
+  channel's closed end (forestock pyramid `oc_end_roof_f` 9.7, rear stock 6 mm chamfer to an 8 mm flat clear of the
+  bungee slot); D2 `oc_roof_gap` 0.2 more on the heart sockets' up face (bridge sag; the V ribs still locate the beam);
+  D3 45 degree wedges ahead of the mag pad's rear end and the harness boss's rear face, and a 45 degree chamfer on the
+  outer corner of the lips' rear ends (`forestock.ramp`, check `chk_mag_ramp_joint`); D4 the hand stop prints apart
+  (`FUSE_HANDSTOP = False` under option C): the nest cut still shapes its top, slivers left beside the belly facet are
+  removed, a 30 x 12 x 4 key on its top sits in a pocket (0.15 per side) in the forestock's underside, and the M5 x 35
+  sling bolt now passes through both parts (`hs_key_*`, `chk_hs_key_roof`); D6 the fork window's rear corner points at
+  the butt with 45 degree rear edges (window area about 2700 to 1180 mm2) and the top hook falls to the comb at 45
+  degrees (`top_hook_fall` 35). Print positions unchanged: main body right side down, forestock and rear stock upright;
+  the hand stop prints on its side.
 - Open: the exploded views do not pull option C's parts apart.
 
 ## Files
