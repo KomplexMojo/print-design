@@ -20,7 +20,6 @@ PRINTED = {
     "forestock": (1.06, 0.60),
     "action_cradle": (1.06, 0.90),
     "lower_unit": (1.06, 0.70),
-    "sling_clamp": (1.05, 0.90),       # ASA
     "grip_cap": (1.05, 0.90),
     "tpu_grip": (1.22, 0.80),          # TPU
     "tpu_prone_pad": (1.22, 1.00),

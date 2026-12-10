@@ -349,9 +349,9 @@ Nothing on the stock may catch clothing, so every fastener head is recessed and 
 | Rear joint (2) | counterbores `joint_cbore` deep in the butt window's front wall | `chk_head_rear_joint` |
 | Front joint (2) | counterbores `joint_cbore` deep in the wall of the pocket under the forestock | `chk_head_front_joint` |
 | Grip cap screw | low-head M5 in a `cap_cbore` counterbore; the cap is 7 mm thick to take it | `chk_head_cap` |
-| Sling bolt | low-head M5 in a `clamp_cbore` counterbore in the sling clamp plate | `chk_head_sling` |
+| Sling bolt | low-head M5 in a `sling_cbore` recess in the hand stop's underside (r59) | `chk_head_sling` |
 
-**Sling clamp (Darren, 2026-11-24).** `sling_clamp` is a separate plate, `clamp_t` thick, under the hand stop. The tab
+**Sling clamp (Darren, 2026-11-24; replaced in r59 by the sling slot, §18).** `sling_clamp` is a separate plate, `clamp_t` thick, under the hand stop. The tab
 (3.5 mm thick, measured) lies in a seat exactly its thickness deep, and the plate closes flat on it. One M5 bolt goes up
 through the plate and the tab's eyelet into a captive hex nut that slides into a slot in the side of the hand stop
 (`sling_nut_y`, `m5_nut_af`, `m5_nut_m`). The plate carries the hand stop's shape on down, with rounded corners and edges.
@@ -656,7 +656,7 @@ Darren approved the batch on 2026-11-28. Issue numbers are on KomplexMojo/print-
 - **Harness (#13, #14, #17, #37).** T-slot lip 5, undercut 2.5, track for the 12.9 x 18 block. Rear harness = the two
   8 mm bungees only: 9.5 holes 28 c-c with rounded mouths on the harness side, each cord turning into a V-jam cleat
   inside the butt (jaw 6.5 at the well, 9.5 at the tail end, running away from the joint bolt), under a flush snap-in
-  `cleat_cover` on the mag side. Rear harness inserts and the M5 clamp are gone.
+  `cleat_cover` on the mag side (r60: cleats point to the butt, clip-in cover, §19). Rear harness inserts and the M5 clamp are gone.
 - **Hand stop (#29).** Its own component `hand_stop`, nested under the forend. (r55: the tenon, screws and inserts are
   gone; it is joined to the forestock for printing.)
 - **All rigid (#30).** See §12. The block is the heel under the guard plus the front part, cut from one rounded shape.
@@ -789,6 +789,74 @@ muzzle up; leaning toward the trigger here would let it fall out). Checks: `chk_
 `chk_round_top`, `chk_round_comb`, `chk_round_bungee`, `chk_round_window`, `chk_round_rims`. The main body is solid
 again and the flutes and marking band run to `marking_start - 10 mm` as before r56. Invariants `spare-round-bores`
 (rear stock) and `spare-rounds-main-body-closed`.
+
+## 18. Sling slot in the hand stop (Darren 2026-12-07, r59)
+The separate sling clamp plate is gone: the hand stop is one printed piece, `handstop_height` 32 (25 + the old 7 mm
+plate), so its outline and IBU depth are unchanged. The sling's end tab slides in from the rear into a slot inside the
+hand stop (`sling_slot_w` x `sling_slot_h`, slide fit, semicircular front end at `sling_tip_x`). A centre channel as
+wide and tall as the brass grommet (`sling_chan_w`, `sling_chan_h`) runs from the mouth to the bolt line, so the raised
+grommet slides in; then one DIN 7984 M5 x 20 (`sling_bolt_len`) goes up from a `sling_cbore` recess in the underside,
+through the eyelet, into a captive ISO 4032 nut whose height follows the bolt length (`sling_nut_y`).
+- `SLING_TYPE` / `sling_type` picks the preset in `SLING_TYPES` (1 Larsen, 2 Anschütz): tab width and thickness,
+  hole, tip-to-hole, grommet diameter and total height. The fit app sends `cad_parameters.sling_type`
+  (`larsen` / `anschutz`); the loader writes `sling_type` and the build uses it unless `SLING_TYPE` is set.
+- Checks: `chk_sling_ibu` (tab <= 40 mm, IBU), `chk_sling_wall`, `chk_sling_chan`, `chk_sling_nut`, `chk_sling_top`,
+  `chk_head_sling`, `chk_depth_hstop`.
+- Forend rise (Darren 2026-12-07): the drop-belly ramp under the forestock now ends one hand width behind the hand stop
+  (`belly_x1 = handstop_position - prone_hand_length`, `prone_hand_length = m_J`, form letter C) and keeps its 32 mm
+  length (`belly_x0 = belly_x1 - 32 mm`), so it moves with the hand stop. `chk_rise_split` keeps 10 mm of full-depth
+  forend ahead of the front joint. The spare-mag slots (Y -20 to -29.5) stay clear of the 50 mm underside.
+- Spare-mag pad (Darren 2026-12-07): a 5 mm raised pad (`mag_pad_h`) runs round the whole row of spare-mag slots on
+  the mag side, 6 mm border above and below, 5 mm at the ends (`mag_pad_end`, clear of the front joint), 8 mm corners,
+  2 mm edge round, 1.5 mm blend. The slot mouths are on the pad face (`mag_mouth_z`), still 42 deep from the mouth, so
+  the mags sit the same but reach 5 mm less deep into the forestock. Tab and nub positions are measured from the mouth,
+  unchanged. Checks `chk_mag_pad_joint`, `chk_mag_pad_lead`; invariant `mag-pad`; slot invariants moved 5 mm out.
+- Spare-mag row moved 20 mm forward (Darren 2026-12-07): `mag_holder_start` 222 -> 242, so the rear slot and pad are
+  no longer tight against the front joint seam (27 mm of plain side behind the pad). 31 mm left before the nose
+  (`chk_slots_handstop`). The 222 was the r2 position, never a constraint. Slot invariants moved 20 mm forward.
+- Open: Larsen and Anschütz tab sizes are placeholders (old Biatar 40 x 3.5, 5.5 hole 17 from the tip; grommet 12 x 5.5
+  assumed) until Darren measures them.
+
+## 19. Bungee cleats point down, clip-in cover (Darren 2026-12-07, r60)
+
+Darren: the bungee ends should come down, not sideways, and the cleat cover had no way to be fixed on.
+
+- **Down = toward the butt plate** when the rifle is carried muzzle up. Both V-jam cleats now run from their wells
+  toward the butt (`bcl_len` along -X), side by side, so the tails hang down. Cords still enter through the two 9.5
+  holes, 28 c-c, on the harness side.
+- **Moved (swept fork):** `bungee_x_fork` -276 -> -265 (`fork_core_x - 25`) so the longer cover clears the window tip;
+  `bungee_y_fork` -40 -> -46 (`round_y0 - 29`) so it stays 4 mm under the spare rounds. The hidden skeleton keeps
+  `bungee_y_skel` (= `rear_tongue_y`) and moves to `rs_win_front_x + 20`.
+- **Clip-in cover** (`clip_cover`, replaces the flat snap plate and `snap_bead`): two hook tabs on the butt end go under
+  a `clip_lip_t` lip; the front end is a `clip_bar_w` bar with a `clip_slot_w` release slot behind it and a ramped
+  (`clip_ramp`) bead that clicks under the front lip. Fit: tabs in first, press the front down. Remove: key or
+  cartridge tip in the slot, lever the bar toward the butt, lift.
+- Checks: `chk_clip_depth`, `chk_fork_bungee_win`, `chk_fork_bungee_under` (now at the cover's front end),
+  `chk_round_bungee` (now vertical, cover below the bores), `chk_bungee_win` (skeleton).
+- Option sketch: project files `design/bungee-cleat-r60/cleat-options.png`. Rejected: one M3 screw; cords out the underside.
+- **r61 (Darren 2026-12-07): the tails need a way out.** In r60 the channels ended blind inside the rebate, so the
+  cover could not close over the cords. Each channel now runs on as an open, round-ended groove, full cleat depth and
+  `bcl_wide` wide, `bcl_exit` past the cover's butt end; the tail leaves under the closed cover toward the butt. The
+  hook tab now sits only between the two grooves (`clip_tab_half`, `chk_clip_tab`). `bcv_tail` sets the groove reach;
+  `chk_fork_bungee_win` / `chk_bungee_win` now check the groove ends. Hidden skeleton cords at `rs_win_front_x + 27`.
+
+### r62 (Darren 2026-12-07): pass-through with a clamp bar, replaces the cleat and cover
+
+Darren: r61 was too complicated; he sent a photo of his factory stock. The two cords pass straight through the butt
+(9.5 holes, 28 c-c, rounded on the harness side) and run down the back face toward the butt plate in open grooves
+(`bcp_groove_d` deep), converging side by side (`bcp_cord_dy`) over `bcp_conv`. A printed PAHT-CF clamp bar
+(`bungee_clamp`, `bcp_bar_w` x `bcp_bar_l` x `bcp_bar_t`, round ends) sits flush in a pocket across both cords and
+presses each `bcp_squeeze` into its groove. Two DIN 7984 M5 x 20 low-head bolts outside the cords (`bcp_bolt_dy`), heads
+in 4 mm counterbores, go into ISO 4032 M5 nuts in hex pockets on the harness face (`bcp_nut_z`). The grooves run
+`bcp_tail` past the bar to a round end where the tails leave. The V-jam cleats, clip-in cover and every `snap_*`,
+`clip_*`, `bcl_*` and `bcv_*` parameter are gone. Fork cords at `fork_core_x - 5` (X -245); the grooves end just ahead
+of the window tip. The hidden skeleton butt gets no cord holes: there is no room for this layout between its front
+window and the wrist flare (rework it if `butt_type` 1 comes back). Checks: `chk_bcp_nut_recess`, `chk_bcp_wall`,
+`chk_bcp_groove_wall`, `chk_fork_bar_under`, `chk_fork_bungee_win`, `chk_fork_bungee_under`, `chk_round_bungee`.
+
+### r63: spare rounds and bungee clamp raised 5 mm
+
+Darren (2026-12-08): the bungee clamp sat too close to the underside of the butt. The spare-round row centre moves from 15 to 10 mm below the comb top (`round_y0`), and the cord pair follows it (`bungee_y_fork = round_y0 - 29`). Clearance from the lower cord hole to the underside goes from 1.2 to 6.2 mm, and the comb above the bores keeps 7 mm (4 mm round included). The spare-round-bores invariant now locks the 10 mm depth, and the pytest mutation baseline is r63. Clean build, 83/83 invariants, 108 tests.
 
 ## Files
 | File | Purpose |

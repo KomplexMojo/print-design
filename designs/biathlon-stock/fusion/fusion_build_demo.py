@@ -38,9 +38,9 @@ import adsk.core
 import adsk.fusion
 
 DATUM = 1000.0  # mm
-OBSOLETE_PARAMS = ("round_dz", "round_dx", "chk_round_bed", "round_dy", "chk_round_cbore", "chk_round_action", "chk_round_ibu",
+OBSOLETE_PARAMS = ("snap_bead", "chk_bungee_win", "bcl_depth", "bcl_exit", "bcl_jaw", "bcl_len", "bcl_well_d", "bcl_wide", "bcv_back", "bcv_front", "bcv_half", "bcv_tail", "chk_bungee_bolt", "chk_clip_depth", "chk_clip_tab", "clip_bar_w", "clip_bead", "clip_end", "clip_lip_t", "clip_ramp", "clip_slot_w", "clip_tab_half", "clip_tab_len", "clip_tab_t", "snap_fit", "snap_lip", "snap_r", "snap_t", "round_dz", "round_dx", "chk_round_bed", "round_dy", "chk_round_cbore", "chk_round_action", "chk_round_ibu",
                    "chk_round_flat", "chk_round_channel", "chk_round_web", "chk_round_depth", "chk_fjv_rounds", "hs_tenon_len", "hs_tenon_w", "hs_tenon_h", "hs_screw_len", "hs_screw_x1", "hs_screw_x2",
-                   "hs_screw_z2", "hs_cbore", "chk_hs_screws", "chk_hs_sling", "fj_head_wall", "fj_bolt_len", "fj_nut_x1", "fj_pocket_w", "chk_fj_nut_gap", "chk_fj_pocket_slots",
+                   "hs_screw_z2", "hs_cbore", "clamp_t", "clamp_cbore", "chk_clamp_floor", "chk_depth_clamp", "sling_seat_d", "sling_seat_r", "chk_hs_screws", "chk_hs_sling", "fj_head_wall", "fj_bolt_len", "fj_nut_x1", "fj_pocket_w", "chk_fj_nut_gap", "chk_fj_pocket_slots",
                    "chk_fj_pocket_flat", "fj_pocket_len", "fj_head_x", "chk_fj_pocket_hand", "chk_round_bolt", "rj_nut_x0", "rj_bolt_len", "rj_head_x", "chk_rj_nut_gap", "chk_rj_nut_nose", "chk_rj_nut_nose_f",
                    "chk_pillar_mag", "act_receiver_d", "sling_tab_r", "rel_len", "guard_div",
                    "block_top_len", "grip_toe", "rs_rib_x", "saddle_h", "block_bolt_x", "block_insert_depth",
@@ -88,6 +88,20 @@ _BT = BLOCK_TYPES[STANDING_BLOCK_TYPE]
 BUTT_TYPES = {1: {"label": "skeleton"}, 2: {"label": "fork"}}
 BUTT_TYPE = int(os.environ.get("BUTT_TYPE", "2"))
 _BUTT_ALT = 3 - BUTT_TYPE
+# Sling (Darren 2026-12-07, r59): the hand stop and the old sling clamp plate are one printed piece. The sling's end tab
+# slides into a slot inside the hand stop, mouth toward the butt; a centre channel lets the raised brass grommet round
+# the eyelet slide in to the bolt line; one low-head M5 bolt goes up from a recess in the underside, through the tab's
+# eyelet, into a captive nut. SLING_TYPE picks the preset (fit record: sling_type); each preset only sets the tab.
+#   tab_w / tab_t: tab width and thickness away from the brass; hole_d: eyelet hole; hole_inset: tab tip to hole centre;
+#   grom_d: grommet outside diameter; grom_h: total thickness across the grommet (top of brass to bottom of brass).
+SLING_TYPES = {
+    1: {"label": "Larsen", "sling_tab_w": "40 mm", "sling_tab_t": "3.5 mm", "sling_hole_d": "5.5 mm",
+        "sling_hole_inset": "17 mm", "sling_grom_d": "12 mm", "sling_grom_h": "5.5 mm"},
+    2: {"label": "Anschütz", "sling_tab_w": "40 mm", "sling_tab_t": "3.5 mm", "sling_hole_d": "5.5 mm",
+        "sling_hole_inset": "17 mm", "sling_grom_d": "12 mm", "sling_grom_h": "5.5 mm"},
+}
+SLING_TYPE = int(os.environ.get("SLING_TYPE", "1"))   # run() uses the fit record's sling_type when SLING_TYPE is unset
+_ST = SLING_TYPES[SLING_TYPE]
 
 # r2 values (PR 3) that differ from the r1 registry defaults: written as [manual] so the
 # loader leaves them alone on the next run. New demo-only shape parameters are [demo].
@@ -120,7 +134,7 @@ DEMO_PARAMS = [
     ("lop_heel", "mm", "lop + butt_sagitta", "[demo] derived (r48): lop runs to the plate centre; the concave plate's heel and toe sit butt_sagitta further back"),
     # ---- grip sized to the hand (Darren 2026-11-25): only the TPU sleeve follows these; the rigid core is fixed
     ("grip_circumference", "mm", "PI * m_M", "[manual] fitted: grip girth = PI x M (largest dowel the fingertips just meet the palm around)"),
-    ("prone_hand_length", "mm", "80 mm", "[manual] locked: no longer drives geometry"),
+    ("prone_hand_length", "mm", "m_J", "[manual] r59 (Darren 2026-12-07): hand width (form C = J); the forend rise ends this far behind the hand stop"),
     ("mag_holder_count", "", "4", "[manual] locked: four spare magazines"),
     ("barrel_d", "mm", "22 mm", "[manual] locked: set by the action, not by the athlete"),
     ("barrel_float", "mm", "3 mm", "[manual] r48 (#22, #9): barrel channel dia 28 (collar dia 24.2 x 10.1, barrel 18.05)"),
@@ -136,7 +150,7 @@ DEMO_PARAMS = [
     ("grip_length", "mm", "m_J", "[manual] fitted: grip length = hand breadth J; IBU 140 mm depth caps it (chk_depth_grip)"),
     ("grip_swell", "mm", "m_G / 20", "[manual] fitted: palm swell depth on the grip's back = palm length G / 20 (starting rule, tune after the first print)"),
     ("grip_angle_deg", "deg", "78 deg", "[manual] restyle: raked like current biathlon grips"),
-    ("mag_holder_start", "mm", "222 mm", "[manual] r2 flush slots"),
+    ("mag_holder_start", "mm", "242 mm", "[manual] r59 (Darren 2026-12-07): row moved 20 mm forward, away from the front joint seam (was 222 since r2)"),
     ("mag_holder_wall", "mm", "8 mm", "[manual] web between the spare-mag slots, re-spaced for the 36 mm slots"),
     ("mag_holder_top", "mm", "-20 mm", "[manual] r48: 1 mm lower, so the Ø28 barrel channel keeps a 6 mm web over the slots"),
     ("min_wall", "mm", "6 mm", "[demo] thinnest structural web allowed in PAHT-CF"),
@@ -197,7 +211,7 @@ DEMO_PARAMS = [
     ("round_side", "", "-face_side", "[demo] r58 (Darren 2026-12-04): the comb side away from the cheek; follows handedness"),
     ("round_x0", "mm", "-202 mm", "[demo] r58: mouth centre of the front bore on the comb side"),
     ("round_pitch", "mm", "10 mm", "[demo] r58: bore pitch along the stock (row of six, front to back)"),
-    ("round_y0", "mm", "comb_top - 15 mm", "[demo] r58: row centre, 15 mm below the comb top"),
+    ("round_y0", "mm", "comb_top - 10 mm", "[demo] r63 (Darren 2026-12-08): row centre 10 mm below the comb top (was 15), raised 5 mm with the bungee clamp"),
     ("round_count", "", "6", "[demo] spare rounds in the row"),
     ("round_mouth_w", "mm", "round_bore_d / cos(round_tilt)", "[demo] derived: length of the slanted mouth along the stock"),
     ("flute_x1", "mm", "marking_start - 10 mm", "[demo] derived: front end of the main body's flutes and the marking band, short of the IBU marking surface (r58: back to the pre-r56 extent)"),
@@ -259,15 +273,29 @@ DEMO_PARAMS = [
     ("chk_sweep_bolt", "mm", "act_screw_rear_x - (act_head_d + 2 mm) / 2 - guard_front_x", "[demo] scan r47: the rear bolt sits under the rigid sweep (as on the factory stock); its key hole stays ahead of the guard's front leg"),
     # ---- hand stop
     ("hs_rake", "mm", "14 mm", "[demo] hand-stop front face leans by this much"),
-    ("sling_tab_w", "mm", "40 mm", "[demo] Biatar sling end tab width (Darren, measured 2026-11-24)"),
-    ("sling_hole_d", "mm", "5.5 mm", "[demo] Biatar sling eyelet (Darren, measured): M5 thumb screw"),
-    ("sling_hole_inset", "mm", "17 mm", "[demo] Biatar sling: tab tip to eyelet centre (Darren, confirmed 2026-11-24)"),
-    ("sling_seat_d", "mm", "sling_tab_t", "[demo] derived: the sling seat is as deep as the tab, so the clamp plate closes flat on it"),
-    ("sling_seat_r", "mm", "(sling_tab_w + 1 mm) / 2", "[demo] derived: the seat's semicircular end, matching the tab's round tip"),
-    ("sling_tip_x", "mm", "handstop_position + handstop_length - tip_round - 2 mm", "[demo] derived: where the tab's tip sits"),
-    ("sling_hole_x", "mm", "sling_tip_x - sling_hole_inset", "[demo] derived: sling screw insert"),
-    ("hs_width", "mm", "sling_tab_w + 8 mm", "[demo] derived: hand-stop width, 4 mm of shoulder each side of the sling seat"),
+    ("forend_fore_depth", "mm", "50 mm", "[demo] bore to the forend underside ahead of the drop belly (the hand's forend)"),
+    ("handstop_height", "mm", "32 mm", "[manual] r59: hand stop depth below the forend, now one piece with the old 7 mm sling clamp plate (25 + 7), so the outline and IBU depth are unchanged"),
+    ("hs_toe_r", "mm", "6 mm", "[demo] round on the hand stop's bottom front corner (was the clamp plate's)"),
+    ("sling_type", "", str(SLING_TYPE), f"[demo] sling preset: 1 = Larsen, 2 = Anschütz (Darren 2026-12-07); visible: {_ST['label']}; set SLING_TYPE before the build"),
+    ("sling_tab_w", "mm", _ST["sling_tab_w"], f"[demo] {_ST['label']} sling: end tab width"),
+    ("sling_tab_t", "mm", _ST["sling_tab_t"], f"[demo] {_ST['label']} sling: tab thickness away from the brass"),
+    ("sling_hole_d", "mm", _ST["sling_hole_d"], f"[demo] {_ST['label']} sling: eyelet hole (M5 bolt)"),
+    ("sling_hole_inset", "mm", _ST["sling_hole_inset"], f"[demo] {_ST['label']} sling: tab tip to eyelet centre"),
+    ("sling_grom_d", "mm", _ST["sling_grom_d"], f"[demo] {_ST['label']} sling: brass grommet outside diameter"),
+    ("sling_grom_h", "mm", _ST["sling_grom_h"], f"[demo] {_ST['label']} sling: total thickness across the brass grommet"),
+    ("sling_grom_p", "mm", "(sling_grom_h - sling_tab_t) / 2", "[demo] derived: how far the grommet stands proud of each face of the tab"),
+    ("sling_slot_w", "mm", "sling_tab_w + 2 * fit_slide", "[demo] derived: slot width, slide fit on the tab"),
+    ("sling_slot_h", "mm", "sling_tab_t + 2 * fit_slide", "[demo] derived: slot height, slide fit on the tab"),
+    ("sling_slot_r", "mm", "sling_slot_w / 2", "[demo] derived: the slot's semicircular front end, matching the tab's round tip"),
+    ("sling_chan_w", "mm", "sling_grom_d + 2 * fit_slide", "[demo] derived: centre channel width, the grommet slides along it to the bolt line"),
+    ("sling_chan_h", "mm", "sling_grom_h + 2 * fit_slide", "[demo] derived: centre channel height, across the grommet"),
+    ("sling_tip_x", "mm", "handstop_position + handstop_length - tip_round - 2 mm", "[demo] derived: where the tab's tip sits (front of the slot)"),
+    ("sling_hole_x", "mm", "sling_tip_x - sling_hole_inset", "[demo] derived: sling bolt line"),
+    ("hs_width", "mm", "sling_tab_w + 8 mm", "[demo] derived: hand-stop width, 4 mm of wall each side of the tab"),
     ("chk_hs_width", "mm", "body_width - hs_width", "[demo] the hand stop is no wider than the forend"),
+    ("chk_sling_ibu", "mm", "ibu_sling_max - sling_tab_w", "[demo] IBU: sling no wider than 40 mm"),
+    ("chk_sling_wall", "mm", "(hs_width - sling_slot_w) / 2 - 3 mm", "[demo] at least 3 mm of side wall beside the sling slot"),
+    ("chk_sling_chan", "mm", "sling_hole_inset - sling_chan_w / 2 - 2 mm", "[demo] the grommet channel's round end stays behind the slot's front"),
     ("hs_round", "mm", "4 mm", "[demo] edge round on the hand stop"),
     ("hs_rear_r", "mm", "16 mm", "[demo] the hand stop's rear face is rounded to this radius, seen from below: the web between thumb and forefinger rests against it in prone"),
     ("chk_hs_rear", "mm", "hs_width / 2 - hs_rear_r - 2 mm", "[demo] the rear rounding leaves a flat for the sling tab to leave through"),
@@ -277,7 +305,15 @@ DEMO_PARAMS = [
     ("mag_slot_h", "mm", "9.5 mm", "[demo] spare-mag holder slot height (Darren, measured 2026-11-24)"),
     ("mag_slot_r", "mm", "4 mm", "[demo] decided (Darren 2026-11-28, #18): corner radius of the spare-mag slots, from the factory slot"),
     ("chk_slots_handstop", "mm", "forend_tip - tip_rake - 8 mm - (mag_holder_start + mag_holder_count * mag_slot_len + (mag_holder_count - 1) * mag_holder_wall)", "[demo] the row of slots ends before the forend nose"),
-    ("mag_slot_depth", "mm", "42 mm", "[demo] spare-mag holder slot depth into the forestock (Darren, measured 2026-11-24)"),
+    ("mag_slot_depth", "mm", "42 mm", "[demo] spare-mag holder slot depth from its mouth (Darren, measured 2026-11-24); r59: the mouth is on the raised pad, so it reaches mag_pad_h less deep into the forestock"),
+    ("mag_pad_h", "mm", "5 mm", "[demo] r59 (Darren 2026-12-07): raised pad round the whole row of spare-mag slots, this proud of the forestock side"),
+    ("mag_pad_margin", "mm", "6 mm", "[demo] r59: pad border above and below the row of slots"),
+    ("mag_pad_end", "mm", "5 mm", "[demo] r59: pad border at the two ends of the row (shorter: the rear end must stay clear of the front joint)"),
+    ("mag_pad_r", "mm", "8 mm", "[demo] r59: pad corner radius seen from the side"),
+    ("mag_pad_round", "mm", "2 mm", "[demo] r59: round on the pad's outer edge"),
+    ("mag_pad_fillet", "mm", "1.5 mm", "[demo] r59: concave blend where the pad meets the forestock side"),
+    ("chk_mag_pad_joint", "mm", "mag_holder_start - mag_pad_end - mag_pad_fillet - front_split - 0.5 mm", "[demo] the pad and its blend stay ahead of the front joint face"),
+    ("mag_mouth_z", "mm", "body_width / 2 + mag_pad_h", "[demo] derived: slot mouths lie on the pad face, this far from the centre plane"),
     ("mag_slot_tilt", "deg", "7 deg", "[demo] decided (Darren 2026-11-28, #18): the slot axis leans this far toward the butt going in, so the mag's base plate (7-8 degrees off square) sits flush"),
     ("mtab_w", "mm", "8 mm", "[demo] mag retention tab (#19): width along the slot"),
     ("mtab_d0", "mm", "10 mm", "[demo] mag retention tab: its free end, this deep from the mouth (along the slot axis)"),
@@ -291,8 +327,9 @@ DEMO_PARAMS = [
     ("chk_mtab_root", "mm", "mag_slot_depth - (mtab_d0 + mtab_len) - 8 mm", "[demo] the tab's root sits well inside the slot"),
     ("chk_mnub_on_tab", "mm", "mtab_d0 + mtab_len - mnub_depth - mnub_d", "[demo] the nub sits on the tab, toward its free end"),
     ("mag_lead_r", "mm", "2.5 mm", "[demo] rounded lead-in round the mouth of each spare-mag slot (Darren 2026-11-24); the web between slots keeps a 3 mm flat"),
+    ("chk_mag_pad_lead", "mm", "mag_pad_end - mag_pad_round - mag_lead_r", "[demo] room on the pad's end border for its edge round and the slot lead-in"),
     ("harness_rail_y", "mm", "-10 mm", "[manual] harness rail inserts moved above the mag slots, which now reach to within 8 mm of the face side"),
-    ("chk_slot_wall", "mm", "body_width - mag_slot_depth * cos(mag_slot_tilt) - mag_slot_len / 2 * sin(mag_slot_tilt) - min_wall", "[demo] wall left on the face side behind the deepest corner of the tilted mag slots"),
+    ("chk_slot_wall", "mm", "body_width + mag_pad_h - mag_slot_depth * cos(mag_slot_tilt) - mag_slot_len / 2 * sin(mag_slot_tilt) - min_wall", "[demo] wall left on the face side behind the deepest corner of the tilted mag slots"),
     ("chk_rail_slots", "mm", "(harness_rail_y - insert_hole_d / 2) - mag_holder_top - 3 mm", "[demo] harness inserts clear above the mag slots"),
     ("chk_slot_channel", "mm", "-(barrel_d / 2 + barrel_float) - mag_holder_top - min_wall",
      "[demo] web between the barrel channel and the mag slots >= min_wall"),
@@ -377,11 +414,6 @@ DEMO_PARAMS = [
     ("nut_slot_af", "mm", "nut_af + 2 * fit_snug", "[demo] slot across flats: snug, so the nut cannot turn"),
     ("nut_slot_len", "mm", "nut_m + 2 * fit_slide", "[demo] slot length along the bolt: slide fit, so the nut drops down the slot (the flats stay snug so it cannot turn)"),
     ("bolt_tail", "mm", "8 mm", "[demo] bolt end past the nut slot"),
-    ("snap_t", "mm", "3 mm", "[demo] snap-in cover plates (front bolt pocket, bungee cleat): thickness, flush with the skin (ASA)"),
-    ("snap_fit", "mm", "0.15 mm", "[demo] snap cover clearance per side"),
-    ("snap_bead", "mm", "0.35 mm", "[demo] snap bead on the cover edge and matching undercut in the rebate"),
-    ("snap_lip", "mm", "1.5 mm", "[demo] rebate lip round the opening the cover closes"),
-    ("snap_r", "mm", "3 mm", "[demo] rebate and cover corner radius"),
     ("rear_tongue_height", "mm", "16 mm", "[manual] dovetail tail height (60 degree flanks, #24)"),
     ("rear_tongue_width", "mm", "32 mm", "[manual] dovetail tail width at its base (bottom); the top is narrower by 2 x height / tan(dt_angle)"),
     ("rear_tongue_length", "mm", "45 mm", "[manual] dovetail tail length (>= 45 mm, #24)"),
@@ -427,15 +459,19 @@ DEMO_PARAMS = [
     ("chk_head_action", "mm", "act_cbore - act_head_h", "[demo] no-snag: action bolt heads below the underside"),
     ("cap_head_d", "mm", "8.5 mm", "[demo] M5 low-head cap screw: head diameter"),
     ("cap_head_h", "mm", "3.5 mm", "[demo] M5 low-head cap screw: head height"),
-    ("sling_tab_t", "mm", "3.5 mm", "[demo] Biatar sling: thickness of the tab where it meets the rifle (Darren, measured 2026-11-24)"),
-    ("clamp_t", "mm", "7 mm", "[demo] sling clamp plate thickness (the extension under the hand stop that sandwiches the tab)"),
-    ("clamp_cbore", "mm", "4 mm", "[demo] counterbore in the clamp plate for the M5 bolt head"),
+    ("sling_cbore", "mm", "4 mm", "[demo] recess in the hand stop's underside for the M5 sling bolt head"),
+    ("sling_floor_t", "mm", "sling_cbore + 2.5 mm + sling_grom_p", "[demo] derived: hand stop underside to the slot floor (head recess, 2.5 mm under it, grommet)"),
     ("m5_nut_af", "mm", "8 mm", "[demo] M5 hex nut across flats, ISO 4032"),
     ("m5_nut_m", "mm", "4.7 mm", "[demo] M5 hex nut thickness, ISO 4032 (a 4 mm DIN 934 nut also fits)"),
-    ("sling_nut_y", "mm", "-forend_fore_depth - handstop_height + sling_tab_t + 6 mm", "[demo] derived: underside of the captive nut slot in the hand stop"),
-    ("chk_head_sling", "mm", "clamp_cbore - cap_head_h", "[demo] no-snag: sling bolt head inside the clamp plate"),
-    ("chk_clamp_floor", "mm", "clamp_t - clamp_cbore - 2.5 mm", "[demo] clamp plate material under the bolt head"),
-    ("chk_depth_clamp", "mm", "ibu_depth_max - (forend_fore_depth + handstop_height + clamp_t)", "[demo] MC 3.1.6.4 a: hand stop with the clamp plate"),
+    ("sling_bolt_len", "mm", "20 mm", "[demo] DIN 7984 M5 x 20 sling bolt (catalogue length; the nut position follows it)"),
+    ("hs_bot_y", "mm", "-forend_fore_depth - handstop_height", "[demo] derived: hand stop underside"),
+    ("sling_slot_y", "mm", "hs_bot_y + sling_floor_t", "[demo] derived: sling slot floor"),
+    ("sling_chan_y", "mm", "sling_slot_y + sling_slot_h / 2 - sling_chan_h / 2", "[demo] derived: grommet channel floor (channel centred on the tab)"),
+    ("sling_nut_y", "mm", "hs_bot_y + sling_cbore + sling_bolt_len - m5_nut_m - 1 mm", "[demo] derived: underside of the captive nut; the bolt ends 1 mm past the nut"),
+    ("chk_sling_nut", "mm", "sling_nut_y - (sling_chan_y + sling_chan_h) - 2 mm", "[demo] at least 2 mm between the grommet channel and the captive nut"),
+    ("chk_sling_top", "mm", "-forend_fore_depth - (sling_nut_y + m5_nut_m + 4 mm)", "[demo] the nut slot and bolt hole stay inside the hand stop, below the forend"),
+    ("chk_head_sling", "mm", "sling_cbore - cap_head_h", "[demo] no-snag: sling bolt head inside its recess"),
+    ("chk_depth_hstop", "mm", "ibu_depth_max - (forend_fore_depth + handstop_height)", "[demo] MC 3.1.6.4 a: hand stop depth below the bore"),
     ("front_tongue_height", "mm", "16 mm", "[manual] dovetail tail height (60 degree flanks, #24)"),
     ("front_tongue_y", "mm", "-46 mm", "[manual] dovetail tail centre height; the hidden bolt runs on this line"),
     ("front_tongue_width", "mm", "30 mm", "[manual] dovetail tail width at its base (bottom)"),
@@ -487,9 +523,9 @@ DEMO_PARAMS = [
     ("chk_harness_front_hi", "mm", "forend_tip - tip_rake - tip_round - 2 mm - (harness_front_position + mini_block_len / 2 + 0.5 mm + mini_wall)", "[demo] USER-FITTED RANGE: the harness boss ends behind the forend's rounded nose"),
     ("chk_mini_lip", "mm", "(mini_track_w - mini_neck_w) / 2 - 1.5 mm", "[demo] each lip overhangs the block by at least 1.5 mm"),
     ("chk_lop_min", "mm", "comb_length - 80 mm", "[demo] USER-FITTED RANGE: shortest stock the butt takes"),
-    ("forend_fore_depth", "mm", "50 mm", "[demo] bore to the forend underside ahead of the drop belly (the hand's forend)"),
-    ("belly_x0", "mm", "front_split + 60 mm", "[demo] the drop belly starts to rise here (unchanged from r52)"),
-    ("belly_x1", "mm", "belly_x0 + 32 mm", "[demo] derived: the underside reaches forend_fore_depth here"),
+    ("belly_x1", "mm", "handstop_position - prone_hand_length", "[demo] r59 (Darren 2026-12-07): the underside reaches forend_fore_depth one hand width behind the hand stop, so the rise moves with the hand stop"),
+    ("belly_x0", "mm", "belly_x1 - 32 mm", "[demo] derived: the drop belly starts to rise here (ramp length unchanged from r52)"),
+    ("chk_rise_split", "mm", "belly_x0 - front_split - 10 mm", "[demo] USER-FITTED RANGE: at least 10 mm of full-depth forend ahead of the front joint before the rise starts"),
     ("belly_sweep_r", "mm", "30 mm", "[demo] sweep radius at both ends of the drop-belly ramp"),
     ("wrist_under_y", "mm", "rear_tongue_y - rear_tongue_height / 2 - min_wall - 1 mm", "[demo] derived: wrist underside, min_wall below the rear joint socket"),
     ("grip_top_y", "mm", "wrist_under_y", "[demo] derived: the grip hangs from the wrist underside"),
@@ -519,28 +555,45 @@ DEMO_PARAMS = [
     ("bungee_d", "mm", "8 mm", "[demo] measured (#17): harness bungee cord"),
     ("bungee_hole_d", "mm", "9.5 mm", "[demo] #17: holes for the 8 mm cords"),
     ("bungee_pitch", "mm", "28 mm", "[demo] measured (#17): hole centres, one above the other (factory)"),
-    ("bungee_x_skel", "mm", "rs_win_front_x + 9 mm", "[demo] skeleton butt: the cord holes, just ahead of the butt's front window"),
-    ("bungee_x_fork", "mm", "fork_core_x - 36 mm", "[demo] r58 swept fork: the cord holes in the solid core, where it is deep enough for the cleats (at the skeleton's place the cleat cover would break through the core underside)"),
+    ("bungee_x_skel", "mm", "rs_win_front_x + 9 mm", "[demo] skeleton butt: the old cord position, ahead of the front window. r62: the clamp layout does not fit the hidden skeleton (no room between its front window and the wrist flare), so it gets no cord holes until it is reworked"),
+    ("bungee_x_fork", "mm", "fork_core_x - 5 mm", "[demo] r58 swept fork: the cord holes in the solid core; r62: forward so the grooves and clamp bar clear the window tip"),
     ("bungee_x", "mm", "bungee_x_fork" if BUTT_TYPE == 2 else "bungee_x_skel", "[demo] derived: the cord holes of the visible butt"),
-    ("bungee_y", "mm", "rear_tongue_y", "[demo] the two cords straddle the rear joint bolt"),
+    ("bungee_y_skel", "mm", "rear_tongue_y", "[demo] skeleton butt: the two cords straddle the rear joint line"),
+    ("bungee_y_fork", "mm", "round_y0 - 29 mm", "[demo] r63: follows the spare rounds up 5 mm (Darren: clamp was too close to the underside); cord pair centre, low enough that the clamp bar stays 4 mm under the spare rounds"),
+    ("bungee_y", "mm", "bungee_y_fork" if BUTT_TYPE == 2 else "bungee_y_skel", "[demo] derived: the cord pair centre of the visible butt"),
     ("bungee_round", "mm", "2 mm", "[demo] #17: rounded hole mouths"),
-    ("bcl_well_d", "mm", "10.5 mm", "[demo] #37: well inside the stock where each cord turns into its cleat"),
-    ("bcl_jaw", "mm", "6.5 mm", "[demo] #37: V-jam cleat jaw (narrow end, next to the well): the 8 mm cord wedges here under load"),
-    ("bcl_wide", "mm", "9.5 mm", "[demo] #37: cleat channel at its far end, where the free tail lies"),
-    ("bcl_len", "mm", "8 mm", "[demo] #37: cleat channel length beyond the well, away from the bolt"),
-    ("bcl_depth", "mm", "9 mm", "[demo] #37: cleat depth under the cover (cord runs through the centre of the stock)"),
-    ("chk_bungee_win", "mm", "(bungee_x_skel - bcl_well_d / 2 - snap_lip) - rs_win_front_x - 2 mm", "[demo] skeleton butt: the cleat cover clears the front window"),
-    ("chk_fork_bungee_win", "mm", "(bungee_x_fork - bcl_well_d / 2 - snap_lip) - fork_tip_x - 2 mm", "[demo] r58 swept fork: the cleat cover clears the window tip"),
-    ("chk_fork_bungee_under", "mm", "(bungee_y - bungee_pitch / 2 - bcl_well_d / 2 - bcl_len - snap_lip) - (fork_cy + sqrt(fork_arm_r ^ 2 - (bungee_x_fork - fork_cx) ^ 2)) - butt_round - 1 mm",
-     "[demo] r58 swept fork: the cleat cover stays on the flat side, above the rounded core underside"),
+    # r62 (Darren 2026-12-07, from his factory stock photo): the cords pass straight through the butt and run down the
+    # back face (mag side) toward the butt plate in open grooves; they converge side by side under a printed clamp bar
+    # that two DIN 7984 M5 x 20 low-head bolts pull down into captive ISO 4032 nuts. The bar sits flush in a pocket,
+    # the heads sit in counterbores, the nuts in hex pockets on the harness face. Replaces the r60/r61 cleat and cover.
+    ("bcp_conv", "mm", "18 mm", "[demo] r62: the grooves run this far back from the holes while converging to the bar"),
+    ("bcp_cord_dy", "mm", "5 mm", "[demo] r62: each cord centre under the bar, this far from the pair centre (cords side by side)"),
+    ("bcp_bar_w", "mm", "12 mm", "[demo] r62: clamp bar width along the stock (rounded ends)"),
+    ("bcp_bolt_dy", "mm", "15.5 mm", "[demo] r62: clamp bolts this far each side of the pair centre, outside the cords"),
+    ("bcp_bar_l", "mm", "2 * bcp_bolt_dy + bcp_bar_w", "[demo] derived r62: clamp bar length across the stock"),
+    ("bcp_bar_t", "mm", "6 mm", "[demo] r62: clamp bar thickness, flush in its pocket"),
+    ("bcp_squeeze", "mm", "1.5 mm", "[demo] r62: how far the bar presses each 8 mm cord into its groove"),
+    ("bcp_groove_d", "mm", "bcp_bar_t + bungee_d - bcp_squeeze", "[demo] derived r62: groove depth from the back face"),
+    ("bcp_tail", "mm", "4 mm", "[demo] r62: groove run past the bar before its round end, where the tails leave"),
+    ("bcp_cbore", "mm", "4 mm", "[demo] r62: head counterbore depth in the bar (DIN 7984 M5 head 3.5, 0.5 below the face)"),
+    ("bcp_bolt_len", "mm", "20 mm", "[demo] r62: DIN 7984 M5 x 20 clamp bolts (catalogue length; the nut position follows it)"),
+    ("bcp_nut_z", "mm", "bcp_cbore + bcp_bolt_len - 1 mm - m5_nut_m", "[demo] derived r62: nut depth from the back face; the bolt ends 1 mm past the nut"),
+    ("bcp_reach", "mm", "bcp_conv + bcp_bar_w + 1 mm + bcp_tail + bungee_hole_d / 2", "[demo] derived r62: reach of the grooves behind the hole centre"),
+    ("chk_bcp_nut_recess", "mm", "butt_w - (bcp_nut_z + m5_nut_m) - 1 mm", "[demo] r62: the nut sits at least 1 mm inside the harness face (the bolt tip stays inside too)"),
+    ("chk_bcp_wall", "mm", "bcp_bolt_dy - cap_screw_d / 2 - (bcp_cord_dy + bungee_hole_d / 2) - 2 mm", "[demo] r62: wall between each clamp bolt and the cord grooves"),
+    ("chk_bcp_groove_wall", "mm", "butt_w - bcp_groove_d - 10 mm", "[demo] r62: at least 10 mm of butt behind the grooves"),
+    ("chk_fork_bungee_win", "mm", "(bungee_x_fork - bcp_reach) - fork_tip_x - 1 mm", "[demo] r62 swept fork: the grooves end ahead of the window tip, clear of its rim rounds"),
+    ("chk_fork_bungee_under", "mm", "(bungee_y_fork - bungee_pitch / 2 - bungee_hole_d / 2) - (fork_cy + sqrt(fork_arm_r ^ 2 - (bungee_x_fork - fork_cx) ^ 2)) - butt_round - 1 mm",
+     "[demo] r58 swept fork: the lower hole stays above the rounded core underside"),
+    ("chk_fork_bar_under", "mm", "(bungee_y_fork - bcp_bar_l / 2) - (fork_cy + sqrt(fork_arm_r ^ 2 - (bungee_x_fork - bcp_conv - bcp_bar_w - 1 mm - fork_cx) ^ 2)) - butt_round - 1 mm",
+     "[demo] r62 swept fork: the clamp bar stays above the rounded core underside"),
+    ("chk_round_bungee", "mm", "(round_y0 - round_bore_d / 2) - (bungee_y_fork + bcp_bar_l / 2) - 4 mm",
+     "[demo] r62: at least 4 mm between the spare-round bores and the clamp bar / holes below them"),
     ("chk_round_wall", "mm", "butt_w - round_depth * cos(round_tilt) - round_bore_d / 2 * sin(round_tilt) - 4 mm", "[demo] r58: at least 4 mm of wall between the bore ends and the cheek side"),
     ("chk_round_top", "mm", "comb_top - (round_y0 + round_bore_d / 2) - 4 mm", "[demo] r58: at least 4 mm of comb above the bores"),
     ("chk_round_comb", "mm", "(-lop_heel + comb_length) - (round_x0 + round_mouth_w / 2) - 2 mm", "[demo] r58: the front mouth stays behind the comb front, on the full-depth comb"),
-    ("chk_round_bungee", "mm", "(round_x0 - (round_count - 1) * round_pitch - round_mouth_w / 2 - round_depth * sin(round_tilt)) - (bungee_x_fork + bcl_well_d / 2 + snap_lip + snap_bead) - 4 mm",
-     "[demo] r58: at least 4 mm between the rear bore and the bungee cleat cover"),
     ("chk_round_window", "mm", "(round_x0 - (round_count - 1) * round_pitch - round_mouth_w / 2 - round_depth * sin(round_tilt)) - fork_tip_x - 4 mm", "[demo] r58: the bores stay clear of the fork window"),
     ("chk_round_rims", "mm", "round_pitch - 7.06 mm", "[demo] .22 LR rims (7.06 max) do not touch"),
-    ("chk_bungee_bolt", "mm", "bungee_pitch / 2 - bcl_well_d / 2 - hole_d_bolt / 2 - 2 mm", "[demo] wall between each cord well and the rear joint bolt"),
     # ---- marking: name, club, serial (Darren 2026-11-29: main body, mag side, below the flute)
     ("mark_side", "", "mag_side", "[demo] decided (Darren 2026-11-29): side of the marking, the spare-mag side"),
     ("mark_depth", "mm", "0.6 mm", "[demo] deboss depth (3 layers at 0.2); debossed, so nothing stands proud to snag"),
@@ -1184,7 +1237,7 @@ class Builder:
         occs = {}
         for key, label in (("rear", "rear_stock"), ("main", "main_body"), ("fore", "forestock"),
                            ("action", "action_cradle"), ("block", "lower_unit"), ("hstop", "hand_stop"),
-                           ("clamp", "sling_clamp"), ("ccover", "cleat_cover"),
+                           ("ccover", "bungee_clamp"),
                            ("rear_alt", f"rear_stock_{BUTT_TYPES[_BUTT_ALT]['label']}")):
             occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
             occ.component.name = label
@@ -1344,15 +1397,17 @@ class Builder:
 
         # ---- hand stop: its own component, nested under the forend at the fitted position and joined to the forestock
         # before printing (FUSE_HANDSTOP), like the lower unit and the action cradle (Darren 2026-11-30: no tenon, no
-        # screws, no inserts). The sling seat, sling nut slot and the clamp plate are on this component.
+        # screws, no inserts). r59: the old clamp plate is part of it; the sling slot, grommet channel, sling bolt
+        # recess and captive nut slot are cut into it further down.
         hs = occs["hstop"]
         hp = "handstop_position"
         sk = self.sketch("hand_stop")
-        hs_top, hs_bot = f"{ffd} + belly_h + 2 mm", f"{ffd} - handstop_height"
+        hs_top, hs_bot = f"{ffd} + belly_h + 2 mm", "hs_bot_y"
         self.poly(sk, [(hp, hs_top), (f"{hp} + handstop_length + hs_rake", hs_top), (f"{hp} + handstop_length + hs_rake", ffd),
                        (f"{hp} + handstop_length", hs_bot), (hp, hs_bot)])
         self.done(sk)
         self.extrude(hs, sk.profiles.item(0), NEW, sym="hs_width", name="hand_stop")
+        self.corners(hs, [(f"{hp} + handstop_length", hs_bot, "hs_toe_r")], "hand_stop_toe")
         self.round_rear_face(hs, hp, "hs_width / 2", "hs_rear_r", "hand_stop_rear")
         y_hull = self.ev(ffd)       # the edges up against the forend stay square; round the free edges below it
         self.round_faces(hs, "hs_width / 2", "hs_round", "hand_stop_round", skip_y=(hs_top, hs_bot),
@@ -1652,39 +1707,31 @@ class Builder:
         drill("locating_pin", "-act_bed_r + 1 mm", "act_pin_x", "act_pin_d", "7 mm", (act,))
 
 
-        # sling seat (Biatar / Larsen type sling) on the hand stop: the flat end tab nests in a pocket under the hand
-        # stop that is as wide as the tab, with a semicircular end for its round tip, open to the rear. One M5 bolt
-        # goes up through the clamp plate and the tab's eyelet into a captive hex nut in a slot in the hand stop.
-        sk, fx, down = xz_sketch("sling_seat", hs_bot)
-        xr, xc, r = f"{hp} - 1 mm", "sling_tip_x - sling_seat_r", "sling_seat_r"
-        ring = [(fx(xr), f"-{r}"), (fx(xc), f"-{r}"), (fx(xc), r), (fx(xr), r)]
-        if fx("1") != "1":
-            ring = [(x, z[1:] if z.startswith("-") else f"-{z}") for x, z in ring]   # keep the arc bulging forward
-        self.poly(sk, ring, arcs={1: r})
-        self.done(sk)
-        self.extrude(hs, sk.profiles.item(0), CUT, dist="-(sling_seat_d)" if down > 0 else "sling_seat_d", name="sling_seat")
-        clamp = occs["clamp"]
-        cb = f"{hs_bot} - clamp_t"
-        xf = f"{hp} + handstop_length - hs_rake * clamp_t / handstop_height"     # the front face carries on down
-        sk = self.sketch("sling_clamp")
-        self.poly(sk, [(hp, hs_bot), (f"{hp} + handstop_length", hs_bot), (xf, cb), (hp, cb)])
-        self.done(sk)
-        self.extrude(clamp, sk.profiles.item(0), NEW, sym="hs_width", name="sling_clamp")
-        self.corners(clamp, [(xf, cb, "clamp_t - 1 mm")], "sling_clamp")
-        self.round_rear_face(clamp, hp, "hs_width / 2", "hs_rear_r", "sling_clamp_rear")
-        cx_, cy_ = self.ev(hp), self.ev(cb)
-        seed = [e for e in body("clamp").edges if self.z_edge(e)
-                and abs(self.z_edge(e)[0] - cx_) < 0.03 and abs(self.z_edge(e)[1] - cy_) < 0.03]
-        self.fillet(clamp.component, [(seed, "hs_round")], "sling_clamp_underside", chain=True)
+        # sling slot (Darren 2026-12-07, r59): the end tab slides in from the rear into a slot inside the hand stop, as
+        # wide as the tab, with a semicircular front end for its round tip. A centre channel, as wide and as tall as
+        # the brass grommet, runs from the mouth to the bolt line so the raised grommet slides in. One DIN 7984 M5 bolt
+        # goes up from a recess in the underside, through the eyelet, into a captive hex nut in a side slot.
+        def pocket(name, y_expr, x_end, r, h):
+            sk, fx, down = xz_sketch(name, y_expr)
+            xr, xc = f"{hp} - 1 mm", f"{x_end} - {r}"
+            ring = [(fx(xr), f"-{r}"), (fx(xc), f"-{r}"), (fx(xc), r), (fx(xr), r)]
+            if fx("1") != "1":
+                ring = [(x, z[1:] if z.startswith("-") else f"-{z}") for x, z in ring]   # keep the arc bulging forward
+            self.poly(sk, ring, arcs={1: r})
+            self.done(sk)
+            self.extrude(hs, sk.profiles.item(0), CUT, dist=up(down, h), name=name)
+
+        pocket("sling_slot", "sling_slot_y", "sling_tip_x", "sling_slot_r", "sling_slot_h")
+        pocket("sling_grommet_channel", "sling_chan_y", "sling_hole_x + sling_chan_w / 2", "sling_chan_w / 2", "sling_chan_h")
         sk = self.sketch("sling_nut_slot")
         self.rect(sk, "sling_hole_x - m5_nut_af / 2 - fit_snug", "sling_hole_x + m5_nut_af / 2 + fit_snug",
                   "sling_nut_y", "sling_nut_y + m5_nut_m + 2 * fit_snug")
         self.done(sk)
         self.extrude(hs, sk.profiles.item(0), CUT, start="face_side * (m5_nut_af / 2 + 1 mm)", dist="-face_side * body_width",
                      name="sling_nut_slot")
-        drill("sling_bolt_hole", "sling_nut_y + m5_nut_m + 4 mm", "sling_hole_x", "cap_screw_d", "m5_nut_m + 4 mm + 6 mm + sling_tab_t + clamp_t + 1 mm",
-              (hs, clamp))
-        drill("sling_bolt_counterbore", f"{cb} + clamp_cbore", "sling_hole_x", "cap_head_d + 1 mm", "clamp_cbore + 1 mm", (clamp,))
+        drill("sling_bolt_hole", "sling_nut_y + m5_nut_m + 4 mm", "sling_hole_x", "cap_screw_d",
+              "sling_nut_y + m5_nut_m + 4 mm - hs_bot_y + 1 mm", (hs,))
+        drill("sling_bolt_counterbore", "hs_bot_y + sling_cbore", "sling_hole_x", "cap_head_d + 1 mm", "sling_cbore + 1 mm", (hs,))
 
         sk = self.yz_sketch("barrel_channel", "action_front")   # half-round, like the receiver bed
         self.poly(sk, [("-barrel_r", "5 mm"), ("-barrel_r", "0 mm"), ("barrel_r", "0 mm"), ("barrel_r", "5 mm")],
@@ -1764,46 +1811,24 @@ class Builder:
         seal("front", "front_split", -1, fy, fh, fw)
         # r53: the front joint bolt goes straight up from the underside (cut below, with the rear one)
 
-        # snap-in covers (ASA): a plate flush in a rebate round an opening, with a bead on its edge that clicks into an
-        # undercut in the rebate wall. Prise out with a fingernail or a flat key at either end.
-        def snap_cover(host, cov, name, mk, a0, a1, b0, b1, inw, axis_fillet):
-            """mk(name) -> (sketch, fa, fb) on the skin plane; a/b are the model coordinates in that plane."""
-            def rect(sk, fa, fb, g):
-                self.rect(sk, fa(f"({a0}) - ({g})"), fa(f"({a1}) + ({g})"), fb(f"({b0}) - ({g})"), fb(f"({b1}) + ({g})"))
-            sk, fa, fb = mk(f"{name}_rebate")
-            rect(sk, fa, fb, "0 mm")
-            self.done(sk)
-            f = self.extrude(host, sk.profiles.item(0), CUT, start=f"-({inw}) * 1 mm", dist=f"({inw}) * (snap_t + 1 mm)",
-                             name=f"{name}_rebate")
-            axis_fillet(host, f, "snap_r", f"{name}_rebate_corners")
-            sk, fa, fb = mk(f"{name}_undercut")
-            rect(sk, fa, fb, "snap_bead")
-            self.done(sk)
-            self.extrude(host, sk.profiles.item(0), CUT, start=f"({inw}) * 1 mm", dist=f"({inw}) * 1 mm", name=f"{name}_undercut")
-            if cov is None:          # host only (the hidden butt): rebate and undercut, no cover plate
-                return
-            sk, fa, fb = mk(f"{name}_plate")
-            rect(sk, fa, fb, "-snap_fit")
-            self.done(sk)
-            f = self.extrude(cov, sk.profiles.item(0), NEW, dist=f"({inw}) * snap_t", name=f"{name}_plate")
-            axis_fillet(cov, f, "snap_r - snap_fit", f"{name}_plate_corners")
-            sk, fa, fb = mk(f"{name}_bead")
-            rect(sk, fa, fb, "snap_bead - snap_fit")
-            self.done(sk)
-            self.extrude(cov, sk.profiles.item(0), JOIN, start=f"({inw}) * 1.1 mm", dist=f"({inw}) * 0.8 mm",
-                         name=f"{name}_bead", bodies=[cov.component.bRepBodies.item(0)])
-
-        def under_sketch(name):
-            sk, fx, down = xz_sketch(name, fd)
-            under_sketch.inw = "-1" if down > 0 else "1"
-            return sk, fx, sk._fz
-
-
         skin_m = "cast_z + mag_side * butt_w / 2"
-        skin_pl = self.offset_plane("cleat_cover_plane", skin_m)
+        skin_pl = self.offset_plane("bungee_clamp_plane", skin_m)
 
-        def side_sketch(name):
-            return self.sketch(name, skin_pl), (lambda a: a), (lambda b: b)
+        def zcut(occ, sk, d0, d1, name, op=None, bodies=None):
+            """Extrude a skin-plane sketch from depth d0 to d1 below the back (mag-side) face."""
+            return self.extrude(occ, self.profiles(sk), op or CUT, start=f"(-mag_side) * ({d0})",
+                                dist=f"(-mag_side) * (({d1}) - ({d0}))", name=name, bodies=bodies)
+
+        def stadium(sk, cx, cy, w, l):
+            """Rounded bar outline on the skin plane: w along X, l along Y, round ends."""
+            self.rect(sk, f"{cx} - ({w}) / 2", f"{cx} + ({w}) / 2", f"{cy} - ({l}) / 2 + ({w}) / 2", f"{cy} + ({l}) / 2 - ({w}) / 2")
+            for sg in ("+", "-"):
+                self.circle(sk, cx, f"{cy} {sg} (({l}) / 2 - ({w}) / 2)", w)
+
+        def hexagon(sk, cx, cy, af):
+            h, c2 = f"({af}) / 2", f"({af}) / 2 / (2 * cos(30 deg))"
+            pts = [("0 mm", f"-2 * {c2}"), (h, f"-{c2}"), (h, c2), ("0 mm", f"2 * {c2}"), (f"-{h}", c2), (f"-{h}", f"-{c2}")]
+            self.poly(sk, [(f"{cx} + ({u})", f"{cy} + ({v})") for u, v in pts])
 
         def rear_round_window(occ, corners_, x_lo, x_hi, y_lo, y_hi, label):
             """Round each window corner (a corner that will not take its round gets a smaller one), then round the
@@ -1827,44 +1852,80 @@ class Builder:
                              half_max="plate_w / 2", chain=True)
 
         for occ, kind in rears:
-            # harness bungees (#14, #17, #37): two 8 mm cords, 28 c-c one above the other, come in through rounded holes
-            # on the harness side (opposite the mags), turn inside the stock and wedge in a V-jam cleat each. The cleats
-            # are closed by a flush snap-in cover on the mag side; the cord tails lie under it. Pull the tail to tighten,
-            # lift the cord out of the jaw to release. No screws, no knots. r58: each butt has its own cord position
-            # (bungee_x_skel ahead of the skeleton's front window, bungee_x_fork in the fork's solid core).
-            bx, by_, pit = ("bungee_x_fork" if kind == 2 else "bungee_x_skel"), "bungee_y", "bungee_pitch / 2"
-            tag = "" if occ is rear else "_alt"
-            sk = self.sketch(f"bungee_holes{tag}")
-            for sg in ("+", "-"):
-                self.circle(sk, bx, f"{by_} {sg} {pit}", "bungee_hole_d")
-            self.done(sk)
-            self.extrude(occ, self.profiles(sk), CUT, start=f"cast_z - mag_side * (butt_w / 2 + 1 mm)",
-                         dist="mag_side * (butt_w / 2 + 3 mm)", name="bungee_holes")
-            sk = self.sketch(f"bungee_cleats{tag}")
-            for sg in ("+", "-"):
-                yc = f"{by_} {sg} {pit}"
-                self.circle(sk, bx, yc, "bcl_well_d")
-                ya, yz = f"{yc} {sg} (bcl_well_d / 2 - 0.5 mm)", f"{yc} {sg} (bcl_well_d / 2 + bcl_len)"
-                self.poly(sk, [(f"{bx} - bcl_jaw / 2", ya), (f"{bx} + bcl_jaw / 2", ya), (f"{bx} + bcl_wide / 2", yz), (f"{bx} - bcl_wide / 2", yz)])
-            self.done(sk)
-            self.extrude(occ, self.profiles(sk), CUT, start=f"cast_z + mag_side * (butt_w / 2 - snap_t)",
-                         dist="-mag_side * bcl_depth", name="bungee_cleats")
-            hx_, hr_ = self.ev(bx), self.ev("bungee_hole_d") / 2
-            hys = (self.ev(f"{by_} + {pit}"), self.ev(f"{by_} - {pit}"))
-            zface = self.ev("cast_z - mag_side * butt_w / 2")
-            rims = [e for e in occ.component.bRepBodies.item(0).edges if e.geometry.objectType.endswith("Circle3D")
-                    and abs(e.geometry.radius - hr_) < 0.01 and abs(e.geometry.center.x - hx_) < 0.01
-                    and any(abs(e.geometry.center.y - h_) < 0.01 for h_ in hys) and abs(e.geometry.center.z - zface) < 0.01]
-            for r_ in ("bungee_round", "bungee_round / 2"):
-                k_ = len(self.problems)
-                if self.fillet(occ.component, [(rims, r_)], "bungee_hole_rims") is not None:
-                    break
-                if r_ != "bungee_round / 2":
-                    del self.problems[k_:]
-            cyh = "(bcl_well_d / 2 + bcl_len + snap_lip)"
-            snap_cover(occ, occs["ccover"] if occ is rear else None, f"cleat_cover{tag}", side_sketch,
-                       f"{bx} - bcl_well_d / 2 - snap_lip", f"{bx} + bcl_well_d / 2 + snap_lip",
-                       f"{by_} - {pit} - {cyh}", f"{by_} + {pit} + {cyh}", "-mag_side", self.fillet_z_edges)
+            # harness bungees (#14, #17, #37): two 8 mm cords, 28 c-c one above the other, pass straight through
+            # rounded holes from the harness side and are clamped on the back face (r62, below). r58: each butt has its
+            # own cord position (bungee_x_skel ahead of the skeleton's front window, bungee_x_fork in the fork's core).
+            # r62: the pass-through clamp only fits the swept fork; the hidden skeleton has no cord holes (bungee_x_skel)
+            if kind == 2:
+                bx, pit = ("bungee_x_fork", "bungee_pitch / 2") if kind == 2 else ("bungee_x_skel", "bungee_pitch / 2")
+                by_ = "bungee_y_fork" if kind == 2 else "bungee_y_skel"
+                tag = "" if occ is rear else "_alt"
+                sk = self.sketch(f"bungee_holes{tag}")
+                for sg in ("+", "-"):
+                    self.circle(sk, bx, f"{by_} {sg} {pit}", "bungee_hole_d")
+                self.done(sk)
+                self.extrude(occ, self.profiles(sk), CUT, start=f"cast_z - mag_side * (butt_w / 2 + 1 mm)",
+                             dist="mag_side * (butt_w / 2 + 3 mm)", name="bungee_holes")
+                hx_, hr_ = self.ev(bx), self.ev("bungee_hole_d") / 2
+                hys = (self.ev(f"{by_} + {pit}"), self.ev(f"{by_} - {pit}"))
+                zface = self.ev("cast_z - mag_side * butt_w / 2")
+                rims = [e for e in occ.component.bRepBodies.item(0).edges if e.geometry.objectType.endswith("Circle3D")
+                        and abs(e.geometry.radius - hr_) < 0.01 and abs(e.geometry.center.x - hx_) < 0.01
+                        and any(abs(e.geometry.center.y - h_) < 0.01 for h_ in hys) and abs(e.geometry.center.z - zface) < 0.01]
+                for r_ in ("bungee_round", "bungee_round / 2"):
+                    k_ = len(self.problems)
+                    if self.fillet(occ.component, [(rims, r_)], "bungee_hole_rims") is not None:
+                        break
+                    if r_ != "bungee_round / 2":
+                        del self.problems[k_:]
+                # r62 (Darren 2026-12-07, factory stock photo): on the back face each cord runs from its hole toward the
+                # butt in an open groove, converging side by side under the clamp bar, then on past it to a round end where
+                # the tail leaves. The bar sits flush in a pocket; two DIN 7984 M5 x 20 bolts pull it onto the cords into
+                # captive ISO 4032 nuts in hex pockets on the harness face. Heads in counterbores, nothing proud.
+                xc = f"{bx} - bcp_conv"
+                xbar = f"{xc} - bcp_bar_w / 2 - 1 mm"
+                xe = f"{xc} - bcp_bar_w - 1 mm - bcp_tail"
+                hw_ = "bungee_hole_d / 2"
+                sk = self.sketch(f"bungee_grooves{tag}", skin_pl)
+                for sg in ("+", "-"):
+                    yh, yc = f"{by_} {sg} {pit}", f"{by_} {sg} bcp_cord_dy"
+                    self.poly(sk, [(bx, f"{yh} - {hw_}"), (bx, f"{yh} + {hw_}"), (xc, f"{yc} + {hw_}"), (xc, f"{yc} - {hw_}")])
+                    self.rect(sk, xe, xc, f"{yc} - {hw_}", f"{yc} + {hw_}")
+                    self.circle(sk, xc, yc, "bungee_hole_d")
+                    self.circle(sk, xe, yc, "bungee_hole_d")
+                self.done(sk)
+                zcut(occ, sk, "-1 mm", "bcp_groove_d", "bungee_grooves")
+                sk = self.sketch(f"bungee_bar_pocket{tag}", skin_pl)
+                stadium(sk, xbar, by_, "bcp_bar_w + 2 * fit_slide", "bcp_bar_l + 2 * fit_slide")
+                self.done(sk)
+                zcut(occ, sk, "-1 mm", "bcp_bar_t", "bungee_bar_pocket")
+                sk = self.sketch(f"bungee_bolt_holes{tag}", skin_pl)
+                for sg in ("+", "-"):
+                    self.circle(sk, xbar, f"{by_} {sg} bcp_bolt_dy", "cap_screw_d")
+                self.done(sk)
+                zcut(occ, sk, "bcp_bar_t - 0.5 mm", "bcp_nut_z + 0.5 mm", "bungee_bolt_holes")
+                sk = self.sketch(f"bungee_nut_pockets{tag}", skin_pl)
+                for sg in ("+", "-"):
+                    hexagon(sk, xbar, f"{by_} {sg} bcp_bolt_dy", "m5_nut_af + 2 * fit_snug")
+                self.done(sk)
+                zcut(occ, sk, "bcp_nut_z - fit_snug", "butt_w + 1 mm", "bungee_nut_pockets")
+                if occ is rear:
+                    cl = occs["ccover"]
+                    sk = self.sketch("bungee_clamp_bar", skin_pl)
+                    stadium(sk, xbar, by_, "bcp_bar_w", "bcp_bar_l")
+                    self.done(sk)
+                    zcut(cl, sk, "0 mm", "bcp_bar_t", "bungee_clamp_bar", op=NEW)
+                    cbody = [cl.component.bRepBodies.item(0)]
+                    sk = self.sketch("bungee_clamp_holes", skin_pl)
+                    for sg in ("+", "-"):
+                        self.circle(sk, xbar, f"{by_} {sg} bcp_bolt_dy", "cap_screw_d")
+                    self.done(sk)
+                    zcut(cl, sk, "-1 mm", "bcp_bar_t + 1 mm", "bungee_clamp_holes", bodies=cbody)
+                    sk = self.sketch("bungee_clamp_cbores", skin_pl)
+                    for sg in ("+", "-"):
+                        self.circle(sk, xbar, f"{by_} {sg} bcp_bolt_dy", "cap_head_d + 0.5 mm")
+                    self.done(sk)
+                    zcut(cl, sk, "-1 mm", "bcp_cbore", "bungee_clamp_cbores", bodies=cbody)
 
             if kind == 1:
                 # ---- skeleton butt: one thickness (butt_w) opened by two windows. The rear window follows the butt
@@ -1920,7 +1981,7 @@ class Builder:
         def slot_pt(xc, w, t):
             """Model (x, z) of a point w along the slot (toward the muzzle) and t deep along its axis from the mouth centre."""
             return (f"{xc} + ({w}) * {ct_} - ({t}) * {st_}",
-                    f"{s} * body_width / 2 - {s} * (({w}) * {st_} + ({t}) * {ct_})")
+                    f"{s} * mag_mouth_z - {s} * (({w}) * {st_} + ({t}) * {ct_})")
 
         def slot_quad(name, y_expr, xc, w0, w1_, t0, t1):
             sk, fx, down = xz_sketch(name, y_expr)
@@ -1930,6 +1991,26 @@ class Builder:
             return sk, down
 
         yb_s = "mag_holder_top - mag_slot_h"
+        # raised pad (Darren 2026-12-07, r59): one rounded pad, mag_pad_h proud, round the whole row; the slot mouths
+        # are on its face, so the slots reach mag_pad_h less deep into the forestock and the mags sit the same.
+        px0, px1 = "mag_holder_start - mag_pad_end", \
+            "mag_holder_start + mag_holder_count * mag_slot_len + (mag_holder_count - 1) * mag_holder_wall + mag_pad_end"
+        py0, py1 = f"{yb_s} - mag_pad_margin", "mag_holder_top + mag_pad_margin"
+        sk = self.sketch("mag_pad")
+        self.rect(sk, px0, px1, py0, py1)
+        self.done(sk)
+        f_pad = self.extrude(fore, sk.profiles.item(0), JOIN, start="mag_side * (body_width / 2 - 1 mm)",
+                             dist="mag_side * (mag_pad_h + 1 mm)", name="mag_pad", bodies=[body("fore")])
+        self.fillet_z_edges(fore, f_pad, "mag_pad_r", "mag_pad_corners")
+        side_sign = self.ev("mag_side * 1 mm")
+        bx0, bx1, by0, by1 = self.ev(px0) - 0.1, self.ev(px1) + 0.1, self.ev(py0) - 0.1, self.ev(py1) + 0.1
+
+        def off_pad(e):
+            m = self.mid(e)
+            return not (m.z * side_sign > 0 and bx0 < m.x < bx1 and by0 < m.y < by1)
+
+        self.round_faces(fore, "mag_mouth_z", "mag_pad_round", "mag_pad_round", skip=off_pad)
+        self.round_faces(fore, "body_width / 2", "mag_pad_fillet", "mag_pad_blend", skip=off_pad)
         tilt = self.um.evaluateExpression("mag_slot_tilt", "deg")          # radians
         ax = (-math.sin(tilt), -self.ev("mag_side * 1 mm") * 10 * math.cos(tilt))
         for i in range(round(self.d.userParameters.itemByName("mag_holder_count").value)):
@@ -1975,13 +2056,11 @@ class Builder:
         mx0 = self.ev("mag_holder_start - 6 mm")
         mx1 = self.ev("mag_holder_start + mag_holder_count * (mag_slot_len + mag_holder_wall) + 6 mm")
         my0, my1 = self.ev("mag_holder_top - mag_slot_h") - 0.005, self.ev("mag_holder_top") + 0.005
-        side_sign = self.ev("mag_side * 1 mm")
-
         def not_slot_mouth(e):
             m = self.mid(e)
             return not (m.z * side_sign > 0 and mx0 < m.x < mx1 and my0 < m.y < my1)
 
-        self.round_faces(fore, "body_width / 2", "mag_lead_r", "mag_slot_lead_in", skip=not_slot_mouth)
+        self.round_faces(fore, "mag_mouth_z", "mag_lead_r", "mag_slot_lead_in", skip=not_slot_mouth)
 
         face = self.offset_plane("flute_side_plane", "-mag_side * body_width / 2")     # the side opposite the slots
         # flutes: shallow recesses on both sides of the main body, on the line of the spare-mag slots. They stop
@@ -2155,6 +2234,21 @@ class Builder:
         self.poly(sk, [(fx(f"fjv_x + ({a})"), sk._fz(f"({b})")) for b, a in pts])
         self.done(sk)
         self.extrude(hw, sk.profiles.item(0), NEW, dist=up(down, "nut_m"), name="hw_front_nut")
+        # bungee clamp (r62): two DIN 7984 M5 x 20 through the bar into ISO 4032 M5 nuts on the harness face
+        if BUTT_TYPE == 2:      # the skeleton has no clamp (r62)
+            bxbar = "bungee_x - bcp_conv - bcp_bar_w / 2 - 1 mm"
+            for part, d0, d1, dia in (("head", "bcp_cbore - cap_head_h", "bcp_cbore", "cap_head_d"),
+                                      ("shank", "bcp_cbore", "bcp_cbore + bcp_bolt_len", "5 mm")):
+                sk = self.sketch(f"hw_bungee_{part}", skin_pl)
+                for sg in ("+", "-"):
+                    self.circle(sk, bxbar, f"bungee_y {sg} bcp_bolt_dy", dia)
+                self.done(sk)
+                zcut(hw, sk, d0, d1, f"hw_bungee_{part}", op=NEW)
+            sk = self.sketch("hw_bungee_nuts", skin_pl)
+            for sg in ("+", "-"):
+                hexagon(sk, bxbar, f"bungee_y {sg} bcp_bolt_dy", "m5_nut_af")
+            self.done(sk)
+            zcut(hw, sk, "bcp_nut_z", "bcp_nut_z + m5_nut_m", "hw_bungee_nuts", op=NEW)
         # bedding pillars (aluminium tube) under both action bolts, and the two DIN 7984 M6 x 25 bedding bolts
         for nm, x in (("front", "act_screw_front_x"), ("rear", "act_screw_rear_x")):
             hw_y(f"{nm}_pillar", f"{fd} + act_cbore", "act_pillar_len", x, "0 mm", "act_pillar_d", "act_pillar_id")
@@ -2284,7 +2378,7 @@ class Builder:
         rigid, dark = "Plastic - Matte (Gray)", "Plastic - Matte (Black)"
         # one colour for every rigid printed part, so the stock reads as one design; the small ASA parts differ
         names = {"rear": rigid, "rear_alt": rigid, "main": rigid, "fore": rigid, "action": rigid, "block": rigid, "hstop": rigid,
-                 "clamp": dark, "ccover": dark}
+                 "ccover": dark}
         for key, name in names.items():
             a = lib.appearances.itemByName(name) if lib else None
             if a:
@@ -2304,7 +2398,7 @@ def report(design, occs, problems=(), log=print, notes=()):
             log(f"{occ.component.name}: {b.name} valid={b.isValid} lumps={b.lumps.count} size_mm={size} "
                 f"vol_cm3={b.volume:.0f} faces={b.faces.count}")
     log(f"hardware_bought: {occs['hw'].component.bRepBodies.count} bodies")
-    for key in ("rear", "main", "fore", "block", "hstop", "clamp", "ccover"):
+    for key in ("rear", "main", "fore", "block", "hstop", "ccover"):
         occ = occs[key]
         if not occ.component.bRepBodies.count:
             continue
@@ -2328,11 +2422,29 @@ def report(design, occs, problems=(), log=print, notes=()):
     log("notes: " + ("; ".join(notes) if notes else "none"))
 
 
+def _use_sling_type(design):
+    """The fit record picks the sling (loader writes sling_type); SLING_TYPE in the environment overrides it."""
+    global SLING_TYPE, _ST
+    q = design.userParameters.itemByName("sling_type")
+    if "SLING_TYPE" in os.environ or q is None or q.comment.startswith("[demo]"):
+        return
+    code = round(q.value)
+    if code not in SLING_TYPES or code == SLING_TYPE:
+        return
+    SLING_TYPE, _ST = code, SLING_TYPES[code]
+    for i, (name, unit, expr, comment) in enumerate(DEMO_PARAMS):
+        if name in _ST:
+            DEMO_PARAMS[i] = (name, unit, _ST[name], f"[demo] {_ST['label']} sling: " + comment.split(" sling: ", 1)[-1])
+        elif name == "sling_type":
+            DEMO_PARAMS[i] = (name, unit, str(code), comment.split("visible:")[0] + f"visible: {_ST['label']}; set SLING_TYPE before the build")
+
+
 def run(_context: str):
     app = adsk.core.Application.get()
     design = adsk.fusion.Design.cast(app.activeProduct)
     if design.userParameters.itemByName("lop") is None:
         raise RuntimeError("Run fusion_load_params.py first.")
+    _use_sling_type(design)
     b = Builder(design)
     occs = b.build()
     report(design, occs, b.problems, notes=b.notes + (["stale params left: " + ", ".join(b.stale)] if getattr(b, "stale", None) else []))

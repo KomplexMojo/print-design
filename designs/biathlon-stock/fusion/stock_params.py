@@ -119,6 +119,14 @@ ACTIONS = {
 DEFAULT_ACTION = "anschutz_1827f"
 
 
+# Fit-app sling choice (cad_parameters.sling_type.value) -> sling_type code. The build's SLING_TYPES holds the tab sizes.
+SLING_CODES = {"larsen": 1, "anschutz": 2, "anschütz": 2}
+
+
+def sling_code(text) -> int | None:
+    return SLING_CODES.get(str(text or "").strip().lower())
+
+
 def pick_action(rifle: dict) -> tuple[str, bool]:
     """(preset key, matched) from rifle.action_type, action_type_other or make_model."""
     text = " ".join(str(rifle.get(k) or "") for k in ("action_type", "action_type_other", "make_model")).lower()
@@ -132,6 +140,7 @@ REGISTRY: list[P] = [
     # ---- handedness and hardware sides (numeric switches; Fusion has no text parameters
     #      that features can consume, so a sign is used and the text goes in the comment)
     _p("face_side", "", "1", "switch", "+1 = left-handed (cheek on +Z, shooter's right), -1 = right-handed. Multiplies every face-side lateral offset", sources=("T",)),
+    _p("sling_type", "", "1", "switch", "sling the hand-stop slot is cut for: 1 = Larsen, 2 = Anschütz (fit app cad_parameters.sling_type)", sources=("cad_parameters.sling_type",)),
     _p("bolt_dir", "", "-1", "switch", "+1 = bolt handle on the shooter's right, -1 = left. Hardware side, NOT tied to face_side", sources=("rifle.bolt_side",)),
 
     # ---- printer fits (printer/h2s.yaml `fits`; per side)
@@ -451,7 +460,9 @@ def resolve(doc: dict, fits: dict | None = None) -> Result:
     hand = (doc.get("athlete") or {}).get("stock_handedness") or \
         ((doc.get("cad_parameters") or {}).get("handedness") or {}).get("value")
     bolt = ((doc.get("cad_parameters") or {}).get("bolt_side") or {}).get("value")
+    sling = ((doc.get("cad_parameters") or {}).get("sling_type") or {}).get("value")
     switch = {
+        "sling_type": (sling_code(sling), sling),
         "face_side": (1 if hand == "left" else -1 if hand == "right" else None, hand),
         "bolt_dir": (1 if bolt == "right" else -1 if bolt == "left" else None, bolt),
     }

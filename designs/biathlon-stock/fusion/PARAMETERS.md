@@ -58,6 +58,7 @@ One parameter per numeric value in the JSON. S and T (sides) are not parameters;
 | Fusion name | JSON `cad_parameters` key | Unit | Expression | Sample | Status | IBU | Note |
 |---|---|---|---|---|---|---|---|
 | `face_side` | `handedness` | — | `1` | 1 | switch |  | +1 = left-handed (cheek on +Z, shooter's right), -1 = right-handed. Multiplies every face-side lateral offset Sources: T. |
+| `sling_type` |  | — | `1` | 1 | switch |  | sling the hand-stop slot is cut for: 1 = Larsen, 2 = Anschütz (fit app cad_parameters.sling_type) Sources: cad_parameters.sling_type. |
 | `bolt_dir` | `bolt_side` | — | `1` | 1 | switch |  | +1 = bolt handle on the shooter's right, -1 = left. Hardware side, NOT tied to face_side Sources: rifle.bolt_side. |
 
 ## 3. Athlete fit

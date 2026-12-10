@@ -73,6 +73,14 @@ def test_right_hander_flips_face_side_only():
     assert rows["bolt_dir"].value == 1  # hardware side unchanged
 
 
+def test_sling_type_from_fit_app():
+    doc = copy.deepcopy(SAMPLE)
+    assert run(doc).by_name()["sling_type"].value == 1          # no choice in the record: Larsen default
+    doc.setdefault("cad_parameters", {})["sling_type"] = {"value": "anschutz", "unit": None}
+    assert run(doc).by_name()["sling_type"].value == 2
+    assert sp.sling_code("Anschütz") == 2 and sp.sling_code("Larsen") == 1 and sp.sling_code("x") is None
+
+
 def test_ibu_flag_on_deep_block():
     doc = copy.deepcopy(SAMPLE)
     sp.BY_NAME["block_height"].default = "150 mm"

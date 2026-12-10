@@ -2,7 +2,7 @@
 
 Everything that is not printed, plus the printed parts for reference. Sizes come from the Fusion build
 (`fusion/fusion_build_demo.py`); the parameter that sets each size is named so the list can be re-checked after a change.
-Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49 (2026-11-29) adds only the debossed name, club and serial, no bought part. r53 (2026-11-30) replaces both joint bolts with ones a key reaches straight up from below, and adds a pillar at the grip bolt. r55 (2026-11-30) prints the hand stop with the forestock: its two M5 x 30 screws and two inserts are gone.
+Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49 (2026-11-29) adds only the debossed name, club and serial, no bought part. r53 (2026-11-30) replaces both joint bolts with ones a key reaches straight up from below, and adds a pillar at the grip bolt. r59 (2026-12-07) prints the sling clamp plate as part of the hand stop: same M5 x 20 bolt and nut, no separate plate. r55 (2026-11-30) prints the hand stop with the forestock: its two M5 x 30 screws and two inserts are gone. r62 (2026-12-07) adds two DIN 7984 M5 x 20 and two ISO 4032 M5 nuts for the bungee clamp bar.
 
 ## Fasteners and hardware to buy
 
@@ -15,8 +15,8 @@ Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49
 | 5 | Disc spring | DIN 2093 A 12.5 x 6.2 x 0.7 | 12.5 mm outside, 1.0 mm free height | 2 | Under each joint bolt head: keeps the preload as PAHT-CF creeps and with temperature | `disc_d`, `disc_h` |
 | 6 | Plain washer | ISO 7089, M6, A2 | 12 mm outside, 1.6 mm thick | 2 | Under each disc spring, on the joint bolt seats | `washer_d`, `washer_t` |
 | 7 | EPDM O-ring cord | 2 mm section | about 0.4 m | 1 | Seal groove round each dovetail on the main body's joint faces | `seal_w`, `seal_depth` |
-| 8 | Low-head socket cap screw | DIN 7984, M5 x 20, A2 | head 8.5 x 3.5 mm | 1 | Sling clamp plate | `clamp_t`, `sling_tab_t`, `sling_nut_y` |
-| 9 | Hex nut | ISO 4032, M5, A2 | 8 mm across flats, 4.7 mm thick | 1 | Captive in the hand stop, for the sling bolt | `m5_nut_af`, `m5_nut_m` |
+| 8 | Low-head socket cap screw | DIN 7984, M5 x 20, A2 | head 8.5 x 3.5 mm, 4 mm key | 3 | Sling bolt (1): up from the recess in the hand stop's underside, through the sling tab's eyelet, into the captive nut (r59). Bungee clamp (2, r62): through the clamp bar on the back of the butt into the nuts on the harness face | `sling_bolt_len`, `sling_cbore`, `sling_nut_y`, `bcp_bolt_len`, `bcp_cbore` |
+| 9 | Hex nut | ISO 4032, M5, A2 | 8 mm across flats, 4.7 mm thick | 3 | Captive in the hand stop for the sling bolt (1); in hex pockets on the butt's harness face for the bungee clamp (2, r62) | `m5_nut_af`, `m5_nut_m`, `bcp_nut_z` |
 | 10 | Aluminium tube | 10 mm outside x 1.5 mm wall (7 mm bore) | cut to 17 mm (2) and 73 mm (1) | 3 | Pillars: both action bolts (17, from the head seat up through the cradle to the action) and the rear joint bolt up the grip (73). The front one breaks about 0.5 mm into the magazine well's front wall, as on Darren's factory stock (Darren 2026-11-30) | `act_pillar_len`, `rjg_pillar_len` |
 
 Notes:
@@ -43,7 +43,7 @@ Removed in r55: 2 x DIN 7984 M5 x 30 (hand stop screws) and the last 2 M5 heat-s
 | Steel cross key (recoil abutment, 003300) | 20.0 across x 5.41 along the bore, rounded ends, stands 4 mm proud of the bed | 1 | Measured 2026-11-28 (#8). The seat is a round-ended slot 0.25 mm over size, 4.5 mm deep under the bed. |
 | Sling | Biatar, tab 40 mm wide, 3.5 mm thick, 5.5 mm eyelet 17 mm from the tip | 1 | Measured. |
 | Harness | clamp block 12.9 x 18.0, flange about 2 mm, grips a 5 mm lip; pad 52.2 mm off the clamp base | 1 | Measured 2026-11-28 (#13). Slides into the printed T-slot boss. |
-| Harness bungee cords | 8 mm | 2 | Measured (#17). Through the two 9.5 mm holes 28 mm apart, held by the printed V-jam cleats under `cleat_cover`. |
+| Harness bungee cords | 8 mm | 2 | Measured (#17). Through the two 9.5 mm holes 28 mm apart, r62: straight through, down the back face in grooves toward the butt, clamped under `bungee_clamp` by two M5 bolts. |
 
 ## Printed parts
 
@@ -54,9 +54,8 @@ Removed in r55: 2 x DIN 7984 M5 x 30 (hand stop screws) and the last 2 M5 heat-s
 | `action_cradle` | PAHT-CF | action-specific inlet, cross key seat, safety-lever notch |
 | `lower_unit` | PAHT-CF | solid grip (sized to the hand: M, J, G), trigger guard, solid standing block |
 | `forestock` | PAHT-CF | joined with `hand_stop` before printing; dovetail tail, four tilted spare-mag slots with printed retention tabs, harness T-slot boss, front bolt pocket |
-| `hand_stop` | PAHT-CF | own component at the fitted position, joined to `forestock` before printing (r55); carries the sling seat and captive M5 nut |
-| `sling_clamp` | ASA | |
-| `cleat_cover` | ASA | snap-in, flush, over the bungee cleats |
+| `hand_stop` | PAHT-CF | own component at the fitted position, joined to `forestock` before printing (r55); r59: the old sling clamp plate is part of it; carries the sling slot (tab slides in from the rear), grommet channel, bolt recess and captive M5 nut |
+| `bungee_clamp` | PAHT-CF | r62: round-ended bar 12 x 43 x 6, flush in a pocket on the back of the butt, presses both cords 1.5 mm into their grooves; two counterbored M5 holes. Replaces the r60/r61 cleat cover. Print flat. |
 
 No TPU parts (Darren 2026-11-28, built in r48). Grip and prone-hand texture: fuzzy skin in the slicer.
 
@@ -65,7 +64,7 @@ No TPU parts (Darren 2026-11-28, built in r48). Grip and prone-hand texture: fuz
 | Hole | Size | Standard behind it |
 |---|---|---|
 | M6 clearance (joints, action bolts) | 6.6 mm | ISO 273 medium fit for M6 |
-| M5 clearance (sling clamp) | 5.5 mm | ISO 273 medium fit for M5 |
+| M5 clearance (sling bolt) | 5.5 mm | ISO 273 medium fit for M5 |
 | Action bolt head counterbore | 11 mm, seat 29.9 mm up from the underside | DIN 7984 M6 head 10 mm |
 | Joint bolt head recess (rear) | 13.5 mm | ISO 4762 M6 head 10 mm, 12.5 mm disc spring, 5 mm key |
 | Pillar bore | 10.2 mm | 10 mm tube plus press fit |
