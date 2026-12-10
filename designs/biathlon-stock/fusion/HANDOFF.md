@@ -37,7 +37,9 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
    (cells table shows where they differ).
 5. `python3 render.py out/<tag> --stock`, look at the views. Then `python3 -m pytest test_b123d.py`, update the
    b123d README, `PARTS.md` and the decision list below, commit.
-6. To look at it in Fusion: open `out/<tag>/stock_assembly.step` (named, coloured component per part, beams and
+6. To print: `python3 print_export.py out/<tag>` writes `out/<tag>/print/<part>.3mf` already in print
+   orientation on the H2S plate (do not auto-orient in Bambu Studio).
+7. To look at it in Fusion: open `out/<tag>/stock_assembly.step` (named, coloured component per part, beams and
    hardware). Never model in that document; changes go into the code.
 
 ## Rules that bite

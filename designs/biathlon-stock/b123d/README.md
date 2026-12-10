@@ -43,6 +43,19 @@ OCP CAD Viewer at http://127.0.0.1:3939/viewer (tree to hide parts, measure, cli
 opens the browser on first use and keeps running; later runs replace the model in the open page. Stop it with
 `pkill -f "ocp_viewer --port 3939"`. View only, like Fusion: change the code and rebuild.
 
+### Printing
+
+```
+python3 stock.py --out out/b1          # build (skip if out/b1 is current)
+python3 print_export.py out/b1         # -> out/b1/print/<part>.3mf (+ .stl), print/README.md
+```
+
+Each part is turned into its print orientation (Option C print guide: main body right side down; forestock and rear
+stock upright on the joint face; small parts flat, least overhang), centred on the H2S plate with z = 0 at the
+bottom. Open the .3mf files in Bambu Studio and **do not auto-orient**. `print/README.md` lists orientation, size,
+material and overhang area per part. Presets: `printer/profiles/` (printloop) and the stock presets from PR 5;
+supports only where the print guide says (main body: mag well, trigger pocket, grip/block flank).
+
 ### Viewing in Fusion
 
 Each build writes `stock_assembly.step`: one named, coloured component per printed part, plus the beams and the

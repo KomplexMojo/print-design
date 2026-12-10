@@ -1,0 +1,149 @@
+"""Export a build's printed parts for Bambu Studio, each turned into its print orientation and set on the plate.
+
+    python3 print_export.py out/b1          # writes out/b1/print/<part>.3mf + .stl and print/README.md
+
+Orientations follow the Option C print guide (Bambu H2S): main body right side down (marking side up), turned on the
+plate to fit; forestock and rear stock upright on their joint face (beam opening down); the small parts (hand stop,
+bungee clamp, bolt caps) on whichever flat face leaves the least overhang. Every file is in mm with its lowest point
+on z = 0 and centred on the 340 x 320 plate, so Bambu Studio opens it ready to slice (no auto-orient).
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import trimesh
+
+PLATE = (340.0, 320.0, 340.0)          # H2S build volume X, Y, Z
+MATERIAL = {"main_body": "PAHT-CF", "forestock": "PAHT-CF", "rear_stock": "PAHT-CF", "hand_stop": "PAHT-CF",
+            "bungee_clamp": "PAHT-CF", "bolt_caps": "ASA"}
+
+
+def rot(axis, deg):
+    return trimesh.transformations.rotation_matrix(math.radians(deg), axis)
+
+
+# design frame: X forward along the bore, Y up, Z to the shooter's right. Printer frame: Z up.
+FIXED = {
+    "forestock": rot([0, 1, 0], -90),                  # +X (muzzle) up: joint face X 140 on the plate
+    "rear_stock": rot([0, 1, 0], 90),                  # +X down: joint face X -140 on the plate, butt up
+}
+
+
+def _main_body():
+    # right side (+Z) on the plate, marking side up: turn 180 deg about X (Y up -> Y down, Z right -> Z down)
+    return rot([1, 0, 0], 180)
+
+
+def write_3mf(m, path, name):
+    """Minimal 3MF (core spec, mm): one object, one build item. Bambu Studio opens it as is."""
+    import zipfile
+    v = "".join(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{z:.5f}"/>' for x, y, z in m.vertices)
+    t = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces)
+    model = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" '
+             'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
+             f'<resources><object id="1" name="{name}" type="model"><mesh><vertices>{v}</vertices>'
+             f'<triangles>{t}</triangles></mesh></object></resources><build><item objectid="1"/></build></model>')
+    ctypes = ('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+              'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.'
+              'relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-'
+              '3dmodel+xml"/></Types>')
+    rels = ('<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/'
+            '2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/'
+            '3dmanufacturing/2013/01/3dmodel"/></Relationships>')
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", ctypes)
+        z.writestr("_rels/.rels", rels)
+        z.writestr("3D/3dmodel.model", model)
+
+
+def overhang_area(m, limit_deg=45.0):
+    n = m.face_normals
+    down = n[:, 2] < -math.cos(math.radians(limit_deg))
+    zmin = m.bounds[0][2]
+    on_plate = m.triangles_center[:, 2] < zmin + 0.2
+    return float(m.area_faces[down & ~on_plate].sum())
+
+
+def best_flat(m):
+    """Of the six axis-aligned lie-downs, the one with the least overhang (ties: lowest height)."""
+    cands = [np.eye(4), rot([1, 0, 0], 90), rot([1, 0, 0], -90), rot([1, 0, 0], 180), rot([0, 1, 0], 90),
+             rot([0, 1, 0], -90)]
+    best = None
+    for T in cands:
+        t = m.copy()
+        t.apply_transform(T)
+        key = (round(overhang_area(t)), t.extents[2])
+        if best is None or key < best[0]:
+            best = (key, T)
+    return best[1]
+
+
+def fit_on_plate(m):
+    """Turn about Z (0..90 deg, 0.5 steps) to the smallest angle that fits the plate; centre it; z min 0."""
+    for a in np.arange(0, 90.5, 0.5):
+        t = m.copy()
+        t.apply_transform(rot([0, 0, 1], a))
+        ex = t.extents
+        if ex[0] <= PLATE[0] - 4 and ex[1] <= PLATE[1] - 4 and ex[2] <= PLATE[2]:
+            break
+    else:
+        raise RuntimeError("does not fit the H2S plate in this orientation")
+    lo, hi = t.bounds
+    t.apply_translation([PLATE[0] / 2 - (lo[0] + hi[0]) / 2, PLATE[1] / 2 - (lo[1] + hi[1]) / 2, -lo[2]])
+    return t, float(a)
+
+
+def main(build_dir):
+    out = Path(build_dir)
+    pdir = out / "print"
+    pdir.mkdir(exist_ok=True)
+    rows = []
+    for name in MATERIAL:
+        src = out / f"{name}.stl"
+        if not src.exists():
+            continue
+        m = trimesh.load(src)
+        if name == "bolt_caps":                    # scattered along the stock: lay each cap out in a grid
+            caps = m.split(only_watertight=False)
+            laid = []
+            for i, c in enumerate(caps):
+                c.apply_transform(best_flat(c))
+                lo, hi = c.bounds
+                c.apply_translation([-(lo[0] + hi[0]) / 2 + (i % 6) * 20, -(lo[1] + hi[1]) / 2 + (i // 6) * 20, -lo[2]])
+                laid.append(c)
+            m, T, how = trimesh.util.concatenate(laid), np.eye(4), f"{len(caps)} caps flat, 20 mm grid"
+        elif name == "main_body":
+            T, how = _main_body(), "right side down, marking side up"
+        elif name in ("forestock", "rear_stock"):
+            T, how = FIXED[name], "upright on the joint face"
+        else:
+            T, how = best_flat(m), "flat, least overhang"
+        m.apply_transform(T)
+        m, turn = fit_on_plate(m)
+        m.export(pdir / f"{name}.stl")
+        write_3mf(m, pdir / f"{name}.3mf", name)
+        ex = m.extents
+        rows.append({"part": name, "orientation": how, "turned_deg": turn, "size_mm": [round(v, 1) for v in ex],
+                     "material": MATERIAL[name], "overhang_cm2": round(overhang_area(m) / 100, 1),
+                     "watertight": bool(m.is_watertight)})
+    (pdir / "print.json").write_text(json.dumps(rows, indent=1))
+    lines = [f"# Print files: {out.name}", "",
+             "Open each .3mf in Bambu Studio (File > Import, or drag in). It is already in print orientation on the "
+             "H2S plate: do not auto-orient. Then pick the preset, add supports only where listed in the print guide, "
+             "slice and send.", "",
+             "| Part | Orientation | Turned on plate | Size X x Y x Z (mm) | Material | Overhang > 45° (cm²) |",
+             "|---|---|---|---|---|---|"]
+    for r in rows:
+        lines.append(f"| {r['part']} | {r['orientation']} | {r['turned_deg']:g}° | "
+                     f"{' x '.join(str(v) for v in r['size_mm'])} | {r['material']} | {r['overhang_cm2']} |")
+    (pdir / "README.md").write_text("\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "out/b1")
