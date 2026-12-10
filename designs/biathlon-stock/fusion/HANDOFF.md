@@ -116,6 +116,9 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
   15 mm below the comb top, 21 deep, leaning 20° so a round settles in muzzle up. The main body is solid there again
   and the flutes and marking band run to their pre-r56 end. Swept fork only. Printed bores only, no holder.
 - IBU: 140 mm depth below the bore (block, guard and magazine count), cheek 40 mm, marking surface from 150 mm.
+  The marking panel is only a sticker area (Darren 2026-12-10): it needs a flat, unbroken surface on each side
+  (X marking_start..+50, Y -47..-7, invariants `ibu-marking-*`); openings elsewhere, such as the T-nut screw from
+  below at X 150, are fine.
 
 - Option B (Darren 2026-12-08, branch claude/option-b-halves, README §21): halves on the centre plane, aluminium tubes
   across both joints, M5 cross bolts. Built in its own Fusion document, never in "Biathlon Stock Prototype". Every

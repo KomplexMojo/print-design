@@ -310,25 +310,25 @@ groups:
     region: {box: {x: [-400, -180], y: [-20, 80], z: [-80, -20.1]}}
   - id: ibu-marking-right
     kind: filled
-    constraint: Flat IBU marking surface ≥ 40 mm high from 150 mm ahead of the trigger (right side)
-    source: IBU catalogue
+    constraint: IBU marking panel (right side), a sticker area - flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger
+    source: IBU catalogue; Darren 2026-12-10 (the panel only takes a sticker, so it needs a flat, uninterrupted surface and nothing else)
     min_fill: 0.999      # F-10: no opening at all (a bolt head recess or nut pocket breaks the surface); Y -47..-7 is the
                          # 40 mm flat between the top edge round and the underside round
     region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-47, -7], z: [24.3, 24.8]}}
   - id: ibu-marking-right-flat
     kind: keep_out
-    constraint: Nothing stands out of the right marking surface
+    constraint: Nothing stands out of the right sticker area (flat within 0.9 mm)
     region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-45, -5], z: [25.2, 60]}}
   - id: ibu-marking-left
     kind: filled
-    constraint: Flat IBU marking surface ≥ 40 mm high from 150 mm ahead of the trigger (left side)
-    source: IBU catalogue
+    constraint: IBU marking panel (left side), a sticker area - flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger
+    source: IBU catalogue; Darren 2026-12-10 (the panel only takes a sticker, so it needs a flat, uninterrupted surface and nothing else)
     min_fill: 0.999      # F-10: no opening at all (a bolt head recess or nut pocket breaks the surface); Y -47..-7 is the
                          # 40 mm flat between the top edge round and the underside round
     region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-47, -7], z: [-24.8, -24.3]}}
   - id: ibu-marking-left-flat
     kind: keep_out
-    constraint: Nothing stands out of the left marking surface
+    constraint: Nothing stands out of the left sticker area (flat within 0.9 mm)
     region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-45, -5], z: [-60, -25.2]}}
   - id: ibu-marking-right-no-hardware
     kind: hardware_keep_out
