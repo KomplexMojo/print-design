@@ -1,20 +1,20 @@
 {
- "seconds": 116.9,
+ "seconds": 169.6,
  "parts": {
   "rear_stock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 452512.6
+   "volume_mm3": 452543.9
   },
   "main_body": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 894114.5
+   "volume_mm3": 876362.1
   },
   "forestock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 498384.9
+   "volume_mm3": 498394.1
   },
   "bungee_clamp": {
    "bodies": 1,
@@ -40,18 +40,19 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-A9ZWW9",
+  "serial": "R66-H8PE9J",
   "revision": "r66"
  },
  "rounds_reduced": [
   "safety_notch_corners: 1 edges took 1/2 of r 2",
   "guard_round: 13 edges took 1/2 of r 4",
+  "blk_dip_round: 8 edges took 1/2 of r 4",
   "trigger_slot_corners_block: 2 edges took 1/4 of r 5",
   "hand stop: removed a 67 mm3 sliver left by the nest cut",
   "hand stop: removed a 50 mm3 sliver left by the nest cut",
   "rear_joint_round: 22 edges graded 6 -> 4, rest of their chains 4",
   "rear_round: 2 edges took 1/2 of r 4",
-  "rear_round: 2 edges took 1/4 of r 4"
+  "rear_round: 3 edges took 1/4 of r 4"
  ],
  "rounds_left_square": [
   "grip_scallop_ends_p_x73: left square (3 edges, r 3)",
@@ -60,7 +61,7 @@
   "grip_scallop_ends_n_x148: left square (3 edges, r 3)",
   "notch_front_round z=-21.0: left square",
   "guard_sweep_round: left square (4 edges, r 4)",
-  "rear_round: 6 of 14 edges left square at (-367,-135,-12) (-343,-60,-12) (-367,-135,12) (-343,-60,12) (-367,15,12) (-355,-60,-20)"
+  "rear_round: 5 of 14 edges left square at (-343,-60,-12) (-367,-135,12) (-343,-60,12) (-367,15,12) (-355,-60,-20)"
  ],
  "kernel_crashes_caught": 0,
  "fuzzy_booleans_mm": [

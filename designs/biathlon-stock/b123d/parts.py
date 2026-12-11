@@ -618,9 +618,12 @@ def hardware_bought(p, kit):
         ring = K.cut(cyl_y(x, 0, p.act_pillar_d, y0 + p.act_pillar_len, p.act_pillar_len),
                      cyl_y(x, 0, p.act_pillar_id, y0 + p.act_pillar_len + 1, p.act_pillar_len + 2))
         kit.bought.append(ring)
+    yh = y0 - p.act_washer_t       # head seat: under the ISO 7089 M8 washer that bears on pillar and shoulder
     for x in (p.act_screw_front_x, p.act_screw_rear_x):
-        kit.bought.append(cyl_y(x, 0, p.act_head_d, y0, p.act_head_h))
-        kit.bought.append(cyl_y(x, 0, p.act_screw_d, y0 + p.act_bolt_len - 0.5, p.act_bolt_len - 0.5))
+        kit.bought.append(K.cut(cyl_y(x, 0, p.act_washer_d, y0, p.act_washer_t),
+                                cyl_y(x, 0, 8.4, y0 + 1, p.act_washer_t + 2)))
+        kit.bought.append(cyl_y(x, 0, p.act_head_d, yh, p.act_head_h))
+        kit.bought.append(cyl_y(x, 0, p.act_screw_d, yh + p.act_bolt_len - 0.5, p.act_bolt_len - 0.5))
 
 
 FONT = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"    # metric twin of Arial Bold (MARK_FONT)

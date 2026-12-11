@@ -105,7 +105,8 @@ def main_body(p, R):
     m = K.cut(m, box(p.action_rear, p.action_front, p.cradle_y, p.sight_line_above_bore + 60, -p.cradle_w / 2, p.cradle_w / 2))
     m = inlet_openings(p, R, m, "main")
 
-    # bedding pillars (aluminium) and the screw-head counterbores from the underside
+    # bedding pillars (aluminium) and the washer + head counterbores from the underside; the counterbore's roof is
+    # the printed shoulder the washer bears on, so the stock cannot pull off the action (Darren 2026-12-10)
     fd = -p.forend_depth
     for x in (p.act_screw_front_x, p.act_screw_rear_x):
         m = K.cut(m, cyl_y(x, 0, p.act_pillar_bore_d, 0, p.ibu_depth_max))
@@ -335,12 +336,19 @@ def lower_unit(p, R):
                 and not all(abs(y - top_e) < 1e-3 for y in ys) and not all(abs(x - x_heel) < 1e-3 for x in xs) and K.sharp(e, g)):
             chain.append(e)
     g = R.fillet(g, chain, p.guard_round, "guard_sweep_round", split=False)
+    # finger dip in the block's top front under the magazine release (Darren 2026-12-10, gloved finger)
+    yc = gbm - p.blk_dip_d + p.blk_dip_r
+    dip = cyl_z(p.blk_dip_x, yc, 2 * p.blk_dip_r, -p.body_width, p.body_width)
+    g = K.cut(g, dip)
+    on_dip = [e for e in g.edges() if abs(math.hypot(K.mid(e).X - p.blk_dip_x, K.mid(e).Y - yc) - p.blk_dip_r) < 0.05
+              and not K.along(e, "z") and K.sharp(e, g)]
+    g = R.fillet(g, on_dip, p.block_round, "blk_dip_round")
     # trigger slot down through the guard, rear bolt access hole through the sweep and block
     cut = box(p.trigger_slot_x0, p.trigger_slot_x1, p.finger_hole_y1 - 1, -p.act_trig_depth + 1,
               -p.trigger_slot_width / 2, p.trigger_slot_width / 2)
     g = K.cut(g, cut)
     g = R.fillet(g, K.cut_corner_edges(g, cut), p.pocket_r, "trigger_slot_corners_block")
-    g = K.cut(g, cyl_y(p.act_screw_rear_x, 0, p.act_head_d + 2, -p.forend_depth, p.block_height))
+    g = K.cut(g, cyl_y(p.act_screw_rear_x, 0, p.act_cbore_d, -p.forend_depth, p.block_height))   # head + washer pass up
     # grip: sized to the hand, palm swell on the back
     gtop, gbot = p.grip_top_y, p.grip_top_y - p.grip_length
     gt3 = gtop + 3

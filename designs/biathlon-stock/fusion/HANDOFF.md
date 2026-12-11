@@ -148,6 +148,13 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
   (`fork_echo_post` ridge wall, `fork_roof_d`, `fork_echo_tip_r`) so the upright print needs no support. Rear stock stays upright (D5): 100 % infill behind the beam and a
   250 N hook proof load on a PETG print before PAHT-CF. The main body keeps supports only in the mag well, trigger
   pocket (locked action geometry) and under the grip/block flank.
+- Action hold-down (Darren 2026-12-10, PLA test: the stock pulled off the action with the bolts tight; no epoxy):
+  an ISO 7089 M8 washer (16 x 8.4 x 1.6) under each bedding bolt head bears on the pillar and on a printed shoulder
+  round it (`act_washer_*`, counterbore 16.5, pillars 16). Supersedes F-01 (epoxy-bonded pillars).
+- Grip 18 mm forward (Darren 2026-12-10, `grip_fwd`): guard opening rear 31 behind the trigger blade, as on his
+  factory 1827F; 1827F `trigger_slot_x0` -44 -> -26.
+- Finger dip in the standing block's top front under the mag release (Darren 2026-12-10, gloved finger):
+  `blk_dip_*`, 10 deep, r 20, same on every block variant.
 
 ## Still open (waiting on Darren)
 Action thread depth (`act_thread_engage`, sets the bedding-bolt seat), safety-lever side (`safety_side`, assumed the
