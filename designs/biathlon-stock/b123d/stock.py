@@ -52,7 +52,11 @@ def build(p, F, mark_lines):
     t0 = time.time()
     R = K.Rounder()
     kit = PA.Kit()
-    heart, RH = H.build(p, zero_support=F.zero_support)
+    lower = None
+    if F.split_lower:
+        heart, lower, RH = H.build(p, zero_support=F.zero_support, split=True)
+    else:
+        heart, RH = H.build(p, zero_support=F.zero_support)
     R.notes += RH.notes
     R.square += RH.square
     fore = PA.forestock(p, R, F)
@@ -72,16 +76,20 @@ def build(p, F, mark_lines):
     fore, hs = PA.option_c_fore(p, R, F, kit, fore, hs)
     rear = PA.option_c_rear(p, R, F, kit, rear)
     PA.option_c_heart_hw(p, kit)
+    if lower is not None:
+        heart, lower = PA.lower_joint(p, kit, heart, lower)
     PA.hardware_bought(p, kit)
     out = {"rear_stock": rear, "main_body": heart, "forestock": fore, "bungee_clamp": PA.bungee_clamp(p),
            "bolt_caps": bd.Compound(kit.caps)}
     if hs is not None:
         out["hand_stop"] = hs
+    if lower is not None:
+        out["grip_block"] = lower
     return out, kit, R, time.time() - t0
 
 
 VIEW_COLORS = {"main_body": (0.80, 0.78, 0.71), "forestock": (0.62, 0.72, 0.80), "rear_stock": (0.74, 0.80, 0.64),
-               "hand_stop": (0.86, 0.66, 0.52), "bungee_clamp": (0.70, 0.62, 0.80), "bolt_caps": (0.35, 0.35, 0.35)}
+               "hand_stop": (0.86, 0.66, 0.52), "grip_block": (0.80, 0.70, 0.55), "bungee_clamp": (0.70, 0.62, 0.80), "bolt_caps": (0.35, 0.35, 0.35)}
 
 
 def assembly_step(out_dir: Path, parts, kit):
@@ -150,17 +158,17 @@ def main(argv=None):
     pj = json.loads((export_dir / "params.json").read_text())
     name, club = SP.marking_inputs()
     if a.as_built:
-        F = PA.Flags(zero_support=False, fuse_handstop=True)
+        F = PA.Flags(zero_support=False, fuse_handstop=True, split_lower=False)
         mk = dict(pj.get("marking", {}))
         rev, ser = mk.get("revision", "r65"), mk.get("serial", "")
     else:
-        F = PA.Flags(zero_support=True, fuse_handstop=False)
+        F = PA.Flags(zero_support=True, fuse_handstop=False, split_lower=True)
         rev = a.revision
         ser = serial(p, name, club, rev)
     lines = [name.upper(), "  ·  ".join(t for t in (club.upper(), ser) if t)]
     parts, kit, R, dt = build(p, F, lines)
     meta = {"tag": Path(a.out).name, "as_built": a.as_built, "pinned_params": pinned,
-            "zero_support": F.zero_support, "fuse_handstop": F.fuse_handstop,
+            "zero_support": F.zero_support, "fuse_handstop": F.fuse_handstop, "split_lower": F.split_lower,
             "marking": {"athlete_name": name, "athlete_club": club, "serial": ser, "revision": rev}}
     rep = export(Path(a.out), parts, kit, p, R, dt, meta)
     print(json.dumps({k: v for k, v in rep.items()}, indent=1))

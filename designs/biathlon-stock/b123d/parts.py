@@ -20,9 +20,10 @@ from kernel import box, cyl_y, cyl_z, face_xy, face_yz_sketch, one, prism_sym, p
 
 
 class Flags:
-    def __init__(self, zero_support=True, fuse_handstop=False):
+    def __init__(self, zero_support=True, fuse_handstop=False, split_lower=False):
         self.zero_support = zero_support
         self.fuse_handstop = fuse_handstop
+        self.split_lower = split_lower      # Darren 2026-12-11: guard, block and grip print apart (grip_block)
 
 
 def outline_face(p):
@@ -291,6 +292,47 @@ def option_c_heart_hw(p, kit):
         side(p, kit, None, x, yc, p.oc_hs_len, sg, cut=False)
     under(p, kit, [], p.oc_tf_x, p.oc_fb_bot, p.oc_tf_len, cut=False)
 
+
+
+def _hex_y(x, zc, af, y0, y1):
+    """Hexagonal prism along Y (flats across X), from y0 up to y1."""
+    rc = af / math.sqrt(3)
+    pts = [(x + rc * math.cos(math.radians(a)), y0, zc + rc * math.sin(math.radians(a))) for a in range(0, 360, 60)]
+    f = bd.Face(bd.Wire.make_polygon(pts, close=True))
+    return bd.Solid.extrude(f, bd.Vector(0, y1 - y0, 0))
+
+
+def lower_joint(p, kit, main, lower):
+    """Guard + standing block + grip printed apart (Darren 2026-12-11, card: rear tongue + front screw, shape kept).
+    A key (lu_key_*) rises from the grip's top into a pocket in the main body's underside and runs back as a tongue
+    under the rear beam, where the main body's floor becomes the tongue; DIN 7984 M5 x lu_rs_len up through the tongue
+    into a T-nut in the beam's bottom slot (capped). In front, ISO 4762 M5 x lu_fs_len up from the block's underside
+    through the guard's front leg into an ISO 4032 nut in a hex pocket in the main body's underside (capped)."""
+    w, fit, yu = p.lu_key_w / 2, p.lu_key_fit, p.wrist_under_y
+    lo = yu - 20
+    key = box(p.lu_tongue_x0, p.lu_key_x1, lo, yu + p.lu_key_h, -w, w)
+    tongue = box(p.lu_tongue_x0, p.oc_rb_x1, lo, p.oc_rb_y, -w, w)
+    j = K.fuse(key, tongue)
+    lower = K.fuse(lower, one(main & j))
+    jc = K.fuse(box(p.lu_tongue_x0 - fit, p.lu_key_x1 + fit, lo, yu + p.lu_key_h + fit, -w - fit, w + fit),
+                box(p.lu_tongue_x0 - fit, p.oc_rb_x1, lo, p.oc_rb_y, -w - fit, w + fit))
+    main = K.cut(main, jc)
+    # rear: T-nut screw up through the tongue (the rib in the slot is the tongue's now, opened for the screw)
+    lower, main = under(p, kit, [lower, main], p.lu_rs_x, p.oc_rb_bot, p.lu_rs_len)
+    lower = K.cut(lower, cyl_y(p.lu_rs_x, 0, p.cap_screw_d, p.oc_rb_bot + p.oc_rib_h + 1, p.oc_rib_h + 2))
+    # front: through bolt up the guard's front leg into a captive nut
+    x, tip, L = p.lu_fs_x, p.lu_fs_tip, p.lu_fs_len
+    seat = tip - L
+    lower = K.cut(lower, cyl_y(x, 0, p.cap_screw_d, tip + 1, L + 1))
+    lower = K.cut(lower, cyl_y(x, 0, p.cap_head_d + 1, seat, 40))
+    c0 = seat - p.lu_fs_head_h - p.oc_cap_gap - p.oc_cap_t
+    lower = K.cut(lower, cyl_y(x, 0, p.oc_cap_groove_d, c0 + p.oc_cap_t / 2 + p.oc_cap_groove_h / 2, p.oc_cap_groove_h))
+    kit.caps.append(_cap_y(p, x, 0, c0))
+    main = K.cut(main, cyl_y(x, 0, p.cap_screw_d, tip + 1, 20))
+    main = K.cut(main, _hex_y(x, 0, p.lu_nut_af + 2 * p.fit_press, yu - 20, p.lu_nut_top))
+    kit.bought += [cyl_y(x, 0, p.cap_head_d, seat, p.lu_fs_head_h), cyl_y(x, 0, 5, tip, L),
+                   _hex_y(x, 0, p.lu_nut_af, p.lu_nut_top - p.lu_nut_h, p.lu_nut_top)]
+    return main.clean(), lower.clean()      # unify split faces, or the STL mesh can open (as in heart.finish)
 
 # ================================================================================================ rear stock
 def fork_face(p):

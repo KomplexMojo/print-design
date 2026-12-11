@@ -922,6 +922,27 @@ OPTION_C_TAIL = [
     ("chk_oc_tf_seat", "mm", "forend_depth + (oc_fb_bot + oc_tip - oc_tf_len) - cap_head_h - oc_cap_recess", "[demo] option C: the heart's T-nut screw head and its cap recessed in the underside (no snag)"),
     ("chk_oc_tf_nut", "mm", "oc_tf_x - 7.5 mm - oc_fb_x0", "[demo] option C: the 15 mm T-nut sits wholly on the front beam"),
     ("chk_oc_r1_seat", "mm", "body_width / 2 - (body_width - butt_w) / 2 * (rear_split - butt_flare_land - oc_r1_x) / butt_flare_len - (oc_w / 2 - oc_tip + oc_r1_len) - cap_head_h - oc_cap_recess", "[demo] option C: R1 head and its cap recessed in the rear stock's side (no snag)"),
+    # grip + standing block printed apart from the main body (Darren 2026-12-11, card: rear tongue + front screw, shape kept)
+    ("lu_key_w", "mm", "16 mm", "[demo] separate lower unit (Darren 2026-12-11): width across the stock of the key and the rear tongue that rise from the grip's top into a pocket in the main body's underside"),
+    ("lu_key_h", "mm", "6 mm", "[demo] separate lower unit: key height into the main body under the trigger housing (pocket roof stays below the housing floor)"),
+    ("lu_key_fit", "mm", "0.15 mm", "[demo] separate lower unit: gap per side round the key and tongue in their pocket"),
+    ("lu_key_x1", "mm", "trigger_slot_x0 - 6 mm", "[demo] derived separate lower unit: front end of the key, 6 mm behind the trigger slot"),
+    ("lu_tongue_x0", "mm", "oc_rb_x1 - 24 mm", "[demo] separate lower unit: rear end of the tongue that runs back under the rear beam (the main body's floor there becomes the tongue)"),
+    ("lu_rs_x", "mm", "oc_rb_x1 - 9 mm", "[demo] separate lower unit: rear screw, DIN 7984 M5 up through the tongue into a T-nut in the rear beam's bottom slot"),
+    ("lu_rs_len", "mm", "8 mm", "[demo] separate lower unit: DIN 7984 M5 x 8"),
+    ("lu_fs_x", "mm", "(rel_front_x + guard_front_x) / 2 + 1 mm", "[demo] derived separate lower unit: front screw, up the guard's front leg from the block's underside into a captive nut in the main body"),
+    ("lu_fs_len", "mm", "60 mm", "[demo] separate lower unit: ISO 4762 M5 x 60 front screw"),
+    ("lu_fs_head_h", "mm", "5 mm", "[demo] ISO 4762 M5 head height"),
+    ("lu_fs_tip", "mm", "-50 mm", "[demo] separate lower unit: the front screw's tip, below the trigger housing floor"),
+    ("lu_nut_af", "mm", "8 mm", "[demo] ISO 4032 M5 nut across flats"),
+    ("lu_nut_h", "mm", "4.7 mm", "[demo] ISO 4032 M5 nut height"),
+    ("lu_nut_top", "mm", "lu_fs_tip - 3 mm", "[demo] derived separate lower unit: top of the captive nut (its pocket opens on the main body's underside, the screw pulls the nut up against the pocket roof)"),
+    ("chk_lu_key_roof", "mm", "-act_trig_depth - (wrist_under_y + lu_key_h + lu_key_fit) - 3 mm", "[demo] separate lower unit: at least 3 mm of main body between the key pocket and the trigger housing"),
+    ("chk_lu_rs_seat", "mm", "(oc_rb_bot + oc_tip - lu_rs_len) - cap_head_h - oc_cap_recess - wrist_under_y", "[demo] separate lower unit: rear screw head and its cap recessed in the tongue (no snag)"),
+    ("chk_lu_rs_nut", "mm", "oc_rb_x1 - (lu_rs_x + 7.5 mm)", "[demo] separate lower unit: the rear screw's 15 mm T-nut sits wholly on the rear beam"),
+    ("chk_lu_fs_tip", "mm", "-act_trig_depth - lu_fs_tip - 3 mm", "[demo] separate lower unit: the front screw's tip stays 3 mm below the trigger housing"),
+    ("chk_lu_fs_hole", "mm", "lu_fs_x - (cap_head_d + 1 mm) / 2 - rel_front_x - 1 mm", "[demo] separate lower unit: the front screw's head hole stays inside the guard's front leg"),
+    ("chk_lu_fs_cbore", "mm", "act_screw_rear_x - act_cbore_d / 2 - (lu_fs_x + lu_nut_af / 2 + fit_press) - 1 mm", "[demo] separate lower unit: the captive nut's pocket stays clear of the rear bedding bolt's counterbore"),
 ]
 if OPTION_C:
     for _i, (_n, _u, _e, _c) in enumerate(DEMO_PARAMS):

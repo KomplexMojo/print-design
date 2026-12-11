@@ -6,7 +6,8 @@
   "forestock",
   "bungee_clamp",
   "bolt_caps",
-  "hand_stop"
+  "hand_stop",
+  "grip_block"
  ],
  "params": {
   "bolt_dir": {
@@ -3518,12 +3519,112 @@
    "expression": "body_width / 2 - (body_width - butt_w) / 2 * (rear_split - butt_flare_land - oc_r1_x) / butt_flare_len - (oc_w / 2 - oc_tip + oc_r1_len) - cap_head_h - oc_cap_recess",
    "unit": "mm",
    "value_mm": 1.5
+  },
+  "lu_key_w": {
+   "expression": "16 mm",
+   "unit": "mm",
+   "value_mm": 16.0
+  },
+  "lu_key_h": {
+   "expression": "6 mm",
+   "unit": "mm",
+   "value_mm": 6.0
+  },
+  "lu_key_fit": {
+   "expression": "0.15 mm",
+   "unit": "mm",
+   "value_mm": 0.15
+  },
+  "lu_key_x1": {
+   "expression": "trigger_slot_x0 - 6 mm",
+   "unit": "mm",
+   "value_mm": -32.0
+  },
+  "lu_tongue_x0": {
+   "expression": "oc_rb_x1 - 24 mm",
+   "unit": "mm",
+   "value_mm": -92.0
+  },
+  "lu_rs_x": {
+   "expression": "oc_rb_x1 - 9 mm",
+   "unit": "mm",
+   "value_mm": -77.0
+  },
+  "lu_rs_len": {
+   "expression": "8 mm",
+   "unit": "mm",
+   "value_mm": 8.0
+  },
+  "lu_fs_x": {
+   "expression": "(rel_front_x + guard_front_x) / 2 + 1 mm",
+   "unit": "mm",
+   "value_mm": 21.5
+  },
+  "lu_fs_len": {
+   "expression": "60 mm",
+   "unit": "mm",
+   "value_mm": 60.0
+  },
+  "lu_fs_head_h": {
+   "expression": "5 mm",
+   "unit": "mm",
+   "value_mm": 5.0
+  },
+  "lu_fs_tip": {
+   "expression": "-50 mm",
+   "unit": "mm",
+   "value_mm": -50.0
+  },
+  "lu_nut_af": {
+   "expression": "8 mm",
+   "unit": "mm",
+   "value_mm": 8.0
+  },
+  "lu_nut_h": {
+   "expression": "4.7 mm",
+   "unit": "mm",
+   "value_mm": 4.7
+  },
+  "lu_nut_top": {
+   "expression": "lu_fs_tip - 3 mm",
+   "unit": "mm",
+   "value_mm": -53.0
+  },
+  "chk_lu_key_roof": {
+   "expression": "-act_trig_depth - (wrist_under_y + lu_key_h + lu_key_fit) - 3 mm",
+   "unit": "mm",
+   "value_mm": 1.355
+  },
+  "chk_lu_rs_seat": {
+   "expression": "(oc_rb_bot + oc_tip - lu_rs_len) - cap_head_h - oc_cap_recess - wrist_under_y",
+   "unit": "mm",
+   "value_mm": 0.0
+  },
+  "chk_lu_rs_nut": {
+   "expression": "oc_rb_x1 - (lu_rs_x + 7.5 mm)",
+   "unit": "mm",
+   "value_mm": 1.5
+  },
+  "chk_lu_fs_tip": {
+   "expression": "-act_trig_depth - lu_fs_tip - 3 mm",
+   "unit": "mm",
+   "value_mm": 2.505
+  },
+  "chk_lu_fs_hole": {
+   "expression": "lu_fs_x - (cap_head_d + 1 mm) / 2 - rel_front_x - 1 mm",
+   "unit": "mm",
+   "value_mm": 1.75
+  },
+  "chk_lu_fs_cbore": {
+   "expression": "act_screw_rear_x - act_cbore_d / 2 - (lu_fs_x + lu_nut_af / 2 + fit_press) - 1 mm",
+   "unit": "mm",
+   "value_mm": 0.55
   }
  },
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-TBJNYP",
+  "serial": "R66-4N6ZS7",
   "revision": "r66"
  }
 }

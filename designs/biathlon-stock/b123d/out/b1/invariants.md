@@ -106,5 +106,5 @@
 | ok | harness-stop-muzzle | Harness T-slot is closed toward the muzzle (a loose nut cannot let the rifle fall) | 100% solid |
 | ok | sling-slot-open | The sling's end tab slides in from the rear of the hand stop to past the bolt line, and the brass grommet's centre channel is open to the bolt (r59, Darren 2026-12-07) | clear |
 | ok | sling-bolt-floor | Solid hand stop under the sling slot on each side of the bolt recess (no separate clamp plate, r59) | 100% solid |
-| ok | hardware-recessed | Every bought part is clear of the print and recessed (nothing snags clothing) | 42 parts recessed and clear |
-| ok | fits-h2s | Every printed part fits the H2S build volume 340 × 320 × 340 (lying on any side, turned on the plate if needed) | 6 parts fit (main_body fits only with its Z axis up, turned 38° on the plate) |
+| ok | hardware-recessed | Every bought part is clear of the print and recessed (nothing snags clothing) | 47 parts recessed and clear |
+| ok | fits-h2s | Every printed part fits the H2S build volume 340 × 320 × 340 (lying on any side, turned on the plate if needed) | 7 parts fit (main_body fits only with its Z axis up, turned 29° on the plate) |

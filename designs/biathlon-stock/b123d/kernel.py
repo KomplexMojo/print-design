@@ -302,12 +302,15 @@ class Rounder:
 
 # ---------------------------------------------------------------------------------------------------- export
 def export_stl(solid, path, tol=0.02, ang=0.1, max_edge=20.0, watertight=True):
-    """Watertight STL (see _export_stl); if OCCT's mesh at tol leaves a gap, retry finer before giving up."""
-    for t in (tol, tol * 0.75, tol * 0.5):
-        try:
-            return _export_stl(solid, path, t, ang, max_edge, watertight)
-        except RuntimeError as ex:
-            err = ex
+    """Watertight STL (see _export_stl); if OCCT's mesh at tol leaves a gap, retry finer, then with a coarser angular
+    deflection (the split main body's notch-sweep round meshes open at 0.1 rad at every tol, closed at 0.3), before
+    giving up. The linear deflection tol still sets the accuracy."""
+    for a in (ang, 0.3):
+        for t in (tol, tol * 0.75, tol * 0.5):
+            try:
+                return _export_stl(solid, path, t, a, max_edge, watertight)
+            except RuntimeError as ex:
+                err = ex
     raise err
 
 

@@ -162,7 +162,8 @@ STOCK_VIEWS = [
     ("15_stock_iso_right_below.png", "Whole stock, iso right below", -25, 55),
 ]
 PART_COLORS = {"main_body": (0.80, 0.78, 0.71), "forestock": (0.62, 0.72, 0.80), "rear_stock": (0.74, 0.80, 0.64),
-               "hand_stop": (0.86, 0.66, 0.52), "bungee_clamp": (0.70, 0.62, 0.80), "bolt_caps": (0.55, 0.55, 0.55),
+               "hand_stop": (0.86, 0.66, 0.52), "grip_block": (0.80, 0.70, 0.55), "bungee_clamp": (0.70, 0.62, 0.80),
+               "bolt_caps": (0.55, 0.55, 0.55),
                "beams": (0.82, 0.82, 0.86)}
 
 
