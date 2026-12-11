@@ -264,7 +264,7 @@ def action_cradle(p, R):
 
 
 # ------------------------------------------------------------------------------------------------ lower unit
-def lower_unit(p, R):
+def lower_unit(p, R, passthrough=True):
     ev = p.ev
     gbm, fh0, y1, rf = -p.guard_bottom, p.finger_hole_y0, p.finger_hole_y1, p.rel_front_x
     bh, btop = -p.block_height, gbm
@@ -352,7 +352,8 @@ def lower_unit(p, R):
               -p.trigger_slot_width / 2, p.trigger_slot_width / 2)
     g = K.cut(g, cut)
     g = R.fillet(g, K.cut_corner_edges(g, cut), p.pocket_r, "trigger_slot_corners_block")
-    g = K.cut(g, cyl_y(p.act_screw_rear_x, 0, p.act_cbore_d, -p.forend_depth, p.block_height))   # head + washer pass up
+    if passthrough:     # head + washer pass up; not on a separate lower unit, fitted after the bolt (Darren 2026-12-11)
+        g = K.cut(g, cyl_y(p.act_screw_rear_x, 0, p.act_cbore_d, -p.forend_depth, p.block_height))
     # grip: sized to the hand, palm swell on the back
     gtop, gbot = p.grip_top_y, p.grip_top_y - p.grip_length
     gt3 = gtop + 3
@@ -501,7 +502,7 @@ def build(p, zero_support=False, split=False):
     c = action_cradle(p, R)
     if sweep is not None:      # the bed floor under the action stays (a 2 mm shelf under the action's rear, hidden)
         c = K.cut(c, K.cut(sweep, box(p.action_rear - 1, p.action_rear + p.wrist_sweep + 1, -60, -p.act_bed_r, -40, 40)))
-    lu = lower_unit(p, R)
+    lu = lower_unit(p, R, passthrough=not split)
     mc = K.fuse(m, c)
     if split:
         return finish(p, R, mc, zero_support), K.cut(lu, mc), R

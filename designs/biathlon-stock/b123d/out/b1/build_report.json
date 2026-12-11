@@ -1,5 +1,5 @@
 {
- "seconds": 127.1,
+ "seconds": 167.8,
  "parts": {
   "rear_stock": {
    "bodies": 1,
@@ -9,12 +9,12 @@
   "main_body": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 650064.1
+   "volume_mm3": 649963.4
   },
   "forestock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 496654.3
+   "volume_mm3": 496649.0
   },
   "bungee_clamp": {
    "bodies": 1,
@@ -22,19 +22,24 @@
    "volume_mm3": 2306.6
   },
   "bolt_caps": {
-   "bodies": 14,
+   "bodies": 13,
    "valid": true,
-   "volume_mm3": 1978.0
+   "volume_mm3": 1836.7
   },
   "hand_stop": {
    "bodies": 1,
    "valid": true,
    "volume_mm3": 56144.0
   },
-  "grip_block": {
+  "grip_guard": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 228290.1
+   "volume_mm3": 180989.4
+  },
+  "standing_block": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 54069.0
   }
  },
  "tag": "b1",
@@ -46,7 +51,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-4N6ZS7",
+  "serial": "R66-HAGCQ7",
   "revision": "r66"
  },
  "rounds_reduced": [

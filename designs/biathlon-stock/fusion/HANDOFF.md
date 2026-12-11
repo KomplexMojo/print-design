@@ -123,12 +123,15 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
   body, head bearing on the forestock tail, nut dropped in from the barrel channel. No pocket cover. Pillars: both
   bedding bolts and the grip bolt (the front one breaks ~0.5 mm into the mag well, as on the factory stock). ISO 7089 washers.
 - Lower unit and action cradle are separate components, joined to the main body for printing. No fasteners.
-- Grip block (Darren 2026-12-11, cards): the lower unit (trigger guard, standing block, grip) prints as its own part
-  `grip_block`, outside shape unchanged (Darren picked "keep shape, only split" over simplifying the block). Joint:
-  16 mm key and tongue into a pocket in the main body's underside, the tongue replacing the floor under the rear beam;
-  DIN 7984 M5 x 8 up through the tongue into a T-nut in the rear beam's bottom slot; ISO 4762 M5 x 60 up the guard's
-  front leg from the block's underside into a captive ISO 4032 nut; both capped (`lu_*`, `chk_lu_*`, b123d
-  `heart.build(split=True)`, `parts.lower_joint`). Supersedes "joined to the main body for printing" below.
+- Grip guard + standing block (Darren 2026-12-11, cards and markup): the lower unit prints apart, outside shape
+  unchanged (Darren kept the shape). `grip_guard` = grip + trigger guard + 10 mm mount plate; it goes on after the
+  bedding bolts, so there is no bolt pass-through. Joint to the main body: 16 mm key and tongue in an underside pocket,
+  DIN 7984 M5 x 8 through the tongue into a rear-beam T-nut (capped), DIN 7984 M5 x 40 up the guard's front leg into a
+  nut that LIES ON A MAIN BODY FLOOR (slid in from the bedding counterbore; Darren's markup: a nut in a pocket open
+  at the underside pulls through). `standing_block` slides onto the guard's front from the muzzle end on a 45 degree
+  dovetail under the mount plate (split on blk_mount_y back from the sweep's heel), locked by an M5 x 10 down from
+  the sweep's top. `lu_*`, `chk_lu_*`, invariant grip-front-nut-floor; b123d `heart.build(split=True)`,
+  `parts.lower_joint`, `parts.standing_block_split`. Supersedes "joined to the main body for printing" below.
 - Standing block (Darren 2026-11-30, r54): guard + top 10 mm of the block are a fixed mount point; the block below
   it is a variant chosen by `standing_block_type` (1 slab, 2 palm saddle), joined and printed as one piece.
 - Harness: a raised boss on the forestock side opposite the mags, with a T-slot, mouth toward the butt, stop toward

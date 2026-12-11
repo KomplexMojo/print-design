@@ -23,7 +23,7 @@ class Flags:
     def __init__(self, zero_support=True, fuse_handstop=False, split_lower=False):
         self.zero_support = zero_support
         self.fuse_handstop = fuse_handstop
-        self.split_lower = split_lower      # Darren 2026-12-11: guard, block and grip print apart (grip_block)
+        self.split_lower = split_lower      # Darren 2026-12-11: guard, block and grip print apart (grip_guard + standing_block)
 
 
 def outline_face(p):
@@ -303,7 +303,7 @@ def _hex_y(x, zc, af, y0, y1):
 
 
 def lower_joint(p, kit, main, lower):
-    """Guard + standing block + grip printed apart (Darren 2026-12-11, card: rear tongue + front screw, shape kept).
+    """Guard + grip printed apart, standing block on a dovetail (Darren 2026-12-11: cards, shape kept, nut markup).
     A key (lu_key_*) rises from the grip's top into a pocket in the main body's underside and runs back as a tongue
     under the rear beam, where the main body's floor becomes the tongue; DIN 7984 M5 x lu_rs_len up through the tongue
     into a T-nut in the beam's bottom slot (capped). In front, ISO 4762 M5 x lu_fs_len up from the block's underside
@@ -320,19 +320,57 @@ def lower_joint(p, kit, main, lower):
     # rear: T-nut screw up through the tongue (the rib in the slot is the tongue's now, opened for the screw)
     lower, main = under(p, kit, [lower, main], p.lu_rs_x, p.oc_rb_bot, p.lu_rs_len)
     lower = K.cut(lower, cyl_y(p.lu_rs_x, 0, p.cap_screw_d, p.oc_rb_bot + p.oc_rib_h + 1, p.oc_rib_h + 2))
-    # front: through bolt up the guard's front leg into a captive nut
+    # front: DIN 7984 up the guard's front leg into a captive nut; its head sits in the dovetail groove's ceiling,
+    # hidden once the standing block is on (Darren 2026-12-11)
     x, tip, L = p.lu_fs_x, p.lu_fs_tip, p.lu_fs_len
-    seat = tip - L
+    seat, ym = tip - L, -p.blk_mount_y
     lower = K.cut(lower, cyl_y(x, 0, p.cap_screw_d, tip + 1, L + 1))
-    lower = K.cut(lower, cyl_y(x, 0, p.cap_head_d + 1, seat, 40))
-    c0 = seat - p.lu_fs_head_h - p.oc_cap_gap - p.oc_cap_t
-    lower = K.cut(lower, cyl_y(x, 0, p.oc_cap_groove_d, c0 + p.oc_cap_t / 2 + p.oc_cap_groove_h / 2, p.oc_cap_groove_h))
-    kit.caps.append(_cap_y(p, x, 0, c0))
-    main = K.cut(main, cyl_y(x, 0, p.cap_screw_d, tip + 1, 20))
-    main = K.cut(main, _hex_y(x, 0, p.lu_nut_af + 2 * p.fit_press, yu - 20, p.lu_nut_top))
-    kit.bought += [cyl_y(x, 0, p.cap_head_d, seat, p.lu_fs_head_h), cyl_y(x, 0, 5, tip, L),
-                   _hex_y(x, 0, p.lu_nut_af, p.lu_nut_top - p.lu_nut_h, p.lu_nut_top)]
-    return main.clean(), lower.clean()      # unify split faces, or the STL mesh can open (as in heart.finish)
+    lower = K.cut(lower, cyl_y(x, 0, p.cap_head_d + 1, seat, seat - (ym + p.lu_dv_h) + 1))   # into the groove only
+    # the nut lies on a main body floor (Darren 2026-12-11 markup: a nut in a pocket open at the underside pulls
+    # through): pushed rearward along a slot from the rear bedding bolt's counterbore (open below until the grip goes
+    # on) to a hex end that centres it on the screw; the screw pulls it down onto the floor
+    af, nf = p.lu_nut_af + 2 * p.fit_press, p.lu_nut_floor
+    main = K.cut(main, cyl_y(x, 0, p.cap_screw_d, tip + 1, tip + 1 - (yu - 20)))
+    main = K.cut(main, _hex_y(x, 0, af, nf, p.lu_nut_top))
+    main = K.cut(main, box(x, p.act_screw_rear_x, nf, p.lu_nut_top, -af / 2, af / 2))
+    kit.bought += [cyl_y(x, 0, p.cap_head_d, seat, p.cap_head_h), cyl_y(x, 0, 5, tip, L),
+                   _hex_y(x, 0, p.lu_nut_af, nf, nf + p.lu_nut_h)]
+    guard, block = standing_block_split(p, kit, lower)
+    return main.clean(), guard.clean(), block.clean()
+
+
+def _dovetail(p, grow, x0, x1):
+    """45 degree tail section on the mount line (YZ), grown by grow on every face, as a prism x0..x1."""
+    ym, h, w = -p.blk_mount_y, p.lu_dv_h + grow, p.lu_dv_w / 2 + grow
+    pts = [(-w, ym - 1), (-w, ym), (-w - h, ym + h), (w + h, ym + h), (w, ym), (w, ym - 1)]
+    return prism_x(face_yz_sketch(pts), x0, x1 - x0)
+
+
+def standing_block_split(p, kit, lower):
+    """The standing block slides onto the guard's front from the muzzle end (Darren 2026-12-11, card: dovetail).
+    Split on the fixed mount line (blk_mount_y, where the flare starts) back from the sweep's heel; ahead of the heel
+    the block keeps its top (the finger dip) and its rear face there is the stop against the mount plate's front.
+    A 45 degree tail on the block runs in a groove under the plate (lu_dv_*); one DIN 7984 M5 x lu_lock_len down
+    from the sweep's top (hidden under the main body) through the plate into a nut in the tail locks it."""
+    ym, xh = -p.blk_mount_y, p.blk_heel_x
+    big = 300
+    region = K.fuse(box(p.blk_rear_x - 10, big, -big, ym, -big / 2, big / 2), box(xh, big, ym - 1, 0, -big / 2, big / 2))
+    block = one(lower & region)
+    guard = K.cut(lower, region)
+    f = p.lu_dv_fit
+    guard = K.cut(guard, _dovetail(p, f, p.lu_dv_x0 - f, xh + 1))
+    block = K.fuse(block, _dovetail(p, 0, p.lu_dv_x0, xh + 0.5))
+    # lock screw: head from the sweep's top, nut dropped into the tail's top before the block slides on
+    x, seat, L = p.lu_lock_x, p.lu_lock_seat, p.lu_lock_len
+    guard = K.cut(guard, cyl_y(x, 0, p.cap_head_d + 1, -40, -40 - seat))
+    guard = K.cut(guard, cyl_y(x, 0, p.cap_screw_d, seat + 0.5, L))
+    top = ym + p.lu_dv_h
+    block = K.cut(block, _hex_y(x, 0, p.lu_nut_af + 2 * p.fit_press, top - p.lu_nut_h - 0.3, top + 1))
+    block = K.cut(block, cyl_y(x, 0, p.cap_screw_d, top, L + 2))
+    kit.bought += [cyl_y(x, 0, p.cap_head_d, seat + p.cap_head_h, p.cap_head_h), cyl_y(x, 0, 5, seat, L),
+                   _hex_y(x, 0, p.lu_nut_af, top - p.lu_nut_h, top)]
+    return guard, block
+
 
 # ================================================================================================ rear stock
 def fork_face(p):

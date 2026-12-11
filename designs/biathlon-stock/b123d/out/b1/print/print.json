@@ -9,7 +9,7 @@
    50.0
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 148.8,
+  "overhang_cm2": 149.1,
   "watertight": true
  },
  {
@@ -52,16 +52,29 @@
   "watertight": true
  },
  {
-  "part": "grip_block",
+  "part": "grip_guard",
   "orientation": "flat, least overhang",
   "turned_deg": 0.0,
   "size_mm": [
-   164.6,
-   38.8,
+   135.2,
+   36.0,
    110.4
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 38.6,
+  "overhang_cm2": 33.7,
+  "watertight": true
+ },
+ {
+  "part": "standing_block",
+  "orientation": "flat, least overhang",
+  "turned_deg": 0.0,
+  "size_mm": [
+   38.8,
+   32.0,
+   70.9
+  ],
+  "material": "PAHT-CF",
+  "overhang_cm2": 7.3,
   "watertight": true
  },
  {
@@ -79,7 +92,7 @@
  },
  {
   "part": "bolt_caps",
-  "orientation": "14 caps flat, 20 mm grid",
+  "orientation": "13 caps flat, 20 mm grid",
   "turned_deg": 0.0,
   "size_mm": [
    109.9,
@@ -87,7 +100,7 @@
    2.0
   ],
   "material": "ASA",
-  "overhang_cm2": 1.3,
+  "overhang_cm2": 1.2,
   "watertight": true
  }
 ]

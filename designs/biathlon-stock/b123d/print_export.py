@@ -23,7 +23,7 @@ import numpy as np
 import trimesh
 
 PLATE = (340.0, 320.0, 340.0)          # H2S build volume X, Y, Z
-MATERIAL = {"main_body": "PAHT-CF", "forestock": "PAHT-CF", "rear_stock": "PAHT-CF", "hand_stop": "PAHT-CF", "grip_block": "PAHT-CF",
+MATERIAL = {"main_body": "PAHT-CF", "forestock": "PAHT-CF", "rear_stock": "PAHT-CF", "hand_stop": "PAHT-CF", "grip_guard": "PAHT-CF", "standing_block": "PAHT-CF",
             "bungee_clamp": "PAHT-CF", "bolt_caps": "ASA"}
 
 

@@ -77,19 +77,20 @@ def build(p, F, mark_lines):
     rear = PA.option_c_rear(p, R, F, kit, rear)
     PA.option_c_heart_hw(p, kit)
     if lower is not None:
-        heart, lower = PA.lower_joint(p, kit, heart, lower)
+        heart, lower, block = PA.lower_joint(p, kit, heart, lower)
     PA.hardware_bought(p, kit)
     out = {"rear_stock": rear, "main_body": heart, "forestock": fore, "bungee_clamp": PA.bungee_clamp(p),
            "bolt_caps": bd.Compound(kit.caps)}
     if hs is not None:
         out["hand_stop"] = hs
     if lower is not None:
-        out["grip_block"] = lower
+        out["grip_guard"] = lower
+        out["standing_block"] = block
     return out, kit, R, time.time() - t0
 
 
 VIEW_COLORS = {"main_body": (0.80, 0.78, 0.71), "forestock": (0.62, 0.72, 0.80), "rear_stock": (0.74, 0.80, 0.64),
-               "hand_stop": (0.86, 0.66, 0.52), "grip_block": (0.80, 0.70, 0.55), "bungee_clamp": (0.70, 0.62, 0.80), "bolt_caps": (0.35, 0.35, 0.35)}
+               "hand_stop": (0.86, 0.66, 0.52), "grip_guard": (0.80, 0.70, 0.55), "standing_block": (0.72, 0.62, 0.50), "bungee_clamp": (0.70, 0.62, 0.80), "bolt_caps": (0.35, 0.35, 0.35)}
 
 
 def assembly_step(out_dir: Path, parts, kit):

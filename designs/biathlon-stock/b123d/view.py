@@ -40,7 +40,7 @@ OUT = HERE / "out"
 PORT = 3939
 REL = "designs/biathlon-stock/b123d/out"          # builds, relative to the repo root
 REFERENCE_BUILDS = {"oc8"}                         # frozen Fusion reference: shown only when nothing else changed
-PRINTED = ("main_body", "forestock", "rear_stock", "hand_stop", "grip_block", "bungee_clamp", "bolt_caps")
+PRINTED = ("main_body", "forestock", "rear_stock", "hand_stop", "grip_guard", "standing_block", "bungee_clamp", "bolt_caps")
 HARDWARE = ("beams", "hardware")
 READY = "Browser as viewer client registered"      # ocp_viewer prints this when a page connects
 
