@@ -77,7 +77,7 @@ def build(p, F, mark_lines):
     rear = PA.option_c_rear(p, R, F, kit, rear)
     PA.option_c_heart_hw(p, kit)
     if lower is not None:
-        heart, lower, block = PA.lower_joint(p, kit, heart, lower)
+        heart, lower, block = PA.lower_joint(p, kit, heart, lower, RH)
     PA.hardware_bought(p, kit)
     out = {"rear_stock": rear, "main_body": heart, "forestock": fore, "bungee_clamp": PA.bungee_clamp(p),
            "bolt_caps": bd.Compound(kit.caps)}

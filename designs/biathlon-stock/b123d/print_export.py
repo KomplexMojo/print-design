@@ -35,11 +35,11 @@ def rot(axis, deg):
 FIXED = {
     "forestock": rot([0, 1, 0], -90),                  # +X (muzzle) up: joint face X 140 on the plate
     "rear_stock": rot([0, 1, 0], 90),                  # +X down: joint face X -140 on the plate, butt up
-    "grip_guard": rot([1, 0, 0], 90),                  # upright: grip base on the plate, key and tongue up
+    "grip_guard": rot([1, 0, 0], -90),                 # upside down: the stock face on the plate (Darren 2026-12-11)
     "standing_block": rot([0, 1, 0], 90) @ rot([0, 0, 1], math.degrees(math.atan(2 / 36))),   # flat on its raked front face
 }
 HOW = {"forestock": "upright on the joint face", "rear_stock": "upright on the joint face",
-       "grip_guard": "upright on the grip's base", "standing_block": "on its front face"}
+       "grip_guard": "upside down on its stock face", "standing_block": "on its front face"}
 
 
 def orientation(name, m):

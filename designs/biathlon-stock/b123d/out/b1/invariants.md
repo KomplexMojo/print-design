@@ -1,6 +1,6 @@
 # Design invariants: b1
 
-**PASS**: 103 of 103 checks pass.
+**PASS**: 104 of 104 checks pass.
 
 ## All checks
 
@@ -24,7 +24,7 @@
 | ok | front-bolt-position | Stock surrounds the front pillar bore (bore not moved or enlarged; the mag well opens its rear quarter) | 78% solid |
 | ok | rear-bolt-counterbore | Rear bolt head recess dia 11 from the underside up to Y -32.1 (DIN 7984 M6 x 25 reaches the action) | clear |
 | skip | rear-bolt-access | The rear bolt and its dia 10 head pass up through the guard sweep and block from below | skipped: not this build option (absent_param lu_dv_w) |
-| ok | grip-front-nut-floor | The grip's front M5 nut lies on solid main body floor (it cannot pull through to the underside) | 100% solid |
+| ok | grip-front-nut-floor | The grip's front M5 nut lies on solid main body floor (it cannot pull through to the underside) | 97% solid |
 | ok | front-bolt-counterbore | Front bolt head recess dia 11 from the underside up to Y -32.1 | clear |
 | ok | rear-bolt-washer-shoulder | Rear bolt washer shoulder at Y -31.1, printed ring round the pillar that the 16 mm washer bears on, so the stock cannot pull off the action (Darren 2026-12-10, no epoxy) | 100% solid |
 | ok | front-bolt-washer-shoulder | Front bolt washer shoulder at Y -31.1 (as the rear; open to the mag well at the back) | 75% solid |
@@ -35,7 +35,8 @@
 | ok | trigger-pocket-floor | Trigger pocket floor is at Y -44.5 (scan ledge 44.5 below the bore) | 100% solid |
 | ok | trigger-slot-clear | Trigger blade opening X -26 to 14, 20 wide, open from pocket to finger hole (rear -44 -> -26 with the grip, Darren 2026-12-10) | clear |
 | ok | finger-opening-clear | Finger opening in the guard is clear (trigger finger reaches the blade) | clear |
-| ok | guard-closed | Trigger guard is closed and rigid underneath (IBU) | 100% solid |
+| skip | guard-closed | Trigger guard is closed and rigid underneath (IBU) | skipped: not this build option (absent_param lu_bow_t) |
+| ok | guard-closed-v | Trigger guard is closed and rigid underneath (IBU); grip guard printed upside down, its bow under the 45 degree V floor of the opening (Darren 2026-12-11) | 100% solid |
 | ok | block-finger-dip | Finger dip in the standing block's top front under the magazine release, 10 mm deep, so a gloved finger reaches between lever and block (Darren 2026-12-10) | clear |
 | ok | mag-well-clear | Magazine well X 56 to 116, 15 wide, open from the bed down | clear |
 | ok | mag-free-drop | Magazine drops free; nothing (standing block included) below the magazine body | clear |

@@ -276,12 +276,20 @@ def lower_unit(p, R, passthrough=True):
     half_a = (math.pi / 2 - math.atan(k)) / 2
     dt = p.blk_heel_x - lf(gbm)
     sweep_r = dt * math.tan(half_a)
+    rr_b, rc_b = (rr, rc) if passthrough else (p.lu_v_rear_r, p.lu_v_front_r)
+    R.sweep = (p.blk_heel_x, gbm, sweep_r)
+    R.dip = (p.blk_dip_x, gbm - p.blk_dip_d + p.blk_dip_r, p.blk_dip_r, gbm)     # finger dip circle (parts: print bevel)
+    # trigger opening's bottom corners (parts.trigger_floor_v): rear arc endpoints + radius, front arc centre + radius
+    R.opening = dict(rear=((gf(fh0 + rr_b), fh0 + rr_b), (gf(fh0) + rr_b, fh0), rr_b), front=((rf - rc_b, fh0 + rc_b), rc_b), floor=fh0,
+                     bottom=gbm)
     y_t = gbm + dt / math.hypot(1, k)
+    # separate lower unit (printed upside down): larger bottom corners in the trigger opening raise their 45 degree
+    # tangents, so the opening's 45 degree V floor (parts.trigger_floor_v) stays shallow (Darren 2026-12-11)
     pts = [(rf - rc, top_e), (p.guard_front_x, top_e), (lf(y_t), y_t), (p.blk_heel_x, gbm),
            (p.blk_rear_x + 6, gbm), (p.blk_rear_x + 6, gbm - rb), (p.blk_rear_x, gbm - rb), (p.blk_rear_x - rb, gbm),
-           (gf(gbm) - 6, gbm), (gf(fh0 + rr) - 6, fh0 + rr), (gf(fh0 + rr), fh0 + rr), (gf(fh0) + rr, fh0),
-           (rf - rc, fh0), (rf, fh0 + rc), (rf, y1 - rc), (rf - rc, y1)]
-    g = one(prism_sym(face_xy(pts, {2: sweep_r, 6: rb, 10: rr, 12: rc, 14: rc}), p.guard_width))
+           (gf(gbm) - 6, gbm), (gf(fh0 + rr_b) - 6, fh0 + rr_b), (gf(fh0 + rr_b), fh0 + rr_b), (gf(fh0) + rr_b, fh0),
+           (rf - rc_b, fh0), (rf, fh0 + rc_b), (rf, y1 - rc), (rf - rc, y1)]
+    g = one(prism_sym(face_xy(pts, {2: sweep_r, 6: rb, 10: rr_b, 12: rc_b, 14: rc}), p.guard_width))
     x_heel, x_rear, y_top, x_open = p.blk_heel_x, p.blk_rear_x, gbm, rf
 
     def in_heel(e):
@@ -367,9 +375,10 @@ def lower_unit(p, R, passthrough=True):
     bottom = [e for e in grip.edges() if abs(e.position_at(0).Y - gbot) < 1e-3 and abs(e.position_at(1).Y - gbot) < 1e-3]
     grip = R.fillet(grip, bottom, 4, "grip_bottom_round", split=False)
     # the rail narrows toward the grip (wedges trimmed to the grip's shape first)
-    xa, xe = gf(fh0) + p.guard_rear_r + p.rail_taper_len, gf(gbm) - 6
-    depth = p.guard_rear_r + p.guard_bar + 1
-    y0 = fh0 + p.guard_rear_r
+    xa, xe = gf(fh0) + rr_b + p.rail_taper_len, gf(gbm) - 6
+    depth = rr_b + p.guard_bar + 1 + (0 if passthrough else 30)   # split build: through the deeper V bow too
+    y0 = fh0 + rr_b
+    R.taper = (xa, xe, y0, hw + 1, p.rail_taper_w)
     for sg in (1, -1):
         tri = bd.Face(bd.Wire.make_polygon([(xa, y0, sg * (hw + 1)), (xe, y0, sg * (hw + 1)), (xe, y0, sg * p.rail_taper_w)]))
         wedge = bd.Solid.extrude(tri, bd.Vector(0, -depth, 0))

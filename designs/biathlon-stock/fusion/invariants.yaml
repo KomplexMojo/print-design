@@ -223,7 +223,16 @@ groups:
     kind: filled
     constraint: Trigger guard is closed and rigid underneath (IBU)
     source: IBU MC 3.1.6
+    absent_param: lu_bow_t
     region: {box: {x: [-25, -5], y: [{param: guard_bottom, times: -1, plus: 1}, {param: guard_bottom, times: -1, plus: 8}], z: [-3, 3]}}
+
+  - id: guard-closed-v
+    kind: filled
+    constraint: Trigger guard is closed and rigid underneath (IBU); grip guard printed upside down, its bow under the 45 degree V floor of the opening (Darren 2026-12-11)
+    source: IBU MC 3.1.6
+    needs_param: lu_bow_t
+    parts: [grip_guard]
+    region: {box: {x: [-13, -11], y: [-100.5, -96.5], z: [-3, 3]}}
 
   - id: block-finger-dip
     kind: keep_out

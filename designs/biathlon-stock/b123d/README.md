@@ -10,8 +10,9 @@ now a viewer (open `out/<build>/stock_assembly.step`). Workflow: `../fusion/HAND
   side screws, T-nut screw and cap grooves; the lower unit is fused in only for oc8 (as built).
 - **grip_guard** + **standing_block** (Darren 2026-12-11, current builds): the lower unit printed apart, same
   outside shape, cut off at the main body's underside; no bedding-bolt pass-through (it goes on after the bolt).
-  A 16 mm key and tongue (`lu_key_*`, `lu_tongue_x0`) seat in a pocket in the main body's underside; DIN 7984
-  M5 x 8 up through the tongue into a T-nut in the rear beam (`lu_rs_*`); DIN 7984 M5 x 40 up the guard's front
+  Printed upside down on its stock face: a 45 degree V key on the main body's underside (`lu_key_*`, X -87 to -40)
+  seats in a V pocket in the grip's top; DIN 7984 M5 x 30 up a bore from the grip's base into a T-nut in the rear
+  beam, capped (`lu_rs_*`); the trigger opening floor and the bow under it are a 45 degree V (`lu_v_*`, `lu_bow_*`); DIN 7984 M5 x 40 up the guard's front
   leg into a nut lying on a main body floor, slid in from the rear bedding counterbore (`lu_fs_*`, `lu_nut_*`).
   The standing block is split on the mount line (`blk_mount_y`) back from the sweep's heel and slides on a 45 degree
   dovetail (`lu_dv_*`), locked by an M5 x 10 down from the sweep's top (`lu_lock_*`).
@@ -75,11 +76,13 @@ Each part is turned into its print orientation (Option C print guide: main body 
 stock upright on the joint face; small parts flat, least overhang), centred on the H2S plate with z = 0 at the
 bottom. Open the .3mf files in Bambu Studio and **do not auto-orient**. `print/README.md` lists orientation, size,
 material and overhang area per part. Presets: `printer/profiles/` (printloop) and the stock presets from PR 5;
-supports only where the print guide says (main body: mag well, trigger pocket; grip guard: under its hidden mount plate).
+supports only where the print guide says (main body: mag well, trigger pocket).
 
 Printability gate: `python3 overhang_check.py out/b1 --report out/b1/overhangs.md` finds every down-facing region
 flatter than 45 deg in each part's print orientation and fails on any region not in `overhang_baseline.json`
-(known, accepted regions from PR 60 with their reason). Run it after `print_export.py` on every change.
+(known, accepted regions from PR 60 with their reason). Flat regions up to 10 mm across with walls or upward
+faces on every side pass as short bridges, and regions within 1.5 mm of the plate (bottom-edge rounds) are
+ignored. Run it after `print_export.py` on every change.
 
 ### Viewing in Fusion
 

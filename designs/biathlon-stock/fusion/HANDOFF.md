@@ -135,6 +135,13 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
   dovetail under the mount plate (split on blk_mount_y back from the sweep's heel), locked by an M5 x 10 down from
   the sweep's top. `lu_*`, `chk_lu_*`, invariant grip-front-nut-floor; b123d `heart.build(split=True)`,
   `parts.lower_joint`, `parts.standing_block_split`. Supersedes "joined to the main body for printing" below.
+- Grip guard prints UPSIDE DOWN on its stock face (Darren 2026-12-11, card + approved sketch; supersedes the key and
+  tongue and the M5 x 8 above): a 45 degree V key hangs from the main body (X -87 to -40) into a V pocket in the grip's
+  top; DIN 7984 M5 x 30 up a bore from the grip's base into the rear-beam T-nut, cap at the base; trigger opening
+  floor and the bow under it are a 45 degree V (`lu_v_*`, `lu_bow_*`), bow tip ~14 mm deeper; belly_ramp 7 (45 deg).
+  The block seam follows the sweep arc's 45 degree tangent, so the guard top runs smoothly into the block holder
+  (Darren markup). Rail taper wedges run through the bow (a step there was a flat roof). Gate rules: <= 10 mm walled
+  flat bridges and regions within 1.5 mm of the plate pass.
 - Standing block (Darren 2026-11-30, r54): guard + top 10 mm of the block are a fixed mount point; the block below
   it is a variant chosen by `standing_block_type` (1 slab, 2 palm saddle), joined and printed as one piece.
 - Harness: a raised boss on the forestock side opposite the mags, with a T-slot, mouth toward the butt, stop toward

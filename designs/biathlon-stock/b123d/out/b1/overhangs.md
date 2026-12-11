@@ -1,6 +1,6 @@
 # Overhang gate (45 degrees, print orientation)
 
-**FAIL**: 14 new overhang region(s).
+**PASS**: 0 new overhang region(s).
 
 | Part | Orientation | Area cm² | Box X / Y / Z (design frame) | Status |
 |---|---|---|---|---|
@@ -10,7 +10,7 @@
 | main_body | right side down, marking side up | 14.41 | -140..-67.5 / -46.1..-25.9 / -10.3..-10.3 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | main_body | right side down, marking side up | 12.32 | 18.1..137 / -10.6..-1 / -15.1..-10.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | main_body | right side down, marking side up | 11.64 | -140..215 / -21.8..-2.8 / 23.2..24.9 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
-| main_body | right side down, marking side up | 11.17 | -140..215 / -57.6..-47.6 / 23.1..24.9 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| main_body | right side down, marking side up | 11.18 | -140..215 / -57.6..-47.6 / 23..24.9 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | main_body | right side down, marking side up | 7.37 | 137..215 / -9.5..-1 / -14..-10.3 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | main_body | right side down, marking side up | 3.98 | 29.5..41.2 / -62..-31.1 / -8.2..-5.8 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | main_body | right side down, marking side up | 3.91 | -24.3..12.3 / -55..-44.5 / -10..-8.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
@@ -77,17 +77,4 @@
 | hand_stop | flat, least overhang | 0.64 | 373.4..374.2 / -60.5..-46 / -2..2 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | hand_stop | flat, least overhang | 0.44 | 356.5..357.2 / -50..-46 / -5.3..5.3 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | hand_stop | flat, least overhang | 0.33 | 374.8..376.2 / -73.4..-69 / -3.4..3.4 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
-| grip_guard | upright on the grip's base | 8.98 | 1.4..43 / -98..-98 / -16.1..16.1 | **NEW: not in the baseline** |
-| grip_guard | upright on the grip's base | 8.88 | -38.4..-1.9 / -92.2..-86.9 / -14.8..14.8 | **NEW: not in the baseline** |
-| grip_guard | upright on the grip's base | 6.29 | 7.8..43 / -93.8..-93.8 / -10.3..10.3 | **NEW: not in the baseline** |
-| grip_guard | upright on the grip's base | 4.81 | -92..-67.3 / -55..-54.2 / -13..13 | **NEW: not in the baseline** |
-| grip_guard | upright on the grip's base | 2.07 | -91.1..-52.6 / -154.9..-153.6 / -16.9..16.8 | **NEW: not in the baseline** |
-| grip_guard | upright on the grip's base | 1.4 | 8..43 / -88..-88 / -16..-12 | **NEW: not in the baseline** |
-| grip_guard | upright on the grip's base | 1.4 | 8..43 / -88..-88 / 12..16 | **NEW: not in the baseline** |
-| grip_guard | upright on the grip's base | 0.92 | 7.1..11.7 / -57.4..-55 / -15.3..15.3 | **NEW: not in the baseline** |
-| grip_guard | upright on the grip's base | 0.47 | 16.8..26.2 / -88..-88 / -4.7..4.7 | **NEW: not in the baseline** |
-| grip_guard | upright on the grip's base | 0.47 | -81.8..-72.2 / -49..-49 / -4.7..4.7 | **NEW: not in the baseline** |
-| standing_block | on its front face | 3.44 | 67.2..72.2 / -116.4..-98.1 / -17.4..17.4 | **NEW: not in the baseline** |
-| standing_block | on its front face | 0.88 | 48.6..50.6 / -91.4..-88.7 / -14.5..14.5 | **NEW: not in the baseline** |
-| standing_block | on its front face | 0.47 | 33.3..35.6 / -99..-94 / -4.1..4.1 | **NEW: not in the baseline** |
-| standing_block | on its front face | 0.31 | 35.2..36.1 / -106..-99 / -2..2 | **NEW: not in the baseline** |
+| grip_guard | upside down on its stock face | 0.47 | 28.2..37.8 / -90.5..-90.5 / -4.7..4.7 | ok: short bridge, 9.5 mm wall to wall (<= 10) |
