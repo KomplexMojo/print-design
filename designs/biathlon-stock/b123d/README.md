@@ -12,10 +12,13 @@ now a viewer (open `out/<build>/stock_assembly.step`). Workflow: `../fusion/HAND
   outside shape, cut off at the main body's underside; no bedding-bolt pass-through (it goes on after the bolt).
   Printed upside down on its stock face: a 45 degree V key on the main body's underside (`lu_key_*`, X -87 to -40)
   seats in a V pocket in the grip's top; DIN 7984 M5 x 30 up a bore from the grip's base into a T-nut in the rear
-  beam, capped (`lu_rs_*`); the trigger opening floor and the bow under it are a 45 degree V (`lu_v_*`, `lu_bow_*`); DIN 7984 M5 x 40 up the guard's front
-  leg into a nut lying on a main body floor, slid in from the rear bedding counterbore (`lu_fs_*`, `lu_nut_*`).
-  The standing block is split on the mount line (`blk_mount_y`) back from the sweep's heel and slides on a 45 degree
-  dovetail (`lu_dv_*`), locked by an M5 x 10 down from the sweep's top (`lu_lock_*`).
+  beam, capped (`lu_rs_*`); the trigger opening keeps its normal rounded shape (the 45 degree V floor was dropped, Darren 2026-12-11: supports inside it are fine); the trigger opening's front is
+  the factory X 27 (blade mid-opening, winter gloves; Darren 2026-12-11) and the front leg, X 27 to 50, covers the rear
+  bedding bolt and runs into the finger dip; two DIN 7984 M4 x 45 up the leg beside the bolt into nuts lying on a
+  main body floor, slid in sideways from the bolt's washer hole (`lu_fs_*`, `lu_nut_*`). The standing block splits
+  from the guard on the mount line (`blk_mount_y`) and on the dip arc's 45 degree tangent, slides on a 45 degree
+  dovetail (`lu_dv_*`) and is locked by a DIN 7984 M5 x 35 up from a capped recess in its underside into a nut
+  seated in the leg (`lu_lock_*`).
   `heart.build(split=True)` + `parts.lower_joint()` / `standing_block_split()`.
 - **forestock**: front region, belly, barrel channel, mag pad with 4 slots, harness boss and T-slot, beam channel,
   hand stop nest, IBU marking deboss.
@@ -30,7 +33,7 @@ Parameters are **not copied**: `stock_params_eval.py` evaluates `fusion/stock_pa
 ## Run
 
 ```
-pip install build123d trimesh manifold3d matplotlib
+pip install build123d trimesh manifold3d matplotlib rtree
 python3 stock.py --as-built --out out/oc8      # ~4.5 min, reproduces the Fusion oc8 document
 python3 stock.py --out out/b1                  # ~4.8 min, params.py today = PR 54 + PR 55 (zero support), r66
 cd ../fusion && python3 invariants.py --export ../b123d/out/b1 --report ../b123d/out/b1/invariants.md
