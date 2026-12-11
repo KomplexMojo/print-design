@@ -1,6 +1,6 @@
 # Design invariants: b1
 
-**PASS**: 102 of 102 checks pass.
+**PASS**: 104 of 104 checks pass.
 
 ## All checks
 
@@ -23,7 +23,8 @@
 | ok | front-bolt-bore | Front action bolt pillar bore (10.2) is at X 120.5 on the centreline, from the bed down | clear |
 | ok | front-bolt-position | Stock surrounds the front pillar bore (bore not moved or enlarged; the mag well opens its rear quarter) | 78% solid |
 | ok | rear-bolt-counterbore | Rear bolt head recess dia 11 from the underside up to Y -32.1 (DIN 7984 M6 x 25 reaches the action) | clear |
-| ok | rear-bolt-access | The rear bolt and its dia 10 head pass up through the guard sweep and block from below | clear |
+| skip | rear-bolt-access | The rear bolt and its dia 10 head pass up through the guard sweep and block from below | skipped: not this build option (absent_param lu_dv_w) |
+| ok | grip-front-nut-floor | The grip's front M5 nut lies on solid main body floor (it cannot pull through to the underside) | 97% solid |
 | ok | front-bolt-counterbore | Front bolt head recess dia 11 from the underside up to Y -32.1 | clear |
 | ok | rear-bolt-washer-shoulder | Rear bolt washer shoulder at Y -31.1, printed ring round the pillar that the 16 mm washer bears on, so the stock cannot pull off the action (Darren 2026-12-10, no epoxy) | 100% solid |
 | ok | front-bolt-washer-shoulder | Front bolt washer shoulder at Y -31.1 (as the rear; open to the mag well at the back) | 75% solid |
@@ -34,7 +35,8 @@
 | ok | trigger-pocket-floor | Trigger pocket floor is at Y -44.5 (scan ledge 44.5 below the bore) | 100% solid |
 | ok | trigger-slot-clear | Trigger blade opening X -26 to 14, 20 wide, open from pocket to finger hole (rear -44 -> -26 with the grip, Darren 2026-12-10) | clear |
 | ok | finger-opening-clear | Finger opening in the guard is clear (trigger finger reaches the blade) | clear |
-| ok | guard-closed | Trigger guard is closed and rigid underneath (IBU) | 100% solid |
+| skip | guard-closed | Trigger guard is closed and rigid underneath (IBU) | skipped: not this build option (absent_param lu_bow_t) |
+| ok | guard-closed-v | Trigger guard is closed and rigid underneath (IBU); grip guard printed upside down, its bow under the 45 degree V floor of the opening (Darren 2026-12-11) | 100% solid |
 | ok | block-finger-dip | Finger dip in the standing block's top front under the magazine release, 10 mm deep, so a gloved finger reaches between lever and block (Darren 2026-12-10) | clear |
 | ok | mag-well-clear | Magazine well X 56 to 116, 15 wide, open from the bed down | clear |
 | ok | mag-free-drop | Magazine drops free; nothing (standing block included) below the magazine body | clear |
@@ -106,5 +108,5 @@
 | ok | harness-stop-muzzle | Harness T-slot is closed toward the muzzle (a loose nut cannot let the rifle fall) | 100% solid |
 | ok | sling-slot-open | The sling's end tab slides in from the rear of the hand stop to past the bolt line, and the brass grommet's centre channel is open to the bolt (r59, Darren 2026-12-07) | clear |
 | ok | sling-bolt-floor | Solid hand stop under the sling slot on each side of the bolt recess (no separate clamp plate, r59) | 100% solid |
-| ok | hardware-recessed | Every bought part is clear of the print and recessed (nothing snags clothing) | 42 parts recessed and clear |
-| ok | fits-h2s | Every printed part fits the H2S build volume 340 × 320 × 340 (lying on any side, turned on the plate if needed) | 6 parts fit (main_body fits only with its Z axis up, turned 38° on the plate) |
+| ok | hardware-recessed | Every bought part is clear of the print and recessed (nothing snags clothing) | 50 parts recessed and clear |
+| ok | fits-h2s | Every printed part fits the H2S build volume 340 × 320 × 340 (lying on any side, turned on the plate if needed) | 8 parts fit (main_body fits only with its Z axis up, turned 29° on the plate) |

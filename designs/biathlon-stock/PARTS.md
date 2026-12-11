@@ -32,9 +32,22 @@ Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49
 | 21 | Low-head socket cap screw (option C) | DIN 7984, M5 x 12 (4), M5 x 20 (1), A2 | head 8.5 x 3.5 mm, 4 mm key | 5 | Hold both beams in the heart (Darren 2026-12-09: no epoxy, nothing through the extrusion; each screw comes in from outside into a T-nut). Side screws x 12: X 207 both sides (front beam), X -104 both sides (rear beam); every side screw has a twin at the same X on the other side (Darren 2026-12-09). Underside x 20: X 150, front beam's bottom slot | `oc_hs_len`, `oc_hf_x`, `oc_hr1_x`, `oc_hr2_x`, `oc_tf_len` |
 | 22 | Slide-in T-nut (option C) | as item 19 | | 5 | For item 21; slide them into the beams' ends that go into the heart before fitting each beam | |
 | 23 | Threadlocker (option C) | Loctite 243 (medium strength, oil tolerant) | a drop | 1 | Items 20 and 21 | |
-| 24 | Bolt cap (option C, printed) | ASA, 9.3 mm disc x 2 mm with a 0.3 mm snap bead, one per exposed screw head | | 12 | Darren 2026-12-09: snaps into each counterbore 0.3 mm past the head (heart 5, forestock F1, F3, sling bolt, rear stock R1 both sides, R2, R3); pry out with a pick for service. Component `bolt_caps`, print as a batch | `oc_cap_*` |
+| 24 | Bolt cap (option C, printed) | ASA, 9.3 mm disc x 2 mm with a 0.3 mm snap bead, one per exposed screw head | | 13 | Darren 2026-12-09: snaps into each counterbore 0.3 mm past the head (heart 5, forestock F1, F3, sling bolt, rear stock R1 both sides, R2, R3, grip guard rear screw since 2026-12-11); pry out with a pick for service. Component `bolt_caps`, print as a batch | `oc_cap_*` |
+| 25 | Low-head socket cap screw (grip guard) | DIN 7984, M5 x 30, A2 | head 8.5 x 3.5 mm, 4 mm key | 1 | Darren 2026-12-11: grip guard printed apart (upside down). Driven up a bore from the grip's base (X -77) into a T-nut in the rear beam's bottom slot; cap at the grip's base | `lu_rs_x`, `lu_rs_len` |
+| 26 | Slide-in T-nut (grip guard) | as item 19 | | 1 | For item 25: slide it into the rear beam's front end (bottom slot) with the item 22 nuts before the beam goes in | `lu_rs_x` |
+| 27 | Low-head socket cap screw (grip guard front) | DIN 7984, M5 x 40, A2 | head 8.5 x 3.5 mm, 4 mm key | 1 | Up from the dovetail groove's ceiling (X 21.5, head hidden under the standing block) through the guard's front leg into item 28 | `lu_fs_x`, `lu_fs_len`, `lu_fs_tip` |
+| 28 | Hex nut (grip guard front) | ISO 4032, M5, A2 | 8 mm across flats, 4.7 mm thick | 1 | For item 27: lies on a main body floor (Darren 2026-12-11 markup: must not pull through). Push it up through the rear bedding bolt's counterbore and rearward along its slot to the hex end before the grip guard goes on | `lu_nut_af`, `lu_nut_h`, `lu_nut_floor` |
+| 29 | Low-head socket cap screw (standing block lock) | DIN 7984, M5 x 10, A2 | head 8.5 x 3.5 mm, 4 mm key | 1 | Down from the guard sweep's top (X 33, hidden under the main body) through the mount plate into item 30; stops the block sliding off its dovetail | `lu_lock_x`, `lu_lock_len`, `lu_lock_seat` |
+| 30 | Hex nut (standing block lock) | ISO 4032, M5, A2 | 8 mm across flats, 4.7 mm thick | 1 | In a hex pocket in the standing block's dovetail tail, dropped in before the block slides on | `lu_lock_x` |
 
 Notes:
+- **Grip guard and standing block (Darren 2026-12-11).** Grip and trigger guard print as one part (`grip_guard`);
+  the standing block (`standing_block`) slides onto the guard's front from the muzzle end on a 45 degree dovetail
+  under the guard's mount plate (split on the fixed mount line, where the flare starts). Same outside shape as before.
+  The grip guard goes on after the action's bedding bolts (no pass-through), so it comes off before the action does.
+  Fit order: T-nut (item 26) into the rear beam with the others, beam in, action in, nut (item 28) up through the
+  rear bedding counterbore and back along its slot, grip guard on with items 25 (up the grip's bore, then its cap) and 27, lock nut (item 30)
+  into the block's tail, block slid on, item 29. Loctite 243 on all.
 - **Option C beams are screwed, not bonded (Darren 2026-12-09).** Items 21 to 24 replace the beam epoxy. Nothing is
   drilled through the extrusion: slide the five T-nuts (item 22) into each beam's heart end, push the beam into its socket,
   line the nuts up through the holes and fit the screws with Loctite 243. Then snap a cap (item 24) over every exposed
@@ -75,9 +88,10 @@ Removed in r55: 2 x DIN 7984 M5 x 30 (hand stop screws) and the last 2 M5 heat-s
 | Component | Material | Notes |
 |---|---|---|
 | `rear_stock` | PAHT-CF | r58: swept-fork butt (`butt_type` 2): solid core, open belly, one teardrop window, 20 mm lower arm. Butt 25 mm wide, plate flange 40 mm, two hooks (bottom 80 mm, top 36 mm), dovetail tail, cord cleats, six spare-round bores in one row on the comb, side away from the cheek. Prints lying on its side, turned on the plate (hooks shortened for this, Darren 2026-11-29). The r42-r57 skeleton butt is kept in the model as the hidden `rear_stock_skeleton` (not exported) |
-| `main_body` | PAHT-CF | joined with `action_cradle` and `lower_unit` before printing; both dovetail sockets, the two captive nuts (r58: no spare-round bores; they moved to the butt comb) |
+| `main_body` | PAHT-CF | joined with `action_cradle` before printing (the lower unit too up to oc8; printed apart as `grip_guard` + `standing_block` since 2026-12-11); both dovetail sockets, the two captive nuts (r58: no spare-round bores; they moved to the butt comb) |
 | `action_cradle` | PAHT-CF | action-specific inlet, cross key seat, safety-lever notch |
-| `lower_unit` | PAHT-CF | solid grip (sized to the hand: M, J, G), trigger guard, solid standing block |
+| `grip_guard` (was `lower_unit`) | PAHT-CF | solid grip (sized to the hand: M, J, G), trigger guard, mount plate with the dovetail groove. Printed apart since 2026-12-11 (key + tongue, items 25 to 28); prints upright on the grip's base |
+| `standing_block` | PAHT-CF | the block below the mount line plus its top ahead of the sweep (finger dip); slides on a 45 degree dovetail, locked by items 29 and 30; prints on its front face |
 | `forestock` | PAHT-CF | joined with `hand_stop` before printing; dovetail tail, four tilted spare-mag slots with printed retention tabs, harness T-slot boss, front bolt pocket |
 | `hand_stop` | PAHT-CF | own component at the fitted position, joined to `forestock` before printing (r55); r59: the old sling clamp plate is part of it; carries the sling slot (tab slides in from the rear), grommet channel, bolt recess and captive M5 nut |
 | `bungee_clamp` | PAHT-CF | r62: round-ended bar 12 x 43 x 6, flush in a pocket on the back of the butt, presses both cords 1.5 mm into their grooves; two counterbored M5 holes. Replaces the r60/r61 cleat cover. Print flat. |

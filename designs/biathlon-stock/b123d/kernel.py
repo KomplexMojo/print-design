@@ -104,7 +104,7 @@ def fuse(a, b):
     vi = inter.volume if inter is not None else 0.0      # touching faces only: OCCT returns no shape
     if abs(out.volume - (va + vb - vi)) > 1e-2 * max(1.0, va + vb) * 1e-3 + 0.5 or not out.is_valid:
         out = one((a.clean() + b.clean()).clean())
-        if out.volume < max(va, vb) - 1e-3:
+        if out.volume < max(va, vb) - 1e-3 and fine_volume(out) < max(fine_volume(a), fine_volume(b)) - 1e-3:
             raise RuntimeError(f"fuse lost material: {va:.0f} + {vb:.0f} -> {out.volume:.0f}")
     return out
 
@@ -134,8 +134,19 @@ def cut(a, b):
         else:
             raise RuntimeError("cut gave an invalid solid")
     if out.volume > a.volume * (1 + 1e-5) + 1:     # volume of curved faces is computed to ~1e-5
-        raise RuntimeError(f"cut grew the part: {a.volume:.0f} -> {out.volume:.0f}")
+        va, vo = fine_volume(a), fine_volume(out)    # OCCT's default volume can be ~1 % off on fillet faces
+        if vo > va * (1 + 1e-6) + 0.1:
+            raise RuntimeError(f"cut grew the part: {va:.0f} -> {vo:.0f}")
     return out
+
+
+def fine_volume(s):
+    """Volume at 1e-7 relative precision (Solid.volume uses OCCT's coarse default)."""
+    from OCP.BRepGProp import BRepGProp
+    from OCP.GProp import GProp_GProps
+    g = GProp_GProps()
+    BRepGProp.VolumeProperties_s(s.wrapped, g, 1e-7, False, False)
+    return g.Mass()
 
 
 def key(e):
@@ -302,12 +313,15 @@ class Rounder:
 
 # ---------------------------------------------------------------------------------------------------- export
 def export_stl(solid, path, tol=0.02, ang=0.1, max_edge=20.0, watertight=True):
-    """Watertight STL (see _export_stl); if OCCT's mesh at tol leaves a gap, retry finer before giving up."""
-    for t in (tol, tol * 0.75, tol * 0.5):
-        try:
-            return _export_stl(solid, path, t, ang, max_edge, watertight)
-        except RuntimeError as ex:
-            err = ex
+    """Watertight STL (see _export_stl); if OCCT's mesh at tol leaves a gap, retry finer, then with a coarser angular
+    deflection (the split main body's notch-sweep round meshes open at 0.1 rad at every tol, closed at 0.3), before
+    giving up. The linear deflection tol still sets the accuracy."""
+    for a in (ang, 0.3):
+        for t in (tol, tol * 0.75, tol * 0.5):
+            try:
+                return _export_stl(solid, path, t, a, max_edge, watertight)
+            except RuntimeError as ex:
+                err = ex
     raise err
 
 
