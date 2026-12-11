@@ -77,14 +77,18 @@ def mags_top(p, R, F, f):
     low = [e for e in f.edges() if (xy := Q.z_edge(e)) and abs(xy[1] - py0) < 0.01
            and (abs(xy[0] - px0) < 0.01 or abs(xy[0] - px1) < 0.01) and K.sharp(e, f)]
     f = R.fillet(f, low, p.mag_pad_r, "mag_pad_corners", split=False)
+    if F.zero_support:
+        # 45 degree chamfer cut into the pad's rear end (prints upright, +X up): it was a wedge added behind the pad,
+        # which read as a separate block (Darren 2026-12-10). Cut before the pad rounds so they blend it in.
+        zb, zt_, h = p.body_width / 2, p.mag_mouth_z, p.mag_mouth_z - p.body_width / 2
+        tri = [(px0 - 1, zb), (px0, zb), (px0 + h + 1, zt_ + 1), (px0 - 1, zt_ + 1)]
+        f = K.cut(f, Q.slab_y([(x, sgn * z) for x, z in tri], py0 - 1, top + 1))
     bx0, bx1, by0, by1 = px0 - 0.1, px1 + 0.1, py0 - 0.1, top + 0.1
 
     def off_pad(e):
         m = K.mid(e)
         return not (m.Z * sgn > 0 and bx0 < m.X < bx1 and by0 < m.Y < by1)
     f = R.fillet(f, Q.round_faces(f, p.mag_mouth_z, skip=off_pad), p.mag_pad_round, "mag_pad_round")
-    if F.zero_support:
-        f = ramp(p, f, px0, p.body_width / 2 - 0.5, p.mag_mouth_z, py0 + p.mag_pad_r, top, sgn)
 
     z0 = sgn * p.oc_mag_z0
     zin = lambda d: z0 - sgn * d        # toward the centre plane
@@ -385,6 +389,8 @@ def rear_stock(p, R, F):
     r = bungee_slot(p, R, r)
     r = fork_window(p, R, F, r)
     r = spare_rounds(p, r)
+    if F.zero_support:
+        return tie_off(p, r)
     # prone-strap tie-off hole through the toe, rims rounded
     hole = K.cyl_z(p.strap_hole_x, p.strap_hole_y, p.strap_hole_d, -p.body_width, p.body_width)
     r = K.cut(r, hole)
@@ -392,6 +398,25 @@ def rear_stock(p, R, F):
             and abs(e.arc_center.X - p.strap_hole_x) < 0.01 and abs(e.arc_center.Y - p.strap_hole_y) < 0.01]
     r = R.fillet(r, rims, p.strap_hole_round, "strap_hole_round", split=False)
     return r
+
+
+def tie_off(p, r):
+    """Sling-cable tie-off (Darren 2026-12-10): a small hole from the underside of the toe, leaning tie_tilt toward the
+    tie_side face. Its section is a teardrop pointing at the butt (up in the upright print), so it needs no support."""
+    side = 1 if p.tie_side > 0 else -1
+    t = math.radians(p.tie_tilt) if p.tie_tilt > 2 else p.tie_tilt          # deg row evaluates to radians
+    axis = Vector(0, math.cos(t), side * math.sin(t))
+    exit_ = Vector(p.strap_hole_x, p.strap_hole_y, side * p.butt_w / 2)          # leaves the side face at the old hole
+    entry = exit_ - axis * 40                                                     # starts well below the toe
+    rr = p.tie_d / 2
+    pl = bd.Plane(origin=entry, x_dir=(-1, 0, 0), z_dir=axis)
+    apex = (rr * math.sqrt(2), 0)
+    a1, a2 = (rr / math.sqrt(2), rr / math.sqrt(2)), (rr / math.sqrt(2), -rr / math.sqrt(2))
+    w = bd.Wire([bd.Edge.make_line((*apex, 0), (*a1, 0)), bd.Edge.make_three_point_arc((*a1, 0), (-rr, 0, 0), (*a2, 0)),
+                 bd.Edge.make_line((*a2, 0), (*apex, 0))])
+    f = bd.Face(w).moved(bd.Location(pl))
+    hole = bd.Solid.extrude(f, axis * 80)
+    return K.cut(r, hole)
 
 
 def _round_pts(R, s, pts, r, label):
@@ -484,49 +509,50 @@ def fork_window(p, R, F, r):
                -p.buttplate_drop)
     roof, on_roof = None, (lambda m: False)
     if F.zero_support:
-        # echo window (Darren 2026-12-10): top edge tip -> comb corner, rear edge parallel to the butt plate, lower edge
-        # parallel to the arm. The rear edge would be a ceiling in the upright print, so it gets a 45 degree gable roof:
-        # ridge fork_echo_post ahead of the plate face on the centre plane, side outline fork_roof_d further forward.
-        Rp, hd = p.buttplate_curve_radius, p.fork_roof_d
-        pcx = plate_c[0] + (p.fork_echo_post - p.plate_thickness)
-        rear_x = lambda y, s=0.0: pcx + s + math.sqrt(Rp ** 2 - (y - plate_c[1]) ** 2)
-        arm_x = lambda y: fc[0] - math.sqrt(p.fork_win_r ** 2 - (y - fc[1]) ** 2)
-        U = (rear_x(p.fork_win_top, hd), p.fork_win_top)
-        lo, hi = p.fork_win_low_y - 20, p.fork_tip_y        # brackets the upper crossing only
-        for _ in range(80):                          # rear edge meets the arm edge (bisection on y)
-            m = (lo + hi) / 2
-            if rear_x(m, hd) < arm_x(m):
-                hi = m
-            else:
-                lo = m
-        L = (arm_x(lo), lo)
-        side_c = (pcx + hd, plate_c[1])
-        w = face_xy([T, U, L], {1: (Rp, K.away(U, L, side_c)), 2: (p.fork_win_r, K.away(L, T, fc))})
-        corners = ((T, p.fork_echo_tip_r), (U, p.fork_rtip_r), (L, p.fork_rtip_r))
-        box_ = (min(L[0], U[0]) - hd - 3, p.fork_tip_x + 0.05, L[1] - 0.005, U[1] + 0.005)
-        # roof: the band behind the rear edge swept at 45 degrees toward both side faces from the ridge on the centre
-        # plane, clipped to the band itself; kept clear of the two corner rounds
-        m_ = p.fork_rtip_r
-        y0, y1 = L[1] + m_, U[1] - m_
-        ys = [y0 + (y1 - y0) * i / 24 for i in range(25)]
-
-        def band(s0, s1, z=0.0):
-            back = [bd.Vector(rear_x(y, s0), y, z) for y in ys]
-            front = [bd.Vector(rear_x(y, s1), y, z) for y in reversed(ys)]
-            return bd.Face(bd.Wire([bd.Spline(*back), bd.Line(back[-1], front[0]), bd.Spline(*front),
-                                    bd.Line(front[-1], back[0])]))
-        g = hd + 1.0
-        ridge = band(0.0, 3 * hd)
-        sheared = K.fuse(bd.Solid.extrude(ridge, bd.Vector(g, 0, g)), bd.Solid.extrude(ridge, bd.Vector(g, 0, -g)))
-        clip = prism_sym(band(-0.5, hd + 0.5), 2 * p.body_width)
-        roof = one(sheared & clip)
-        on_roof = lambda m: L[1] - 1 < m.Y < U[1] + 1 and m.X < rear_x(m.Y, hd) + 0.5   # its 45 degree faces stay sharp
+        # teardrop windows (Darren 2026-12-10, supersede the echo window): one large drop near the main stock and three
+        # small drops on an arc concentric with the butt plate. Every drop points at the butt (up in the upright print)
+        # with 45 degree flanks, so no edge needs support.
+        def drop(cx, cy, rr, tilt=0.0):
+            """Teardrop pointing toward -X, its axis turned by tilt (rad, + = point up); the point sits just far enough
+            out that both flanks stay at 45 degrees to X (the upright print's limit)."""
+            d = rr / math.sin(math.pi / 4 - abs(tilt))
+            apex = (cx - d * math.cos(tilt), cy + d * math.sin(tilt))
+            th = math.atan2(apex[1] - cy, apex[0] - cx)
+            al = math.acos(rr / d)
+            t1, t2 = (cx + rr * math.cos(th + al), cy + rr * math.sin(th + al)), (cx + rr * math.cos(th - al), cy + rr * math.sin(th - al))
+            far = (cx - rr * math.cos(th), cy - rr * math.sin(th))
+            arc = bd.Edge.make_three_point_arc((*t1, 0), (*far, 0), (*t2, 0))
+            wire = bd.Wire([bd.Edge.make_line((*apex, 0), (*t1, 0)), arc, bd.Edge.make_line((*t2, 0), (*apex, 0))])
+            return bd.Face(wire), apex
+        Rp = p.buttplate_curve_radius
+        pcx = plate_c[0] + (p.fork_drops_wall - p.plate_thickness)
+        small = []
+        tw = math.radians(p.fork_drops_tilt) if p.fork_drops_tilt > 2 else p.fork_drops_tilt   # deg row -> rad
+        for k in (-1, 0, 1):
+            y = p.fork_drops_y0 + k * p.fork_drops_pitch
+            ax_ = pcx + math.sqrt(Rp ** 2 - (y - plate_c[1]) ** 2)          # point on the plate arc
+            tl = k * tw                                                    # upper drop points up, lower down
+            d = p.fork_drops_r / math.sin(math.pi / 4 - abs(tl))
+            small.append((ax_ + d * math.cos(tl), y - d * math.sin(tl), p.fork_drops_r, tl))
+        mx, my = small[1][0], small[1][1]
+        aim = math.atan2(my - p.fork_drop_cy, -(mx - p.fork_drop_cx))      # + = point up
+        drops = [(p.fork_drop_cx, p.fork_drop_cy, p.fork_drop_r, aim)] + small
+        corners = []
+        for cx, cy, rr, tl in drops:
+            f, apex = drop(cx, cy, rr, tl)
+            r = K.cut(r, prism_sym(f, 2 * p.body_width))
+            corners.append((apex, p.fork_drop_tip_r))
+        R.notes.append(f"large drop point tilted {math.degrees(aim):.1f} deg toward the middle drop")
+        x0_ = min(c[0] - c[2] * 3 for c in drops) - 1
+        box_ = (x0_, max(c[0] + c[2] for c in drops) + 1, min(c[1] - c[2] for c in drops) - 1,
+                max(c[1] + c[2] for c in drops) + 1)
     else:
         C1, C2 = (p.fork_post_top_x, p.fork_win_top), (p.fork_win_low_x, p.fork_win_low_y)
         w = face_xy([T, C1, C2], {1: (p.buttplate_curve_radius, K.away(C1, C2, plate_c)), 2: (p.fork_win_r, K.away(C2, T, fc))})
         corners = ((T, p.fork_tip_r), (C1, p.win_round), (C2, p.win_round * 2 / 3))
         box_ = (p.fork_win_low_x - 3, p.fork_tip_x + 0.05, p.fork_win_low_y - 0.005, p.fork_win_top + 0.005)
-    r = K.cut(r, prism_sym(w, 2 * p.body_width))
+    if not F.zero_support:
+        r = K.cut(r, prism_sym(w, 2 * p.body_width))
     for i, (pt, rr) in enumerate(corners):
         for r_ in (rr, rr / 2, rr / 4):
             s = R._try(r, Q.corner_edges(r, *pt), r_)

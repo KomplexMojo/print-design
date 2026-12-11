@@ -1,4 +1,6 @@
-"""biathlon-stock: see brief.md for requirements.
+"""LEGACY (not current): the r1 fit prototype. The stock is built by b123d/ (see fusion/HANDOFF.md).
+
+biathlon-stock: see brief.md for requirements.
 
 Rough r1 prototype for fit only. Three parts: rear stock, main body, forestock.
 

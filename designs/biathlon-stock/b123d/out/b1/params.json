@@ -1249,6 +1249,16 @@
    "unit": "mm",
    "value_mm": 10.0
   },
+  "wrist_sweep": {
+   "expression": "24 mm",
+   "unit": "mm",
+   "value_mm": 24.0
+  },
+  "notch_sweep": {
+   "expression": "24 mm",
+   "unit": "mm",
+   "value_mm": 24.0
+  },
   "comb_front_r": {
    "expression": "24 mm",
    "unit": "mm",
@@ -1443,6 +1453,11 @@
    "expression": "marking_start - flute_x1 - 5 mm",
    "unit": "mm",
    "value_mm": 5.0
+  },
+  "grip_scallop": {
+   "expression": "0",
+   "unit": "",
+   "value_mm": 0.0
   },
   "blk_front_x": {
    "expression": "mag_well_x0 + act_rel_zone - 2 mm",
@@ -2134,6 +2149,21 @@
    "unit": "mm",
    "value_mm": 1.5
   },
+  "tie_d": {
+   "expression": "3.5 mm",
+   "unit": "mm",
+   "value_mm": 3.5
+  },
+  "tie_tilt": {
+   "expression": "45 deg",
+   "unit": "deg",
+   "value_mm": 0.7854
+  },
+  "tie_side": {
+   "expression": "face_side",
+   "unit": "",
+   "value_mm": 1.0
+  },
   "chk_strap_hole_low": {
    "expression": "(strap_hole_y - strap_hole_d / 2) - (hook_tip_y - tip_round) - 5 mm",
    "unit": "mm",
@@ -2299,20 +2329,65 @@
    "unit": "mm",
    "value_mm": 6.0
   },
-  "fork_echo_post": {
+  "fork_drop_r": {
+   "expression": "12 mm",
+   "unit": "mm",
+   "value_mm": 12.0
+  },
+  "fork_drop_cx": {
+   "expression": "fork_tip_x - fork_drop_r",
+   "unit": "mm",
+   "value_mm": -298.0
+  },
+  "bungee_y_fork": {
+   "expression": "round_y0 - 29 mm",
+   "unit": "mm",
+   "value_mm": -41.0
+  },
+  "fork_drop_cy": {
+   "expression": "bungee_y_fork",
+   "unit": "mm",
+   "value_mm": -41.0
+  },
+  "fork_drops_r": {
+   "expression": "6 mm",
+   "unit": "mm",
+   "value_mm": 6.0
+  },
+  "fork_drops_pitch": {
+   "expression": "20 mm",
+   "unit": "mm",
+   "value_mm": 20.0
+  },
+  "fork_drops_tilt": {
+   "expression": "15 deg",
+   "unit": "deg",
+   "value_mm": 0.2618
+  },
+  "fork_drops_y0": {
+   "expression": "-50 mm",
+   "unit": "mm",
+   "value_mm": -50.0
+  },
+  "fork_drops_wall": {
    "expression": "plate_thickness",
    "unit": "mm",
    "value_mm": 14.0
   },
-  "fork_echo_tip_r": {
-   "expression": "8 mm",
+  "fork_drop_tip_r": {
+   "expression": "1.5 mm",
    "unit": "mm",
-   "value_mm": 8.0
+   "value_mm": 1.5
   },
-  "fork_roof_d": {
-   "expression": "butt_w / 2",
+  "chk_fork_drop_comb": {
+   "expression": "(comb_top - fork_comb_h) - (fork_drop_cy + fork_drop_r)",
    "unit": "mm",
-   "value_mm": 12.5
+   "value_mm": 5.0
+  },
+  "chk_fork_drop_arm": {
+   "expression": "sqrt((fork_drop_cx - fork_cx) ^ 2 + (fork_drop_cy - fork_cy) ^ 2) - fork_win_r - fork_drop_r",
+   "unit": "mm",
+   "value_mm": 13.8168
   },
   "fork_post_low_x": {
    "expression": "-lop_heel + plate_thickness + sqrt(buttplate_curve_radius ^ 2 - (fork_win_low_y + buttplate_drop) ^ 2) - sqrt(buttplate_curve_radius ^ 2 - buttplate_length ^ 2 / 4)",
@@ -2848,11 +2923,6 @@
    "expression": "-40 mm",
    "unit": "mm",
    "value_mm": -40.0
-  },
-  "bungee_y_fork": {
-   "expression": "round_y0 - 29 mm",
-   "unit": "mm",
-   "value_mm": -41.0
   },
   "bungee_y": {
    "expression": "bungee_y_fork",
@@ -3453,7 +3523,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-H8PE9J",
+  "serial": "R66-TBJNYP",
   "revision": "r66"
  }
 }
