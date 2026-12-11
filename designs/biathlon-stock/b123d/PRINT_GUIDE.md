@@ -1,5 +1,5 @@
 <!-- Repo copy of the Claude Doc "Option C print guide (Bambu H2S)", https://claude.ai/artifact/CebEMjS8KqrgXksvJicFmm
-     (rev 14, 2026-12-11, matches build b1 print_export: simplified grip guard, back sweep, countersunk, hooked front tab). This file is what auto_export.py ships with every build as <version>_print_guide.md.
+     (rev 14, 2026-12-11, matches build b1 print_export: simplified grip guard, rear tab, countersunk, hooked front tab). This file is what auto_export.py ships with every build as <version>_print_guide.md.
      Every design change that affects printing updates this file AND the doc in the same commit (HANDOFF.md step 6). -->
 
 # Option C print guide (Bambu H2S)
@@ -65,7 +65,7 @@ Use **Tree (manual)** supports everywhere: nothing is supported unless painted. 
 | Trigger pocket left wall | X -49 to 18 | Support, reached from both open ends. Locked (26.2 mm pocket). |
 | Action inlet left rim round | X 20 to 132 | None: a narrow band that prints as a small overhang. Blocker. |
 | Barrel channel left lip | X 144 to 208 | Support. Hidden under the barrel; the barrel interface is locked (D7 rejected). |
-| Grip guard pocket (countersink) and front tab slot | X -136 to 54, underside | Support inside the pocket roof (hidden, Darren 2026-12-11 rule). |
+| Grip guard pocket (countersink) and front tab slot | X -125 to 54, underside | Support inside the pocket roof (hidden, Darren 2026-12-11 rule). |
 | Grip guard front nut slots | X 35.4, both sides of the rear bolt's washer hole | None (hex corner up, short side slots). |
 | Plate-edge rounds along the right side | full length, first 3 mm | None: blocker; rounds under 3 mm tall print clean. |
 | Side screw counterbores (vertical in this position) | X 207, -104 | None |
@@ -102,7 +102,7 @@ Use **Tree (manual)** supports everywhere: nothing is supported unless painted. 
 | --- | --- | --- |
 | Stock face (top of the guard, mount plate, dovetail) | on the plate | None. Brim 5 mm, outer only. |
 | Trigger opening | X -31 to 27 (factory opening, Darren 2026-12-11) | Support on the floor, inside the opening only (tree, Support for PA/PET interface). Accepted: less visible face. |
-| Rear screw counterbore in the back sweep | X -115 | None: a vertical hole. |
+| Rear screw counterbore in the rear tab | X -95 | None: a vertical hole. |
 | Hooked front tab | leg front, on the plate | None: flush with the stock face. |
 | Bottom-edge rounds on the stock face | on the plate | None: the lowest 1.5 mm of a round prints as elephant's-foot trim. |
 
@@ -220,7 +220,7 @@ D1 to D4 and D6 are built in b1 ([PR 57](https://github.com/KomplexMojo/print-de
 | D4 | Hand stop printed as its own part, held by the M5 sling bolt plus a printed key (30 x 12 x 4 mm, 0.15 mm a side) into the forestock underside | The 135 mm support under the stop face | Key takes the shear | Fine joint line round the hand-stop root | Built in b1 (reverses r55 fused hand stop) |
 | D5 | Rear stock strength upright: behind the beam, layers run across the struts and hook (PAHT-CF across layers 64 against 88 MPa tensile, 13 against 58 kJ/m² impact) | (strength item) | 100 % modifier and a 250 N hook proof load | None | Decided: upright, proof-load first |
 | D6 | Rear stock echo fork window: rear edge parallel to the butt plate with a 45-degree gable roof, lower edge parallel to the arm; top hook falls to the comb at 45 degrees (35 mm) | The window and comb supports | Neutral | Window echoes the butt plate | Built in b1 |
-| D8 | Grip, trigger guard and standing block as one lower assembly printed in two parts (Darren 2026-12-11, cards E + markup): grip back sweeps to the rear joint, top countersunk 6 mm into the main body (seam hidden), hooked front tab in a slot by the magazine well, one capped DIN 7984 M5 x 12 up from the back sweep into a rear-beam T-nut; block on a 45 degree dovetail locked by a set screw from below; printed plug fills the rear bedding bolt's washer hole. Grip guard printed upside down on its flat top, trigger opening normal (support inside). | The main body's grip and block flank supports | Rear screw into the rear beam; front tab carries the front | Pocket mouth along the main body's underside; block flare line | Built in b1 |
+| D8 | Grip, trigger guard and standing block as one lower assembly printed in two parts (Darren 2026-12-11, cards E + markup): original grip with a small sweep into a rear tab (Darren 22:22), top countersunk 6 mm into the main body (seam hidden), hooked front tab in a slot by the magazine well, one capped DIN 7984 M5 x 12 up through the rear tab into a rear-beam T-nut; block on a 45 degree dovetail locked by a set screw from below; printed plug fills the rear bedding bolt's washer hole. Grip guard printed upside down on its flat top, trigger opening normal (support inside). | The main body's grip and block flank supports | Rear screw into the rear beam; front tab carries the front | Pocket mouth along the main body's underside; block flare line | Built in b1 |
 | D7 | Barrel channel left lip as a 45-degree flat | One hidden support strip | None | Hidden | Rejected: barrel interface is locked |
 
 Result in b1: forestock, rear stock, hand stop, clamp bar and caps print with **zero supports** (watch the 1 cm² rear hook tip); the main body keeps supports only inside the mag well and trigger pocket and under the barrel lip; the grip guard needs support only inside the trigger opening (a less visible face, accepted by Darren 2026-12-11), and the standing block almost none.

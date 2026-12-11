@@ -390,7 +390,7 @@ def lower_unit(p, R, passthrough=True, sweep_y=None):
     gb = lambda y: gf(y) - p.grip_depth
     gp = face_xy([(gf(gt3), gt3), (gb(gt3), gt3), (gb(gbot), gbot), (gf(gbot), gbot)], {1: p.grip_back_r})
     if sweep_y is not None:
-        gp = grip_back_sweep(p, gf, gb, gt3, gbot, sweep_y)
+        gp = grip_back_tab(p, gf, gb, gt3, gbot, sweep_y)
     grip = one(prism_z(gp, p.grip_z0, p.grip_z0 + p.face_side * p.grip_width))
     zs = (p.grip_z0, p.grip_z0 + p.face_side * p.grip_width)
     long_edges = [e for e in grip.edges() if any(abs(K.mid(e).Z - z) < 1e-3 for z in zs)
@@ -398,6 +398,8 @@ def lower_unit(p, R, passthrough=True, sweep_y=None):
     grip = R.fillet(grip, long_edges, p.grip_round, "grip_girth", split=False)
     bottom = [e for e in grip.edges() if abs(e.position_at(0).Y - gbot) < 1e-3 and abs(e.position_at(1).Y - gbot) < 1e-3]
     grip = R.fillet(grip, bottom, 4, "grip_bottom_round", split=False)
+    if sweep_y is not None:     # the rear tab's profile ran up past the top line for the girth round: clip it back
+        grip = one(grip & box(gb(gbot) - 200, gf(gbot) + 50, gbot - 5, gt3, -p.body_width, p.body_width))
     # the rail narrows toward the grip (wedges trimmed to the grip's shape first)
     xa, xe = gf(fh0) + rr_b + p.rail_taper_len, gf(gbm) - 6
     depth = rr_b + p.guard_bar + 1
@@ -434,40 +436,55 @@ def rail_taper(p, g, gf, fh0, rr_b, gbm):
     return g
 
 
-def grip_back_sweep(p, gf, gb, gt3, gbot, yu):
-    """Grip side profile with the back swept up into the wrist underside (Darren 2026-12-11, card E): a concave arc
-    tangent to the grip's palm-swell back, meeting the underside (height yu) at X lu_sw_x at lu_sw_ang, carried on
-    up to the grip's top line (inside the main body, cut off there)."""
+def grip_back_tab(p, gf, gb, gt3, gbot, uy):
+    """Grip side profile, original shape, with a small sweep at the back of its top into a rear tab (Darren
+    2026-12-11 22:22, approved sketch design/grip-guard-simplify/grip-rear-tab.png; the long back sweep left no room
+    for a gloved hand). The tab runs back under the wrist lu_rt_proud below the underside (uy(x) = underside height)
+    to lu_rt_x1 and carries the rear screw; it sits in a slot in the main body (heart.countersink). The profile runs
+    up past the top line so the girth round fits; lower_unit clips it back to gt3."""
     b1, b2, rb = (gb(gt3), gt3), (gb(gbot), gbot), p.grip_back_r
     mx, my = (b1[0] + b2[0]) / 2, (b1[1] + b2[1]) / 2
     ch = math.hypot(b2[0] - b1[0], b2[1] - b1[1])
-    nx, ny = (b2[1] - b1[1]) / ch, -(b2[0] - b1[0]) / ch          # toward the bulge (backward)
+    nx, ny = (b2[1] - b1[1]) / ch, -(b2[0] - b1[0]) / ch
     h = math.sqrt(rb * rb - (ch / 2) ** 2)
-    cbx, cby = mx - nx * h, my - ny * h                            # back arc's centre, ahead of the grip
-    th = p.lu_sw_ang
-    P = (p.lu_sw_x, yu)
-    ux, uy = -math.sin(th), -math.cos(th)                          # from P toward the sweep circle's centre
-    dx, dy = P[0] - cbx, P[1] - cby
-    R = (rb * rb - (dx * dx + dy * dy)) / (2 * (dx * ux + dy * uy - rb))
-    cx, cy = P[0] + R * ux, P[1] + R * uy
-    L = math.hypot(cx - cbx, cy - cby)
-    T = (cbx + rb * (cx - cbx) / L, cby + rb * (cy - cby) / L)     # tangent point on the back arc
-    if not gbot < T[1] < gt3 - 5:
-        raise ValueError(f"grip back sweep: tangent point {T} off the grip's back")
-    Q = (cx + math.sqrt(R * R - (gt3 - cy) ** 2), gt3)             # where the arc reaches the top line, just behind P
+    cb = (mx - nx * h, my - ny * h)                                # back arc's centre, ahead of the grip
+    r, re, x1 = p.lu_rt_r, p.lu_rt_end_r, p.lu_rt_x1
+    # tab underside: a line lu_rt_proud under the wrist underside, from the grip's back to the end round
+    xa, xb = b1[0], x1 + re
+    A, B = (xa, uy(xa) - p.lu_rt_proud), (xb, uy(xb) - p.lu_rt_proud)
+    L = math.hypot(B[0] - A[0], B[1] - A[1])
+    tx, ty = (B[0] - A[0]) / L, (B[1] - A[1]) / L                 # along the line, rearward
+    dn = (-ty, tx) if tx < 0 else (ty, -tx)                       # unit normal pointing down (out of the tab)
+    # sweep circle: r below the line, rb + r from the back arc's centre (concave, tangent to both)
+    ox, oy = A[0] + r * dn[0] - cb[0], A[1] + r * dn[1] - cb[1]
+    bq, cq = 2 * (ox * tx + oy * ty), ox * ox + oy * oy - (rb + r) ** 2
+    t = (-bq + math.sqrt(bq * bq - 4 * cq)) / 2
+    c = (A[0] + r * dn[0] + t * tx, A[1] + r * dn[1] + t * ty)
+    if not t < (x1 + re - xa) / tx:
+        raise ValueError("grip rear tab: sweep runs past the tab's end")
+    d = math.hypot(c[0] - cb[0], c[1] - cb[1])
+    T = (cb[0] + rb * (c[0] - cb[0]) / d, cb[1] + rb * (c[1] - cb[1]) / d)   # on the grip's back
+    F = (c[0] - r * dn[0], c[1] - r * dn[1])                                   # on the tab's underside
+    if not gbot < T[1] < gt3:
+        raise ValueError(f"grip rear tab: sweep tangent {T} off the grip's back")
+    # end round: re above the line, its rear tangent vertical at x1
+    s_ = (x1 + re - A[0]) / tx
+    ce = (A[0] + s_ * tx - re * dn[0], A[1] + s_ * ty - re * dn[1])
+    G = (ce[0] + re * dn[0], ce[1] + re * dn[1])                               # on the underside
+    H_ = (ce[0] - re, ce[1])                                                   # rear end, vertical tangent
+    y_hi = max(gt3, H_[1]) + 20
 
-    def mid(c, r, a, b):
-        """Point on the circle (c, r) halfway between a and b (the short way)."""
-        vx, vy = (a[0] + b[0]) / 2 - c[0], (a[1] + b[1]) / 2 - c[1]
-        k = r / math.hypot(vx, vy)
-        return (c[0] + vx * k, c[1] + vy * k)
-    m1 = mid((cx, cy), R, Q, T)
-    m2 = mid((cbx, cby), rb, T, b2)
+    def mid(cc, rr, a, b):
+        vx, vy = (a[0] + b[0]) / 2 - cc[0], (a[1] + b[1]) / 2 - cc[1]
+        k = rr / math.hypot(vx, vy)
+        return (cc[0] + vx * k, cc[1] + vy * k)
     E = bd.Edge
     v = lambda q: (q[0], q[1], 0)
-    edges = [E.make_line(v((gf(gt3), gt3)), v(Q)), E.make_three_point_arc(v(Q), v(m1), v(T)),
-             E.make_three_point_arc(v(T), v(m2), v(b2)), E.make_line(v(b2), v((gf(gbot), gbot))),
-             E.make_line(v((gf(gbot), gbot)), v((gf(gt3), gt3)))]
+    edges = [E.make_line(v((gf(y_hi), y_hi)), v((x1, y_hi))), E.make_line(v((x1, y_hi)), v(H_)),
+             E.make_three_point_arc(v(H_), v(mid(ce, re, H_, G)), v(G)), E.make_line(v(G), v(F)),
+             E.make_three_point_arc(v(F), v(mid(c, r, F, T)), v(T)),
+             E.make_three_point_arc(v(T), v(mid(cb, rb, T, b2)), v(b2)), E.make_line(v(b2), v((gf(gbot), gbot))),
+             E.make_line(v((gf(gbot), gbot)), v((gf(y_hi), y_hi)))]
     return bd.Face(bd.Wire(edges))
 
 def both_y(e, y):
@@ -594,8 +611,8 @@ def build(p, zero_support=False, split=False):
     c = action_cradle(p, R)
     if sweep is not None:      # the bed floor under the action stays (a 2 mm shelf under the action's rear, hidden)
         c = K.cut(c, K.cut(sweep, box(p.action_rear - 1, p.action_rear + p.wrist_sweep + 1, -60, -p.act_bed_r, -40, 40)))
-    card_e = split and "lu_sw_x" in p.rows
-    sweep_y = underside_y(m, p.lu_sw_x) if card_e else None
+    card_e = split and "lu_rt_x1" in p.rows
+    sweep_y = (lambda x: underside_y(m, x)) if card_e else None
     lu = lower_unit(p, R, passthrough=not split, sweep_y=sweep_y)
     mc = K.fuse(m, c)
     if split:

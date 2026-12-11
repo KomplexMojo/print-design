@@ -9,11 +9,12 @@ now a viewer (open `out/<build>/stock_assembly.step`). Workflow: `../fusion/HAND
 - **main_body** (heart): main body minus cradle pocket, plus the 1827F action cradle and the Option C beam sockets,
   side screws, T-nut screw and cap grooves; the lower unit is fused in only for oc8 (as built).
 - **grip_guard** + **standing_block** (Darren 2026-12-11, current builds): the lower unit printed apart.
-  The grip's back sweeps up to the rear joint (`heart.grip_back_sweep`, `lu_sw_*`) and the grip guard's top plugs
+  The grip keeps its original shape (glove room); a small sweep at its back runs into a rear tab under the wrist
+  (`heart.grip_back_tab`, `lu_rt_*`, Darren 2026-12-11 22:22) and the grip guard's top plugs
   `lu_pk_d` into a pocket in the main body (`heart.countersink`: plan of the part where it meets the body, carried up
   to a flat roof; prints upside down on that face). Front: a hooked tab on the leg in a slot by the magazine well
-  (`lu_tab_*`); hook it in and swing the grip up. Rear: DIN 7984 M5 x 12 up from a capped counterbore in the back
-  sweep into a T-nut in the rear beam (`lu_rs_*`). The rear bedding bolt's washer hole is filled by a printed plug
+  (`lu_tab_*`); hook it in and swing the grip up. Rear: DIN 7984 M5 x 12 up from a capped counterbore in the rear
+  tab into a T-nut in the rear beam (`lu_rs_*`). The rear bedding bolt's washer hole is filled by a printed plug
   (in `bolt_caps`, `lu_bp_gap`). The trigger opening is the factory X -31 to 27 with its normal rounded shape. The
   standing block splits from the guard on the mount line and the dip arc's tangent, slides on a 45 degree dovetail
   (`lu_dv_*`) and is locked by an ISO 4026 M5 x 8 set screw from below through a DIN 562 square nut in its tail

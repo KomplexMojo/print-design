@@ -33,7 +33,7 @@ Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49
 | 22 | Slide-in T-nut (option C) | as item 19 | | 5 | For item 21; slide them into the beams' ends that go into the heart before fitting each beam | |
 | 23 | Threadlocker (option C) | Loctite 243 (medium strength, oil tolerant) | a drop | 1 | Items 20 and 21 | |
 | 24 | Bolt cap (option C, printed) | ASA, 9.3 mm disc x 2 mm with a 0.3 mm snap bead, one per exposed screw head | | 14 | Darren 2026-12-09: snaps into each counterbore 0.3 mm past the head (heart 5, forestock F1, F3, sling bolt, rear stock R1 both sides, R2, R3, grip guard rear screw); pry out with a pick for service. Component `bolt_caps`, print as a batch | `oc_cap_*` |
-| 25 | Low-head socket cap screw (grip guard rear) | DIN 7984, M5 x 12, A2 | head 8.5 x 3.5 mm, 4 mm key | 1 | Darren 2026-12-11: up from a capped counterbore in the grip's back sweep at X -115 (not through the grip) into item 26 in the rear beam's bottom slot. Capped with one item 24 cap | `lu_rs_x`, `lu_rs_len` |
+| 25 | Low-head socket cap screw (grip guard rear) | DIN 7984, M5 x 12, A2 | head 8.5 x 3.5 mm, 4 mm key | 1 | Darren 2026-12-11: up from a capped counterbore in the grip's rear tab at X -95 (not through the grip) into item 26 in the rear beam's bottom slot. Capped with one item 24 cap | `lu_rs_x`, `lu_rs_len` |
 | 26 | Slide-in T-nut (grip guard rear) | as item 19 | | 1 | For item 25: slide it into the rear beam's front end (bottom slot) with the item 22 nuts before the beam goes in | `lu_rs_x` |
 | 27 | ~~Low-head socket cap screw (grip guard front)~~ | removed 2026-12-11 | | 0 | Darren (card): a hooked tab on the guard's front leg, in a slot in the main body, holds the front instead | |
 | 28 | ~~Hex nut (grip guard front)~~ | removed 2026-12-11 | | 0 | With item 27 | |
@@ -42,10 +42,10 @@ Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49
 
 Notes:
 - **Grip guard and standing block (Darren 2026-12-11).** Grip, trigger guard and standing block form one lower
-  assembly. The grip's back sweeps up to the rear joint (the wrist underside behind the grip is part of the grip guard)
-  and the grip guard's top plugs 6 mm into a pocket in the main body (the pocket walls locate it and hide the seam).
+  assembly. The grip keeps its original shape; a small sweep at its back runs into a rear tab under the wrist (up to 5 mm
+  proud of the underside) and the grip guard's top plugs 6 mm into a pocket in the main body (the pocket walls locate it and hide the seam).
   It clips in at the front by a hooked tab in a slot by the magazine well and is held at the rear by one capped
-  screw (item 25) up from the back sweep into the rear beam. The standing block slides onto the guard's front on a
+  screw (item 25) up through the rear tab into the rear beam. The standing block slides onto the guard's front on a
   45 degree dovetail and is locked by a set screw (item 29) from its underside.
   Fit order: T-nut (item 26) into the rear beam with the others, beams in, action in with both bedding bolts, push
   the printed bore plug (in `bolt_caps`) up into the rear bolt's washer hole, drop item 30 into the block's tail and

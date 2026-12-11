@@ -402,14 +402,14 @@ def trigger_floor_v(p, R, g):
 
 def lower_joint(p, kit, main, lower, R=None):
     """Grip guard printed apart, upside down on its flat top; standing block on a dovetail (Darren 2026-12-11).
-    Card E (2026-12-11): the grip's back sweeps up into the wrist and the grip guard's top plugs lu_pk_d into a
-    pocket in the main body (heart.countersink). It is held at the rear by one DIN 7984 M5 up from the back sweep
+    Card E (2026-12-11): a small sweep at the grip's back runs into a rear tab under the wrist and the grip guard's top plugs lu_pk_d into a
+    pocket in the main body (heart.countersink). It is held at the rear by one DIN 7984 M5 up through the rear tab
     into a T-nut in the rear beam (Darren 2026-12-11 markup), and at the front by a hooked tab
     in a slot in the main body: hook the tab in, swing the grip up, tighten the bolt."""
     up = -1      # design Z of the main body's up side in print (print_export: right side down)
     top = p.wrist_under_y + p.lu_pk_d
     fs = p.fit_slide
-    # rear (Darren 2026-12-11 markup): DIN 7984 M5 up from a capped counterbore in the grip's back sweep (not through
+    # rear (Darren 2026-12-11 markup): DIN 7984 M5 up from a capped counterbore in the grip's rear tab (not through
     # the grip) through the main body's floor into a T-nut in the rear beam's bottom slot
     x, L = p.lu_rs_x, p.lu_rs_len
     seat = p.oc_rb_bot + p.oc_tip - L

@@ -9,7 +9,7 @@
    50.0
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 150.2,
+  "overhang_cm2": 149.5,
   "watertight": true
  },
  {
@@ -56,12 +56,12 @@
   "orientation": "upside down on its stock face",
   "turned_deg": 0.0,
   "size_mm": [
-   191.2,
+   173.3,
    36.0,
    106.0
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 19.4,
+  "overhang_cm2": 19.3,
   "watertight": true
  },
  {

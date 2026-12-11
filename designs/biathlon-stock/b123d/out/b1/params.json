@@ -3567,9 +3567,9 @@
    "value_mm": -87.0
   },
   "lu_rs_x": {
-   "expression": "-115 mm",
+   "expression": "-95 mm",
    "unit": "mm",
-   "value_mm": -115.0
+   "value_mm": -95.0
   },
   "lu_rs_len": {
    "expression": "12 mm",
@@ -3704,7 +3704,7 @@
   "chk_lu_rs_nut": {
    "expression": "oc_rb_x1 - (lu_rs_x + 7.5 mm)",
    "unit": "mm",
-   "value_mm": 39.5
+   "value_mm": 19.5
   },
   "chk_lu_fs_tip": {
    "expression": "0 mm",
@@ -3766,15 +3766,25 @@
    "unit": "mm",
    "value_mm": -51.5
   },
-  "lu_sw_x": {
-   "expression": "-136 mm",
+  "lu_rt_x1": {
+   "expression": "-125 mm",
    "unit": "mm",
-   "value_mm": -136.0
+   "value_mm": -125.0
   },
-  "lu_sw_ang": {
-   "expression": "15 deg",
-   "unit": "deg",
-   "value_mm": 0.2618
+  "lu_rt_r": {
+   "expression": "12 mm",
+   "unit": "mm",
+   "value_mm": 12.0
+  },
+  "lu_rt_end_r": {
+   "expression": "20 mm",
+   "unit": "mm",
+   "value_mm": 20.0
+  },
+  "lu_rt_proud": {
+   "expression": "5 mm",
+   "unit": "mm",
+   "value_mm": 5.0
   },
   "chk_lu_tb_tip": {
    "expression": "0 mm",
@@ -3836,6 +3846,11 @@
    "unit": "mm",
    "value_mm": 0.15
   },
+  "chk_lu_rt_flat": {
+   "expression": "lu_rs_x - (cap_head_d + 1 mm) / 2 - (lu_rt_x1 + lu_rt_end_r)",
+   "unit": "mm",
+   "value_mm": 5.25
+  },
   "chk_lu_tab_mag": {
    "expression": "mag_well_x0 - fit_slide - (guard_front_x + lu_pk_fit + lu_tab_len + lu_tab_fit) - 1.5 mm",
    "unit": "mm",
@@ -3850,7 +3865,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-D01HY8",
+  "serial": "R66-ASQGB3",
   "revision": "r66"
  }
 }
