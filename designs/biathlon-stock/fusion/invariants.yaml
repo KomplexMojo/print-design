@@ -116,6 +116,7 @@ groups:
     constraint: Rear action bolt / pillar bore is at X 35.4 on the centreline
     source: Darren's calipers 2026-11-27 (85.1 c-c); r48 pair 2 mm back (#12, #26)
     # 2026-12-11: from the wrist underside (Y -55) up; the grip guard's front leg covers the bolt below it
+    parts: [main_body]    # card 2026-12-11: a push-in plug and the guard leg fill it below the head once fitted
     region: {cyl: {axis: y, at: [35.4, 0], r: 4.95, span: [-54.5, -23.5]}}
   - id: rear-bolt-bore-cradle
     kind: keep_out
@@ -146,7 +147,15 @@ groups:
     constraint: Rear bolt head recess dia 11 from the underside up to Y -32.1 (DIN 7984 M6 x 25 reaches the action)
     source: #7 (M6 x 25 DIN 7984, head 10 x 4.3), #12
     # 2026-12-11: from the wrist underside up (the grip guard's front leg now covers the hole from below)
+    parts: [main_body]    # card 2026-12-11: a push-in plug and the guard leg fill it below the head once fitted
     region: {cyl: {axis: y, at: [35.4, 0], r: 5.3, span: [-54.5, -32.4]}}
+  - id: grip-guard-tab-slot
+    kind: keep_out
+    constraint: Slot in the main body takes the grip guard's hooked front tab
+    source: Darren 2026-12-11 markup + card (hooked tab)
+    needs_param: lu_tab_len
+    parts: [main_body]
+    region: {box: {x: [50.5, 53.9], y: [-52.9, -49.1], z: [-7.9, 7.9]}}
   - id: rear-bolt-access
     kind: keep_out
     constraint: The rear bolt and its dia 10 head pass up through the guard sweep and block from below
@@ -158,6 +167,7 @@ groups:
     constraint: The grip guard's two front M4 nuts lie on solid main body floor (they cannot pull through to the underside)
     source: Darren 2026-12-11 markup on PR 61 (not a captive nut, it would pull through); 2026-12-11 card (2 x M4 beside the rear bolt)
     needs_param: lu_nut_floor
+    absent_param: lu_tab_len      # card 2026-12-11: hooked front tab replaces the M4 screws
     parts: [main_body]
     min_fill: 0.95
     region: {union: [
@@ -185,6 +195,7 @@ groups:
   - id: bolt-washer-clear
     kind: keep_out
     constraint: Both washer and head counterbores (16.5) are open from the underside up to the shoulder
+    parts: [main_body]    # card 2026-12-11: the rear one is filled by a push-in plug after the bolt
     region: {union: [
       {cyl: {axis: y, at: [35.4, 0], r: 8.0, span: [-54.5, -31.4]}},     # 2026-12-11: from the wrist underside (leg below)
       {cyl: {axis: y, at: [120.5, 0], r: 8.0, span: [-61.5, -31.4]}}]}

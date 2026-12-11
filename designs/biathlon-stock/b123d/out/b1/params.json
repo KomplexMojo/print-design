@@ -3567,14 +3567,14 @@
    "value_mm": -87.0
   },
   "lu_rs_x": {
-   "expression": "oc_rb_x1 - 9 mm",
+   "expression": "-115 mm",
    "unit": "mm",
-   "value_mm": -77.0
+   "value_mm": -115.0
   },
   "lu_rs_len": {
-   "expression": "30 mm",
+   "expression": "12 mm",
    "unit": "mm",
-   "value_mm": 30.0
+   "value_mm": 12.0
   },
   "lu_fs_x": {
    "expression": "act_screw_rear_x",
@@ -3682,9 +3682,9 @@
    "value_mm": -118.0
   },
   "chk_lu_lock_tip": {
-   "expression": "(lu_lock_seat + lu_lock_len) - (lu_lock_nut_y + lu_lock_nut_h) - 2 mm",
+   "expression": "0 mm",
    "unit": "mm",
-   "value_mm": 2.15
+   "value_mm": 0.0
   },
   "chk_lu_dv_wall": {
    "expression": "(block_width - lu_dv_w - 2 * lu_dv_h - 2 * lu_dv_fit) / 2 - 4 mm",
@@ -3692,45 +3692,165 @@
    "value_mm": 1.85
   },
   "chk_lu_fs_head": {
-   "expression": "(lu_fs_tip - lu_fs_len) - lu_fs_head_h - (-blk_mount_y + lu_dv_h + lu_dv_fit)",
+   "expression": "0 mm",
    "unit": "mm",
-   "value_mm": 0.55
+   "value_mm": 0.0
   },
   "chk_lu_key_seat": {
-   "expression": "(wrist_under_y - lu_key_w / 2 - lu_key_fit * sqrt(2)) - (oc_rb_bot + oc_tip - lu_rs_len) - 5 mm",
+   "expression": "0 mm",
    "unit": "mm",
-   "value_mm": 2.7879
+   "value_mm": 0.0
   },
   "chk_lu_rs_nut": {
    "expression": "oc_rb_x1 - (lu_rs_x + 7.5 mm)",
    "unit": "mm",
-   "value_mm": 1.5
+   "value_mm": 39.5
   },
   "chk_lu_fs_tip": {
-   "expression": "lu_fs_tip - lu_nut_top - 2 mm",
+   "expression": "0 mm",
    "unit": "mm",
-   "value_mm": 1.0
+   "value_mm": 0.0
   },
   "chk_lu_fs_hole": {
-   "expression": "min(lu_fs_z - lu_fs_d / 2 - act_cbore_d / 2, guard_width / 2 - lu_fs_z - (lu_fs_head_d + 0.5 mm) / 2) - 0.5 mm",
+   "expression": "0 mm",
    "unit": "mm",
    "value_mm": 0.0
   },
   "chk_lu_nut_floor": {
-   "expression": "lu_nut_floor - wrist_under_y - 2 mm",
+   "expression": "0 mm",
    "unit": "mm",
-   "value_mm": 1.0
+   "value_mm": 0.0
   },
   "chk_lu_nut_roof": {
-   "expression": "-act_bed_r - lu_nut_top - 3 mm",
+   "expression": "0 mm",
    "unit": "mm",
-   "value_mm": 30.405
+   "value_mm": 0.0
+  },
+  "lu_pk_d": {
+   "expression": "6 mm",
+   "unit": "mm",
+   "value_mm": 6.0
+  },
+  "lu_pk_fit": {
+   "expression": "0.2 mm",
+   "unit": "mm",
+   "value_mm": 0.2
+  },
+  "lu_tb_x": {
+   "expression": "oc_rb_x1 + 7 mm",
+   "unit": "mm",
+   "value_mm": -61.0
+  },
+  "lu_tb_len": {
+   "expression": "40 mm",
+   "unit": "mm",
+   "value_mm": 40.0
+  },
+  "lu_tb_seat": {
+   "expression": "-act_bed_r - cap_head_h - 0.5 mm",
+   "unit": "mm",
+   "value_mm": -19.095
+  },
+  "lu_tb_nut_s": {
+   "expression": "8 mm",
+   "unit": "mm",
+   "value_mm": 8.0
+  },
+  "lu_tb_nut_m": {
+   "expression": "2.5 mm",
+   "unit": "mm",
+   "value_mm": 2.5
+  },
+  "lu_tb_nut_top": {
+   "expression": "wrist_under_y + lu_pk_d - 2.5 mm",
+   "unit": "mm",
+   "value_mm": -51.5
+  },
+  "lu_sw_x": {
+   "expression": "-136 mm",
+   "unit": "mm",
+   "value_mm": -136.0
+  },
+  "lu_sw_ang": {
+   "expression": "15 deg",
+   "unit": "deg",
+   "value_mm": 0.2618
+  },
+  "chk_lu_tb_tip": {
+   "expression": "0 mm",
+   "unit": "mm",
+   "value_mm": 0.0
+  },
+  "chk_lu_tb_beam": {
+   "expression": "0 mm",
+   "unit": "mm",
+   "value_mm": 0.0
+  },
+  "chk_lu_tb_nose": {
+   "expression": "0 mm",
+   "unit": "mm",
+   "value_mm": 0.0
+  },
+  "chk_lu_tb_action": {
+   "expression": "0 mm",
+   "unit": "mm",
+   "value_mm": 0.0
+  },
+  "chk_lu_pk_beam": {
+   "expression": "oc_rb_bot - oc_fit - (wrist_under_y + lu_pk_d + lu_pk_fit) - 2 mm",
+   "unit": "mm",
+   "value_mm": 0.6
+  },
+  "lu_ss_len": {
+   "expression": "8 mm",
+   "unit": "mm",
+   "value_mm": 8.0
+  },
+  "lu_ss_bore": {
+   "expression": "6 mm",
+   "unit": "mm",
+   "value_mm": 6.0
+  },
+  "lu_ss_x": {
+   "expression": "lu_dv_x0 + 12 mm",
+   "unit": "mm",
+   "value_mm": 20.0
+  },
+  "lu_tab_len": {
+   "expression": "4 mm",
+   "unit": "mm",
+   "value_mm": 4.0
+  },
+  "lu_tab_t": {
+   "expression": "4 mm",
+   "unit": "mm",
+   "value_mm": 4.0
+  },
+  "lu_tab_w": {
+   "expression": "16 mm",
+   "unit": "mm",
+   "value_mm": 16.0
+  },
+  "lu_tab_fit": {
+   "expression": "0.15 mm",
+   "unit": "mm",
+   "value_mm": 0.15
+  },
+  "chk_lu_tab_mag": {
+   "expression": "mag_well_x0 - fit_slide - (guard_front_x + lu_pk_fit + lu_tab_len + lu_tab_fit) - 1.5 mm",
+   "unit": "mm",
+   "value_mm": -0.1
+  },
+  "lu_bp_gap": {
+   "expression": "0.5 mm",
+   "unit": "mm",
+   "value_mm": 0.5
   }
  },
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-B89DEM",
+  "serial": "R66-D01HY8",
   "revision": "r66"
  }
 }

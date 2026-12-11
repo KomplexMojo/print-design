@@ -17,7 +17,8 @@ KNOWN = {"act_rel_depth", "block_ramp", "rel_scoop_r", "grip_sc_x0",       # PR 
          "act_cbore", "act_cbore_d", "act_pillar_len", "belly_ramp", "chk_bolt_clamp", "chk_flare_bolts",  # washer, 2026-12-10
          "chk_head_action", "chk_ramp_bolt", "chk_rel_bolt", "chk_sweep_bolt", "grip_front_x", "trigger_slot_x0",  # grip fwd
          "blk_heel_x", "chk_trig_front", "finger_hole_x1", "guard_front_x", "guard_rake", "rel_front_x",
-         "sweep_len"}                                                          # factory opening X 27, 2026-12-11
+         "sweep_len",                                                          # factory opening X 27, 2026-12-11
+         }
 LEGACY = ("oc_pin_", "oc_pf_x", "oc_pr", "oc_nut_", "chk_oc_pin", "chk_oc_pr", "chk_oc_pf")
 
 

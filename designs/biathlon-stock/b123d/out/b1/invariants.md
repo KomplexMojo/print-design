@@ -1,6 +1,6 @@
 # Design invariants: b1
 
-**PASS**: 104 of 104 checks pass.
+**PASS**: 105 of 105 checks pass.
 
 ## All checks
 
@@ -23,8 +23,9 @@
 | ok | front-bolt-bore | Front action bolt pillar bore (10.2) is at X 120.5 on the centreline, from the bed down | clear |
 | ok | front-bolt-position | Stock surrounds the front pillar bore (bore not moved or enlarged; the mag well opens its rear quarter) | 78% solid |
 | ok | rear-bolt-counterbore | Rear bolt head recess dia 11 from the underside up to Y -32.1 (DIN 7984 M6 x 25 reaches the action) | clear |
+| ok | grip-guard-tab-slot | Slot in the main body takes the grip guard's hooked front tab | clear |
 | skip | rear-bolt-access | The rear bolt and its dia 10 head pass up through the guard sweep and block from below | skipped: not this build option (absent_param lu_dv_w) |
-| ok | grip-front-nut-floor | The grip guard's two front M4 nuts lie on solid main body floor (they cannot pull through to the underside) | 100% solid |
+| skip | grip-front-nut-floor | The grip guard's two front M4 nuts lie on solid main body floor (they cannot pull through to the underside) | skipped: not this build option (absent_param lu_tab_len) |
 | ok | front-bolt-counterbore | Front bolt head recess dia 11 from the underside up to Y -32.1 | clear |
 | ok | rear-bolt-washer-shoulder | Rear bolt washer shoulder at Y -31.1, printed ring round the pillar that the 16 mm washer bears on, so the stock cannot pull off the action (Darren 2026-12-10, no epoxy) | 100% solid |
 | ok | front-bolt-washer-shoulder | Front bolt washer shoulder at Y -31.1 (as the rear; open to the mag well at the back) | 75% solid |
@@ -108,5 +109,5 @@
 | ok | harness-stop-muzzle | Harness T-slot is closed toward the muzzle (a loose nut cannot let the rifle fall) | 100% solid |
 | ok | sling-slot-open | The sling's end tab slides in from the rear of the hand stop to past the bolt line, and the brass grommet's centre channel is open to the bolt (r59, Darren 2026-12-07) | clear |
 | ok | sling-bolt-floor | Solid hand stop under the sling slot on each side of the bolt recess (no separate clamp plate, r59) | 100% solid |
-| ok | hardware-recessed | Every bought part is clear of the print and recessed (nothing snags clothing) | 53 parts recessed and clear |
+| ok | hardware-recessed | Every bought part is clear of the print and recessed (nothing snags clothing) | 46 parts recessed and clear |
 | ok | fits-h2s | Every printed part fits the H2S build volume 340 × 320 × 340 (lying on any side, turned on the plate if needed) | 8 parts fit (main_body fits only with its Z axis up, turned 29° on the plate) |

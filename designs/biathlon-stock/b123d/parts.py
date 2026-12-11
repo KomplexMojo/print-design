@@ -401,55 +401,55 @@ def trigger_floor_v(p, R, g):
 
 
 def lower_joint(p, kit, main, lower, R=None):
-    """Guard + grip printed apart, upside down on the stock face (Darren 2026-12-11: cards, sketch approved); standing
-    block on a dovetail. A 45 degree V key (lu_key_*) hangs from the main body's underside into a V pocket in the grip's
-    top, so the grip's top prints flat on the plate and the pocket's roof is 45 degrees. DIN 7984 M5 x lu_rs_len up from
-    inside the grip through the key and the main body floor into a T-nut in the rear beam's bottom slot, driven through
-    a bore up the grip from its base (capped). In front, DIN 7984 M5 x lu_fs_len up the guard's front leg into a nut on
-    a main body floor (head hidden in the dovetail groove)."""
-    w, fit, yu = p.lu_key_w / 2, p.lu_key_fit, p.wrist_under_y
+    """Grip guard printed apart, upside down on its flat top; standing block on a dovetail (Darren 2026-12-11).
+    Card E (2026-12-11): the grip's back sweeps up into the wrist and the grip guard's top plugs lu_pk_d into a
+    pocket in the main body (heart.countersink). It is held at the rear by one DIN 7984 M5 up from the back sweep
+    into a T-nut in the rear beam (Darren 2026-12-11 markup), and at the front by a hooked tab
+    in a slot in the main body: hook the tab in, swing the grip up, tighten the bolt."""
     up = -1      # design Z of the main body's up side in print (print_export: right side down)
-
-    def key(g):
-        """V key grown by g on each face (its two flanks at 45 degrees; the top runs 1 mm into the main body)."""
-        e = g * math.sqrt(2)
-        pts = [(-(w + 1 + e), yu + 1), (w + 1 + e, yu + 1), (0, yu - w - e)]
-        return prism_x(face_yz_sketch([(-z, y) for z, y in pts]), p.lu_key_x0 - g, p.lu_key_x1 - p.lu_key_x0 + 2 * g)
-    # rear: up from inside the grip into the rear beam's T-nut; a bore up the grip from its base reaches the head
+    top = p.wrist_under_y + p.lu_pk_d
+    fs = p.fit_slide
+    # rear (Darren 2026-12-11 markup): DIN 7984 M5 up from a capped counterbore in the grip's back sweep (not through
+    # the grip) through the main body's floor into a T-nut in the rear beam's bottom slot
     x, L = p.lu_rs_x, p.lu_rs_len
-    seat, gbot = p.oc_rb_bot + p.oc_tip - L, p.grip_top_y - p.grip_length
-    main = K.fuse(main, key(0))
-    lower = K.cut(lower, K.fuse(key(fit), cyl_y(x, 0, p.cap_screw_d, yu + 1, yu + 1 - seat)))
+    seat = p.oc_rb_bot + p.oc_tip - L
     yr = p.oc_rb_bot + p.oc_rib_h + 1                   # up through the slot's rib to the T-nut
     main = K.cut(main, _tear_y(x, 0, p.cap_screw_d, yr, yr - seat, (0, up)))
-    lower = K.cut(lower, K.fuse(cyl_y(x, 0, p.cap_head_d + 1, seat, seat - gbot + 1),
-                                cyl_y(x, 0, p.oc_cap_groove_d, gbot + p.oc_cap_t / 2 + p.oc_cap_groove_h / 2, p.oc_cap_groove_h)))
-    kit.caps.append(_cap_y(p, x, 0, gbot))
+    lower = K.cut(lower, cyl_y(x, 0, p.cap_screw_d, top + 1, top + 1 - seat))
+    c0 = seat - p.cap_head_h - p.oc_cap_gap - p.oc_cap_t
+    lower = K.cut(lower, K.fuse(cyl_y(x, 0, p.cap_head_d + 1, seat, 40),
+                                cyl_y(x, 0, p.oc_cap_groove_d, c0 + p.oc_cap_t / 2 + p.oc_cap_groove_h / 2, p.oc_cap_groove_h)))
+    kit.caps.append(_cap_y(p, x, 0, c0))
     kit.beams += [cyl_y(x, 0, p.cap_head_d, seat, p.cap_head_h), cyl_y(x, 0, 5, seat + L, L)]
+    # hooked tab on the leg's front, flush with the plug's top; bull-nosed so it turns in its slot while the grip
+    # swings up; the slot's mouth has a 1 mm lead-in under it
+    gx, tl, tt, tw, tf = p.guard_front_x, p.lu_tab_len, p.lu_tab_t, p.lu_tab_w, p.lu_tab_fit
+    r = tt / 2
+    tab = prism_sym(face_xy([(gx - 5, top), (gx + tl - r, top), (gx + tl - r, top - tt), (gx - 5, top - tt)],
+                            {1: (r, -1)}), tw)
+    lower = K.fuse(lower, tab)
+    mx = gx + p.lu_pk_fit
+    slot = box(gx - 3, gx + tl + tf, top - tt - tf, top + p.lu_pk_fit, -tw / 2 - tf, tw / 2 + tf)
+    lead = prism_sym(face_xy([(gx - 3, top - tt - tf), (mx + 1, top - tt - tf), (gx - 3, top - tt - tf - mx - 4 + gx)]),
+                     tw + 2 * tf)
+    main = K.cut(main, K.fuse(slot, lead))
+    # push-in plug in the rear bolt's washer hole, between the leg's top and the washer, round the bolt's head
+    bx, y0 = p.act_screw_rear_x, top + p.lu_bp_gap
+    y1 = -p.forend_depth + p.act_cbore - p.act_washer_t - p.lu_bp_gap
+    bp = cyl_y(bx, 0, p.act_cbore_d - 2 * fs, y1, y1 - y0)
+    bp = K.cut(bp, cyl_y(bx, 0, p.act_head_d + 2 * p.lu_bp_gap, y1 + 1, p.act_head_h + p.lu_bp_gap + 1))
+    kit.caps.append(bp)
     # (no V floor since 2026-12-11: Darren's markup rejected it; supports inside the opening are fine)
     # the mount plate's rounded top side edges left a cove under the guard's flat sides; fill it so the side runs
     # straight down to the plate (Darren 2026-12-11 markup: smooth transition; printed upside down the cove's
     # lower round was a roof)
     hw, yg = p.guard_width / 2, -p.guard_bottom
+    # (Darren 2026-12-11 markup: it ran out in a notch at the dip; it now runs on to the dip arc itself, so the side
+    # stays one flat face up to the dip)
+    dip = cyl_z(p.blk_dip_x, yg - p.blk_dip_d + p.blk_dip_r, 2 * p.blk_dip_r, -50, 50)   # the dip circle itself, so the fill meets the rounded dip face with no notch (2026-12-11 markup)
     for sg in (1, -1):
-        x_end = min(p.blk_heel_x, p.blk_dip_x - math.sqrt(p.blk_dip_r ** 2 - (p.blk_dip_r - p.blk_dip_d) ** 2))  # not into the dip
-        lower = K.fuse(lower, box(p.blk_rear_x + 2, x_end, yg - p.guard_round, yg, sg * (hw - p.guard_round), sg * hw))
-    # front (Darren 2026-12-11 card: leg into the finger dip, 2 x M4): the leg spans the rear bedding bolt, so two
-    # DIN 7984 M4 stand beside it, one each side, up from the mount plate (heads hidden under the standing block)
-    # into ISO 4032 nuts lying on a main body floor. Each nut slides in sideways from the bolt's washer hole (open
-    # below until the grip guard goes on); its hex has a corner up in print (60 degree faces) and the screw pulls it
-    # down onto the floor (a nut in a pocket open toward the head pulls through)
-    x, tip, L, zs = p.lu_fs_x, p.lu_fs_tip, p.lu_fs_len, p.lu_fs_z
-    seat, ym = tip - L, -p.blk_mount_y
-    af, nf, nt = p.lu_nut_af + 2 * p.fit_press, p.lu_nut_floor, p.lu_nut_top
-    for z in (zs, -zs):
-        lower = K.cut(lower, cyl_y(x, z, p.lu_fs_d, tip + 1, L + 1))
-        lower = K.cut(lower, cyl_y(x, z, p.lu_fs_head_d + 0.5, seat, seat - ym))
-        main = K.cut(main, _tear_y(x, z, p.lu_fs_d, tip + 1, tip + 1 - (yu - 20), (0, up)))
-        main = K.cut(main, _hex_y(x, z, af, nf, nt, turn=30))
-        main = K.cut(main, box(x - af / 2, x + af / 2, nf, nt, 0, z))
-        kit.bought += [cyl_y(x, z, p.lu_fs_head_d, seat, p.lu_fs_head_h), cyl_y(x, z, 4, tip, L),
-                       _hex_y(x, z, p.lu_nut_af, nf, nf + p.lu_nut_h, turn=30)]
+        cove = K.cut(box(p.blk_rear_x + 2, p.blk_front_x - 2, yg - p.guard_round, yg, sg * (hw - p.guard_round), sg * hw), dip)
+        lower = K.fuse(lower, cove)
     # ahead of the 45 degree belly ramp the guard's leg top would be a ledge with a free front edge when printed
     # upside down: the main body takes that corner of the leg down to a 45 degree face (outside shape unchanged)
     # (2026-12-11: none when the ramp ends at the leg's front, as it does over the rear bolt)
@@ -500,8 +500,14 @@ def standing_block_split(p, kit, lower, R=None):
                         box(xh, big, ym - 1, 0, -big / 2, big / 2))
     else:
         region = K.fuse(box(p.blk_rear_x - 10, big, -big, ym, -big / 2, big / 2), box(xh, big, ym - 1, 0, -big / 2, big / 2))
+    if "lu_tab_len" in p.rows:      # the guard's hooked front tab stays on the guard (card 2026-12-11)
+        region = K.cut(region, box(p.guard_front_x - 8, p.guard_front_x + p.lu_tab_len + 1,
+                                   p.wrist_under_y + p.lu_pk_d - p.lu_tab_t - 1, 1, -big / 2, big / 2))
     block = one(lower & region)
     guard = K.cut(lower, region)
+    # Darren 2026-12-11 markup: the rail's blend into the block's rear face left a sharp tip below the mount line on
+    # the guard; the guard now ends on the mount line there (a visible seam against the block is fine)
+    guard = K.cut(guard, box(p.blk_rear_x - 20, p.blk_rear_x + 1, -big, ym, -big / 2, big / 2))
     f = p.lu_dv_fit
     guard = K.cut(guard, _dovetail(p, f, p.lu_dv_x0 - f, xh + 1))
     # the tail ends before the finger dip's floor rises above it (the leg runs into the dip, 2026-12-11)
@@ -511,22 +517,18 @@ def standing_block_split(p, kit, lower, R=None):
     if p.blk_dip_r > dy > 0:
         x_tail = min(x_tail, p.blk_dip_x - math.sqrt(p.blk_dip_r ** 2 - dy ** 2) - 0.5)
     block = K.fuse(block, _dovetail(p, 0, p.lu_dv_x0, x_tail))
-    # lock screw (Darren 2026-12-11 card): DIN 7984 M5 up from a capped recess in the block's underside, through the
-    # block and its tail, into an ISO 4032 nut seated on a floor in the guard's front leg; the nut drops down a hex
-    # shaft from the leg's top before the grip guard goes on (the leg covers the rear bolt, so nothing is reached
-    # from above once it is on)
-    x, seat, L = p.lu_lock_x, p.lu_lock_seat, p.lu_lock_len
-    bot = -p.block_height
-    naf, ny = p.lu_lock_nut_af + 2 * p.fit_press, p.lu_lock_nut_y
-    guard = K.cut(guard, cyl_y(x, 0, p.cap_screw_d, ny + 0.5, ny + 0.5 - (seat - 1)))
-    guard = K.cut(guard, _hex_y(x, 0, naf, ny, p.wrist_under_y + 1))
-    c0 = seat - p.cap_head_h - p.oc_cap_gap - p.oc_cap_t
-    block = K.cut(block, _tear_y(x, 0, p.cap_head_d + 1, seat, seat - bot + 1, (-1, 0)))
-    block = K.cut(block, cyl_y(x, 0, p.oc_cap_groove_d, c0 + p.oc_cap_t / 2 + p.oc_cap_groove_h / 2, p.oc_cap_groove_h))
-    block = K.cut(block, _tear_y(x, 0, p.cap_screw_d, ym + p.lu_dv_h + 1, ym + p.lu_dv_h + 1 - (seat - 1), (-1, 0)))
-    kit.caps.append(_cap_y(p, x, 0, c0))
-    kit.bought += [cyl_y(x, 0, p.cap_head_d, seat, p.cap_head_h), cyl_y(x, 0, 5, seat + L, L),
-                   _hex_y(x, 0, p.lu_lock_nut_af, ny, ny + p.lu_lock_nut_h)]
+    # lock (Darren 2026-12-11, card E): an ISO 4026 M5 set screw up through a DIN 562 square nut dropped into the
+    # tail's top before the block slides on; it presses on the groove's roof, so the nut bears down on the block's
+    # own plastic. Hex key up an access bore from the block's underside.
+    x, fs = p.lu_ss_x, p.fit_slide
+    tt = ym + p.lu_dv_h
+    sq, m = p.lu_tb_nut_s, p.lu_tb_nut_m
+    nb = tt - m - 2 * fs
+    block = K.cut(block, box(x - sq / 2 - fs, x + sq / 2 + fs, nb, tt + 1, -sq / 2 - fs, sq / 2 + fs))
+    block = K.cut(block, _tear_y(x, 0, p.lu_ss_bore, nb + 0.5, nb + 0.5 + p.block_height + 1, (-1, 0)))
+    kit.bought += [box(x - sq / 2, x + sq / 2, nb + fs, nb + fs + m, -sq / 2, sq / 2),
+                   cyl_y(x, 0, 5, tt, p.lu_ss_len)]
+    # Darren 2026-12-11: the front's print bevels stay (asked, then kept as a printing aid)
     top = ym + p.lu_dv_h
     if R is not None and getattr(R, "dip", None):
         # block printed on its front face: the finger dip's rear wall faces the plate; cut it back to the dip
