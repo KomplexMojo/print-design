@@ -3522,9 +3522,9 @@
    "value_mm": 1.5
   },
   "lu_key_w": {
-   "expression": "16 mm",
+   "expression": "26 mm",
    "unit": "mm",
-   "value_mm": 16.0
+   "value_mm": 26.0
   },
   "lu_key_h": {
    "expression": "6 mm",
@@ -3675,7 +3675,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-HAGCQ7",
+  "serial": "R66-EEX9AB",
   "revision": "r66"
  }
 }

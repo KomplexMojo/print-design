@@ -923,7 +923,7 @@ OPTION_C_TAIL = [
     ("chk_oc_tf_nut", "mm", "oc_tf_x - 7.5 mm - oc_fb_x0", "[demo] option C: the 15 mm T-nut sits wholly on the front beam"),
     ("chk_oc_r1_seat", "mm", "body_width / 2 - (body_width - butt_w) / 2 * (rear_split - butt_flare_land - oc_r1_x) / butt_flare_len - (oc_w / 2 - oc_tip + oc_r1_len) - cap_head_h - oc_cap_recess", "[demo] option C: R1 head and its cap recessed in the rear stock's side (no snag)"),
     # grip + standing block printed apart from the main body (Darren 2026-12-11, card: rear tongue + front screw, shape kept)
-    ("lu_key_w", "mm", "16 mm", "[demo] separate lower unit (Darren 2026-12-11): width across the stock of the key and the rear tongue that rise from the grip's top into a pocket in the main body's underside"),
+    ("lu_key_w", "mm", "26 mm", "[demo] separate lower unit (Darren 2026-12-11): width across the stock of the key and the rear tongue that rise from the grip's top into a pocket in the main body's underside"),
     ("lu_key_h", "mm", "6 mm", "[demo] separate lower unit: key height into the main body under the trigger housing (pocket roof stays below the housing floor)"),
     ("lu_key_fit", "mm", "0.15 mm", "[demo] separate lower unit: gap per side round the key and tongue in their pocket"),
     ("lu_key_x1", "mm", "trigger_slot_x0 - 6 mm", "[demo] derived separate lower unit: front end of the key, 6 mm behind the trigger slot"),

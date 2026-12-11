@@ -4,12 +4,12 @@ Open each .3mf in Bambu Studio (File > Import, or drag in). It is already in pri
 
 | Part | Orientation | Turned on plate | Size X x Y x Z (mm) | Material | Overhang > 45° (cm²) |
 |---|---|---|---|---|---|
-| main_body | right side down, marking side up | 29.5° | 334.9 x 213.9 x 50.0 | PAHT-CF | 149.1 |
+| main_body | right side down, marking side up | 29.5° | 334.9 x 213.9 x 50.0 | PAHT-CF | 150.6 |
 | forestock | upright on the joint face | 0° | 64.0 x 61.0 x 278.8 | PAHT-CF | 25.1 |
 | rear_stock | upright on the joint face | 0° | 50.0 x 196.7 x 315.1 | PAHT-CF | 44.9 |
 | hand_stop | flat, least overhang | 0° | 45.0 x 29.0 x 80.0 | PAHT-CF | 8.5 |
-| grip_guard | flat, least overhang | 0° | 135.2 x 36.0 x 110.4 | PAHT-CF | 33.7 |
-| standing_block | flat, least overhang | 0° | 38.8 x 32.0 x 70.9 | PAHT-CF | 7.3 |
+| grip_guard | upright on the grip's base | 0° | 135.2 x 36.0 x 108.9 | PAHT-CF | 36.0 |
+| standing_block | on its front face | 0° | 38.8 x 33.4 x 70.9 | PAHT-CF | 5.4 |
 | bungee_clamp | flat, least overhang | 0° | 12.0 x 43.0 x 6.0 | PAHT-CF | 0.0 |
 | bolt_caps | 13 caps flat, 20 mm grid | 0° | 109.9 x 49.9 x 2.0 | ASA | 1.2 |
 

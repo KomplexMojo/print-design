@@ -1,0 +1,1355 @@
+{
+ "main_body": [
+  {
+   "box": [
+    [
+     -87.9,
+     -154.0,
+     13.3
+    ],
+    [
+     -35.7,
+     -55.0,
+     18.0
+    ]
+   ],
+   "area_cm2": 36.78,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     57.2,
+     -62.0,
+     -11.8
+    ],
+    [
+     126.4,
+     -13.0,
+     -5.7
+    ]
+   ],
+   "area_cm2": 32.96,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -38.4,
+     -119.0,
+     6.0
+    ],
+    [
+     71.1,
+     -55.0,
+     19.4
+    ]
+   ],
+   "area_cm2": 27.71,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -48.6,
+     -44.5,
+     -14.9
+    ],
+    [
+     17.7,
+     -17.6,
+     -11.9
+    ]
+   ],
+   "area_cm2": 17.37,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     139.5,
+     -39.1,
+     -10.3
+    ],
+    [
+     215.0,
+     -18.9,
+     -10.3
+    ]
+   ],
+   "area_cm2": 15.01,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -140.0,
+     -46.1,
+     -10.3
+    ],
+    [
+     -67.5,
+     -25.9,
+     -10.3
+    ]
+   ],
+   "area_cm2": 14.41,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     18.1,
+     -10.9,
+     -15.1
+    ],
+    [
+     137.0,
+     -1.0,
+     -10.5
+    ]
+   ],
+   "area_cm2": 12.74,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -140.0,
+     -21.6,
+     23.2
+    ],
+    [
+     215.0,
+     -2.7,
+     24.8
+    ]
+   ],
+   "area_cm2": 11.49,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -140.0,
+     -57.5,
+     23.2
+    ],
+    [
+     215.0,
+     -47.7,
+     24.9
+    ]
+   ],
+   "area_cm2": 11.15,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     137.0,
+     -9.8,
+     -14.0
+    ],
+    [
+     215.0,
+     -1.0,
+     -10.0
+    ]
+   ],
+   "area_cm2": 7.64,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     29.4,
+     -118.2,
+     -8.2
+    ],
+    [
+     41.2,
+     -80.7,
+     -5.7
+    ]
+   ],
+   "area_cm2": 4.19,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -24.5,
+     -56.0,
+     -10.0
+    ],
+    [
+     12.5,
+     -44.5,
+     -8.5
+    ]
+   ],
+   "area_cm2": 4.02,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     29.6,
+     -62.0,
+     -8.2
+    ],
+    [
+     41.2,
+     -31.1,
+     -5.9
+    ]
+   ],
+   "area_cm2": 3.94,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -3.4,
+     -21.1,
+     -19.9
+    ],
+    [
+     25.4,
+     -1.0,
+     -19.0
+    ]
+   ],
+   "area_cm2": 2.94,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     139.5,
+     -39.1,
+     3.0
+    ],
+    [
+     215.0,
+     -37.6,
+     4.5
+    ]
+   ],
+   "area_cm2": 1.6,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     139.5,
+     -20.4,
+     3.0
+    ],
+    [
+     215.0,
+     -18.9,
+     4.5
+    ]
+   ],
+   "area_cm2": 1.6,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -140.0,
+     -27.4,
+     3.0
+    ],
+    [
+     -67.5,
+     -25.9,
+     4.5
+    ]
+   ],
+   "area_cm2": 1.54,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -140.0,
+     -46.1,
+     3.0
+    ],
+    [
+     -67.5,
+     -44.6,
+     4.5
+    ]
+   ],
+   "area_cm2": 1.54,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -61.5,
+     -30.0,
+     -9.4
+    ],
+    [
+     -50.6,
+     -17.6,
+     -6.5
+    ]
+   ],
+   "area_cm2": 1.45,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     116.9,
+     -31.1,
+     -5.1
+    ],
+    [
+     124.2,
+     -14.2,
+     -3.5
+    ]
+   ],
+   "area_cm2": 1.34,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     31.8,
+     -31.1,
+     -5.1
+    ],
+    [
+     39.1,
+     -14.2,
+     -3.6
+    ]
+   ],
+   "area_cm2": 1.34,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -105.0,
+     -17.4,
+     21.0
+    ],
+    [
+     137.0,
+     -1.0,
+     21.0
+    ]
+   ],
+   "area_cm2": 0.95,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     148.1,
+     -54.0,
+     -2.7
+    ],
+    [
+     151.9,
+     -37.6,
+     -2.0
+    ]
+   ],
+   "area_cm2": 0.7,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     202.2,
+     -33.7,
+     17.0
+    ],
+    [
+     211.8,
+     -24.3,
+     17.0
+    ]
+   ],
+   "area_cm2": 0.47,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -108.8,
+     -40.7,
+     17.0
+    ],
+    [
+     -99.2,
+     -31.3,
+     17.0
+    ]
+   ],
+   "area_cm2": 0.47,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     45.6,
+     -19.6,
+     -10.2
+    ],
+    [
+     49.8,
+     -11.1,
+     -9.4
+    ]
+   ],
+   "area_cm2": 0.39,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     146.7,
+     -58.4,
+     -4.7
+    ],
+    [
+     153.3,
+     -54.0,
+     -3.4
+    ]
+   ],
+   "area_cm2": 0.32,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  }
+ ],
+ "forestock": [
+  {
+   "box": [
+    [
+     241.9,
+     -47.1,
+     -30.9
+    ],
+    [
+     247.8,
+     -1.0,
+     -19.0
+    ]
+   ],
+   "area_cm2": 3.83,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     281.6,
+     -44.9,
+     -25.8
+    ],
+    [
+     288.4,
+     -1.4,
+     -18.7
+    ]
+   ],
+   "area_cm2": 3.4,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     325.6,
+     -44.9,
+     -25.8
+    ],
+    [
+     332.4,
+     -1.4,
+     -18.7
+    ]
+   ],
+   "area_cm2": 3.4,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     369.6,
+     -44.9,
+     -25.8
+    ],
+    [
+     376.4,
+     -1.4,
+     -18.7
+    ]
+   ],
+   "area_cm2": 3.4,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     413.6,
+     -44.9,
+     -25.8
+    ],
+    [
+     420.4,
+     -1.4,
+     -18.7
+    ]
+   ],
+   "area_cm2": 3.4,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     355.5,
+     -35.7,
+     25.0
+    ],
+    [
+     363.0,
+     -20.3,
+     32.5
+    ]
+   ],
+   "area_cm2": 1.63,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     363.0,
+     -39.2,
+     25.0
+    ],
+    [
+     364.6,
+     -16.8,
+     31.6
+    ]
+   ],
+   "area_cm2": 0.74,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     229.9,
+     -54.0,
+     -2.0
+    ],
+    [
+     230.8,
+     -39.2,
+     2.0
+    ]
+   ],
+   "area_cm2": 0.65,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     386.1,
+     -50.0,
+     -5.6
+    ],
+    [
+     386.6,
+     -45.8,
+     5.6
+    ]
+   ],
+   "area_cm2": 0.47,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     401.9,
+     -31.0,
+     10.2
+    ],
+    [
+     402.8,
+     -27.0,
+     21.0
+    ]
+   ],
+   "area_cm2": 0.47,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     403.7,
+     -32.9,
+     27.5
+    ],
+    [
+     405.0,
+     -25.1,
+     32.5
+    ]
+   ],
+   "area_cm2": 0.43,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     271.8,
+     -25.4,
+     -17.5
+    ],
+    [
+     273.6,
+     -10.7,
+     -14.9
+    ]
+   ],
+   "area_cm2": 0.38,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     315.8,
+     -25.4,
+     -17.5
+    ],
+    [
+     317.6,
+     -10.7,
+     -14.9
+    ]
+   ],
+   "area_cm2": 0.38,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     359.8,
+     -25.4,
+     -17.5
+    ],
+    [
+     361.6,
+     -10.7,
+     -14.9
+    ]
+   ],
+   "area_cm2": 0.38,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     403.8,
+     -25.4,
+     -17.5
+    ],
+    [
+     405.6,
+     -10.7,
+     -14.9
+    ]
+   ],
+   "area_cm2": 0.38,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     409.5,
+     -35.7,
+     25.0
+    ],
+    [
+     409.5,
+     -22.3,
+     27.5
+    ]
+   ],
+   "area_cm2": 0.34,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     303.3,
+     -48.4,
+     -3.4
+    ],
+    [
+     304.8,
+     -44.0,
+     3.4
+    ]
+   ],
+   "area_cm2": 0.33,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     231.3,
+     -58.4,
+     -3.4
+    ],
+    [
+     232.8,
+     -54.0,
+     3.4
+    ]
+   ],
+   "area_cm2": 0.33,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     403.3,
+     -32.4,
+     21.0
+    ],
+    [
+     404.8,
+     -25.6,
+     25.0
+    ]
+   ],
+   "area_cm2": 0.3,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  }
+ ],
+ "rear_stock": [
+  {
+   "box": [
+    [
+     -344.6,
+     -152.7,
+     -11.0
+    ],
+    [
+     -313.7,
+     -107.9,
+     11.0
+    ]
+   ],
+   "area_cm2": 11.49,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -362.7,
+     2.4,
+     -8.5
+    ],
+    [
+     -336.5,
+     28.6,
+     8.5
+    ]
+   ],
+   "area_cm2": 6.3,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -242.5,
+     -46.2,
+     -10.2
+    ],
+    [
+     -236.5,
+     -25.8,
+     10.2
+    ]
+   ],
+   "area_cm2": 5.59,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -258.4,
+     -59.0,
+     -1.2
+    ],
+    [
+     -255.8,
+     -23.0,
+     11.6
+    ]
+   ],
+   "area_cm2": 4.52,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -321.0,
+     -47.5,
+     -11.0
+    ],
+    [
+     -306.5,
+     -32.5,
+     11.0
+    ]
+   ],
+   "area_cm2": 3.22,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -340.7,
+     -54.2,
+     -12.5
+    ],
+    [
+     -337.1,
+     -45.8,
+     12.5
+    ]
+   ],
+   "area_cm2": 2.0,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -341.5,
+     -70.7,
+     -11.5
+    ],
+    [
+     -334.0,
+     -62.7,
+     11.5
+    ]
+   ],
+   "area_cm2": 1.75,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -341.6,
+     -37.3,
+     -7.7
+    ],
+    [
+     -336.7,
+     -32.4,
+     7.7
+    ]
+   ],
+   "area_cm2": 1.05,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -363.4,
+     -135.6,
+     -16.0
+    ],
+    [
+     -343.0,
+     14.8,
+     -12.5
+    ]
+   ],
+   "area_cm2": 0.96,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -284.7,
+     -39.3,
+     -12.5
+    ],
+    [
+     -283.4,
+     -32.7,
+     0.0
+    ]
+   ],
+   "area_cm2": 0.92,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -284.8,
+     -49.3,
+     -12.5
+    ],
+    [
+     -283.4,
+     -42.7,
+     0.0
+    ]
+   ],
+   "area_cm2": 0.92,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -363.1,
+     -134.6,
+     12.5
+    ],
+    [
+     -343.0,
+     15.0,
+     15.9
+    ]
+   ],
+   "area_cm2": 0.9,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -212.0,
+     -14.0,
+     -11.7
+    ],
+    [
+     -204.8,
+     -10.0,
+     6.4
+    ]
+   ],
+   "area_cm2": 0.81,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -222.0,
+     -14.0,
+     -11.7
+    ],
+    [
+     -214.8,
+     -10.0,
+     6.4
+    ]
+   ],
+   "area_cm2": 0.81,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -232.0,
+     -14.0,
+     -11.7
+    ],
+    [
+     -224.8,
+     -10.0,
+     6.4
+    ]
+   ],
+   "area_cm2": 0.81,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -242.0,
+     -14.0,
+     -11.7
+    ],
+    [
+     -234.8,
+     -10.0,
+     6.4
+    ]
+   ],
+   "area_cm2": 0.81,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -252.0,
+     -14.0,
+     -11.7
+    ],
+    [
+     -244.8,
+     -10.0,
+     6.4
+    ]
+   ],
+   "area_cm2": 0.81,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -262.0,
+     -14.0,
+     -11.7
+    ],
+    [
+     -254.8,
+     -10.0,
+     6.4
+    ]
+   ],
+   "area_cm2": 0.81,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -228.8,
+     -61.0,
+     -2.0
+    ],
+    [
+     -227.9,
+     -46.2,
+     2.0
+    ]
+   ],
+   "area_cm2": 0.65,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -276.2,
+     -31.2,
+     -12.5
+    ],
+    [
+     -274.4,
+     -21.0,
+     -6.5
+    ]
+   ],
+   "area_cm2": 0.64,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -276.2,
+     -61.0,
+     -12.5
+    ],
+    [
+     -274.4,
+     -50.8,
+     -6.5
+    ]
+   ],
+   "area_cm2": 0.64,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -344.3,
+     -32.7,
+     -11.6
+    ],
+    [
+     -341.6,
+     -29.4,
+     11.6
+    ]
+   ],
+   "area_cm2": 0.63,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -272.8,
+     -27.5,
+     -6.5
+    ],
+    [
+     -271.9,
+     -23.5,
+     5.7
+    ]
+   ],
+   "area_cm2": 0.53,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -272.8,
+     -58.5,
+     -6.5
+    ],
+    [
+     -271.9,
+     -54.5,
+     5.7
+    ]
+   ],
+   "area_cm2": 0.53,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -194.8,
+     -62.6,
+     -3.4
+    ],
+    [
+     -193.3,
+     -58.2,
+     3.4
+    ]
+   ],
+   "area_cm2": 0.33,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -274.1,
+     -27.9,
+     5.7
+    ],
+    [
+     -274.1,
+     -23.1,
+     12.5
+    ]
+   ],
+   "area_cm2": 0.33,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -274.1,
+     -58.9,
+     5.7
+    ],
+    [
+     -274.1,
+     -54.1,
+     12.5
+    ]
+   ],
+   "area_cm2": 0.33,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -161.8,
+     -39.4,
+     -19.4
+    ],
+    [
+     -160.3,
+     -32.6,
+     -15.0
+    ]
+   ],
+   "area_cm2": 0.33,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -194.8,
+     -57.4,
+     -3.4
+    ],
+    [
+     -193.3,
+     -53.0,
+     3.4
+    ]
+   ],
+   "area_cm2": 0.33,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -230.8,
+     -65.4,
+     -3.4
+    ],
+    [
+     -229.3,
+     -61.0,
+     3.4
+    ]
+   ],
+   "area_cm2": 0.33,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -161.8,
+     -39.4,
+     15.0
+    ],
+    [
+     -160.3,
+     -32.6,
+     19.4
+    ]
+   ],
+   "area_cm2": 0.33,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  }
+ ],
+ "hand_stop": [
+  {
+   "box": [
+    [
+     350.1,
+     -73.8,
+     -16.2
+    ],
+    [
+     356.4,
+     -65.5,
+     16.2
+    ]
+   ],
+   "area_cm2": 2.28,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     350.2,
+     -61.5,
+     -16.3
+    ],
+    [
+     356.4,
+     -49.4,
+     -4.1
+    ]
+   ],
+   "area_cm2": 1.56,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     350.2,
+     -61.5,
+     4.1
+    ],
+    [
+     356.4,
+     -49.4,
+     16.3
+    ]
+   ],
+   "area_cm2": 1.56,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     386.2,
+     -65.5,
+     -14.1
+    ],
+    [
+     392.0,
+     -61.5,
+     14.1
+    ]
+   ],
+   "area_cm2": 1.25,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     373.4,
+     -60.5,
+     -2.0
+    ],
+    [
+     374.2,
+     -46.0,
+     2.0
+    ]
+   ],
+   "area_cm2": 0.64,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     356.5,
+     -50.0,
+     -5.3
+    ],
+    [
+     357.2,
+     -46.0,
+     5.3
+    ]
+   ],
+   "area_cm2": 0.44,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     374.8,
+     -73.4,
+     -3.4
+    ],
+    [
+     376.2,
+     -69.0,
+     3.4
+    ]
+   ],
+   "area_cm2": 0.33,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  }
+ ],
+ "bungee_clamp": []
+}

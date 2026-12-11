@@ -310,16 +310,27 @@ def lower_joint(p, kit, main, lower):
     through the guard's front leg into an ISO 4032 nut in a hex pocket in the main body's underside (capped)."""
     w, fit, yu = p.lu_key_w / 2, p.lu_key_fit, p.wrist_under_y
     lo = yu - 20
-    key = box(p.lu_tongue_x0, p.lu_key_x1, lo, yu + p.lu_key_h, -w, w)
-    tongue = box(p.lu_tongue_x0, p.oc_rb_x1, lo, p.oc_rb_y, -w, w)
-    j = K.fuse(key, tongue)
+    up = -1      # design Z of the main body's up side in print (print_export: right side down)
+
+    def pocket(x0, x1, top, g):
+        """Key / tongue section grown by g: the print-up wall rises at 45 degrees from the underside (Darren
+        2026-12-11: a flat wall there is a ceiling with nothing under it), the other wall is a floor in print."""
+        lo_z, hi_z = -w - g, w + g
+        slant = top + g - yu
+        pts = [(hi_z, lo), (hi_z, top + g), (lo_z + slant, top + g), (lo_z, yu), (lo_z, lo)]
+        if up > 0:
+            pts = [(-z, y) for z, y in pts]
+        return prism_x(face_yz_sketch([(-z, y) for z, y in pts]), x0, x1 - x0)     # sketch x is -Z
+    tb = p.oc_rb_bot - p.oc_sock_fit                    # tongue bears on the beam's underside
+    j = K.fuse(pocket(p.lu_tongue_x0, p.lu_key_x1, yu + p.lu_key_h, 0), pocket(p.lu_tongue_x0, p.oc_rb_x1, tb, 0))
     lower = K.fuse(lower, one(main & j))
-    jc = K.fuse(box(p.lu_tongue_x0 - fit, p.lu_key_x1 + fit, lo, yu + p.lu_key_h + fit, -w - fit, w + fit),
-                box(p.lu_tongue_x0 - fit, p.oc_rb_x1, lo, p.oc_rb_y, -w - fit, w + fit))
+    jc = K.fuse(pocket(p.lu_tongue_x0 - fit, p.lu_key_x1 + fit, yu + p.lu_key_h, fit),
+                pocket(p.lu_tongue_x0 - fit, p.oc_rb_x1, tb, fit))
     main = K.cut(main, jc)
-    # rear: T-nut screw up through the tongue (the rib in the slot is the tongue's now, opened for the screw)
+    # the bottom slot's rib over the tongue lost its floor: drop it there (the other ribs locate the beam)
+    main = K.cut(main, box(p.lu_tongue_x0 - fit, p.oc_rb_x1, tb, p.oc_rb_bot + p.oc_rib_h + 0.5, -p.oc_v_w / 2 - 1, p.oc_v_w / 2 + 1))
+    # rear: T-nut screw up through the tongue
     lower, main = under(p, kit, [lower, main], p.lu_rs_x, p.oc_rb_bot, p.lu_rs_len)
-    lower = K.cut(lower, cyl_y(p.lu_rs_x, 0, p.cap_screw_d, p.oc_rb_bot + p.oc_rib_h + 1, p.oc_rib_h + 2))
     # front: DIN 7984 up the guard's front leg into a captive nut; its head sits in the dovetail groove's ceiling,
     # hidden once the standing block is on (Darren 2026-12-11)
     x, tip, L = p.lu_fs_x, p.lu_fs_tip, p.lu_fs_len
@@ -333,6 +344,10 @@ def lower_joint(p, kit, main, lower):
     main = K.cut(main, cyl_y(x, 0, p.cap_screw_d, tip + 1, tip + 1 - (yu - 20)))
     main = K.cut(main, _hex_y(x, 0, af, nf, p.lu_nut_top))
     main = K.cut(main, box(x, p.act_screw_rear_x, nf, p.lu_nut_top, -af / 2, af / 2))
+    # the slot's print-up wall as a 45 degree roof (a flat one is a ceiling in print), over the hex end's flat too
+    zr, h2 = up * af / 2, (p.lu_nut_top - nf) / 2
+    roof = face_yz_sketch([(-zr, nf), (-(zr + up * h2), nf + h2), (-zr, p.lu_nut_top)])     # sketch x is -Z
+    main = K.cut(main, prism_x(roof, x - af / math.sqrt(3) / 2, p.act_screw_rear_x - x + af / math.sqrt(3) / 2))
     kit.bought += [cyl_y(x, 0, p.cap_head_d, seat, p.cap_head_h), cyl_y(x, 0, 5, tip, L),
                    _hex_y(x, 0, p.lu_nut_af, nf, nf + p.lu_nut_h)]
     guard, block = standing_block_split(p, kit, lower)

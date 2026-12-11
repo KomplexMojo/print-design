@@ -39,6 +39,9 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
 4. `python3 print_export.py out/b1` (3MF + STL per part in print orientation, plus `print/<part>.png` and
    `print/plates.png` images of each part on its plate; the drive export copies them) and
    `python3 render.py out/b1 --stock` (views stay in the repo, not in replies).
+   Then `python3 overhang_check.py out/b1 --report out/b1/overhangs.md`: no NEW down-facing region flatter than
+   45 deg in print orientation. Known, accepted regions are in `overhang_baseline.json` with a reason; add one there
+   only with Darren's OK (`--write-baseline` rewrites the whole file, review the diff).
 5. Update `b123d/PRINT_GUIDE.md` (and the Claude Doc print guide) where the change touches printing, the decision
    list below, `b123d/README.md` and `../PARTS.md` where they change.
 6. Commit code and `out/b1` together, push (fetch and merge first if rejected, never force). The viewer and the

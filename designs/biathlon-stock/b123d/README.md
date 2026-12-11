@@ -77,6 +77,10 @@ bottom. Open the .3mf files in Bambu Studio and **do not auto-orient**. `print/R
 material and overhang area per part. Presets: `printer/profiles/` (printloop) and the stock presets from PR 5;
 supports only where the print guide says (main body: mag well, trigger pocket; grip guard: under its hidden mount plate).
 
+Printability gate: `python3 overhang_check.py out/b1 --report out/b1/overhangs.md` finds every down-facing region
+flatter than 45 deg in each part's print orientation and fails on any region not in `overhang_baseline.json`
+(known, accepted regions from PR 60 with their reason). Run it after `print_export.py` on every change.
+
 ### Viewing in Fusion
 
 Each build writes `stock_assembly.step`: one named, coloured component per printed part, plus the beams and the

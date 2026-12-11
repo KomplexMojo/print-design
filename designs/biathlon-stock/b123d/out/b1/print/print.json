@@ -9,7 +9,7 @@
    50.0
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 149.1,
+  "overhang_cm2": 150.6,
   "watertight": true
  },
  {
@@ -53,28 +53,28 @@
  },
  {
   "part": "grip_guard",
-  "orientation": "flat, least overhang",
+  "orientation": "upright on the grip's base",
   "turned_deg": 0.0,
   "size_mm": [
    135.2,
    36.0,
-   110.4
+   108.9
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 33.7,
+  "overhang_cm2": 36.0,
   "watertight": true
  },
  {
   "part": "standing_block",
-  "orientation": "flat, least overhang",
+  "orientation": "on its front face",
   "turned_deg": 0.0,
   "size_mm": [
    38.8,
-   32.0,
+   33.4,
    70.9
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 7.3,
+  "overhang_cm2": 5.4,
   "watertight": true
  },
  {
