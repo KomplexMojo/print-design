@@ -104,6 +104,24 @@ ACTIONS = {
                    "act_bolt_step_len": "0 mm", "act_bolt_step_depth": "18 mm",
                    "act_bolt_travel": "45 mm",      # Fortner bolt, rearward travel past the action's rear (43.16 measured, Darren 2026-11-24)
                    "act_rel_len": "0 mm"},     # no separate release scoop: the lever sits inside the 60 mm well
+        # template phase 2 (2026-12-12): ANCHOR rows. The parts that hang off the action (standing block, option C
+        # beams, the grip guard's front leg and tab, the spare-mag row) read these, never act_* directly, so another
+        # action moves them by giving its own anchors. Each is an X along the bore, 0 at the trigger blade.
+        "anchors": {
+            "anc_action_front_x": ("action_front", "front end of the cradle pocket: the front beam starts ahead of it"),
+            "anc_trig_nose_x": ("act_trig_nose_x0", "rear end of the trigger pocket's nose: the rear beam ends behind it"),
+            "anc_trig_slot_front_x": ("trigger_slot_x1", "front of the trigger's slot through the ledge: the standing block's rear face tucks under it"),
+            "anc_trig_open_front_x": ("27 mm", "front of the factory trigger-guard opening (scan -31..27): the guard's front leg starts here"),
+            "anc_mag_release_x": ("mag_well_x0 + act_rel_zone / 2", "centre of the magazine release lever: the block's finger dip sits under it"),
+            "anc_mag_drop_x": ("mag_well_x0 + act_rel_zone", "rear of the magazine itself (ahead of the release zone): nothing hangs under the well ahead of here, so the magazine drops free"),
+            "anc_spare_mags_x": ("action_front + 115 mm", "rear end of the spare-magazine row on the forestock (115 mm ahead of the action's front step)"),
+            # template phase 3 (2026-12-12): the measured barrel profile and its free-float gap (#9, calipers
+            # 2026-11-27). The channel is one radius: the largest station plus the gap (Ø28, as since r48, #22)
+            "brl_collar_d": ("24.2 mm", "receiver front collar OD (part of the action; the barrel screws into it)"),
+            "brl_collar_len": ("10.1 mm", "collar length along the bore, from the front step"),
+            "brl_d": ("18.05 mm", "barrel OD just ahead of the collar, taken to the forend tip"),
+            "brl_float_min": ("1.9 mm", "free-float gap round the largest barrel station (the collar): nothing printed comes closer"),
+        },
     },
     "izhmash_7_4": {
         "label": "Izhmash BI-7-4", "code": 2, "family": 1,
@@ -115,6 +133,12 @@ ACTIONS = {
     },
 }
 DEFAULT_ACTION = "anschutz_1827f"
+
+
+def anchor_rows(action_key: str) -> list[tuple[str, str, str]]:
+    """(name, expression, note) of an action's anchor and barrel-profile rows, in order; empty for an action not
+    measured yet."""
+    return [(n, e, note) for n, (e, note) in ACTIONS[action_key].get("anchors", {}).items()]
 
 
 # Fit-app sling choice (cad_parameters.sling_type.value) -> sling_type code. The build's SLING_TYPES holds the tab sizes.
@@ -510,6 +534,10 @@ def resolve(doc: dict, fits: dict | None = None) -> Result:
         note = p.note + (" (estimate)" if p.sources else "")
         add(p.name, p.unit, p.default, v, note, "estimate" if p.sources else status)
 
+    # 4b. the action's anchor points (template phase 2): after the registry, before anything reads them
+    for name, expr, note in anchor_rows(akey):
+        add(name, "mm", expr, evaluate(expr, values), f"{note} [{action['label']} anchor]", "action")
+
     # 5. IBU / layout checks
     for r in res.rows:
         if r.status == "check" and r.value < 0:
@@ -554,7 +582,8 @@ def config_serial(values: dict, name: str, club: str, revision: str) -> str:
     """Serial of one stock configuration: '<REV>-<6 chars>', e.g. 'R49-7K3M9Q'.
 
     values: every user parameter as {name: value in cm, rad or unitless (the legacy CAD internal units, kept so serials stay the same)}. chk_* rows are
-    derived margins and fitc_* rows shape only the fit cradle; both are left out. Values are rounded to 1e-6 (0.00001 mm), so the same geometry always gives
+    derived margins, fitc_* rows shape only the fit cradle and anc_* / brl_* rows restate the action preset as
+    anchor points and barrel profile (template phases 2 and 3); all four are left out. Values are rounded to 1e-6 (0.00001 mm), so the same geometry always gives
     the same serial and any change of fit, action preset, design parameter, name, club or design revision gives a
     new one. The hash is SHA-256 of a canonical JSON; its first 30 bits are written in Crockford base 32.
     """
@@ -562,7 +591,7 @@ def config_serial(values: dict, name: str, club: str, revision: str) -> str:
         "revision": revision.strip().lower(),
         "name": re.sub(r"\s+", " ", name).strip().upper(),
         "club": re.sub(r"\s+", " ", club).strip().upper(),
-        "params": {k: round(float(v), 6) + 0.0 for k, v in sorted(values.items()) if not k.startswith(("chk_", "fitc_"))},
+        "params": {k: round(float(v), 6) + 0.0 for k, v in sorted(values.items()) if not k.startswith(("chk_", "fitc_", "anc_", "brl_"))},
     }, sort_keys=True, separators=(",", ":"))
     n = int.from_bytes(hashlib.sha256(canon.encode("utf-8")).digest()[:4], "big") >> 2
     code = "".join(CROCKFORD[(n >> (5 * i)) & 31] for i in range(5, -1, -1))

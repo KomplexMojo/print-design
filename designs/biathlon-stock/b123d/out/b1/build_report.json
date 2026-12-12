@@ -1,5 +1,5 @@
 {
- "seconds": 161.2,
+ "seconds": 175.3,
  "parts": {
   "rear_stock": {
    "bodies": 1,
@@ -14,7 +14,7 @@
   "forestock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 496658.2
+   "volume_mm3": 496662.0
   },
   "bungee_clamp": {
    "bodies": 1,
@@ -29,7 +29,7 @@
   "hand_stop": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 56144.0
+   "volume_mm3": 55966.5
   },
   "grip_guard": {
    "bodies": 1,
@@ -42,7 +42,7 @@
    "volume_mm3": 55324.6
   }
  },
- "tag": "b1",
+ "tag": "new",
  "as_built": false,
  "pinned_params": {},
  "zero_support": true,
@@ -52,7 +52,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-7VSKVJ",
+  "serial": "R66-TT7C9T",
   "revision": "r66"
  },
  "fit": {
@@ -67,8 +67,8 @@
   "guard_round: 2 edges took 1/2 of r 4",
   "blk_dip_round: 8 edges took 1/2 of r 4",
   "notch_sweep_round: 2 edges took 1/4 of r 6",
-  "hand stop: removed a 67 mm3 sliver left by the nest cut",
-  "hand stop: removed a 50 mm3 sliver left by the nest cut",
+  "hand stop: removed a 17 mm3 sliver left by the nest cut",
+  "hand stop: removed a 16 mm3 sliver left by the nest cut",
   "rear_joint_round: 22 edges graded 6 -> 4, rest of their chains 4",
   "rear_round: 2 edges took 1/2 of r 4",
   "rear_round: 3 edges took 1/4 of r 4",

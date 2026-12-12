@@ -48,6 +48,11 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
    only with Darren's OK (`--write-baseline` rewrites the whole file, review the diff).
    Then `python3 sliver_check.py out/b1 --report out/b1/slivers.md`: no NEW thin blade (RULE, Darren 2026-12-12:
    never create geometry with thin slivers, e.g. a seam grazing a curve or a fill running out in a wedge).
+   Then `python3 clash_check.py out/b1 --report out/b1/clashes.md` (template phase 2): keep-solid zones solid,
+   nothing in the action's envelope, no overlapping bodies. And the left/right gate: build the reference athlete
+   right-handed (`python3 stock.py --export samples/right-hand --out out/rh`: the oc8 athlete with `face_side` -1 and
+   `bolt_dir` +1; out/rh is not committed)
+   and run `python3 lr_check.py out/b1 out/rh`: mirror image apart from the marking text.
 5. Update `PRINT_GUIDE.md` (and the Claude Doc print guide) where the change touches printing, the decision
    list below, `README.md` and `../PARTS.md` where they change.
 6. Commit code and `out/b1` together, push (fetch and merge first if rejected, never force). The viewer picks it
@@ -125,6 +130,15 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
   round's tangent chain ends where it should, and list any round you reduce in the build report.
 
 ## Decided. Do not revert
+- Action template phases 2 and 3 (2026-12-12, decided on recommendation under Darren's hand-off, logged in the
+  roadmap): the parts that hang off the action read the preset's anchor rows (`anc_*` in `stock_params.ACTIONS`), never
+  act_* directly: front beam (`anc_action_front_x`), rear beam (`anc_trig_nose_x`), standing block front, rear and
+  dip (`anc_mag_drop_x`, `anc_trig_slot_front_x`, `anc_mag_release_x`), guard leg and its tab (`anc_trig_open_front_x`),
+  spare-mag row (`anc_spare_mags_x`). Barrel: measured profile `brl_*` (collar 24.2 x 10.1, barrel 18.05) plus
+  `brl_float_min` 1.9; the channel stays ONE radius, the largest station plus the gap (Ø28), not stepped. anc_* and
+  brl_* rows stay out of the serial. Hand stop: its top edges are trimmed on one symmetric line `hs_edge_drop` above
+  the forend underside, outboard of where the belly facet reaches it (was a 0.4 mm feather lip up the facet,
+  different left and right); a hidden joint face.
 - Only stock length, cheek height, hand stop, harness positions, spare-mag side and the grip (girth M, length J,
   palm swell G; plus thumb room N) follow the athlete. r59: the forend rise behind the hand stop follows hand width J (one hand
   width behind the hand stop, DESIGN_HISTORY §18), and the sling slot follows `sling_type`. Everything

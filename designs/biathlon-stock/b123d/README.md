@@ -16,6 +16,9 @@ inputs. Workflow: [HANDOFF.md](HANDOFF.md). Design history: [DESIGN_HISTORY.md](
 | `invariants.py` + `invariants.yaml` | locked design invariants (gate) |
 | `compare_exports.py`, `verify.py` | same-geometry check between two builds; part-by-part deviation vs a reference |
 | `overhang_check.py`, `sliver_check.py` | printability gates |
+| `clash_check.py` + `clash_baseline.json` | action gate (template phase 2): keep-solid zones solid, nothing in the action's envelope (receiver, bolt travel, trigger, magazine and its drop path, floating barrel), no overlapping bodies |
+| `lr_check.py` | left/right gate: a right-handed build is the mirror image of the left-handed one (marking text excepted) |
+| `action_template.py` | action + barrel template: cavities, anchors, keep-solid zones, envelope, barrel profile, fit cradle |
 | `print_export.py`, `render.py`, `view.py`, `auto_export.py` | print files, views, local viewer, drive export |
 | `make_param_table.py` -> `PARAMETERS.md` | parameter table from the registry |
 
@@ -127,6 +130,11 @@ ignored. Regions facing other material within 40 mm (hidden faces) pass too. Run
 Sliver gate (Darren 2026-12-12 rule: never make thin slivers): `python3 sliver_check.py out/b1 --report
 out/b1/slivers.md` flags walls under 0.8 mm that form a blade (wider than 1.2 mm, over 4 mm2) and fails on any not in
 `sliver_baseline.json` (the regions that predate the rule are listed there for review).
+Action gate (template phase 2): `python3 clash_check.py out/b1 --report out/b1/clashes.md` checks the template's
+keep-solid zones are solid main body, that no printed part, beam or bought part enters the action's envelope (the
+magazine must drop free, the barrel floats by `brl_float_min`), and that no two bodies overlap (accepted overlaps in
+`clash_baseline.json`). Left/right gate: build the same athlete right-handed (`stock.py --export samples/right-hand --out out/rh`) and run
+`python3 lr_check.py out/b1 out/rh`: every part must be the mirror image, except the marking text.
 
 ### Viewing in another CAD app
 

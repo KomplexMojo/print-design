@@ -71,14 +71,39 @@ def inside(r, b):
             and r["area_mm2"] <= b["area_mm2"] * 1.25 + 2)
 
 
+def lettering(build: Path):
+    """The marking deboss (name, club, serial) on the forestock: its letters change with every athlete and serial,
+    and Darren accepted their thin rims as printed by Arachne + Detect thin walls (2026-12-12 card). A forestock
+    region within the deboss depth, inside the marking band on the marking side, passes as lettering (template
+    phase 2, 2026-12-12: a new serial must not need a new baseline entry)."""
+    pj = build / "params.json"
+    if not pj.exists():
+        return None
+    v = {n: r["value_mm"] for n, r in json.loads(pj.read_text())["params"].items()}
+    if not all(k in v for k in ("mark_x0", "mark_x1", "mark_side", "mark_depth")):
+        return None
+    return v["mark_x0"] - 2, v["mark_x1"] + 2, v["mark_side"], v["mark_depth"]
+
+
+def is_lettering(r, band):
+    if band is None:
+        return False
+    x0, x1, side, depth = band
+    lo, hi = r["box"]
+    return (x0 <= lo[0] and hi[0] <= x1 and hi[2] - lo[2] <= depth + 0.05 and lo[2] * side > 25)
+
+
 def check(build: Path, baseline: dict):
     rows, ok = [], True
+    band = lettering(build)
     for name in PARTS:
         f = build / f"{name}.stl" if name != "fit_cradle" else build / "fit" / f"{name}.stl"
         if not f.exists():
             continue
         for r in regions(trimesh.load(f)):
             hit = next((b for b in baseline.get(name, []) if inside(r, b)), None)
+            if hit is None and name == "forestock" and is_lettering(r, band):
+                hit = {"why": "marking lettering (deboss rims, Arachne; Darren 2026-12-12)"}
             rows.append(dict(r, part=name, ok=hit is not None, why=hit["why"] if hit else "NEW: not in the baseline"))
             ok &= hit is not None
     return ok, rows

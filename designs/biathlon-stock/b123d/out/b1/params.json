@@ -1,5 +1,5 @@
 {
- "document": "build123d b1",
+ "document": "build123d new",
  "components": [
   "rear_stock",
   "main_body",
@@ -767,7 +767,7 @@
    "value_mm": 4.0
   },
   "mag_holder_start": {
-   "expression": "252 mm",
+   "expression": "anc_spare_mags_x",
    "unit": "mm",
    "value_mm": 252.0
   },
@@ -1001,6 +1001,61 @@
    "unit": "mm",
    "value_mm": 0.0
   },
+  "anc_action_front_x": {
+   "expression": "action_front",
+   "unit": "mm",
+   "value_mm": 137.0
+  },
+  "anc_trig_nose_x": {
+   "expression": "act_trig_nose_x0",
+   "unit": "mm",
+   "value_mm": -63.0
+  },
+  "anc_trig_slot_front_x": {
+   "expression": "trigger_slot_x1",
+   "unit": "mm",
+   "value_mm": 14.0
+  },
+  "anc_trig_open_front_x": {
+   "expression": "27 mm",
+   "unit": "mm",
+   "value_mm": 27.0
+  },
+  "anc_mag_release_x": {
+   "expression": "mag_well_x0 + act_rel_zone / 2",
+   "unit": "mm",
+   "value_mm": 65.5
+  },
+  "anc_mag_drop_x": {
+   "expression": "mag_well_x0 + act_rel_zone",
+   "unit": "mm",
+   "value_mm": 75.0
+  },
+  "anc_spare_mags_x": {
+   "expression": "action_front + 115 mm",
+   "unit": "mm",
+   "value_mm": 252.0
+  },
+  "brl_collar_d": {
+   "expression": "24.2 mm",
+   "unit": "mm",
+   "value_mm": 24.2
+  },
+  "brl_collar_len": {
+   "expression": "10.1 mm",
+   "unit": "mm",
+   "value_mm": 10.1
+  },
+  "brl_d": {
+   "expression": "18.05 mm",
+   "unit": "mm",
+   "value_mm": 18.05
+  },
+  "brl_float_min": {
+   "expression": "1.9 mm",
+   "unit": "mm",
+   "value_mm": 1.9
+  },
   "hook_tip_t": {
    "expression": "14 mm",
    "unit": "mm",
@@ -1147,7 +1202,7 @@
    "value_mm": 330.0
   },
   "oc_fb_x0": {
-   "expression": "action_front + 3 mm",
+   "expression": "anc_action_front_x + 3 mm",
    "unit": "mm",
    "value_mm": 140.0
   },
@@ -1167,7 +1222,7 @@
    "value_mm": 168.0
   },
   "oc_rb_x1": {
-   "expression": "act_trig_nose_x0 - 5 mm",
+   "expression": "anc_trig_nose_x - 5 mm",
    "unit": "mm",
    "value_mm": -68.0
   },
@@ -1462,7 +1517,7 @@
    "value_mm": 0.0
   },
   "blk_front_x": {
-   "expression": "mag_well_x0 + act_rel_zone - 2 mm",
+   "expression": "anc_mag_drop_x - 2 mm",
    "unit": "mm",
    "value_mm": 73.0
   },
@@ -1551,11 +1606,6 @@
    "unit": "mm",
    "value_mm": 24.0
   },
-  "guard_front_x": {
-   "expression": "50 mm",
-   "unit": "mm",
-   "value_mm": 50.0
-  },
   "guard_bar": {
    "expression": "9 mm",
    "unit": "mm",
@@ -1565,6 +1615,11 @@
    "expression": "14 mm",
    "unit": "mm",
    "value_mm": 14.0
+  },
+  "guard_front_x": {
+   "expression": "anc_trig_open_front_x + guard_bar + guard_rake",
+   "unit": "mm",
+   "value_mm": 50.0
   },
   "guard_width": {
    "expression": "32 mm",
@@ -1672,7 +1727,7 @@
    "value_mm": 27.0
   },
   "blk_rear_x": {
-   "expression": "trigger_slot_x1 - blk_tuck",
+   "expression": "anc_trig_slot_front_x - blk_tuck",
    "unit": "mm",
    "value_mm": 2.0
   },
@@ -1682,7 +1737,7 @@
    "value_mm": 0.0
   },
   "blk_dip_x": {
-   "expression": "mag_well_x0 + act_rel_zone / 2",
+   "expression": "anc_mag_release_x",
    "unit": "mm",
    "value_mm": 65.5
   },
@@ -1890,6 +1945,16 @@
    "expression": "sling_hole_inset - sling_chan_w / 2 - 2 mm",
    "unit": "mm",
    "value_mm": 12.25
+  },
+  "hs_edge_drop": {
+   "expression": "2 mm",
+   "unit": "mm",
+   "value_mm": 2.0
+  },
+  "chk_hs_edge": {
+   "expression": "hs_width / 2 - (body_width / 2 - belly_w + hs_edge_drop * belly_w / belly_h) - 2 mm",
+   "unit": "mm",
+   "value_mm": 1.5
   },
   "hs_round": {
    "expression": "4 mm",
@@ -2632,7 +2697,7 @@
    "value_mm": -23.0
   },
   "barrel_r": {
-   "expression": "barrel_d / 2 + barrel_float",
+   "expression": "max(brl_collar_d, brl_d) / 2 + brl_float_min",
    "unit": "mm",
    "value_mm": 14.0
   },
@@ -3920,7 +3985,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-7VSKVJ",
+  "serial": "R66-TT7C9T",
   "revision": "r66"
  }
 }
