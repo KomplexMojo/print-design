@@ -26,3 +26,13 @@ Walls under 0.8 mm forming a blade (sliver_check.py). Image: `thin_spots.png`; v
 | 20 | hand_stop | 419.1..430.0 / -50.0..-50.0 / -13.6..0.0 | 73.9 | 0.56 | accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | 21 | hand_stop | 423.0..430.0 / -50.9..-50.0 / -18.5..18.5 | 214.8 | 0.4 | accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | 22 | hand_stop | 366.5..376.5 / -75.0..-74.2 / -5.0..5.0 | 33.1 | 0.5 | accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
+
+What each one looks like (my reading from the images):
+- 1-2 main body, X 116: thin edges at the magazine well's front end.
+- 3, 17, 22: the snap groove rings for the bolt caps (forestock F3, rear stock R1, hand stop sling bolt).
+- 4-7 forestock side, X 325-336: edges of the debossed name/serial letters.
+- 8 forestock, X 363 Z 30: lip at the harness boss's T-slot.
+- 9 rear stock, X -286..-261: thin web around the butt's slot/cut-out.
+- 10-15 rear stock, X -256..-200: rims of the spare-round holes.
+- 16, 18 rear stock, X -157 Z ±20: edges at the side screw counterbores.
+- 19-21 hand stop, X 419-430: its front top edge.
