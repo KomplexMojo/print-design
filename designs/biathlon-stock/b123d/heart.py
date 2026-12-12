@@ -1,13 +1,12 @@
 """Option C main body ("heart") in build123d: main body + action cradle + lower unit (guard, standing block, grip), fused
-as printed, with the two beam sockets and the heart's T-nut screws cut. A side experiment next to the Fusion build: it
-reads the same parameters (stock_params_eval.py) and the same outline / beam-section expressions (stock_build/outline.py,
-stock_build/option_c.py are imported, not copied), and follows the Fusion stages step by step:
+as printed, with the two beam sockets and the heart's T-nut screws cut. Parameters come from stock_params_eval.py; the
+side outline and beam sections are expression strings in outline.py and sections.py. Stages:
 
-    stock_build/main_body.py      -> main_body()
-    stock_build/action_cradle.py  -> action_cradle()
-    stock_build/lower_unit.py     -> lower_unit()
-    stock_build/assembly.py       -> fused: (main - cradle pocket) + cradle + lower unit
-    stock_build/option_c.py       -> heart_option_c()
+    main_body()       the side-outline body cut to the main body region
+    action_cradle()   the measured 1827F inlet
+    lower_unit()      guard, standing block and grip
+    build()           fused: (main - cradle pocket) + cradle + lower unit, then heart_option_c() cuts the beam
+                      sockets and T-nut screws
 
 Measured interfaces (inlet, bolt holes, mag well, trigger pocket, beam sockets) are plain prisms and cylinders cut from
 exact parameter values, so they come out exact. Cosmetic rounds go through kernel.Rounder, which reports any round it
@@ -17,8 +16,6 @@ had to shrink or leave square.
 from __future__ import annotations
 
 import math
-import sys
-import types
 from pathlib import Path
 
 import build123d as bd
@@ -26,23 +23,10 @@ import build123d as bd
 import kernel as K
 from kernel import box, cyl_y, cyl_z, face_xy, face_yz_sketch, one, prism_sym, prism_x, prism_z
 
+import outline as O  # side-outline expressions
+import sections as OC  # beam channel / profile sections
+
 HERE = Path(__file__).resolve().parent
-FUSION = HERE.parent / "fusion"
-
-
-def _fusion_modules():
-    """Import outline.py and option_c.py from the Fusion build with a stub adsk, for their pure expression helpers."""
-    for name in ("adsk", "adsk.core", "adsk.fusion"):
-        sys.modules.setdefault(name, types.ModuleType(name))
-    sys.modules["adsk"].core = sys.modules["adsk.core"]
-    sys.modules["adsk"].fusion = sys.modules["adsk.fusion"]
-    if str(FUSION) not in sys.path:
-        sys.path.insert(0, str(FUSION))
-    from stock_build import option_c, outline
-    return outline, option_c
-
-
-O, OC = _fusion_modules()
 
 
 # ------------------------------------------------------------------------------------------------ main body
@@ -633,7 +617,7 @@ def notch_sweep(p):
 
 
 def build(p, zero_support=False, split=False):
-    """(heart solid, Rounder report). The parts are fused as the Fusion assembly stage does (FUSE_ACTION, FUSE_BLOCK).
+    """(heart solid, Rounder report). The cradle and lower unit are fused into the main body, as printed.
     split=True (Darren 2026-12-11): (main body, lower unit, Rounder): guard, standing block and grip print apart,
     the lower unit cut off at the main body's underside, same outside shape; parts.lower_joint() adds the key, tongue
     and screws."""

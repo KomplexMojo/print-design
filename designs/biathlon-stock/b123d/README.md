@@ -1,8 +1,23 @@
 # Biathlon stock in build123d (source of truth)
 
 Since 2026-12-10 (Darren) this is **the** build of the stock: every printed part and all hardware of the Option C
-stock. The Fusion build is frozen at oc8 and kept only as the reference this port was verified against; Fusion is
-now a viewer (open `out/<build>/stock_assembly.step`). Workflow: `../fusion/HANDOFF.md`.
+stock. Everything the build needs lives in this folder; the old Fusion 360 build was removed on 2026-12-12 (it is in
+git history). Its oc8 export (`../exports/oc8`) stays as the accuracy reference and the reference athlete's fit
+inputs. Workflow: [HANDOFF.md](HANDOFF.md). Design history: [DESIGN_HISTORY.md](DESIGN_HISTORY.md).
+
+| File | What it is |
+|---|---|
+| `stock.py` | the build: every part + hardware, `--out out/<tag>` |
+| `design_params.py` | design parameter rows (`DEMO_PARAMS`), variant presets (block, butt, sling), marking |
+| `stock_params.py` | fit registry: fit record -> `m_*`/`r_*` rows, action presets, IBU checks, serial |
+| `stock_params_eval.py` | evaluates the registry + design rows for a build (`from_export`, `from_fit`) |
+| `outline.py`, `sections.py` | side-outline and beam-section expression strings |
+| `heart.py`, `parts.py`, `ops.py`, `kernel.py` | geometry |
+| `invariants.py` + `invariants.yaml` | locked design invariants (gate) |
+| `compare_exports.py`, `verify.py` | same-geometry check between two builds; part-by-part deviation vs a reference |
+| `overhang_check.py`, `sliver_check.py` | printability gates |
+| `print_export.py`, `render.py`, `view.py`, `auto_export.py` | print files, views, local viewer, drive export |
+| `make_param_table.py` -> `PARAMETERS.md` | parameter table from the registry |
 
 Design constraints every change and review is checked against: [DESIGN_CONSTRAINTS.md](DESIGN_CONSTRAINTS.md).
 
@@ -31,17 +46,19 @@ Design constraints every change and review is checked against: [DESIGN_CONSTRAIN
   hole, beam channel, R1 to R3 screws.
 - **bungee_clamp**, **bolt_caps**, and hardware (beams, T-nuts, screws, bought parts) under `hardware/`.
 
-Parameters are **not copied**: `stock_params_eval.py` evaluates `fusion/stock_params.py` and
-`fusion/stock_build/params.py` the same way Fusion does, so both models change together.
+Parameters: `stock_params_eval.py` evaluates the `stock_params.py` registry with the `design_params.py` rows laid
+over it. Edit design dimensions in `design_params.py`.
 
 ## Run
 
 ```
-pip install build123d trimesh manifold3d matplotlib rtree
-python3 stock.py --as-built --out out/oc8      # ~4.5 min, reproduces the Fusion oc8 document
-python3 stock.py --out out/b1                  # ~4.8 min, params.py today = PR 54 + PR 55 (zero support), r66
-cd ../fusion && python3 invariants.py --export ../b123d/out/b1 --report ../b123d/out/b1/invariants.md
-cd ../b123d && python3 verify.py --ours out/oc8 --fusion ../exports/oc8 --report out/oc8/verify.md
+pip install -e ../../..                       # repo root: build123d, trimesh, manifold3d, shapely, ...
+python3 stock.py --as-built --out out/oc8      # ~4.5 min, reproduces the oc8 reference
+python3 stock.py --out out/b1                  # ~4.8 min, design_params.py today
+python3 invariants.py --export out/b1 --report out/b1/invariants.md
+python3 -m pytest -q                           # params, invariants (on out/b1), committed STEP checks
+python3 compare_exports.py out/b1 out/b1-new   # refactors: same geometry, part by part
+python3 verify.py --ours out/oc8 --ref ../exports/oc8 --report out/oc8/verify.md
 python3 render.py out/b1 --stock               # views/10..15, whole stock, one colour per part
 ```
 
@@ -70,7 +87,7 @@ and retries every minute; an older export of the same version moves to `Supersed
 So a design change reaches the viewer and the drive when its rebuilt exports are committed and pushed (HANDOFF.md,
 step 6).
 To look at an uncommitted local build once: `view.py [build]` or `view.py --build b1` (rebuilds, ~5 min); the next
-refresh or commit brings the committed build back. View only, like Fusion: change the code and rebuild.
+refresh or commit brings the committed build back. View only: change the code and rebuild.
 
 ### Printing
 
@@ -94,15 +111,14 @@ Sliver gate (Darren 2026-12-12 rule: never make thin slivers): `python3 sliver_c
 out/b1/slivers.md` flags walls under 0.8 mm that form a blade (wider than 1.2 mm, over 4 mm2) and fails on any not in
 `sliver_baseline.json` (the regions that predate the rule are listed there for review).
 
-### Viewing in Fusion
+### Viewing in another CAD app
 
 Each build writes `stock_assembly.step`: one named, coloured component per printed part, plus the beams and the
-bought hardware. In Fusion use File > Open (or upload it) to inspect, measure or section it. It is view only:
-never model in that document, change the code and rebuild. Print from the per-part STEP/STL files.
+bought hardware. Any CAD app that opens STEP (Fusion included) can inspect, measure or section it. It is view only:
+never model in it, change the code and rebuild. Print from the per-part STEP/STL files.
 
-Each output folder has a STEP and STL per part, `hardware/`, `params.json` (same shape as a Fusion export, so
-`invariants.py` reads it) and `build_report.json` (validity, timing, every simplified round). Fusion took ~8 min
-for oc8.
+Each output folder has a STEP and STL per part, `hardware/`, `params.json` (same shape as the oc8 reference export,
+so `invariants.py` reads either) and `build_report.json` (validity, timing, every simplified round).
 
 ## Verification
 

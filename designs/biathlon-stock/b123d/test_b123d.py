@@ -1,4 +1,4 @@
-"""Fast checks for the build123d sample (no rebuild): parameter parity with the Fusion oc8 export, and the
+"""Fast checks for the build123d sample (no rebuild): parameter parity with the oc8 reference export, and the
 committed STEP's measured features. Run: python3 -m pytest test_b123d.py"""
 import math
 from pathlib import Path
@@ -11,7 +11,7 @@ HERE = Path(__file__).parent
 EXPORT = HERE.parent / "exports" / "oc8"
 STEP = HERE / "out" / "oc8" / "main_body.step"
 
-# Known, explained differences between params.py today and the oc8 Fusion document (see README).
+# Known, explained differences between design_params.py today and the oc8 reference (see README).
 KNOWN = {"act_rel_depth", "block_ramp", "rel_scoop_r", "grip_sc_x0",       # PR 54 6cb70ee, PR 55
          "top_hook_fall", "chk_comb_flat",                                     # PR 55 D6 (derived fall 35)
          "act_cbore", "act_cbore_d", "act_pillar_len", "belly_ramp", "chk_bolt_clamp", "chk_flare_bolts",  # washer, 2026-12-10
@@ -22,7 +22,7 @@ KNOWN = {"act_rel_depth", "block_ramp", "rel_scoop_r", "grip_sc_x0",       # PR 
 LEGACY = ("oc_pin_", "oc_pf_x", "oc_pr", "oc_nut_", "chk_oc_pin", "chk_oc_pr", "chk_oc_pf")
 
 
-def test_params_match_fusion_oc8():
+def test_params_match_oc8_reference():
     p = SP.from_export(EXPORT)
     bad = [d for d in p.check_against(EXPORT / "params.json")
            if d[0] not in KNOWN and not d[0].startswith(LEGACY)]

@@ -1,6 +1,6 @@
 """Build the option C heart in build123d and write STEP + STL + a build report.
 
-    python3 build.py                       # athlete of exports/oc8, parameters from the source (params.py)
+    python3 build.py                       # athlete of exports/oc8, parameters from the source (design_params.py)
     python3 build.py --export ../exports/oc8 --as-built --out out/oc8
     python3 build.py --fit ~/Downloads/biathlon-fit-<athlete>.json --out out/<athlete>
 
@@ -61,7 +61,7 @@ def main(argv=None):
            "bbox": [[round(v, 3) for v in (bb.min.X, bb.min.Y, bb.min.Z)], [round(v, 3) for v in (bb.max.X, bb.max.Y, bb.max.Z)]]
            if (bb := h.bounding_box()) else None,
            "rounds_reduced": R.notes, "rounds_left_square": R.square, "kernel_crashes_caught": R.crashes,
-           "fuzzy_booleans_mm": K.FUZZY, "params_source": a.fit or f"{exp.name}/params.json fit inputs + params.py",
+           "fuzzy_booleans_mm": K.FUZZY, "params_source": a.fit or f"{exp.name}/params.json fit inputs + design_params.py",
            "overrides": AS_BUILT.get(exp.name, {}) if a.as_built else {}}
     (out / "build_report.json").write_text(json.dumps(rep, indent=1))
     print(json.dumps(rep, indent=1))

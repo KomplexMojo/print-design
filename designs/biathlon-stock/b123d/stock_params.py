@@ -1,27 +1,24 @@
-"""biathlon-stock: fit record JSON -> Fusion 360 User Parameters.
+"""biathlon-stock: fit record JSON -> stock parameter rows.
 
-Pure standard-library Python, so the same module runs:
-  * inside Fusion 360 (imported by fusion_load_params.py), and
-  * on the command line, to preview or test without Fusion:
+Pure standard-library Python. stock_params_eval.py loads it for the build; on the command line it previews a fit:
         python3 stock_params.py samples/fit-sample.json            # table
-        python3 stock_params.py samples/fit-sample.json --csv      # ParameterIO-style CSV
+        python3 stock_params.py samples/fit-sample.json --csv      # CSV (Name,Unit,Expression,Value,Comment)
 
 Pipeline:
     fit JSON (biathlon-fit-pwa, schema biathlon-stock-fit v1)
       -> m_*  measurement parameters (raw, one per measured letter)
       -> r_*  rifle parameters
-      -> fit / stock / joint parameters, as Fusion EXPRESSIONS of m_* and r_* where a rule
+      -> fit / stock / joint parameters, as EXPRESSIONS of m_* and r_* where a rule
          exists, otherwise the part.py default as a literal (marked "estimate")
       -> chk_* IBU margin parameters (must stay >= 0)
 
-Every row in REGISTRY is one Fusion User Parameter. Names for the fit, stock and joint
-parameters are the part.py PARAMS names (tuples split into named scalars), so the
-build123d model, the fit app's cad_parameters block and the Fusion model share one
-vocabulary. See README.md and PARAMETERS.md next to this file.
+Every row in REGISTRY is one parameter row. Names for the fit, stock and joint parameters are the part.py PARAMS
+names (tuples split into named scalars), so the build, the fit app's cad_parameters block and this registry share
+one vocabulary. See PARAMETERS.md next to this file (make_param_table.py writes it).
 
-Expressions use only Fusion syntax that is also valid Python once units are stripped
-(+ - * / and parentheses, the constant PI, literals written with a unit such as `15 mm`),
-so this module can evaluate every value and run the IBU checks before Fusion sees them.
+Expressions use a small CAD syntax that is also valid Python once units are stripped (+ - * / and parentheses, the
+constant PI, literals written with a unit such as `15 mm`), so this module can evaluate every value and run the IBU
+checks before the build.
 """
 
 from __future__ import annotations
@@ -45,9 +42,9 @@ SIDE_LETTERS = {"S", "T"}
 
 @dataclass
 class P:
-    """One Fusion User Parameter.
+    """One parameter row.
 
-    expr     Fusion expression used when every name it references exists
+    expr     expression used when every name it references exists
     default  literal fallback (with unit) when a referenced m_* / r_* is missing
     """
     name: str
@@ -70,7 +67,7 @@ def _p(*a, **k):
 # ---------------------------------------------------------------------------- actions
 # One preset per action type. The fit record's rifle.action_type (or make_model) picks the preset, and
 # its values become the act_* parameters and override the listed hardware parameters. The stock only
-# meets the action through the `action_cradle` component (fusion_build_demo.py), so supporting another
+# meets the action through the action cradle (heart.action_cradle), so supporting another
 # action means adding a preset here (and a cradle builder only if its shape family is new).
 # "family" selects the cradle builder: 1 = round receiver in a half-round bed, two vertical screws from below.
 # EVERY number below is a placeholder until the action is measured out of its stock (brief, "Fixed by hardware").
@@ -138,7 +135,7 @@ def pick_action(rifle: dict) -> tuple[str, bool]:
 
 
 REGISTRY: list[P] = [
-    # ---- handedness and hardware sides (numeric switches; Fusion has no text parameters
+    # ---- handedness and hardware sides (numeric switches; parameters are numbers, no text
     #      that features can consume, so a sign is used and the text goes in the comment)
     _p("face_side", "", "1", "switch", "+1 = left-handed (cheek on +Z, shooter's right), -1 = right-handed. Multiplies every face-side lateral offset", sources=("T",)),
     _p("sling_type", "", "1", "switch", "sling the hand-stop slot is cut for: 1 = Larsen, 2 = Anschütz (fit app cad_parameters.sling_type)", sources=("cad_parameters.sling_type",)),
@@ -360,7 +357,7 @@ RIFLE_PARAMS = {
     "weight_kg": ("r_weight", "kg"),
 }
 
-# Fusion rejects names that are units or built-in functions/constants.
+# Names may not be units or built-in functions/constants.
 RESERVED = {"mm", "cm", "m", "in", "ft", "deg", "rad", "kg", "g", "lb", "PI", "E",
             "sin", "cos", "tan", "sqrt", "abs", "min", "max", "round", "floor", "ceil", "exp", "log", "ln"}
 NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
@@ -377,7 +374,7 @@ def names_in(expr: str) -> set[str]:
 
 
 def evaluate(expr: str, values: dict[str, float]) -> float:
-    """Evaluate a registry expression (Fusion syntax subset) in mm / deg / kg / unitless."""
+    """Evaluate a registry expression (CAD expression syntax) in mm / deg / kg / unitless."""
     py = _UNIT_RE.sub("", expr)
     missing = names_in(expr) - values.keys()
     if missing:
@@ -397,7 +394,7 @@ def literal(value: float, unit: str) -> str:
 class Row:
     name: str
     unit: str
-    expression: str     # what goes into Fusion
+    expression: str     # the row's expression
     value: float        # evaluated, in the row's unit
     comment: str
     status: str         # measured | derived | estimate | rifle | switch | fixed | check
@@ -428,12 +425,12 @@ def _num(v):
 
 
 def resolve(doc: dict, fits: dict | None = None) -> Result:
-    """Turn a fit record into the ordered list of Fusion User Parameters."""
+    """Turn a fit record into the ordered list of parameter rows."""
     res = Result()
     values: dict[str, float] = {}
 
     def add(name, unit, expression, value, comment, status):
-        assert NAME_RE.match(name) and name not in RESERVED, f"bad Fusion parameter name {name}"
+        assert NAME_RE.match(name) and name not in RESERVED, f"bad parameter name {name}"
         values[name] = value
         res.rows.append(Row(name, unit, expression, value, f"{TAG} {comment}".strip(), status))
 
@@ -521,7 +518,7 @@ def resolve(doc: dict, fits: dict | None = None) -> Result:
 
 
 def printer_fits(repo_root: Path) -> dict:
-    """Read the `fits` block of printer/h2s.yaml without PyYAML (Fusion's Python has none)."""
+    """Read the `fits` block of printer/h2s.yaml without PyYAML (keeps this module standard-library only)."""
     path = repo_root / "printer" / "h2s.yaml"
     out, inside = {}, False
     if not path.exists():
@@ -543,7 +540,6 @@ def printer_fits(repo_root: Path) -> dict:
 
 # ---------------------------------------------------------------------------- marking (name, club, serial)
 
-MARK_ATTR_GROUP = "biathlon_stock"     # Fusion design attributes that carry the marking text
 CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"   # base 32 without I, L, O, U: nothing to misread on a print
 
 
@@ -557,7 +553,7 @@ def marking_text(doc: dict) -> dict:
 def config_serial(values: dict, name: str, club: str, revision: str) -> str:
     """Serial of one stock configuration: '<REV>-<6 chars>', e.g. 'R49-7K3M9Q'.
 
-    values: every user parameter as {name: value in Fusion internal units (cm, rad, unitless)}. chk_* rows are
+    values: every user parameter as {name: value in cm, rad or unitless (the legacy CAD internal units, kept so serials stay the same)}. chk_* rows are
     derived margins and are left out. Values are rounded to 1e-6 (0.00001 mm), so the same geometry always gives
     the same serial and any change of fit, action preset, design parameter, name, club or design revision gives a
     new one. The hash is SHA-256 of a canonical JSON; its first 30 bits are written in Crockford base 32.
@@ -579,7 +575,7 @@ def repo_root() -> Path:
 
 # ---------------------------------------------------------------------------- build123d
 
-# part.py tuple PARAMS rebuilt from the split Fusion scalars.
+# part.py tuple PARAMS rebuilt from the split scalars.
 PART_TUPLES = {
     "harness_rail_holes": ("harness_rail_hole_1", "harness_rail_hole_2"),
     "bolt_notch": ("bolt_notch_x", "bolt_notch_length", "bolt_notch_depth"),
@@ -594,7 +590,7 @@ PART_TUPLES = {
 
 
 def part_params(res: Result, part_keys) -> dict:
-    """PARAMS overrides for part.py from the same resolved rows Fusion gets.
+    """PARAMS overrides for part.py from the same resolved rows the build gets.
 
     Only keys that part.py already has are returned, so part.py does
     `p = {**PARAMS, **part_params(resolve(load_fit(path)), PARAMS)}`. Values are the evaluated
@@ -633,7 +629,7 @@ def _main(argv):
         return 2
     res = resolve(load_fit(argv[0]), printer_fits(repo_root()))
     if "--csv" in argv:
-        # Same columns as Autodesk's ParameterIO sample add-in: Name,Unit,Expression,Value,Comment
+        # Columns: Name,Unit,Expression,Value,Comment
         print("Name,Unit,Expression,Value,Comment")
         for r in res.rows:
             print(",".join([r.name, r.unit, r.expression, f"{r.value:g}", '"' + r.comment.replace('"', "'") + '"']))

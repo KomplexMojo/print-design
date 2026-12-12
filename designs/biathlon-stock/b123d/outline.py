@@ -1,6 +1,6 @@
 """Side-outline expressions shared by several parts: the skeleton outline's corner points (rear stock, main body and
-forestock are each cut from one region of it) and the grip, guard and butt-strut lines. Pure expression strings, no
-Fusion calls.
+forestock are each cut from one region of it) and the grip, guard and butt-strut lines. Pure expression strings,
+evaluated by Params.ev().
 """
 
 FD, FFD = "-forend_depth", "-forend_fore_depth"

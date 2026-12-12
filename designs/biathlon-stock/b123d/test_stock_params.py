@@ -1,6 +1,6 @@
-"""Tests for the fit JSON -> Fusion parameter pipeline (no Fusion needed).
+"""Tests for the fit JSON -> parameter rows pipeline (stock_params.py).
 
-    python3 -m pytest designs/biathlon-stock/fusion -q
+    python3 -m pytest designs/biathlon-stock/b123d -q
 """
 
 import copy
@@ -92,7 +92,7 @@ def test_ibu_flag_on_deep_block():
 
 
 def test_defaults_match_part_py():
-    """Registry literals should equal part.py PARAMS until the Fusion model replaces it."""
+    """Registry literals should equal the old part.py PARAMS where both define a value."""
     scalars = dict(re.findall(r'"(\w+)":\s*(-?[0-9.]+),', PART_PY))
     for p in sp.REGISTRY:
         if p.name in scalars:
@@ -110,7 +110,7 @@ def test_rejects_other_schema():
 
 
 def test_part_params_feed_part_py():
-    """build123d gets the same numbers as Fusion, in part.py's own shapes."""
+    """part.py gets the same numbers as the registry, in its own tuple shapes."""
     keys = set(re.findall(r'^    "(\w+)":', PART_PY, re.M))
     res = run(SAMPLE)
     out = sp.part_params(res, keys)

@@ -1,8 +1,9 @@
 # biathlon-stock: fit record → Fusion 360 parametric model
 
-> **Frozen at oc8 (Darren 2026-12-10).** The design is now built in build123d (`../b123d/`, see its README and
-> `HANDOFF.md`). Fusion is a viewer only: open `b123d/out/<build>/stock_assembly.step`. This document is the
-> design history; the parameter files it describes (`stock_params.py`, `stock_build/params.py`) are still live.
+> **History.** This was the Fusion 360 build's README (frozen at oc8 on 2026-12-10, code removed 2026-12-12; it is in
+> git history). The design is built in build123d in this folder: see `README.md` and `HANDOFF.md`. The parameter files
+> it describes now live here: `stock_params.py` (unchanged) and `design_params.py` (was `stock_build/params.py`).
+> Fusion scripts, User Parameters and components named below no longer exist.
 
 Design doc for driving the stock's Fusion 360 model entirely from User Parameters that
 are loaded from the fit app's JSON export. Status: proposal plus a working parameter
