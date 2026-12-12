@@ -32,13 +32,13 @@ Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49
 | 21 | Low-head socket cap screw (option C) | DIN 7984, M5 x 12 (4), M5 x 20 (1), A2 | head 8.5 x 3.5 mm, 4 mm key | 5 | Hold both beams in the heart (Darren 2026-12-09: no epoxy, nothing through the extrusion; each screw comes in from outside into a T-nut). Side screws x 12: X 207 both sides (front beam), X -104 both sides (rear beam); every side screw has a twin at the same X on the other side (Darren 2026-12-09). Underside x 20: X 150, front beam's bottom slot | `oc_hs_len`, `oc_hf_x`, `oc_hr1_x`, `oc_hr2_x`, `oc_tf_len` |
 | 22 | Slide-in T-nut (option C) | as item 19 | | 5 | For item 21; slide them into the beams' ends that go into the heart before fitting each beam | |
 | 23 | Threadlocker (option C) | Loctite 243 (medium strength, oil tolerant) | a drop | 1 | Items 20 and 21 | |
-| 24 | Bolt cap (option C, printed) | ASA, 9.3 mm disc x 2 mm with a 0.3 mm snap bead, one per exposed screw head | | 14 | Darren 2026-12-09: snaps into each counterbore 0.3 mm past the head (heart 5, forestock F1, F3, sling bolt, rear stock R1 both sides, R2, R3, grip guard rear screw); pry out with a pick for service. Component `bolt_caps`, print as a batch | `oc_cap_*` |
+| 24 | Bolt cap (option C, printed) | ASA, 9.3 mm disc x 2 mm with a 0.3 mm snap bead, one per exposed screw head | | 15 | Darren 2026-12-09: snaps into each counterbore 0.3 mm past the head (heart 5, forestock F1, F3, sling bolt, rear stock R1 both sides, R2, R3, grip guard rear screw, standing block lock); pry out with a pick for service. Component `bolt_caps`, print as a batch | `oc_cap_*` |
 | 25 | Low-head socket cap screw (grip guard rear) | DIN 7984, M5 x 12, A2 | head 8.5 x 3.5 mm, 4 mm key | 1 | Darren 2026-12-11: up from a capped counterbore in the grip's rear tab at X -95 (not through the grip) into item 26 in the rear beam's bottom slot. Capped with one item 24 cap | `lu_rs_x`, `lu_rs_len` |
 | 26 | Slide-in T-nut (grip guard rear) | as item 19 | | 1 | For item 25: slide it into the rear beam's front end (bottom slot) with the item 22 nuts before the beam goes in | `lu_rs_x` |
 | 27 | ~~Low-head socket cap screw (grip guard front)~~ | removed 2026-12-11 | | 0 | Darren (card): a hooked tab on the guard's front leg, in a slot in the main body, holds the front instead | |
 | 28 | ~~Hex nut (grip guard front)~~ | removed 2026-12-11 | | 0 | With item 27 | |
-| 29 | Socket set screw (standing block lock) | ISO 4026, M5 x 8, flat point, A2 | 2.5 mm key | 1 | Darren 2026-12-11 (card E): up from the standing block's underside through a 6 mm access bore and item 30, pressing on the dovetail groove's roof so the block cannot slide off | `lu_lock_x`, `lu_ss_len`, `lu_ss_bore` |
-| 30 | Square nut (standing block lock) | DIN 562, M5, A2 | 8 mm square, 2.5 mm thick | 1 | Drop it into the slot in the top of the block's dovetail tail before sliding the block on; the set screw's push holds it down on the block's own plastic | `lu_tb_nut_s`, `lu_tb_nut_m` |
+| 29 | Low-head socket cap screw (standing block lock) | DIN 7984, M5 x 20, A2 | head 8.5 x 3.5 mm, 4 mm key | 1 | Darren 2026-12-12: up from a capped recess in the standing block's underside, through the dovetail tail into item 30 in the mount. Capped with one item 24 cap | `lu_ss_x`, `lu_ss_len` |
+| 30 | Square nut (standing block lock) | DIN 562, M5, A2 | 8 mm square, 2.5 mm thick | 1 | Darren 2026-12-12: slides into a slot in the block mount from the mount's rear face (under the trigger guard) before the block goes on; it bears on the mount's own plastic | `lu_tb_nut_s`, `lu_tb_nut_m`, `lu_lk_skin` |
 
 Notes:
 - **Grip guard and standing block (Darren 2026-12-11).** Grip, trigger guard and standing block form one lower
@@ -46,10 +46,10 @@ Notes:
   proud of the underside) and the grip guard's top plugs 6 mm into a pocket in the main body (the pocket walls locate it and hide the seam).
   It clips in at the front by a hooked tab in a slot by the magazine well and is held at the rear by one capped
   screw (item 25) up through the rear tab into the rear beam. The standing block slides onto the guard's front on a
-  45 degree dovetail and is locked by a set screw (item 29) from its underside.
+  45 degree dovetail and is locked by a cap screw (item 29) up from its underside into a square nut (item 30) held in the mount.
   Fit order: T-nut (item 26) into the rear beam with the others, beams in, action in with both bedding bolts, push
-  the printed bore plug (in `bolt_caps`) up into the rear bolt's washer hole, drop item 30 into the block's tail and
-  slide the block on (item 29), hook the guard's front tab into its slot, swing the grip up into its pocket, then
+  the printed bore plug (in `bolt_caps`) up into the rear bolt's washer hole, slide item 30 into the mount's slot from its
+  rear face, slide the block on and fit item 29 and its cap, hook the guard's front tab into its slot, swing the grip up into its pocket, then
   item 25 and its cap. Loctite 243 on all.
 - **Option C beams are screwed, not bonded (Darren 2026-12-09).** Items 21 to 24 replace the beam epoxy. Nothing is
   drilled through the extrusion: slide the five T-nuts (item 22) into each beam's heart end, push the beam into its socket,

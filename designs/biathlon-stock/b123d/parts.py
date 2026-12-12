@@ -479,7 +479,15 @@ def standing_block_split(p, kit, lower, R=None):
     from the sweep's top (hidden under the main body) through the plate into a nut in the tail locks it."""
     ym, xh = -p.blk_mount_y, p.blk_heel_x
     big = 300
-    if R is not None and getattr(R, "sweep", None):
+    if R is not None and getattr(R, "leg_foot", None):
+        # Darren 2026-12-12 (sliver markup): the dip stops at the mount, so the seam leaves the leg's foot (where
+        # its front arc meets the block top) 30 degrees off vertical, rearward, down to the mount line: no part keeps
+        # a thin edge (block corner 60 degrees, guard 120) and both seam faces are steeper than 45 in print
+        xt, yt = R.leg_foot
+        xb = xt - (yt - (ym - 1)) * math.tan(math.radians(30))
+        top = face_xy([(xt, yt), (xb, ym - 1), (big, ym - 1), (big, yt + 18), (xt, yt + 18)])
+        region = K.fuse(box(p.blk_rear_x, big, -big, ym, -big / 2, big / 2), prism_sym(top, big))
+    elif R is not None and getattr(R, "sweep", None):
         # seam on the sweep arc's 45 degree tangent, straight down to the mount plate's front (Darren 2026-12-11 markup:
         # one smooth face from the guard's top to the block holder): the guard, printed upside down, keeps no face
         # flatter than 45; the block takes the lower sweep, so the fitted outside shape is unchanged
@@ -517,17 +525,24 @@ def standing_block_split(p, kit, lower, R=None):
     if p.blk_dip_r > dy > 0:
         x_tail = min(x_tail, p.blk_dip_x - math.sqrt(p.blk_dip_r ** 2 - dy ** 2) - 0.5)
     block = K.fuse(block, _dovetail(p, 0, p.lu_dv_x0, x_tail))
-    # lock (Darren 2026-12-11, card E): an ISO 4026 M5 set screw up through a DIN 562 square nut dropped into the
-    # tail's top before the block slides on; it presses on the groove's roof, so the nut bears down on the block's
-    # own plastic. Hex key up an access bore from the block's underside.
+    # lock (Darren 2026-12-12 markup): DIN 7984 M5 up from a capped recess in the block's underside, through the
+    # tail into a DIN 562 square nut held in the MOUNT (the part it clamps the block to): the nut slides in from
+    # the mount's rear face along a slot just above the dovetail groove's roof, before the block goes on
     x, fs = p.lu_ss_x, p.fit_slide
     tt = ym + p.lu_dv_h
     sq, m = p.lu_tb_nut_s, p.lu_tb_nut_m
-    nb = tt - m - 2 * fs
-    block = K.cut(block, box(x - sq / 2 - fs, x + sq / 2 + fs, nb, tt + 1, -sq / 2 - fs, sq / 2 + fs))
-    block = K.cut(block, _tear_y(x, 0, p.lu_ss_bore, nb + 0.5, nb + 0.5 + p.block_height + 1, (-1, 0)))
-    kit.bought += [box(x - sq / 2, x + sq / 2, nb + fs, nb + fs + m, -sq / 2, sq / 2),
-                   cyl_y(x, 0, 5, tt, p.lu_ss_len)]
+    n0 = tt + p.lu_dv_fit + p.lu_lk_skin                   # slot floor: a skin over the groove's roof
+    guard = K.cut(guard, box(p.blk_rear_x - 30, x + sq / 2 + fs, n0, n0 + m + 2 * fs, -sq / 2 - fs, sq / 2 + fs))
+    tip = n0 + m + 2 * fs
+    seat = tip - p.lu_ss_len
+    guard = K.cut(guard, cyl_y(x, 0, p.cap_screw_d, n0 + 0.1, n0 + 0.1 - (ym - 2)))
+    block = K.cut(block, cyl_y(x, 0, p.cap_screw_d, tt + 1, tt + 1 - seat))
+    c0 = seat - p.cap_head_h - p.oc_cap_gap - p.oc_cap_t
+    block = K.cut(block, K.fuse(cyl_y(x, 0, p.cap_head_d + 1, seat, 40),
+                                cyl_y(x, 0, p.oc_cap_groove_d, c0 + p.oc_cap_t / 2 + p.oc_cap_groove_h / 2, p.oc_cap_groove_h)))
+    kit.caps.append(_cap_y(p, x, 0, c0))
+    kit.bought += [box(x - sq / 2, x + sq / 2, n0 + fs, n0 + fs + m, -sq / 2, sq / 2),
+                   cyl_y(x, 0, p.cap_head_d, seat, p.cap_head_h), cyl_y(x, 0, 5, seat + p.lu_ss_len, p.lu_ss_len)]
     # Darren 2026-12-11: the front's print bevels stay (asked, then kept as a printing aid)
     top = ym + p.lu_dv_h
     if R is not None and getattr(R, "dip", None):

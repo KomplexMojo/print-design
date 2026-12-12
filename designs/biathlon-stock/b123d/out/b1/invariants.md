@@ -38,7 +38,7 @@
 | ok | finger-opening-clear | Finger opening in the guard is clear (trigger finger reaches the blade) | clear |
 | ok | finger-room-ahead-of-trigger | Room for a gloved finger ahead of the trigger blade (X 0); the opening's front is the factory X 27, so the blade sits mid-opening (Darren 2026-12-11, winter gloves) | clear |
 | ok | guard-closed | Trigger guard is closed and rigid underneath (IBU) | 100% solid |
-| ok | block-finger-dip | Finger dip in the standing block's top front under the magazine release, 10 mm deep, so a gloved finger reaches between lever and block (Darren 2026-12-10) | clear |
+| ok | block-finger-dip | Finger dip in the standing block's top front under the magazine release, 10 mm deep, so a gloved finger reaches between lever and block (Darren 2026-12-10); a round dish, a semicircle seen from the front (Darren 2026-12-12) | clear |
 | ok | mag-well-clear | Magazine well X 56 to 116, 15 wide, open from the bed down | clear |
 | ok | mag-free-drop | Magazine drops free; nothing (standing block included) below the magazine body | clear |
 | ok | mag-well-side-right | Mag well right wall is at Z +7.75 | 100% solid |
@@ -109,5 +109,5 @@
 | ok | harness-stop-muzzle | Harness T-slot is closed toward the muzzle (a loose nut cannot let the rifle fall) | 100% solid |
 | ok | sling-slot-open | The sling's end tab slides in from the rear of the hand stop to past the bolt line, and the brass grommet's centre channel is open to the bolt (r59, Darren 2026-12-07) | clear |
 | ok | sling-bolt-floor | Solid hand stop under the sling slot on each side of the bolt recess (no separate clamp plate, r59) | 100% solid |
-| ok | hardware-recessed | Every bought part is clear of the print and recessed (nothing snags clothing) | 46 parts recessed and clear |
+| ok | hardware-recessed | Every bought part is clear of the print and recessed (nothing snags clothing) | 47 parts recessed and clear |
 | ok | fits-h2s | Every printed part fits the H2S build volume 340 × 320 × 340 (lying on any side, turned on the plate if needed) | 8 parts fit (main_body fits only with its Z axis up, turned 29° on the plate) |

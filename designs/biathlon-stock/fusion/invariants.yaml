@@ -247,8 +247,8 @@ groups:
 
   - id: block-finger-dip
     kind: keep_out
-    constraint: Finger dip in the standing block's top front under the magazine release, 10 mm deep, so a gloved finger reaches between lever and block (Darren 2026-12-10)
-    region: {box: {x: [60, 71], y: [-96.5, -89], z: [-12, 12]}}
+    constraint: Finger dip in the standing block's top front under the magazine release, 10 mm deep, so a gloved finger reaches between lever and block (Darren 2026-12-10); a round dish, a semicircle seen from the front (Darren 2026-12-12)
+    region: {box: {x: [62, 71], y: [-95.5, -89], z: [-6, 6]}}
 
 - name: magazine
   checks:
