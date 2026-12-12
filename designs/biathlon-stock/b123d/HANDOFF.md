@@ -49,8 +49,8 @@ lower unit + sockets), `outline.py` / `sections.py` (outline and beam-section ex
    never create geometry with thin slivers, e.g. a seam grazing a curve or a fill running out in a wedge).
 5. Update `PRINT_GUIDE.md` (and the Claude Doc print guide) where the change touches printing, the decision
    list below, `README.md` and `../PARTS.md` where they change.
-6. Commit code and `out/b1` together, push (fetch and merge first if rejected, never force). The viewer and the
-   drive export pick it up from the push (step 6 below).
+6. Commit code and `out/b1` together, push (fetch and merge first if rejected, never force). The viewer picks it
+   up from the push (step 6 below). The drive export does not: it runs by command only (step 10).
 
 ## Where things are
 - `stock.py`: the build. `--out out/<tag>` builds design_params.py as it stands; `--as-built` reproduces oc8.
@@ -60,7 +60,8 @@ lower unit + sockets), `outline.py` / `sections.py` (outline and beam-section ex
   holds only the reference's rows). Check: `stock.py --as-built --out out/oc8x`, then `verify.py --ours out/oc8x
   --ref ../exports/oc8` (main body max 1.4 mm, 40 hardware bodies) and invariants all pass.
 - `verify.py`: part-by-part comparison against any export; `compare_exports.py`: same-geometry check of two builds;
-  `render.py DIR --stock`: whole-stock views.
+  `render.py DIR --stock`: whole-stock check views; `render.py DIR --image`: shaded image of the completed stock, on
+  demand; `auto_export.py`: the drive export (by command, after Darren's yes; makes the full render).
 - `invariants.yaml` + `invariants.py`: the locked design invariants (default build: out/b1).
 - `stock_params.py`, `design_params.py`: parameters (above). `PARAMETERS.md` is generated from them
   (`make_param_table.py`). `samples/fit-sample.json`: a sample fit record.
@@ -85,12 +86,9 @@ lower unit + sockets), `outline.py` / `sections.py` (outline and beam-section ex
    - `PRINT_GUIDE.md` brought in line with the build (plates and orientations, supports per part, settings,
      modifiers, anything the change moved), and the same edit made in the Claude Doc "Option C print guide (Bambu
      H2S)" (https://claude.ai/artifact/CebEMjS8KqrgXksvJicFmm). The repo file is what ships; the doc is for reading.
-   Darren's Mac then does the rest within a minute (`view.py --install-service`): the viewer
-   (http://127.0.0.1:3939/viewer) shows the newest pushed `stock_assembly.step`, and `auto_export.py` copies
-   the build to `/Volumes/Darren_Ditto_Ext/3D Print Exports/biathlon_stock_v1_<PR>_<issue>/` (front, mid, butt,
-   handstop, clamp, caps as .stl + .3mf, print_guide.md, print_orientations.md, version.json; PR = highest PR in the
-   build, issue = highest issue it references; see auto_export.py). An unpushed build reaches neither. Say "open it
-   in the viewer" or "it is on the export drive" only after the push.
+   Darren's Mac then shows it within a minute (`view.py --install-service`): the viewer
+   (http://127.0.0.1:3939/viewer) shows the newest pushed `stock_assembly.step`. An unpushed build never reaches it.
+   Say "open it in the viewer" only after the push. The service no longer writes to the export drive (step 10).
 7. To print: `python3 print_export.py out/<tag>` writes `out/<tag>/print/<part>.3mf` already in print
    orientation on the H2S plate (do not auto-orient in Bambu Studio).
 8. To look at it in a CAD app (Fusion or any other): open `out/<tag>/stock_assembly.step` (named, coloured component
@@ -98,6 +96,19 @@ lower unit + sockets), `outline.py` / `sections.py` (outline and beam-section ex
 9. **Reporting (Darren 2026-12-10): no diagrams or renders after every change.** When a change builds clean and
    passes the checks, just tell him it is done (one line); he reviews it in the viewer. Send pictures only for
    options he must choose between, or when he asks.
+   When he asks for a rendered image of the stock: `python3 render.py out/<tag> --image` (about 30 s, no GUI)
+   writes `out/<tag>/render/stock_iso_left.png` and `stock_iso_right.png` (`--view NAME`, repeatable, or `--all`;
+   `--width`). On demand only, never part of the per-change checklist; `render/` is gitignored.
+10. **Drive export, by command only (Darren 2026-12-12).** When a PR that changes the design is merged, ask Darren
+    with a decision card whether to export it (name the version, e.g. `biathlon_stock_v1_<PR>_<issue>`; `--dry-run`
+    prints it). Only on his yes, on his Mac with the drive mounted:
+    `.venv/bin/python designs/biathlon-stock/b123d/auto_export.py` (newest build on origin/main; `--ref`, `--build`).
+    It first makes the **full render** (`render.py --image --all`: left, right, top, bottom, front, back, iso left
+    and iso right, about 2 min) from the build as committed, then writes the version folder under
+    `/Volumes/Darren_Ditto_Ext/3D Print Exports/`: front, mid, butt, handstop, grip, block, clamp, caps as .stl +
+    .3mf, the `render_<view>.png` set, print-orientation images, print_guide.md, print_orientations.md, version.json
+    (PR = highest PR in the build, issue = highest issue it references). The full render happens only here: never
+    after a change, never on a version bump without his yes. If he says no, nothing is exported or rendered.
 
 ## Rules that bite
 - A new parameter must be defined above every parameter that uses it. A unitless parameter cannot be evaluated
