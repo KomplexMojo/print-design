@@ -16,6 +16,7 @@ inputs. Workflow: [HANDOFF.md](HANDOFF.md). Design history: [DESIGN_HISTORY.md](
 | `invariants.py` + `invariants.yaml` | locked design invariants (gate) |
 | `compare_exports.py`, `verify.py` | same-geometry check between two builds; part-by-part deviation vs a reference |
 | `overhang_check.py`, `sliver_check.py` | printability gates |
+| `fea_check.py` + `fea_cases.yaml` | advisory FEA strength check (CalculiX + Gmsh): safety factor per load case, heat maps, pocket candidates by lever |
 | `print_export.py`, `render.py`, `view.py`, `auto_export.py` | print files, views, local viewer, drive export |
 | `make_param_table.py` -> `PARAMETERS.md` | parameter table from the registry |
 

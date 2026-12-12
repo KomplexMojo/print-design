@@ -7,3 +7,13 @@ __pycache__/
 *.egg-info/
 .venv/
 .DS_Store
+# fea_check.py: keep report.md, results.json and the heat maps; solver decks, results and beso runs are regenerated
+designs/biathlon-stock/b123d/out/*/fea/*.inp
+designs/biathlon-stock/b123d/out/*/fea/*.frd
+designs/biathlon-stock/b123d/out/*/fea/*.dat
+designs/biathlon-stock/b123d/out/*/fea/*.cvg
+designs/biathlon-stock/b123d/out/*/fea/*.sta
+designs/biathlon-stock/b123d/out/*/fea/*.12d
+designs/biathlon-stock/b123d/out/*/fea/*.log
+designs/biathlon-stock/b123d/out/*/fea/spooles.out
+designs/biathlon-stock/b123d/out/*/fea/beso/

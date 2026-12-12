@@ -47,6 +47,13 @@ lower unit + sockets), `outline.py` / `sections.py` (outline and beam-section ex
    only with Darren's OK (`--write-baseline` rewrites the whole file, review the diff).
    Then `python3 sliver_check.py out/b1 --report out/b1/slivers.md`: no NEW thin blade (RULE, Darren 2026-12-12:
    never create geometry with thin slivers, e.g. a seam grazing a curve or a fill running out in a wedge).
+   Then `python3 fea_check.py out/b1` (about 6 min; Darren 2026-12-12): advisory FEA strength check. Each load case
+   in `fea_cases.yaml` (harness hang, prone sling, butt hook 250 N proof, recoil) must keep a safety factor of at least
+   2 on the layer direction (exit 1 otherwise). It writes `out/b1/fea/report.md`, heat maps and pocket candidates
+   grouped by the parameter (lever) that would open them up. It never changes geometry: a candidate becomes a
+   change only through a diagram and Darren's OK, then this checklist again. `--material PLA` for prototypes,
+   `--beso` (BESO_DIR = a calculix/beso checkout) adds a topology density hint. Needs ccx (`brew install
+   calculix-ccx`, or CCX=path) and `pip install gmsh` (the `fea` extra).
 5. Update `PRINT_GUIDE.md` (and the Claude Doc print guide) where the change touches printing, the decision
    list below, `README.md` and `../PARTS.md` where they change.
 6. Commit code and `out/b1` together, push (fetch and merge first if rejected, never force). The viewer picks it
@@ -179,6 +186,10 @@ lower unit + sockets), `outline.py` / `sections.py` (outline and beam-section ex
   Markup cleanups: the holder's sharp rear tip is cut off (a seam to the block is fine), the side cove fill meets the
   dip on the dip circle itself (no notch above the slot), and the rail narrows into the grip along an arc cut BEFORE
   the side rounds (`heart.rail_taper`), so the rounds follow it with no fold (the old after-round V wedges made one).
+- FEA strength check (Darren 2026-12-12, card): CalculiX + Gmsh with beso hints, run after the printability gates and
+  before print_export, ADVISORY only. `fea_check.py` gates on the safety factor (>= 2 on the layer direction) and
+  suggests pockets by lever; it never removes material itself (no free-form mesh removal). Loads and material values
+  in `fea_cases.yaml` are estimates to calibrate against the first prints.
 - RULE (Darren 2026-12-11): support marks are fine on internal or less visible faces; never bend geometry or the
   print orientation to avoid them there. overhang_check.py passes regions whose faces look into material within
   40 mm (hidden), plus baseline entries; only visible faces must print clean.

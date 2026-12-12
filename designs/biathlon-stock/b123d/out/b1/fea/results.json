@@ -1,0 +1,222 @@
+{
+ "build": "b1",
+ "material": "PAHT-CF",
+ "sf_min": 2.0,
+ "cases": {
+  "harness_hang": {
+   "part": "forestock",
+   "why": "rifle (~4 kg) carried on the back, muzzle up, 5 g ski shock on the harness boss, plus a side pull",
+   "force_N": [
+    200.0,
+    0.0,
+    100.0
+   ],
+   "held_nodes": 6293,
+   "loaded_faces": 295,
+   "elements": 126731,
+   "design_peak_util": 0.0264,
+   "raw_max_util": 0.0441,
+   "safety_factor": 37.91,
+   "pass": true,
+   "worst_at": [
+    403.9,
+    -24.8,
+    32.1
+   ],
+   "max_disp_mm": 0.01,
+   "seconds": 101.0
+  },
+  "sling_prone": {
+   "part": "hand_stop",
+   "why": "prone sling pull on the hand stop slot, toward the shooter and down",
+   "force_N": [
+    -230.0,
+    -95.0,
+    0.0
+   ],
+   "held_nodes": 9369,
+   "loaded_faces": 1275,
+   "elements": 44172,
+   "design_peak_util": 0.0319,
+   "raw_max_util": 0.1231,
+   "safety_factor": 31.38,
+   "pass": true,
+   "worst_at": [
+    362.4,
+    -63.5,
+    20.4
+   ],
+   "max_disp_mm": 0.01,
+   "seconds": 31.6
+  },
+  "butt_hook_proof": {
+   "part": "rear_stock",
+   "why": "250 N proof load up into the lower butt hook (armpit)",
+   "force_N": [
+    0.0,
+    250.0,
+    0.0
+   ],
+   "held_nodes": 5422,
+   "loaded_faces": 4273,
+   "elements": 171416,
+   "design_peak_util": 0.0949,
+   "raw_max_util": 0.1564,
+   "safety_factor": 10.54,
+   "pass": true,
+   "worst_at": [
+    -400.7,
+    -160.5,
+    0.2
+   ],
+   "max_disp_mm": 1.17,
+   "seconds": 167.6
+  },
+  "recoil": {
+   "part": "main_body",
+   "why": ".22 LR recoil through the action bed (small; checks the bed and the backbone seats)",
+   "force_N": [
+    -50.0,
+    -20.0,
+    0.0
+   ],
+   "held_nodes": 5757,
+   "loaded_faces": 2173,
+   "elements": 102602,
+   "design_peak_util": 0.0017,
+   "raw_max_util": 0.0036,
+   "safety_factor": 591.29,
+   "pass": true,
+   "worst_at": [
+    6.3,
+    -17.3,
+    -19.9
+   ],
+   "max_disp_mm": 0.002,
+   "seconds": 76.7
+  }
+ },
+ "parts": {
+  "forestock": {
+   "volume_cm3": 498.0,
+   "candidate_cm3": 171.1,
+   "groups": [
+    {
+     "cm3": 171.1,
+     "centre": [
+      368.6,
+      -30.0,
+      4.9
+     ],
+     "min": [
+      235.0,
+      -59.7,
+      -25.9
+     ],
+     "max": [
+      491.5,
+      -3.0,
+      30.5
+     ],
+     "lever": {
+      "what": "forend depth / belly",
+      "params": [
+       "forend_fore_depth",
+       "belly_h"
+      ]
+     }
+    }
+   ]
+  },
+  "hand_stop": {
+   "volume_cm3": 56.2,
+   "candidate_cm3": 0.0,
+   "groups": []
+  },
+  "rear_stock": {
+   "volume_cm3": 470.7,
+   "candidate_cm3": 152.1,
+   "groups": [
+    {
+     "cm3": 119.2,
+     "centre": [
+      -291.8,
+      -50.5,
+      0.1
+     ],
+     "min": [
+      -335.1,
+      -131.3,
+      -13.9
+     ],
+     "max": [
+      -210.9,
+      -2.2,
+      14.0
+     ],
+     "lever": {
+      "what": "rear stock teardrop windows",
+      "params": [
+       "fork_drop_r",
+       "fork_drops_r"
+      ]
+     }
+    },
+    {
+     "cm3": 32.9,
+     "centre": [
+      -209.1,
+      -22.8,
+      0.2
+     ],
+     "min": [
+      -253.3,
+      -63.1,
+      -19.3
+     ],
+     "max": [
+      -160.0,
+      -3.9,
+      19.4
+     ],
+     "lever": {
+      "what": "rear stock body width",
+      "params": [
+       "butt_w"
+      ]
+     }
+    }
+   ]
+  },
+  "main_body": {
+   "volume_cm3": 630.2,
+   "candidate_cm3": 81.0,
+   "groups": [
+    {
+     "cm3": 81.0,
+     "centre": [
+      9.3,
+      -30.6,
+      -3.5
+     ],
+     "min": [
+      -125.0,
+      -60.0,
+      -23.1
+     ],
+     "max": [
+      161.3,
+      -3.0,
+      23.1
+     ],
+     "lever": {
+      "what": "wrist behind the action",
+      "params": [
+       "wrist_sweep"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}
