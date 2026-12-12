@@ -1,5 +1,5 @@
 {
- "document": "build123d new",
+ "document": "build123d b1",
  "components": [
   "rear_stock",
   "main_body",
@@ -2456,6 +2456,66 @@
    "unit": "mm",
    "value_mm": 13.8168
   },
+  "rear_window_type": {
+   "expression": "2",
+   "unit": "",
+   "value_mm": 2.0
+  },
+  "rp_web": {
+   "expression": "butt_w / 2",
+   "unit": "mm",
+   "value_mm": 12.5
+  },
+  "rp_depth": {
+   "expression": "(butt_w - rp_web) / 2",
+   "unit": "mm",
+   "value_mm": 6.25
+  },
+  "rp_margin": {
+   "expression": "10 mm",
+   "unit": "mm",
+   "value_mm": 10.0
+  },
+  "rp_top": {
+   "expression": "min(comb_top, -2 mm) - rp_margin",
+   "unit": "mm",
+   "value_mm": -12.0
+  },
+  "rp_back": {
+   "expression": "7 mm",
+   "unit": "mm",
+   "value_mm": 7.0
+  },
+  "rp_front_wall": {
+   "expression": "5 mm",
+   "unit": "mm",
+   "value_mm": 5.0
+  },
+  "rp_tie_wall": {
+   "expression": "7 mm",
+   "unit": "mm",
+   "value_mm": 7.0
+  },
+  "rp_corner_r": {
+   "expression": "10 mm",
+   "unit": "mm",
+   "value_mm": 10.0
+  },
+  "rp_wall_ang": {
+   "expression": "45 deg",
+   "unit": "deg",
+   "value_mm": 0.7854
+  },
+  "rp_blend": {
+   "expression": "3 mm",
+   "unit": "mm",
+   "value_mm": 3.0
+  },
+  "chk_rp_web": {
+   "expression": "rp_web - 10 mm",
+   "unit": "mm",
+   "value_mm": 2.5
+  },
   "fork_post_low_x": {
    "expression": "-lop_heel + plate_thickness + sqrt(buttplate_curve_radius ^ 2 - (fork_win_low_y + buttplate_drop) ^ 2) - sqrt(buttplate_curve_radius ^ 2 - buttplate_length ^ 2 / 4)",
    "unit": "mm",
@@ -3985,7 +4045,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-TT7C9T",
+  "serial": "R66-AW2MFF",
   "revision": "r66"
  }
 }
