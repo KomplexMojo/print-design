@@ -1,0 +1,106 @@
+[
+ {
+  "part": "main_body",
+  "orientation": "right side down, marking side up",
+  "turned_deg": 29.5,
+  "size_mm": [
+   334.9,
+   213.9,
+   50.0
+  ],
+  "material": "PAHT-CF",
+  "overhang_cm2": 149.6,
+  "watertight": true
+ },
+ {
+  "part": "forestock",
+  "orientation": "upright on the joint face",
+  "turned_deg": 0.0,
+  "size_mm": [
+   64.0,
+   61.0,
+   278.8
+  ],
+  "material": "PAHT-CF",
+  "overhang_cm2": 25.1,
+  "watertight": true
+ },
+ {
+  "part": "rear_stock",
+  "orientation": "upright on the joint face",
+  "turned_deg": 0.0,
+  "size_mm": [
+   50.0,
+   196.7,
+   315.1
+  ],
+  "material": "PAHT-CF",
+  "overhang_cm2": 45.5,
+  "watertight": true
+ },
+ {
+  "part": "hand_stop",
+  "orientation": "flat, least overhang",
+  "turned_deg": 0.0,
+  "size_mm": [
+   45.0,
+   29.0,
+   80.0
+  ],
+  "material": "PAHT-CF",
+  "overhang_cm2": 8.5,
+  "watertight": true
+ },
+ {
+  "part": "grip_guard",
+  "orientation": "upside down on its stock face",
+  "turned_deg": 0.0,
+  "size_mm": [
+   173.2,
+   36.0,
+   106.0
+  ],
+  "material": "PAHT-CF",
+  "overhang_cm2": 20.0,
+  "watertight": true
+ },
+ {
+  "part": "standing_block",
+  "orientation": "on its front face",
+  "turned_deg": 0.0,
+  "size_mm": [
+   38.8,
+   33.8,
+   70.0
+  ],
+  "material": "PAHT-CF",
+  "overhang_cm2": 2.6,
+  "watertight": true
+ },
+ {
+  "part": "bungee_clamp",
+  "orientation": "flat, least overhang",
+  "turned_deg": 0.0,
+  "size_mm": [
+   12.0,
+   43.0,
+   6.0
+  ],
+  "material": "PAHT-CF",
+  "overhang_cm2": 0.0,
+  "watertight": true
+ },
+ {
+  "part": "bolt_caps",
+  "orientation": "15 caps flat, 20 mm grid",
+  "turned_deg": 0.0,
+  "size_mm": [
+   109.9,
+   52.9,
+   15.3
+  ],
+  "material": "ASA",
+  "overhang_cm2": 1.3,
+  "watertight": true
+ }
+]

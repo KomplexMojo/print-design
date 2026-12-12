@@ -1,4 +1,6 @@
-"""biathlon-stock: see brief.md for requirements.
+"""LEGACY (not current): the r1 fit prototype. The stock is built by b123d/ (see fusion/HANDOFF.md).
+
+biathlon-stock: see brief.md for requirements.
 
 Rough r1 prototype for fit only. Three parts: rear stock, main body, forestock.
 
@@ -59,7 +61,7 @@ PARAMS = {
     "hook_reach": 30.0,               # hook tip behind the butt plate (AE)
     "hook_radius": 40.0,              # armpit curve (X)
     "grip_angle_deg": 85.0,
-    "grip_length": 85.0,              # grip top to grip bottom (F, G)
+    "grip_length": 100.0,             # grip top to grip bottom (fixed 100, 2026-12-08)
     "grip_depth": 48.0,               # front to back (K, M)
     "grip_width": 40.0,
     "grip_chamfer": 14.0,             # rounds the grip to ~143 mm circumference

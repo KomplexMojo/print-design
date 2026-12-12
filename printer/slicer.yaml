@@ -34,6 +34,8 @@ variants:
     machine: "H2S 0.6 hardened - Stock final"
     process: "Stock final main 0.24 @H2S 0.6"
     filament: "Stock PAHT-CF final @H2S 0.6"
+  thin_walls:     # biathlon stock (Darren 2026-12-12): rims under one line width print as variable-width walls
+    overrides: {wall_generator: "arachne", detect_thin_wall: "1"}
 
 # Extra directories to search for preset JSON files (user presets live in
 # BambuStudio/user/<id>/{machine,process,filament}).

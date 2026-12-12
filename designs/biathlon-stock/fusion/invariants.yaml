@@ -1,0 +1,587 @@
+# Design invariants for the biathlon stock: the "unit tests" for the geometry.
+#
+# Every check names the constraint it protects. Numbers are LITERAL locked values (from the 1827F scan, Darren's
+# calipers, the Anschütz parts list, the IBU catalogue and decisions in HANDOFF.md), not parameter references, so
+# a parameter edit that moves a locked feature fails here. Parameter references ({param: name, plus: n, times: k}) are
+# used for the athlete-fitted positions (thumb room, harness position), the mirror switches for mag side and bolt side,
+# and (review F-10, Darren 2026-12-08) for the boxes that follow a decided parameter: the spare-mag row
+# (mag_holder_start), the guard bar (guard_bottom), the IBU depth box (grip_front_x) and the marking surface.
+#
+# Frame: X forward along the bore (0 at the trigger), Y up (0 on the bore), Z to the shooter's right. mm.
+# Regions: box {x, y, z}; cyl {axis, at, r, span} (at = the two other coordinates in x, y, z order); ring adds r_in;
+# union [..]. Per check: pattern {dx, count} repeats along X; mirror_if {param, equals} mirrors Z.
+# Kinds and tolerances: see invariants.py. Keep-out regions are the locked envelope shrunk by the tolerance
+# (usually 0.2 to 0.3 mm); "filled" slabs sit just outside a wall so the pair pins the wall's position.
+#
+# To change a locked value on purpose: change it here in the same commit as the design change, and say why.
+
+ignore_parts: []          # e.g. parts being retired; TPU parts drop out of the export on their own (all-rigid rebuild)
+
+groups:
+
+- name: action interface
+  checks:
+  - id: locked-action-params
+    kind: params
+    constraint: Fixed 1827F action interface values are unchanged
+    source: scan 2026-11-27, Darren's calipers, parts list 2026-11-28
+    values:
+      act_bed_w: 30.19
+      action_front: 137
+      action_rear: -105
+      act_screw_front_x: 120.5     # r48: pair 2 mm back (#12, #26)
+      act_screw_rear_x: 35.4      # r48: pair 2 mm back (#12, #26)
+      act_screw_hole_d: 6.92
+      act_trig_x0: -51
+      act_trig_x1: 20
+      act_trig_w: 26.2
+      act_trig_off: 1.2
+      act_trig_depth: 44.495
+      trigger_slot_x0: -26
+      trigger_slot_x1: 14
+      trigger_slot_width: 20
+      mag_well_x0: 56
+      mag_well_x1: 116
+      mag_well_width: 15
+      bolt_notch_x: -34.5
+      bolt_notch_length: 73
+      bolt_notch_depth: 17.6
+      act_bolt_travel: 45
+      barrel_d: 22
+      barrel_float: 3            # r48: channel dia 28 (#22)
+      stock_top_y: -0.995
+      act_key_x: 45
+      act_key_w: 5.41            # r48: measured key (#8, #21)
+      act_key_len: 20
+      act_pin_x: 131
+  - id: measured-params
+    kind: params
+    constraint: Measured and decided values the build must not drift from (review F-08, F-09)
+    source: "#17 (bungee cord, measured); Darren 2026-12-08 (grip 100, mag row X 252)"
+    values:
+      bungee_d: 8
+      grip_length: 100
+      mag_holder_start: 252
+
+  - id: bed-receiver-clear
+    kind: keep_out
+    constraint: Receiver bed Ø30.19 is clear along the action (X -105 to 137)
+    source: scan, bed Ø30.0; act_bed_w 30.19 from Darren's stock
+    region: {cyl: {axis: x, at: [0, 0], r: 14.9, span: [-104.5, 136.5]}}
+
+  - id: nothing-above-stock-top
+    kind: keep_out
+    constraint: Stock top beside the action and barrel stays at Y -1.0 (nothing reaches the bore line)
+    source: scan, stock top Y -1.0
+    region: {box: {x: [-104.5, 460], y: [-0.5, 80], z: [-60, 60]}}
+
+  - id: bed-floor-rear
+    kind: filled
+    constraint: Receiver sits on the bed floor between trigger pocket and rear bolt
+    source: scan
+    region: {box: {x: [22, 29.8], y: [-15.9, -15.4], z: [-2, 2]}}     # r48: rear pillar bore (35.4, r 5.1) now ends at 30.3
+
+  - id: bed-floor-front
+    kind: filled
+    constraint: Receiver sits on the bed floor ahead of the locating pin
+    source: scan
+    region: {box: {x: [134, 136.5], y: [-15.9, -15.4], z: [-2, 2]}}
+
+  - id: bed-width-right
+    kind: filled
+    constraint: Bed wall on the right is at Z +15.1 (bed width 30.19)
+    region: {box: {x: [60, 110], y: [-8, -4], z: [15.4, 15.9]}}
+
+  - id: bed-width-left
+    kind: filled
+    constraint: Bed wall on the left is at Z -15.1 (bed width 30.19)
+    region: {box: {x: [60, 110], y: [-8, -4], z: [-15.9, -15.4]}}
+
+  - id: cross-key-seat
+    kind: keep_out
+    constraint: Cross key seat is open for the 20.0 x 5.41 key from X 45, 4 mm below the bed (+0.5)
+    source: Darren 2026-11-28 (#8); r48 changed from the 34 x 4.5 placeholder
+    region: {box: {x: [45.0, 50.2], y: [-19.4, -15.6], z: [-7.0, 7.0]}}
+
+  - id: locating-pin
+    kind: keep_out
+    constraint: Locating pin hole Ø4 at X 131 is open
+    source: scan (pin ≈ 123–131); existence still pending
+    region: {cyl: {axis: y, at: [131, 0], r: 1.85, span: [-20.8, -15.6]}}
+
+- name: action bolts
+  checks:
+  - id: rear-bolt-bore
+    kind: keep_out
+    constraint: Rear action bolt / pillar bore is at X 35.4 on the centreline
+    source: Darren's calipers 2026-11-27 (85.1 c-c); r48 pair 2 mm back (#12, #26)
+    # 2026-12-11: from the wrist underside (Y -55) up; the grip guard's front leg covers the bolt below it
+    parts: [main_body]    # card 2026-12-11: a push-in plug and the guard leg fill it below the head once fitted
+    region: {cyl: {axis: y, at: [35.4, 0], r: 4.95, span: [-54.5, -23.5]}}
+  - id: rear-bolt-bore-cradle
+    kind: keep_out
+    constraint: Rear bedding pillar bore runs up through the cradle to the bed (the action bears on the pillar)
+    source: Darren 2026-11-30 (reverts the r50 shank-only cradle hole)
+    region: {cyl: {axis: y, at: [35.4, 0], r: 4.95, span: [-22.5, -15.6]}}
+  - id: rear-bolt-cradle-pillar
+    kind: filled
+    constraint: Cradle hole at the rear bolt is pillar size (10.2), not larger
+    source: Darren 2026-11-30
+    region: {cyl: {axis: y, at: [35.4, 0], r: 6.5, r_in: 5.4, span: [-22, -16.5]}}
+  - id: rear-bolt-position
+    kind: filled
+    constraint: Stock surrounds the rear bolt bore above the head seat (bore not moved or enlarged)
+    region: {cyl: {axis: y, at: [35.4, 0], r: 6.0, r_in: 5.4, span: [-30, -20]}}
+  - id: front-bolt-bore
+    kind: keep_out
+    constraint: Front action bolt pillar bore (10.2) is at X 120.5 on the centreline, from the bed down
+    source: Darren's calipers 2026-11-27 (85.1 c-c); r48 pair 2 mm back (#12, #26); front pillar Darren 2026-11-30
+    region: {cyl: {axis: y, at: [120.5, 0], r: 4.95, span: [-62.5, -1]}}
+  - id: front-bolt-position
+    kind: filled
+    constraint: Stock surrounds the front pillar bore (bore not moved or enlarged; the mag well opens its rear quarter)
+    min_fill: 0.6
+    region: {cyl: {axis: y, at: [120.5, 0], r: 6.0, r_in: 5.4, span: [-30, -16.5]}}
+  - id: rear-bolt-counterbore
+    kind: keep_out
+    constraint: Rear bolt head recess dia 11 from the underside up to Y -32.1 (DIN 7984 M6 x 25 reaches the action)
+    source: #7 (M6 x 25 DIN 7984, head 10 x 4.3), #12
+    # 2026-12-11: from the wrist underside up (the grip guard's front leg now covers the hole from below)
+    parts: [main_body]    # card 2026-12-11: a push-in plug and the guard leg fill it below the head once fitted
+    region: {cyl: {axis: y, at: [35.4, 0], r: 5.3, span: [-54.5, -32.4]}}
+  - id: grip-guard-tab-slot
+    kind: keep_out
+    constraint: Slot in the main body takes the grip guard's hooked front tab
+    source: Darren 2026-12-11 markup + card (hooked tab)
+    needs_param: lu_tab_len
+    parts: [main_body]
+    region: {box: {x: [50.5, 53.9], y: [-52.9, -49.1], z: [-7.9, 7.9]}}
+  - id: rear-bolt-access
+    kind: keep_out
+    constraint: The rear bolt and its dia 10 head pass up through the guard sweep and block from below
+    source: scan r47 (rear bolt key hole through the sweep)
+    absent_param: lu_dv_w        # Darren 2026-12-11: the grip and guard go on after the bolt, no pass-through
+    region: {cyl: {axis: y, at: [35.4, 0], r: 5.2, span: [-117, -62]}}
+  - id: grip-front-nut-floor
+    kind: filled
+    constraint: The grip guard's two front M4 nuts lie on solid main body floor (they cannot pull through to the underside)
+    source: Darren 2026-12-11 markup on PR 61 (not a captive nut, it would pull through); 2026-12-11 card (2 x M4 beside the rear bolt)
+    needs_param: lu_nut_floor
+    absent_param: lu_tab_len      # card 2026-12-11: hooked front tab replaces the M4 screws
+    parts: [main_body]
+    min_fill: 0.95
+    region: {union: [
+      {box: {x: [32.4, 33.0], y: [-54.8, -52.2], z: [9.0, 14.0]}},
+      {box: {x: [37.8, 38.4], y: [-54.8, -52.2], z: [9.0, 14.0]}},
+      {box: {x: [33.0, 37.8], y: [-54.8, -52.2], z: [13.4, 14.4]}},
+      {box: {x: [32.4, 33.0], y: [-54.8, -52.2], z: [-14.0, -9.0]}},
+      {box: {x: [37.8, 38.4], y: [-54.8, -52.2], z: [-14.0, -9.0]}},
+      {box: {x: [33.0, 37.8], y: [-54.8, -52.2], z: [-14.9, -14.4]}}]}
+  - id: front-bolt-counterbore
+    kind: keep_out
+    constraint: Front bolt head recess dia 11 from the underside up to Y -32.1
+    source: #7, #12
+    region: {cyl: {axis: y, at: [120.5, 0], r: 5.3, span: [-62.5, -32.4]}}
+  - id: rear-bolt-washer-shoulder
+    kind: filled
+    constraint: Rear bolt washer shoulder at Y -31.1, printed ring round the pillar that the 16 mm washer bears on, so the stock cannot pull off the action (Darren 2026-12-10, no epoxy)
+    min_fill: 0.6
+    region: {cyl: {axis: y, at: [35.4, 0], r: 7.8, r_in: 5.4, span: [-30.9, -30.1]}}
+  - id: front-bolt-washer-shoulder
+    kind: filled
+    constraint: Front bolt washer shoulder at Y -31.1 (as the rear; open to the mag well at the back)
+    min_fill: 0.6
+    region: {cyl: {axis: y, at: [120.5, 0], r: 7.8, r_in: 5.4, span: [-30.9, -30.1]}}
+  - id: bolt-washer-clear
+    kind: keep_out
+    constraint: Both washer and head counterbores (16.5) are open from the underside up to the shoulder
+    parts: [main_body]    # card 2026-12-11: the rear one is filled by a push-in plug after the bolt
+    region: {union: [
+      {cyl: {axis: y, at: [35.4, 0], r: 8.0, span: [-54.5, -31.4]}},     # 2026-12-11: from the wrist underside (leg below)
+      {cyl: {axis: y, at: [120.5, 0], r: 8.0, span: [-61.5, -31.4]}}]}
+
+- name: trigger
+  checks:
+  - id: trigger-pocket-clear
+    kind: keep_out
+    constraint: Trigger pocket X -51 to 20, 26.2 wide, 1.2 mm toward the bolt side, floor 44.5 below the bore
+    source: scan; Darren 2026-11-27 (off-centre pocket)
+    mirror_if: {param: bolt_dir, equals: 1}
+    region: {union: [
+      {box: {x: [-50.7, 19.7], y: [-44.2, -0.5], z: [-6.1, 3.7]}},
+      {box: {x: [-42.8, 11.8], y: [-44.2, -0.5], z: [-14.0, 11.6]}}]}
+  - id: trigger-pocket-wall-bolt-side
+    kind: filled
+    constraint: Trigger pocket wall on the bolt side is at Z -14.3
+    mirror_if: {param: bolt_dir, equals: 1}
+    region: {box: {x: [-30, 0], y: [-40, -22], z: [-15.0, -14.6]}}
+  - id: trigger-pocket-wall-far-side
+    kind: filled
+    constraint: Trigger pocket wall on the far side is at Z +11.9
+    mirror_if: {param: bolt_dir, equals: 1}
+    region: {box: {x: [-30, 0], y: [-40, -22], z: [12.2, 12.6]}}
+  - id: trigger-pocket-floor
+    kind: filled
+    constraint: Trigger pocket floor is at Y -44.5 (scan ledge 44.5 below the bore)
+    region: {box: {x: [-50, -46], y: [-45.2, -44.8], z: [-4, 2]}}
+  - id: trigger-slot-clear
+    kind: keep_out
+    constraint: Trigger blade opening X -26 to 14, 20 wide, open from pocket to finger hole (rear -44 -> -26 with the grip, Darren 2026-12-10)
+    region: {union: [
+      {box: {x: [-25.7, 13.7], y: [-55, -44.6], z: [-4.7, 4.7]}},
+      {box: {x: [-20.7, 8.7], y: [-55, -44.6], z: [-9.7, 9.7]}}]}
+  - id: finger-opening-clear
+    kind: keep_out
+    constraint: Finger opening in the guard is clear (trigger finger reaches the blade)
+    region: {box: {x: [-29, 4], y: [-77, -57], z: [-30, 30]}}
+  - id: finger-room-ahead-of-trigger
+    kind: keep_out
+    constraint: Room for a gloved finger ahead of the trigger blade (X 0); the opening's front is the factory X 27, so the blade sits mid-opening (Darren 2026-12-11, winter gloves)
+    source: scan r47 finger opening X -31..27; Darren 2026-12-11 card (factory opening)
+    region: {box: {x: [4, 18], y: [-74, -60], z: [-30, 30]}}
+  - id: guard-closed
+    kind: filled
+    constraint: Trigger guard is closed and rigid underneath (IBU)
+    source: IBU MC 3.1.6
+    region: {box: {x: [-25, -5], y: [{param: guard_bottom, times: -1, plus: 1}, {param: guard_bottom, times: -1, plus: 8}], z: [-3, 3]}}
+
+  - id: block-finger-dip
+    kind: keep_out
+    constraint: Finger dip in the standing block's top front under the magazine release, 10 mm deep, so a gloved finger reaches between lever and block (Darren 2026-12-10); a round dish, a semicircle seen from the front (Darren 2026-12-12)
+    region: {box: {x: [62, 71], y: [-95.5, -89], z: [-6, 6]}}
+
+- name: magazine
+  checks:
+  - id: mag-well-clear
+    kind: keep_out
+    constraint: Magazine well X 56 to 116, 15 wide, open from the bed down
+    source: scan (mag well 56-116); parts list
+    region: {union: [
+      {box: {x: [56.1, 115.9], y: [-62.5, -0.5], z: [-4.4, 4.4]}},
+      {box: {x: [59, 113], y: [-62.5, -0.5], z: [-7.4, 7.4]}}]}
+  - id: mag-free-drop
+    kind: keep_out
+    constraint: Magazine drops free; nothing (standing block included) below the magazine body
+    source: Darren 2026-11-24, block runs under the release but never under the magazine
+    region: {union: [
+      {box: {x: [75.2, 115.9], y: [-300, -0.5], z: [-4.4, 4.4]}},
+      {box: {x: [78, 113], y: [-300, -0.5], z: [-7.4, 7.4]}}]}
+  - id: mag-well-side-right
+    kind: filled
+    constraint: Mag well right wall is at Z +7.75
+    region: {box: {x: [80, 110], y: [-40, -20], z: [8.0, 8.4]}}
+  - id: mag-well-side-left
+    kind: filled
+    constraint: Mag well left wall is at Z -7.75
+    region: {box: {x: [80, 110], y: [-40, -20], z: [-8.4, -8.0]}}
+  - id: mag-well-front
+    kind: filled
+    constraint: Mag well front wall is at X 116.25 (above the front bolt's head seat)
+    source: r48 - with the bolt pair 2 mm back (#26) the front head counterbore (dia 11 at 120.5) opens into the well below Y -32.1; its cusps are rounded (#23)
+    region: {union: [
+      {box: {x: [116.5, 116.9], y: [-30, -20], z: [4.5, 7]}},
+      {box: {x: [116.5, 116.9], y: [-30, -20], z: [-7, -4.5]}}]}   # the front pillar bore opens the centre (2026-11-30)
+  - id: mag-well-rear
+    kind: filled
+    constraint: Mag well rear wall is at X 55.75
+    region: {box: {x: [55.1, 55.5], y: [-40, -20], z: [-5, 5]}}
+
+- name: bolt
+  checks:
+  - id: bolt-notch-clear
+    kind: keep_out
+    constraint: Fortner bolt-handle notch X -71 to 2, down to 17.6 below the bore, on the bolt side
+    source: scan (notch -71..2 at Y -17.6)
+    mirror_if: {param: bolt_dir, equals: 1}
+    region: {box: {x: [-70.7, 1.7], y: [-17.3, 10], z: [-40, -15.6]}}
+  - id: bolt-notch-floor
+    kind: filled
+    constraint: Bolt-handle notch floor is at Y -17.6 (behind the safety-lever notch)
+    mirror_if: {param: bolt_dir, equals: 1}
+    region: {box: {x: [-50, -28.5], y: [-18.5, -18.0], z: [-22, -17]}}
+  - id: safety-lever-notch
+    kind: keep_out
+    constraint: Safety-lever notch in the cradle wall, 30 long x 4.5 deep, -4 to +26 from the bolt-notch front, down past the bed line
+    source: Darren 2026-11-28 (#35); moved per PLA fit photo 2026-11-29; bolt side confirmed by photo
+    mirror_if: {param: safety_side, equals: 1}
+    region: {box: {x: [-1.8, 23.8], y: [-20.8, -2], z: [-19.3, -15.4]}}     # inset 2.2 past the 2 mm corner rounds
+  - id: bolt-side-open-rear
+    kind: keep_out
+    constraint: Bolt side is open from the bolt notch back past the action rear, like the factory stock (bolt end and thumb pass)
+    source: Darren PLA fit 2026-11-29 + factory stock photo
+    mirror_if: {param: bolt_dir, equals: 1}
+    region: {box: {x: [-104.5, -70], y: [-17.3, 10], z: [-40, -0.5]}}
+  - id: no-notch-far-side
+    kind: filled
+    constraint: The side away from the bolt keeps its wall up to the stock top
+    mirror_if: {param: bolt_dir, equals: 1}
+    region: {box: {x: [-50, -20], y: [-8, -2], z: [17, 23]}}
+  - id: bolt-travel-clear
+    kind: keep_out
+    constraint: Stock stays below the bolt for its 45 mm travel behind the action (X -150 to -105)
+    source: HANDOFF decided rule
+    region: {box: {x: [-150, -105.5], y: [-16.5, 80], z: [-60, 60]}}
+  - id: thumb-room-clear
+    kind: keep_out
+    constraint: Thumb room behind the bolt travel (athlete-fitted length) stays low
+    source: HANDOFF; thumb room = 0.37 × hand measurement N
+    region: {box: {x: [{param: bolt_clear_x, plus: 0.5}, -150], y: [-12, 80], z: [-60, 60]}}
+
+- name: barrel
+  checks:
+  - id: barrel-channel-clear
+    kind: keep_out
+    constraint: Barrel channel dia 28 from the action front to the forend tip (collar dia 24.2, barrel 18.05)
+    source: Darren 2026-11-28 (#9, #22)
+    region: {cyl: {axis: x, at: [0, 0], r: 13.8, span: [137.5, 455]}}
+
+- name: IBU
+  checks:
+  - id: ibu-depth-140
+    kind: keep_out
+    constraint: IBU depth below the bore ≤ 140 mm from the grip's front to the forend tip (block, guard, forestock and hand stop count; the pistol grip does not, F-09)
+    source: IBU MC 3.1.6.4 a
+    region: {box: {x: [{param: grip_front_x}, 480], y: [-400, -140], z: [-80, 80]}}
+  - id: ibu-cheek-40-right
+    kind: keep_out
+    constraint: Cheek piece ≤ 40 mm thick (right side)
+    source: IBU catalogue
+    region: {box: {x: [-400, -180], y: [-20, 80], z: [20.1, 80]}}
+  - id: ibu-cheek-40-left
+    kind: keep_out
+    constraint: Cheek piece ≤ 40 mm thick (left side)
+    source: IBU catalogue
+    region: {box: {x: [-400, -180], y: [-20, 80], z: [-80, -20.1]}}
+  - id: ibu-marking-right
+    kind: filled
+    constraint: IBU marking panel (right side), a sticker area - flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger
+    source: IBU catalogue; Darren 2026-12-10 (the panel only takes a sticker, so it needs a flat, uninterrupted surface and nothing else)
+    min_fill: 0.999      # F-10: no opening at all (a bolt head recess or nut pocket breaks the surface); Y -47..-7 is the
+                         # 40 mm flat between the top edge round and the underside round
+    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-47, -7], z: [24.3, 24.8]}}
+  - id: ibu-marking-right-flat
+    kind: keep_out
+    constraint: Nothing stands out of the right sticker area (flat within 0.9 mm)
+    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-45, -5], z: [25.2, 60]}}
+  - id: ibu-marking-left
+    kind: filled
+    constraint: IBU marking panel (left side), a sticker area - flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger
+    source: IBU catalogue; Darren 2026-12-10 (the panel only takes a sticker, so it needs a flat, uninterrupted surface and nothing else)
+    min_fill: 0.999      # F-10: no opening at all (a bolt head recess or nut pocket breaks the surface); Y -47..-7 is the
+                         # 40 mm flat between the top edge round and the underside round
+    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-47, -7], z: [-24.8, -24.3]}}
+  - id: ibu-marking-left-flat
+    kind: keep_out
+    constraint: Nothing stands out of the left sticker area (flat within 0.9 mm)
+    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-45, -5], z: [-60, -25.2]}}
+  - id: ibu-marking-right-no-hardware
+    kind: hardware_keep_out
+    constraint: No bought part (bolt head, nut) in the outer 2 mm under the right marking surface (F-10)
+    source: IBU catalogue; review F-10
+    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-45, -5], z: [23, 60]}}
+  - id: ibu-marking-left-no-hardware
+    kind: hardware_keep_out
+    constraint: No bought part (bolt head, nut) in the outer 2 mm under the left marking surface (F-10)
+    source: IBU catalogue; review F-10
+    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-45, -5], z: [-60, -23]}}
+
+- name: spare mags
+  checks:
+  - id: mag-slot-clear
+    absent_param: oc_mag_z0
+    kind: keep_out
+    constraint: Spare-mag slot 36 x 9.5 x 42 deep from its mouth on the 5 mm pad (r59), 4 mm corners, axis tilted 7° toward the butt, row from mag_holder_start (X 252, Darren 2026-12-08, F-02; was 242) at 44 pitch, mag side
+    source: Darren 2026-11-24 (measured); #18 (r 4, 7° tilt, 2026-11-28); slots 1 mm lower in r48 (dia 28 channel)
+    pattern: {dx: 44, count: 4}
+    mirror_if: {param: mag_side, equals: 1}
+    parts: [forestock]
+    region: {union: [
+      {box: {x: [{param: mag_holder_start, plus: -0.08}, {param: mag_holder_start, plus: 30.95}], y: [-25.3, -24.2], z: [-28, 9.75]}},
+      {box: {x: [{param: mag_holder_start, plus: 4}, {param: mag_holder_start, plus: 26.85}], y: [-28.5, -20.3], z: [-28.5, 10.25]}}]}
+  - id: mag-slot-depth
+    absent_param: oc_mag_z0
+    kind: filled
+    constraint: Spare-mag slot bottom is 42 deep along its tilted axis
+    pattern: {dx: 44, count: 4}
+    mirror_if: {param: mag_side, equals: 1}
+    region: {box: {x: [{param: mag_holder_start, plus: 10.9}, {param: mag_holder_start, plus: 14.9}], y: [-26, -23.5], z: [12.05, 12.45]}}
+  - id: mag-slot-length
+    absent_param: oc_mag_z0
+    kind: filled
+    constraint: Spare-mag slot ends are 36 apart (measured square to the tilted axis)
+    pattern: {dx: 44, count: 4}
+    mirror_if: {param: mag_side, equals: 1}
+    region: {union: [
+      {box: {x: [{param: mag_holder_start, plus: -3}, {param: mag_holder_start, plus: -2.6}], y: [-26, -23.5], z: [-13.3, -11.4]}},
+      {box: {x: [{param: mag_holder_start, plus: 33.9}, {param: mag_holder_start, plus: 34.3}], y: [-26, -23.5], z: [-8.9, -7]}}]}
+  - id: mag-slot-height
+    absent_param: oc_mag_z0
+    kind: filled
+    constraint: Spare-mag slot is 9.5 high (Y -29.5 to -20)
+    pattern: {dx: 44, count: 4}
+    mirror_if: {param: mag_side, equals: 1}
+    region: {union: [
+      {box: {x: [{param: mag_holder_start, plus: 11}, {param: mag_holder_start, plus: 17}], y: [-19.8, -19.4], z: [-1, 4]}},
+      {box: {x: [{param: mag_holder_start, plus: 11}, {param: mag_holder_start, plus: 17}], y: [-29.9, -29.6], z: [-1, 4]}}]}
+  - id: mag-tab-free
+    absent_param: oc_mag_z0
+    kind: keep_out
+    constraint: Each slot's retention tab is cut free underneath, so it can flex (#19)
+    pattern: {dx: 44, count: 4}
+    mirror_if: {param: mag_side, equals: 1}
+    region: {box: {x: [{param: mag_holder_start, plus: 13.1}, {param: mag_holder_start, plus: 18.75}], y: [-31.95, -31.25], z: [-18.75, -7.5]}}
+  - id: mag-nub
+    absent_param: oc_mag_z0
+    kind: filled
+    constraint: Each slot has the 1.8 mm nub standing 0.8 proud, about 14 mm in from the mouth (#10, #19)
+    pattern: {dx: 44, count: 4}
+    mirror_if: {param: mag_side, equals: 1}
+    min_fill: 0.5
+    region: {box: {x: [{param: mag_holder_start, plus: 16}, {param: mag_holder_start, plus: 16.6}], y: [-29.4, -29.0], z: [-16.4, -15.8]}}
+  - id: mag-pad
+    absent_param: oc_mag_z0
+    kind: filled
+    constraint: A 5 mm raised pad runs round the whole row of spare-mag slots, so the mags reach 5 mm less deep into the forestock (r59, Darren 2026-12-07)
+    mirror_if: {param: mag_side, equals: 1}
+    parts: [forestock]
+    region: {box: {x: [{param: mag_holder_start, plus: 8}, {param: mag_holder_start, plus: 158}], y: [-17.5, -15.5], z: [-29.5, -25.5]}}
+
+  - id: mag-top-slot-clear
+    kind: keep_out
+    needs_param: oc_mag_z0
+    constraint: Option C top-loading spare-mag slot 36 x 9.5 x 42 deep from the stock top, beside the front beam (inner wall 17.5 from the centre plane), axis leaning 7° toward the butt going in, row from mag_holder_start at 44 pitch, mag side
+    source: Darren 2026-12-08 (option C; mags may load from the top so the beam can run through the forestock)
+    pattern: {dx: 44, count: 4}
+    mirror_if: {param: mag_side, equals: 1}
+    parts: [forestock]
+    region: {box: {x: [{param: mag_holder_start, plus: 7}, {param: mag_holder_start, plus: 27}], y: [-36, -6], z: [-26.8, -19]}}
+  - id: mag-top-slot-depth
+    kind: filled
+    needs_param: oc_mag_z0
+    constraint: Option C spare-mag slot bottom is 42 deep along its leaning axis
+    pattern: {dx: 44, count: 4}
+    mirror_if: {param: mag_side, equals: 1}
+    region: {box: {x: [{param: mag_holder_start, plus: 11}, {param: mag_holder_start, plus: 14.5}], y: [-43.6, -43.3], z: [-25, -20]}}
+  - id: mag-top-slot-width
+    kind: filled
+    needs_param: oc_mag_z0
+    constraint: Option C spare-mag slot is 9.5 wide (inner wall at 17.5, outer wall at 27 from the centre plane)
+    pattern: {dx: 44, count: 4}
+    mirror_if: {param: mag_side, equals: 1}
+    region: {union: [
+      {box: {x: [{param: mag_holder_start, plus: 26.5}, {param: mag_holder_start, plus: 28.5}], y: [-24, -21], z: [-17.3, -16.9]}},
+      {box: {x: [{param: mag_holder_start, plus: 26.5}, {param: mag_holder_start, plus: 28.5}], y: [-24, -21], z: [-27.5, -27.1]}}]}
+  - id: mag-top-pad
+    kind: filled
+    needs_param: oc_mag_z0
+    constraint: Option C mag pad gives the top-loading slots a solid outer wall along the whole row
+    mirror_if: {param: mag_side, equals: 1}
+    parts: [forestock]
+    region: {box: {x: [{param: mag_holder_start, plus: 8}, {param: mag_holder_start, plus: 158}], y: [-30, -10], z: [-30.5, -28]}}
+  - id: option-c-backbone
+    kind: params
+    needs_param: oc_mag_z0
+    constraint: Option C backbone as decided, one cut of a 500 mm V-slot bar at 330, rear joint at X -140, forend tip 495, nominal 20 x 20 profile
+    source: Darren 2026-12-08 (decision card and thread)
+    values:
+      oc_fb_len: 330
+      oc_rb_len: 168
+      oc_w: 20
+      rear_split: -140
+      forend_tip: 495
+
+- name: spare rounds
+  checks:
+  - id: spare-round-bores
+    kind: keep_out
+    constraint: Six .22 LR bores in one horizontal row in the swept-fork butt's comb, side away from the cheek, 10 pitch from X -202, 10 below the comb top (r63, was 15), leaning 20 deg (going in toward the butt plate), open from 2.5 to 20 mm in (r58)
+    source: Darren 2026-12-04 (holders on the cheek riser, side opposite the cheek, replacing the main-body column); bore as r56
+    mirror_if: {param: mag_side, equals: 1}
+    parts: [rear_stock]
+    region: {union: [
+      {bore: {from: [-202.855, -12.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [-212.855, -12.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [-222.855, -12.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [-232.855, -12.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [-242.855, -12.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}},
+      {bore: {from: [-252.855, -12.0, -10.151], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}}]}
+  - id: spare-rounds-main-body-closed
+    kind: filled
+    constraint: The main body has no spare-round bores any more (r56/r57 side column and the old underside bores are gone)
+    source: "Darren 2026-12-04 (r58: rounds move to the butt comb, the main body is solid again)"
+    mirror_if: {param: mag_side, equals: 1}
+    min_fill: 0.98
+    parts: [main_body]
+    region: {union: [
+      {box: {x: [141, 149], y: [-45, -16], z: [-22, -12]}},
+      {box: {x: [134, 147], y: [-60, -42], z: [-3, 10]}}]}
+
+- name: harness
+  checks:
+  - id: harness-t-slot-open
+    kind: keep_out
+    constraint: Harness T-slot track (13.4 wide, 2.5 undercut) and neck are open at the measured harness position
+    source: HANDOFF (raised boss, T-slot, opposite the mags); sizes #13 (block 12.9 x 18, lip 5, flange 2)
+    mirror_if: {param: mag_side, equals: 1}
+    region: {union: [
+      {box: {x: [{param: harness_front_position, plus: -26.5}, {param: harness_front_position, plus: 9.2}],
+             y: [{param: mini_y, plus: -6.5}, {param: mini_y, plus: 6.5}], z: [25.3, 27.3]}},
+      {box: {x: [{param: harness_front_position, plus: -29.7}, {param: harness_front_position, plus: 2}],
+             y: [{param: mini_y, plus: -4.8}, {param: mini_y, plus: 4.8}], z: [27.8, 40]}}]}
+  - id: harness-entry-toward-butt
+    kind: keep_out
+    constraint: Harness block drops in through the entry window at the butt end of the T-slot
+    mirror_if: {param: mag_side, equals: 1}
+    region: {box: {x: [{param: harness_front_position, plus: -29.7}, {param: harness_front_position, plus: -10.3}],
+                   y: [{param: mini_y, plus: -6.5}, {param: mini_y, plus: 6.5}], z: [27.8, 40]}}
+  - id: harness-lips
+    kind: filled
+    constraint: The 5 mm T-slot lips hold the harness block at its measured position
+    mirror_if: {param: mag_side, equals: 1}
+    region: {union: [
+      {box: {x: [{param: harness_front_position, plus: -8}, {param: harness_front_position, plus: 4}],
+             y: [{param: mini_y, plus: 5.6}, {param: mini_y, plus: 6.4}], z: [28, 32.2]}},
+      {box: {x: [{param: harness_front_position, plus: -8}, {param: harness_front_position, plus: 4}],
+             y: [{param: mini_y, plus: -6.4}, {param: mini_y, plus: -5.6}], z: [28, 32.2]}}]}
+  - id: harness-stop-muzzle
+    kind: filled
+    constraint: Harness T-slot is closed toward the muzzle (a loose nut cannot let the rifle fall)
+    mirror_if: {param: mag_side, equals: 1}
+    region: {box: {x: [{param: harness_front_position, plus: 10.5}, {param: harness_front_position, plus: 15}],
+                   y: [{param: mini_y, plus: -4}, {param: mini_y, plus: 4}], z: [26, 32]}}
+  - id: sling-slot-open
+    kind: keep_out
+    constraint: The sling's end tab slides in from the rear of the hand stop to past the bolt line, and the brass grommet's centre channel is open to the bolt (r59, Darren 2026-12-07)
+    source: README §18; sling_type preset (tab width, thickness, grommet)
+    region: {union: [
+      {box: {x: [{param: handstop_position, plus: 1}, {param: sling_hole_x, plus: 6}],
+             y: [{param: sling_slot_y, plus: 0.1}, {param: sling_slot_y, plus: 3}], z: [-16, 16]}},
+      {box: {x: [{param: handstop_position, plus: 1}, {param: sling_hole_x}],
+             y: [{param: sling_chan_y, plus: 0.1}, {param: sling_chan_y, plus: 4}], z: [-4, 4]}}]}
+  - id: sling-bolt-floor
+    kind: filled
+    constraint: Solid hand stop under the sling slot on each side of the bolt recess (no separate clamp plate, r59)
+    region: {box: {x: [{param: sling_hole_x, plus: 7}, {param: sling_hole_x, plus: 12}],
+                   y: [{param: sling_slot_y, plus: -5}, {param: sling_slot_y, plus: -0.5}], z: [-15, 15]}}
+
+- name: hardware
+  checks:
+  - id: hardware-recessed
+    kind: hardware
+    constraint: Every bought part is clear of the print and recessed (nothing snags clothing)
+    source: no-snag rule
+    max_mm3: 2.0
+    outline_tol: 0.3
+    outline_margin: 35        # r48: the bedding bolt heads sit 30 mm up their counterbores; the outline hull needs the underside rim
+    ream_allowance: {param: ob_ream}   # option B (F-06): face-side tube bores print this much undersize and are reamed
+
+- name: printability
+  checks:
+  - id: fits-h2s
+    kind: fits
+    constraint: Every printed part fits the H2S build volume 340 × 320 × 340 (lying on any side, turned on the plate if needed)
+    source: r48 (LOP 355 + 82 mm hook) - the rear stock is longer than 340 and prints diagonally
+    build_volume: [340, 320, 340]
+    allow_rotation: true
+    margin: 2                 # r48: 2 mm clear of the plate edge each side; the rear stock has 4.2 mm spare on its side
+    skip: [bolt_caps]         # option C (2026-12-09): the snap-in caps are exported in place; each is a 10 mm disc
