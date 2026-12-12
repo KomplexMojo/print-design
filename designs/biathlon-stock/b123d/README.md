@@ -44,6 +44,7 @@ cd ../fusion && python3 invariants.py --export ../b123d/out/b1 --report ../b123d
 cd ../b123d && python3 verify.py --ours out/oc8 --fusion ../exports/oc8 --report out/oc8/verify.md
 python3 render.py out/b1 --stock               # views/10..15, whole stock, one colour per part
 python3 render.py out/b1 --image               # render/stock_iso_left.png + _right.png, shaded image (on demand)
+python3 render.py out/b1 --image --all         # every view: left, right, top, bottom, front, back, iso left/right
 ```
 
 ### Viewing locally (browser)
@@ -61,15 +62,24 @@ every page load or refresh. It uses its own Python env and blobless clone in
 `~/Library/Application Support/BiathlonStockViewer` (log: `service.log`), so it never touches your checkout.
 `view.py --status` says what it is showing; `view.py --uninstall-service` removes it.
 
-The same service exports print files: each new pushed build (and any later commit to its `print/` folder or to
-`PRINT_GUIDE.md`) is copied to `/Volumes/Darren_Ditto_Ext/3D Print Exports/biathlon_stock_v1_<PR>_<issue>/`
-as `front`, `mid`, `butt`, `handstop`, `grip`, `block`, `clamp`, `caps` (.3mf in print orientation on the plate; .stl in the same orientation, centred for float32 precision), `print_guide.md`,
-`print_orientations.md` and `version.json`. PR is the highest pull request with a commit in the build, issue the
-highest GitHub issue those PRs or the build's commits reference (#N). If the drive is not mounted the export waits
-and retries every minute; an older export of the same version moves to `Superseded/`. Details: `auto_export.py`.
+The print-file export to the drive is **by command only** (Darren 2026-12-12); the service never exports. After a
+PR that changes the design is merged, Claude asks whether to export it. On a yes, with the drive mounted:
 
-So a design change reaches the viewer and the drive when its rebuilt exports are committed and pushed (HANDOFF.md,
-step 6).
+```
+.venv/bin/python designs/biathlon-stock/b123d/auto_export.py              # newest build on origin/main
+.venv/bin/python designs/biathlon-stock/b123d/auto_export.py --dry-run    # which version and commit it would write
+```
+
+It first makes the full render of that build (`render.py --image --all`, about 2 min), then writes
+`/Volumes/Darren_Ditto_Ext/3D Print Exports/biathlon_stock_v1_<PR>_<issue>/` with `front`, `mid`, `butt`,
+`handstop`, `grip`, `block`, `clamp`, `caps` (.3mf in print orientation on the plate; .stl in the same orientation,
+centred for float32 precision), `render_<view>.png` (left, right, top, bottom, front, back, iso_left, iso_right),
+the print-orientation images, `print_guide.md`, `print_orientations.md` and `version.json`. PR is the highest pull
+request with a commit in the build, issue the highest GitHub issue those PRs or the build's commits reference (#N).
+An older export of the same version moves to `Superseded/`. Options: `--ref`, `--build`, `--force`, `--no-render`.
+
+So a design change reaches the viewer when its rebuilt exports are committed and pushed (HANDOFF.md, step 6), and
+the drive only when Darren says yes to the export (HANDOFF.md, step 10).
 To look at an uncommitted local build once: `view.py [build]` or `view.py --build b1` (rebuilds, ~5 min); the next
 refresh or commit brings the committed build back. View only, like Fusion: change the code and rebuild.
 

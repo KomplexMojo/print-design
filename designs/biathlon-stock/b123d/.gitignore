@@ -6,5 +6,5 @@ out/*/deviation_*.npy
 out/*/views/_*.stl
 out/viewer.log
 out/*/print/*.stl
-# on-demand shaded images (render.py --image)
+# shaded images (render.py --image); the export's full render goes to the drive, not git
 out/*/render/

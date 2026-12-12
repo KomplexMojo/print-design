@@ -1,4 +1,10 @@
-"""Copy each new pushed stock build to Darren's print-export drive, versioned. Run by the viewer service (view.py).
+"""Copy a pushed stock build to Darren's print-export drive, versioned. By command only (Darren 2026-12-12): the viewer
+service no longer exports. Claude asks Darren after each merged PR that changes the design; on his yes, on his Mac
+(the export makes the full render first, render.py --image --all, about 2 min, and puts it in the version folder):
+
+    .venv/bin/python designs/biathlon-stock/b123d/auto_export.py              # newest build on origin/main
+    .venv/bin/python designs/biathlon-stock/b123d/auto_export.py --ref origin/claude/x --build b1
+    .venv/bin/python designs/biathlon-stock/b123d/auto_export.py --dry-run    # say what it would export
 
     /Volumes/Darren_Ditto_Ext/3D Print Exports/biathlon_stock_v<major>_<PR>_<issue>/
         front.stl front.3mf   (forestock)        handstop.stl handstop.3mf
@@ -7,6 +13,7 @@
         print_guide.md        (PRINT_GUIDE.md: the H2S print guide as of the build)
         print_orientations.md (print/README.md from print_export.py)
         <short>_print_orientation.png, print_plates.png (print-orientation images from print_export.py)
+        render_<view>.png     (full render made at export: left, right, top, bottom, front, back, iso left/right)
         version.json          (commit, branch, PRs and issues counted)
 
 - major: MAJOR below (Darren 2026-12-10: 1). Bump it by hand for a new generation of the stock.
@@ -125,7 +132,7 @@ def _stl_bytes(vs, ts, name):
     return bytes(out)
 
 
-def export(repo: Path, sha: str, build: str, branch: str, state: Path, log=print):
+def export(repo: Path, sha: str, build: str, branch: str, state: Path, log=print, force=False, renders=None):
     """Export the build at sha. Returns True when it is on the drive (or already was), False to retry later."""
     if not os.path.ismount(VOLUME):
         log(f"export waiting: {VOLUME} not mounted")
@@ -135,7 +142,8 @@ def export(repo: Path, sha: str, build: str, branch: str, state: Path, log=print
         sha = _git(repo, "log", "-1", "--format=%H", f"origin/{branch}", "--", f"{REL}/{build}", GUIDE).strip() or sha
     done = state / "exported.json"
     seen = json.loads(done.read_text()) if done.exists() else {}
-    if sha in seen and (DEST / seen[sha]).is_dir():
+    if sha in seen and (DEST / seen[sha]).is_dir() and not force:
+        log(f"already exported: {seen[sha]} ({sha[:7]})")
         return True
     minor, sub, prs, issues = version_of(repo, sha, state / "pr_commits.json")
     ver = f"biathlon_stock_v{MAJOR}_{minor}_{sub}"
@@ -172,6 +180,8 @@ def export(repo: Path, sha: str, build: str, branch: str, state: Path, log=print
         png = f"{REL}/{build}/print/{part}.png"
         if png in files:
             (tmp / f"{short}_print_orientation.png").write_bytes(_git(repo, "show", f"{sha}:{png}", binary=True))
+    for png in renders or ():               # full render of this version, made by main() (render.py --image --all)
+        shutil.copy2(png, tmp / f"render_{Path(png).name.removeprefix('stock_')}")
     if f"{REL}/{build}/print/plates.png" in files:
         (tmp / "print_plates.png").write_bytes(_git(repo, "show", f"{sha}:{REL}/{build}/print/plates.png", binary=True))
     orient = f"{REL}/{build}/print/README.md"
@@ -190,3 +200,66 @@ def export(repo: Path, sha: str, build: str, branch: str, state: Path, log=print
     done.write_text(json.dumps(seen, indent=1))
     log(f"exported {ver} ({build} @ {sha[:7]}, {branch}) to {final}")
     return True
+
+
+STATE = Path.home() / "Library" / "Application Support" / "BiathlonStockViewer"     # shared with view.py
+REFERENCE_BUILDS = {"oc8"}
+
+
+def newest_build(repo: Path, ref: str, build: str | None = None):
+    """(sha, build) of the newest commit on ref that changed out/<build>/stock_assembly.step (any live build)."""
+    pat = f"{REL}/{build or '*'}/stock_assembly.step"
+    log = _git(repo, "log", ref, "-30", "--format=@%H", "--name-only", "--", pat)
+    for block in log.split("@")[1:]:
+        lines = [x for x in block.strip().splitlines() if x]
+        builds = [p.split("/")[-2] for p in lines[1:]]
+        live = [b for b in builds if b not in REFERENCE_BUILDS]
+        if live:
+            return lines[0], live[0]
+    raise SystemExit(f"no build commit on {ref} for {pat}")
+
+
+def render_build(repo: Path, sha: str, build: str, work: Path, log=print):
+    """Full render (every view) of the build as committed at sha: its part STEPs and beams into work/, then
+    render.py --image --all there. Returns the PNG paths."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import render
+    (work / "hardware").mkdir(parents=True, exist_ok=True)
+    for f in _git(repo, "ls-tree", "-r", "--name-only", sha, f"{REL}/{build}").split():
+        rel = f.removeprefix(f"{REL}/{build}/")
+        if (rel.endswith(".step") and "/" not in rel and rel.removesuffix(".step") in render.PART_COLORS) or \
+                (rel.startswith("hardware/hardware_beams") and rel.endswith(".stl")):
+            (work / rel).write_bytes(_git(repo, "show", f"{sha}:{f}", binary=True))
+    log(f"rendering {build} @ {sha[:7]}: {', '.join(render.IMAGE_ALL)} (about 2 min)")
+    return render.stock_image(work, render.IMAGE_ALL)
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--ref", default="origin/main", help="branch to export from (default origin/main: merged design)")
+    ap.add_argument("--build", help="build folder under out/ (default: the newest live build on --ref)")
+    ap.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[3], help="print-design checkout")
+    ap.add_argument("--force", action="store_true", help="write it again even if this commit was exported")
+    ap.add_argument("--dry-run", action="store_true", help="print the version and commit, write nothing")
+    ap.add_argument("--no-render", action="store_true", help="skip the full render (print files only)")
+    a = ap.parse_args(argv)
+    _git(a.repo, "fetch", "--quiet", "origin")
+    sha, build = newest_build(a.repo, a.ref, a.build)
+    branch = a.ref.removeprefix("origin/")
+    STATE.mkdir(parents=True, exist_ok=True)
+    if a.dry_run:
+        minor, sub, _, _ = version_of(a.repo, sha, STATE / "pr_commits.json")
+        print(f"would export biathlon_stock_v{MAJOR}_{minor}_{sub}: {build} @ {sha[:7]} from {a.ref} to {DEST}")
+        return 0
+    if not os.path.ismount(VOLUME):
+        raise SystemExit(f"{VOLUME} is not mounted: plug in the drive and run this again")
+    import tempfile
+    with tempfile.TemporaryDirectory() as work:
+        renders = None if a.no_render else render_build(a.repo, sha, build, Path(work))
+        return 0 if export(a.repo, sha, build, branch, STATE, force=a.force, renders=renders) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

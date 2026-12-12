@@ -3,8 +3,10 @@
     python3 render.py out/oc8            # reads out/oc8/main_body.stl (+ fusion_vertex_deviation.npy if fidelity ran)
     python3 render.py out/b1 --stock     # views/10..15: whole stock, flat-shaded check views
     python3 render.py out/b1 --image     # render/stock_iso_left.png + stock_iso_right.png: shaded image of the stock
+    python3 render.py out/b1 --image --all   # full render: left, right, top, bottom, front, back, iso left, iso right
 
---image is on demand only (Darren reviews changes in the viewer; no render after every change).
+--image --all is the full render. It runs only as part of the drive export, when Darren says yes to the export prompt
+(auto_export.py calls it; Darren 2026-12-12), never per change. Nothing is posted in replies unless he asks.
 """
 
 from __future__ import annotations
@@ -201,12 +203,17 @@ def stock_views(out_dir):
 # ---------------------------------------------------------------- shaded image of the completed stock (--image)
 # (file, elevation, azimuth); same camera convention as VIEWS, plot axes (X, Z, Y)
 IMAGE_VIEWS = {
+    "left": ("stock_left.png", 0, -90),            # from -Z, the shooter's left
+    "right": ("stock_right.png", 0, 90),           # from +Z, the shooter's right
+    "top": ("stock_top.png", 90, -90),
+    "bottom": ("stock_bottom.png", -90, -90),
+    "front": ("stock_front.png", 0, 0),            # from +X, the muzzle end
+    "back": ("stock_back.png", 0, 180),            # from -X, the butt end
     "iso_left": ("stock_iso_left.png", 22, -128),
     "iso_right": ("stock_iso_right.png", 22, 128),
-    "left": ("stock_left.png", 4, -90),
-    "right": ("stock_right.png", 4, 90),
 }
 IMAGE_DEFAULT = ("iso_left", "iso_right")
+IMAGE_ALL = tuple(IMAGE_VIEWS)                     # the full render, made by the drive export (Darren 2026-12-12)
 SPECULAR = {"beams": (0.55, 60.0), "bolt_caps": (0.35, 40.0)}      # (strength, shininess); printed parts below
 PRINT_SPEC = (0.18, 24.0)                                           # satin print surface
 
@@ -349,10 +356,11 @@ if __name__ == "__main__":
     ap.add_argument("--image", action="store_true", help="shaded image(s) of the completed stock (render/)")
     ap.add_argument("--view", action="append", choices=sorted(IMAGE_VIEWS), help="with --image; repeatable "
                     f"(default {' + '.join(IMAGE_DEFAULT)})")
+    ap.add_argument("--all", action="store_true", help="with --image: every view (" + ", ".join(IMAGE_ALL) + ")")
     ap.add_argument("--width", type=int, default=2400, help="with --image: pixels across (default 2400)")
     a = ap.parse_args()
     if a.image:
-        stock_image(a.out, tuple(a.view or IMAGE_DEFAULT), a.width)
+        stock_image(a.out, IMAGE_ALL if a.all else tuple(a.view or IMAGE_DEFAULT), a.width)
     elif a.stock:
         stock_views(a.out)
     else:

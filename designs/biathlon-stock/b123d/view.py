@@ -9,6 +9,7 @@ commit that changed any out/<build>/stock_assembly.step on any branch, loads the
 whenever the page is opened or refreshed. It has its own Python env and its own git clone under
 ~/Library/Application Support/BiathlonStockViewer, so it never touches your checkout or its branch. So: a design
 change reaches the viewer when its exports are committed and pushed (HANDOFF.md, "How to change and check").
+The service only shows builds; it never writes to the print-export drive (that is auto_export.py, by command).
 
     view.py                    # show the newest local build under out/ once (if the service runs, until the next
                                # commit or refresh brings the committed one back)
@@ -159,8 +160,7 @@ def serve(repo: Path, port: int, poll: int):
         events.put("exit")
     threading.Thread(target=pump, daemon=True).start()
 
-    current, nodes, title, last_poll, pending, pending_last = None, None, "", 0.0, None, None
-    import auto_export
+    current, nodes, title, last_poll = None, None, "", 0.0
     while True:
         try:
             ev = events.get(timeout=5)
@@ -191,18 +191,10 @@ def serve(repo: Path, port: int, poll: int):
                              f"({time.strftime('%Y-%m-%d %H:%M', time.localtime(when))})")
                     (SUPPORT / "current.txt").write_text(title + "\n")
                     current = sha
-                    pending = pending_last = (sha, build, branch)
                     ev = "new"
             except Exception as e:  # network down, auth prompt, half-pushed branch: try again next poll
                 print(f"poll failed: {e}", flush=True)
-            if current and not pending:     # a print/ or guide commit after the build: export again
-                pending = pending_last
-            if pending:             # print files to the export drive; retried every poll until it is mounted
-                try:
-                    if auto_export.export(repo, *pending, state=SUPPORT, log=lambda m: print(m, flush=True)):
-                        pending = None
-                except Exception as e:
-                    print(f"export failed, will retry: {e}", flush=True)
+            # the drive export is by command only (auto_export.py, Darren 2026-12-12), never from here
         if ev in ("page", "new") and nodes:
             time.sleep(0.5 if ev == "page" else 0)      # let a fresh page finish setting up
             try:
@@ -224,7 +216,6 @@ def install_service(poll: int):
         subprocess.run(["git", "clone", "--quiet", "--filter=blob:none", "--no-checkout", url, str(repo)], check=True)
     script = SUPPORT / "view.py"
     shutil.copy2(__file__, script)
-    shutil.copy2(HERE / "auto_export.py", SUPPORT / "auto_export.py")
     PLIST.parent.mkdir(parents=True, exist_ok=True)
     plist = {"Label": LABEL, "ProgramArguments": [str(py), "-u", str(script), "--serve", "--repo", str(repo),
                                                   "--poll", str(poll)],
