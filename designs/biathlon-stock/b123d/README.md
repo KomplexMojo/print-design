@@ -4,6 +4,8 @@ Since 2026-12-10 (Darren) this is **the** build of the stock: every printed part
 stock. The Fusion build is frozen at oc8 and kept only as the reference this port was verified against; Fusion is
 now a viewer (open `out/<build>/stock_assembly.step`). Workflow: `../fusion/HANDOFF.md`.
 
+Design constraints every change and review is checked against: [DESIGN_CONSTRAINTS.md](DESIGN_CONSTRAINTS.md).
+
 ## What it builds
 
 - **main_body** (heart): main body minus cradle pocket, plus the 1827F action cradle, the lower unit and the
