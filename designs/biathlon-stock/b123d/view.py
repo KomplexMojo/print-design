@@ -67,6 +67,20 @@ def load(step: Path):
     return [(n, *nodes[n]) for n in order]
 
 
+def with_thin_spots(nodes, step: Path):
+    """Add the sliver gate's review markers (review/thin_spots.step, sliver_review.py) as a red "thin_spots" layer
+    (Darren 2026-12-12: to see the thin spots listed for review)."""
+    if not step or not step.exists():
+        return nodes
+    import build123d as bd
+    try:
+        shp = bd.import_step(str(step))
+        return list(nodes) + [("thin_spots", shp, (0.9, 0.1, 0.1))]
+    except Exception as e:  # a bad marker file must never stop the viewer
+        print(f"thin spots not shown: {e}", flush=True)
+        return nodes
+
+
 def show_nodes(nodes, port, title, camera=True):
     from ocp_viewer import Camera, Collapse, show
     names, shapes, colors = zip(*nodes)
@@ -166,6 +180,13 @@ def serve(repo: Path, port: int, poll: int):
                         step.write_bytes(subprocess.run(["git", "-C", str(repo), "show", f"{sha}:{path}"],
                                                         capture_output=True, check=True).stdout)
                     nodes = load(step)
+                    spots = cache / f"{sha[:12]}-{build}-thin_spots.step"
+                    if not spots.exists():
+                        r = subprocess.run(["git", "-C", str(repo), "show", f"{sha}:{REL}/{build}/review/thin_spots.step"],
+                                           capture_output=True)
+                        if r.returncode == 0:
+                            spots.write_bytes(r.stdout)
+                    nodes = with_thin_spots(nodes, spots)
                     title = (f"{build} from {branch} @ {sha[:7]} "
                              f"({time.strftime('%Y-%m-%d %H:%M', time.localtime(when))})")
                     (SUPPORT / "current.txt").write_text(title + "\n")
@@ -273,7 +294,7 @@ def main(argv=None):
     step = build / "stock_assembly.step"
     if not step.exists():
         sys.exit(f"{step} not found")
-    nodes = load(step)
+    nodes = with_thin_spots(load(step), build / "review" / "thin_spots.step")
     if a.no_hardware:
         nodes = [n for n in nodes if n[0] not in HARDWARE]
     if not viewer_up(a.port):
