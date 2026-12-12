@@ -69,3 +69,53 @@ def test_shaded_image(tmp_path):
     out = render.shaded_image([(box, (0.8, 0.78, 0.71), render.PRINT_SPEC)], tmp_path / "box.png", 22, -128, width=200)
     a = np.asarray(Image.open(out), float)
     assert a.shape[1] == 200 and a.std() > 10        # not blank
+
+
+# ---- stock builder phase 1: a fit record drives the build (no rebuild here)
+FIT = HERE / "samples" / "fit-sample.json"
+
+
+def _fit(tmp_path, **changes):
+    import json
+    doc = json.loads(FIT.read_text())
+    doc["measurements"]["AA"]["value"] = changes.pop("AA", 372)
+    cad = doc.setdefault("cad_parameters", {})
+    for k, v in changes.items():
+        cad[k] = {"value": v}
+    f = tmp_path / "fit.json"
+    f.write_text(json.dumps(doc))
+    return f
+
+
+def test_fit_record_wins_over_prototype_rows(tmp_path):
+    p = SP.from_fit(_fit(tmp_path, AA=372))
+    assert p.m_AA == 372 and p.lop == 372       # params.py pins m_AA 355 (Darren's prototype); the record wins
+
+
+def test_fit_choices_drive_variants(tmp_path):
+    import json
+    f = _fit(tmp_path, standing_block_type="slab", butt_type="skeleton", sling_type="anschutz", mag_side="right")
+    p = SP.from_fit(f)
+    assert (p.standing_block_type, p.butt_type, p.sling_type, p.mag_side) == (1, 1, 2, 1)
+    assert p.block_drop == 28 and p.blk_saddle_sag == 0          # the slab preset rows come with it
+    ch = SP.fit_choices(json.loads(f.read_text()))
+    assert ch["butt_type"][1].startswith("fit record")
+
+
+def test_fit_choices_default_when_missing(tmp_path):
+    p = SP.from_fit(_fit(tmp_path))
+    assert p.standing_block_type == SP.BP.STANDING_BLOCK_TYPE and p.butt_type == SP.BP.BUTT_TYPE
+    assert p.mag_side == -p.face_side                             # away from the face
+
+
+def test_fit_marking_and_serial(tmp_path):
+    import json
+    import stock
+    doc = json.loads(_fit(tmp_path).read_text())
+    doc["client"]["name"], doc["client"]["club_nation"] = "Test  Athlete", "XYZ"
+    assert SP.fit_marking(doc) == ("Test Athlete", "XYZ")
+    f = tmp_path / "named.json"
+    f.write_text(json.dumps(doc))
+    a = stock.serial(SP.from_fit(f), "Test Athlete", "XYZ", "r66")
+    b = stock.serial(SP.from_fit(_fit(tmp_path, AA=373)), "Test Athlete", "XYZ", "r66")
+    assert a.startswith("R66-") and a != b                        # any fitted change gives a new serial / folder

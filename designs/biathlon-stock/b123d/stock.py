@@ -3,6 +3,7 @@ one STL per body, params.json, stock_assembly.step), so invariants.py and compar
 
     python3 stock.py --as-built --out out/oc8            # rebuild the oc8 reference (its code and parameters)
     python3 stock.py --out out/b1                         # the current design (design_params.py as it stands)
+    python3 stock.py --fit athlete.json --out out/athletes/X   # one athlete: their fit record (build_athlete.py runs it)
 
 The fit inputs (athlete measurements and sides) come from --export's params.json, by default exports/oc8, the
 reference athlete. --as-built pins every parameter that differs from design_params.py to the export's value and turns off the code changes
@@ -169,14 +170,25 @@ def export(out_dir: Path, parts, kit, p, R, seconds, meta, keep_rows=None, fit=N
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--export", default=str(SP.STOCK / "exports" / "oc8"), help="build or export folder whose params.json holds the fit inputs")
+    ap.add_argument("--fit", help="fit record JSON from the fit app: build that athlete (measurements, block, butt, "
+                    "sling, mag side, name and club from the record)")
     ap.add_argument("--as-built", action="store_true", help="rebuild that export exactly (oc8 reference)")
     ap.add_argument("--revision", default="r66", help="design revision for the serial (current builds)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
+    if a.fit and a.as_built:
+        ap.error("--as-built rebuilds an export; it cannot take --fit")
     export_dir = Path(a.export)
-    p, pinned = load_params(export_dir, None, a.as_built)
-    pj = json.loads((export_dir / "params.json").read_text())
-    name, club = SP.marking_inputs()
+    fit_doc, choices = None, {}
+    if a.fit:
+        fit_doc = SP.SP.load_fit(a.fit)
+        p, pinned = SP.from_fit(Path(a.fit)), {}
+        name, club = SP.fit_marking(fit_doc)
+        choices = {k: {"value": v, "source": src} for k, (v, src) in SP.fit_choices(fit_doc).items()}
+    else:
+        p, pinned = load_params(export_dir, None, a.as_built)
+        pj = json.loads((export_dir / "params.json").read_text())
+        name, club = SP.marking_inputs()
     if a.as_built:
         F = PA.Flags(zero_support=False, fuse_handstop=True, split_lower=False, as_built=True)
         mk = dict(pj.get("marking", {}))
@@ -189,7 +201,9 @@ def main(argv=None):
     parts, kit, R, dt, fit = build(p, F, lines)
     meta = {"tag": Path(a.out).name, "as_built": a.as_built, "pinned_params": pinned,
             "zero_support": F.zero_support, "fuse_handstop": F.fuse_handstop, "split_lower": F.split_lower, "as_built_code": F.as_built,
-            "marking": {"athlete_name": name, "athlete_club": club, "serial": ser, "revision": rev}}
+            "marking": {"athlete_name": name, "athlete_club": club, "serial": ser, "revision": rev},
+            "params_source": str(Path(a.fit).resolve()) if a.fit else f"{export_dir.name}/params.json fit inputs + design_params.py",
+            "choices": choices}
     rep = export(Path(a.out), parts, kit, p, R, dt, meta, keep_rows=set(pj["params"]) if a.as_built else None, fit=fit)
     print(json.dumps({k: v for k, v in rep.items()}, indent=1))
 
