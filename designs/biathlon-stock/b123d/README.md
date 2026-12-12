@@ -58,7 +58,7 @@ every page load or refresh. It uses its own Python env and blobless clone in
 
 The same service exports print files: each new pushed build (and any later commit to its `print/` folder or to
 `PRINT_GUIDE.md`) is copied to `/Volumes/Darren_Ditto_Ext/3D Print Exports/biathlon_stock_v1_<PR>_<issue>/`
-as `front`, `mid`, `butt`, `handstop`, `clamp`, `caps` (.3mf in print orientation on the plate; .stl in the same orientation, centred for float32 precision), `print_guide.md`,
+as `front`, `mid`, `butt`, `handstop`, `grip`, `block`, `clamp`, `caps` (.3mf in print orientation on the plate; .stl in the same orientation, centred for float32 precision), `print_guide.md`,
 `print_orientations.md` and `version.json`. PR is the highest pull request with a commit in the build, issue the
 highest GitHub issue those PRs or the build's commits reference (#N). If the drive is not mounted the export waits
 and retries every minute; an older export of the same version moves to `Superseded/`. Details: `auto_export.py`.
@@ -76,16 +76,16 @@ python3 print_export.py out/b1         # -> out/b1/print/<part>.3mf (+ .stl), pr
 ```
 
 Each part is turned into its print orientation (Option C print guide: main body right side down; forestock and rear
-stock upright on the joint face; small parts flat, least overhang), centred on the H2S plate with z = 0 at the
+stock upright on the joint face; grip guard upside down on its stock face; standing block on its front face; small parts flat, least overhang), centred on the H2S plate with z = 0 at the
 bottom. Open the .3mf files in Bambu Studio and **do not auto-orient**. `print/README.md` lists orientation, size,
 material and overhang area per part. Presets: `printer/profiles/` (printloop) and the stock presets from PR 5;
-supports only where the print guide says (main body: mag well, trigger pocket).
+supports only where the print guide says (main body: mag well, trigger pocket, barrel lip, grip guard pocket; grip guard: inside the trigger opening). Support marks are fine on hidden faces; visible faces must print clean (Darren 2026-12-11).
 
 Printability gate: `python3 overhang_check.py out/b1 --report out/b1/overhangs.md` finds every down-facing region
 flatter than 45 deg in each part's print orientation and fails on any region not in `overhang_baseline.json`
 (known, accepted regions from PR 60 with their reason). Flat regions up to 10 mm across with walls or upward
 faces on every side pass as short bridges, and regions within 1.5 mm of the plate (bottom-edge rounds) are
-ignored. Run it after `print_export.py` on every change.
+ignored. Regions facing other material within 40 mm (hidden faces) pass too. Run it after `print_export.py` on every change.
 
 ### Viewing in Fusion
 
