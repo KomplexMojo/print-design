@@ -112,7 +112,7 @@ Everything else is a fixed dimension. Rule: flag, never clamp.
 | JNT-3 | Beams held by DIN 7984 M5 screws from outside into T-nuts. **Never drilled through the aluminium, no epoxy.** Every side screw has a twin at the same X on the other side | – | Hard | D 2026-12-09 |
 | JNT-4 | Forestock and rear stock slide on the beams and screw to them with M5 into T-nuts; heads recessed and capped (printed ASA snap caps) | – | Hard | D 2026-12-09 |
 | JNT-5 | Joints rigid −30 to +30 °C, serviceable; rear length changed by reprinting the rear stock | – | Hard | D 2026-11-28 |
-| JNT-6 | **Grip assembly** (grip + trigger guard, standing block on it): clips in at the front by a hooked tab in a slot by the mag well, held by **one** capped DIN 7984 M5 × 12 behind the grip, up through a rear tab into a rear-beam T-nut. Top plugs 6 mm into a main-body pocket. Standing block slides onto the guard's front on a 45° dovetail, locked by an ISO 4026 set screw | – | Hard | D 2026-12-11 (cards E and markup) |
+| JNT-6 | **Grip assembly** (grip + trigger guard, standing block on it): clips in at the front by a hooked tab in a slot by the mag well, held by **one** capped DIN 7984 M5 × 12 behind the grip, up through a rear tab into a rear-beam T-nut. Top plugs 6 mm into a main-body pocket. Standing block slides onto the guard's front on a 45° dovetail, locked by a capped DIN 7984 M5 × 20 up from the block bottom into a DIN 562 square nut slid into the mount from its rear face | – | Hard | D 2026-12-11 (cards E and markup), D 2026-12-12 (lock) |
 | JNT-7 | Hand stop prints apart, held by the M5 × 35 sling bolt into the front beam, located by a printed key | – | Hard | D 2026-12-10 (D4) |
 | JNT-8 | Every hole, slot or pocket in one part lines up with a feature on its mating part (a screw, nut, key or tab). A hole with no partner is a defect | – | Hard | D 2026-12-12 (block nut hole with nothing above it) |
 | JNT-9 | Load cases with a stated safety factor: 250 N at the bottom hook tip, 221 N harness at the front boss, 150 N prone sling at 45° at the hand stop. Proof-load a PETG print before PAHT-CF | – | Hard | D 2026-12-08 |
@@ -131,7 +131,7 @@ Everything else is a fixed dimension. Rule: flag, never clamp.
 | PRN-6 | Overhang gate: no NEW down-facing visible region flatter than 45° vs the baseline. Hidden faces (looking into material within 40 mm) pass; baseline entries need Darren's OK | – | Hard | OH (PR #61) |
 | PRN-7 | Print orientation is fixed per part (main body on its side at 46°, forestock upright on its joint face, rear stock upright, grip guard upside down on its stock face); `print_export.py` writes it, don't auto-orient | – | Hard | HO |
 | PRN-8 | Build is good only if every part is valid, the STL closes, all invariants pass and no `chk_*` is below zero | – | Hard | HO |
-| PRN-9 | **No thin slivers.** Don't create geometry with small slivers: no wall, strip, wedge or knife edge thinner than **2 mm** where faces, seams or cuts meet. Seams between parts meet cleanly or are trimmed back; a cut that would leave a sliver is moved, widened or merged | 2 mm | Hard | D 2026-12-12 (2 mm by card) |
+| PRN-9 | **No thin slivers.** Don't create geometry with small slivers: no wall, strip, wedge or knife edge thinner than **2 mm** where faces, seams or cuts meet. Seams between parts meet cleanly or are trimmed back; a cut that would leave a sliver is moved, widened or merged. Gate: `b123d/sliver_check.py` + `sliver_baseline.json` (PR #63) fails on new blades; the 2 mm design limit is stricter than the gate | 2 mm | Hard | D 2026-12-12 (2 mm by card) |
 
 ## 7. Ergonomics and function
 
@@ -139,7 +139,7 @@ Everything else is a fixed dimension. Rule: flag, never clamp.
 |---|---|---|---|
 | ERG-1 | Balance nose-heavy like the factory 1827F (CG ~X 140); no ballast | Hard | D 2026-11-28 |
 | ERG-2 | Standing block: runs under the mag release, never under the magazine; guard-to-block transition a smooth concave sweep, not an L | Hard | r33, r54 |
-| ERG-3 | **Finger dip** in the block's top front under the mag release (`blk_dip_*`, 10 deep, r 20, every block variant), so a gloved finger fits below the lever. Check it is present after every build | Hard | D 2026-12-10, D 2026-12-12 |
+| ERG-3 | **Finger dip**: a round dish in the block top under the mag release (`blk_dip_*`, sphere r 20, 10 deep, edges rounded, every block variant), a semicircle seen from the front, so a gloved finger fits below the lever. It stops at the block mount. Check it is present after every build | Hard | D 2026-12-10, D 2026-12-12 |
 | ERG-4 | Trigger guard compact, tight under the body, no extra bars; grip 18 mm forward (opening rear 31 behind the blade) | Hard | D 2026-12-10 |
 | ERG-5 | Trigger reach fixed; no thumb shelf on the grip; no grip scallop | Hard | HO |
 | ERG-6 | Butt plate 40 wide, body 25; bottom hook tapers to 10 (armpit), fixed (non-adjustable) butt for prone and standing | Hard | D 2026-11-28 |
@@ -163,7 +163,7 @@ Everything else is a fixed dimension. Rule: flag, never clamp.
 
 See `PARTS.md` for the full list. Option C uses: 2020 V-slot bar (500, cut at 330), M5 slide-in T-nuts, DIN 7984 M5
 screws (8 forestock / rear, 5 heart, 1 grip rear), DIN 7984 M6 × 25 bedding bolts with ISO 7089 M8 washers, Al 10 × 1.5
-pillars cut 16, ISO 4026 M5 × 8 set screw with a DIN 562 square nut (block lock), bungee clamp M5 × 20 with nuts,
+pillars cut 16, DIN 7984 M5 × 20 with a DIN 562 square nut in the mount (block lock), bungee clamp M5 × 20 with nuts,
 printed ASA bolt caps.
 
 ## 10. Open items (waiting on Darren)
