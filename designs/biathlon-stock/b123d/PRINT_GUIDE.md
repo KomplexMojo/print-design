@@ -163,6 +163,7 @@ Sources: [Bambu PAHT-CF data sheet](https://cdn.shopify.com/s/files/1/0380/5149/
 - Bridges: bridge flow 1.0, bridge speed 30 mm/s, thick bridges off for the socket roofs (flatter, less sag).
 - Elephant foot compensation 0.15 mm on the forestock and rear stock: their joint faces and channel mouths are the first layer, and a squashed first layer stops the beam going in.
 - Main body: keep the turn from the print file; it is the smallest turn that fits.
+- Thin walls (Darren 2026-12-12): Quality > Wall generator **Arachne** and Strength > **Detect thin walls** on, for every part. The sliver gate's 22 rims under 0.8 mm (hole and groove edges, lettering, the hand stop's front edge; `out/b1/review/thin_spots.png`) then print as single variable-width walls instead of being dropped; no geometry change.
 
 ### Tall parts (rear stock 315 mm, forestock 279 mm)
 
