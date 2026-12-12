@@ -264,7 +264,7 @@ def action_cradle(p, R):
 
 
 # ------------------------------------------------------------------------------------------------ lower unit
-def lower_unit(p, R):
+def lower_unit(p, R, passthrough=True):
     ev = p.ev
     gbm, fh0, y1, rf = -p.guard_bottom, p.finger_hole_y0, p.finger_hole_y1, p.rel_front_x
     bh, btop = -p.block_height, gbm
@@ -276,12 +276,20 @@ def lower_unit(p, R):
     half_a = (math.pi / 2 - math.atan(k)) / 2
     dt = p.blk_heel_x - lf(gbm)
     sweep_r = dt * math.tan(half_a)
+    rr_b, rc_b = (rr, rc) if passthrough else (p.lu_v_rear_r, p.lu_v_front_r)
+    R.sweep = (p.blk_heel_x, gbm, sweep_r)
+    R.dip = (p.blk_dip_x, gbm - p.blk_dip_d + p.blk_dip_r, p.blk_dip_r, gbm)     # finger dip circle (parts: print bevel)
+    # trigger opening's bottom corners (parts.trigger_floor_v): rear arc endpoints + radius, front arc centre + radius
+    R.opening = dict(rear=((gf(fh0 + rr_b), fh0 + rr_b), (gf(fh0) + rr_b, fh0), rr_b), front=((rf - rc_b, fh0 + rc_b), rc_b), floor=fh0,
+                     bottom=gbm)
     y_t = gbm + dt / math.hypot(1, k)
+    # separate lower unit (printed upside down): larger bottom corners in the trigger opening raise their 45 degree
+    # tangents, so the opening's 45 degree V floor (parts.trigger_floor_v) stays shallow (Darren 2026-12-11)
     pts = [(rf - rc, top_e), (p.guard_front_x, top_e), (lf(y_t), y_t), (p.blk_heel_x, gbm),
            (p.blk_rear_x + 6, gbm), (p.blk_rear_x + 6, gbm - rb), (p.blk_rear_x, gbm - rb), (p.blk_rear_x - rb, gbm),
-           (gf(gbm) - 6, gbm), (gf(fh0 + rr) - 6, fh0 + rr), (gf(fh0 + rr), fh0 + rr), (gf(fh0) + rr, fh0),
-           (rf - rc, fh0), (rf, fh0 + rc), (rf, y1 - rc), (rf - rc, y1)]
-    g = one(prism_sym(face_xy(pts, {2: sweep_r, 6: rb, 10: rr, 12: rc, 14: rc}), p.guard_width))
+           (gf(gbm) - 6, gbm), (gf(fh0 + rr_b) - 6, fh0 + rr_b), (gf(fh0 + rr_b), fh0 + rr_b), (gf(fh0) + rr_b, fh0),
+           (rf - rc_b, fh0), (rf, fh0 + rc_b), (rf, y1 - rc), (rf - rc, y1)]
+    g = one(prism_sym(face_xy(pts, {2: sweep_r, 6: rb, 10: rr_b, 12: rc_b, 14: rc}), p.guard_width))
     x_heel, x_rear, y_top, x_open = p.blk_heel_x, p.blk_rear_x, gbm, rf
 
     def in_heel(e):
@@ -352,7 +360,8 @@ def lower_unit(p, R):
               -p.trigger_slot_width / 2, p.trigger_slot_width / 2)
     g = K.cut(g, cut)
     g = R.fillet(g, K.cut_corner_edges(g, cut), p.pocket_r, "trigger_slot_corners_block")
-    g = K.cut(g, cyl_y(p.act_screw_rear_x, 0, p.act_cbore_d, -p.forend_depth, p.block_height))   # head + washer pass up
+    if passthrough:     # head + washer pass up; not on a separate lower unit, fitted after the bolt (Darren 2026-12-11)
+        g = K.cut(g, cyl_y(p.act_screw_rear_x, 0, p.act_cbore_d, -p.forend_depth, p.block_height))
     # grip: sized to the hand, palm swell on the back
     gtop, gbot = p.grip_top_y, p.grip_top_y - p.grip_length
     gt3 = gtop + 3
@@ -366,9 +375,10 @@ def lower_unit(p, R):
     bottom = [e for e in grip.edges() if abs(e.position_at(0).Y - gbot) < 1e-3 and abs(e.position_at(1).Y - gbot) < 1e-3]
     grip = R.fillet(grip, bottom, 4, "grip_bottom_round", split=False)
     # the rail narrows toward the grip (wedges trimmed to the grip's shape first)
-    xa, xe = gf(fh0) + p.guard_rear_r + p.rail_taper_len, gf(gbm) - 6
-    depth = p.guard_rear_r + p.guard_bar + 1
-    y0 = fh0 + p.guard_rear_r
+    xa, xe = gf(fh0) + rr_b + p.rail_taper_len, gf(gbm) - 6
+    depth = rr_b + p.guard_bar + 1 + (0 if passthrough else 30)   # split build: through the deeper V bow too
+    y0 = fh0 + rr_b
+    R.taper = (xa, xe, y0, hw + 1, p.rail_taper_w)
     for sg in (1, -1):
         tri = bd.Face(bd.Wire.make_polygon([(xa, y0, sg * (hw + 1)), (xe, y0, sg * (hw + 1)), (xe, y0, sg * p.rail_taper_w)]))
         wedge = bd.Solid.extrude(tri, bd.Vector(0, -depth, 0))
@@ -488,8 +498,11 @@ def notch_sweep(p):
     return K.cut(cut, box(xn - 1, xn + p.notch_sweep + 1, -60, -r, -r, r))
 
 
-def build(p, zero_support=False):
-    """(heart solid, Rounder report). The parts are fused as the Fusion assembly stage does (FUSE_ACTION, FUSE_BLOCK)."""
+def build(p, zero_support=False, split=False):
+    """(heart solid, Rounder report). The parts are fused as the Fusion assembly stage does (FUSE_ACTION, FUSE_BLOCK).
+    split=True (Darren 2026-12-11): (main body, lower unit, Rounder): guard, standing block and grip print apart,
+    the lower unit cut off at the main body's underside, same outside shape; parts.lower_joint() adds the key, tongue
+    and screws."""
     R = K.Rounder()
     sweep = wrist_sweep(p) if zero_support and "wrist_sweep" in p.rows else None   # r66 builds; oc8 keeps the ramp
     # Darren 2026-12-10: no grip scallop (r66 builds; grip_scallop = 0); oc8 as built keeps it
@@ -498,9 +511,14 @@ def build(p, zero_support=False):
     c = action_cradle(p, R)
     if sweep is not None:      # the bed floor under the action stays (a 2 mm shelf under the action's rear, hidden)
         c = K.cut(c, K.cut(sweep, box(p.action_rear - 1, p.action_rear + p.wrist_sweep + 1, -60, -p.act_bed_r, -40, 40)))
-    lu = lower_unit(p, R)
-    h = K.fuse(m, c)
-    h = K.fuse(h, lu)
+    lu = lower_unit(p, R, passthrough=not split)
+    mc = K.fuse(m, c)
+    if split:
+        return finish(p, R, mc, zero_support), K.cut(lu, mc), R
+    return finish(p, R, K.fuse(mc, lu), zero_support), R
+
+
+def finish(p, R, h, zero_support):
     h = heart_option_c(p, R, h, zero_support)
     if zero_support and "notch_sweep" in p.rows:      # r66 builds; oc8 keeps the square notch end
         h = K.cut(h, notch_sweep(p))
@@ -510,4 +528,4 @@ def build(p, zero_support=False):
                 and K.mid(e).Y > -p.bolt_notch_depth - 0.5 and K.sharp(e, h) and not K.along(e, "z")]
         h = R.fillet(h, side, p.body_round, "notch_sweep_round")
         h = h.clean()      # unify split faces: without it OCCT's mesh opens at the trigger slot's front corner
-    return h, R
+    return h

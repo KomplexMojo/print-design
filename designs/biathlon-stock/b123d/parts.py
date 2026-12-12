@@ -20,9 +20,10 @@ from kernel import box, cyl_y, cyl_z, face_xy, face_yz_sketch, one, prism_sym, p
 
 
 class Flags:
-    def __init__(self, zero_support=True, fuse_handstop=False):
+    def __init__(self, zero_support=True, fuse_handstop=False, split_lower=False):
         self.zero_support = zero_support
         self.fuse_handstop = fuse_handstop
+        self.split_lower = split_lower      # Darren 2026-12-11: guard, block and grip print apart (grip_guard + standing_block)
 
 
 def outline_face(p):
@@ -290,6 +291,240 @@ def option_c_heart_hw(p, kit):
                       (p.oc_hr_x, p.oc_rb_y, p.mag_side), (p.oc_hr_x, p.oc_rb_y, -p.mag_side)):
         side(p, kit, None, x, yc, p.oc_hs_len, sg, cut=False)
     under(p, kit, [], p.oc_tf_x, p.oc_fb_bot, p.oc_tf_len, cut=False)
+
+
+
+def _hex_y(x, zc, af, y0, y1):
+    """Hexagonal prism along Y (flats across X), from y0 up to y1."""
+    rc = af / math.sqrt(3)
+    pts = [(x + rc * math.cos(math.radians(a)), y0, zc + rc * math.sin(math.radians(a))) for a in range(0, 360, 60)]
+    f = bd.Face(bd.Wire.make_polygon(pts, close=True))
+    return bd.Solid.extrude(f, bd.Vector(0, y1 - y0, 0))
+
+
+def _tear_y(x, zc, d, y_top, depth, up):
+    """Hole along Y (cyl_y) with a 45 degree teardrop roof toward up = (ux, uz), the print-up direction in XZ."""
+    r = d / 2 * 1.01
+    ux, uz = up
+    px, pz = -uz, ux
+    q = lambda a, b: Vector(x + a * ux + b * px, y_top, zc + a * uz + b * pz)
+    s2 = math.sqrt(2)
+    f = bd.Face(bd.Wire.make_polygon([q(r / s2, -r / s2), q(r * s2, 0), q(r / s2, r / s2), q(0, 0)], close=True))
+    return K.fuse(cyl_y(x, zc, d, y_top, depth), bd.Solid.extrude(f, Vector(0, -depth, 0)))
+
+
+def front_bed_chamfer(p, R, block):
+    """Standing block printed on its front face: the front-bottom corner round (block_corner_r) starts tangent to
+    the plate, so its first part overhangs. Fill under it up to the round's 45 degree tangent, a print chamfer that
+    meets the round smoothly. The fill is cut to the block's own section (the block moved forward), so it follows
+    the flare and the side rounds."""
+    from OCP.BRepAdaptor import BRepAdaptor_Surface
+    from OCP.GeomAbs import GeomAbs_Cylinder
+    bh, btop = -p.block_height, -p.guard_bottom
+    fx0, fx1 = p.blk_front_x, p.blk_front_x - p.blk_front_rake
+    L = math.hypot(fx1 - fx0, bh - btop)
+    u = ((fx1 - fx0) / L, (bh - btop) / L)                    # down the front face
+    nf = (-u[1], u[0]) if -u[1] > 0 else (u[1], -u[0])        # the front face's outward normal (+X side)
+    for f in block.faces():
+        ad = BRepAdaptor_Surface(f.wrapped)
+        if ad.GetType() != GeomAbs_Cylinder:
+            continue
+        cyl = ad.Cylinder()
+        c, r = cyl.Location(), cyl.Radius()
+        if abs(cyl.Axis().Direction().Z()) < 0.99 or abs(r - p.block_corner_r) > 0.01 or c.X() < fx1 - 2 * r:
+            continue
+        s2 = math.sqrt(2)
+        n45 = ((nf[0] + u[0]) / s2, (nf[1] + u[1]) / s2)
+        e = 0.05                                                # just off the round, never tangent (OCCT)
+        A = (c.X() + r * nf[0], c.Y() + r * nf[1])              # where the round leaves the front face
+        T = (c.X() + (r + e) * n45[0], c.Y() + (r + e) * n45[1])
+        sP = s2 * (r + e) - r                                   # the 45 degree line meets the front face here
+        P = (A[0] + sP * u[0], A[1] + sP * u[1])
+        A2 = (A[0] - 2 * u[0], A[1] - 2 * u[1])
+        wedge = prism_sym(face_xy([A2, P, T, (c.X(), c.Y())]), 2 * p.body_width)
+        fill = one(wedge & Pos(r, 0, 0) * block)
+        return K.fuse(block, fill)
+    if R is not None:
+        R.square.append("front_bed_chamfer: corner round not found")
+    return block
+
+
+def trigger_floor_v(p, R, g):
+    """The trigger opening's floor as a 45 degree V and the guard bow's underside following it, lu_bow_t thick (Darren
+    2026-12-11, sketch approved): printed upside down the floor is a roof, so a flat one would hang. Each flank is the
+    45 degree tangent to the opening's bottom corner round, so the round above it stays."""
+    o = R.opening
+    (fx, fy), rc = o["front"]
+    rr = o["rear"][2]
+    s2 = math.sqrt(2)
+    # each flank is the 45 degree tangent to its corner round, measured on the part itself (mid-plane section)
+    fl = o["floor"]
+    pts = []
+    for e in (g & bd.Plane.XY).edges():
+        for k in range(41):
+            v = e.position_at(k / 40)
+            if fl - 0.3 < v.Y < fl + 2 * max(rr, rc):
+                pts.append((v.X, v.Y))
+    xm0 = (o["rear"][0][0] + fx) / 2
+    rear_pts = [q for q in pts if q[0] < xm0 and q[0] > o["rear"][0][0] - 3]
+    front_pts = [q for q in pts if q[0] > xm0 and q[0] < fx + rc + 1]
+    e = 0.05                                                # just secant, never tangent (OCCT)
+    cr = min(x + y for x, y in rear_pts) - e                # flanks: x + y = cr (rear), y - x = cf (front)
+    cf = min(y - x for x, y in front_pts) - e
+    yr_t = min(rear_pts, key=lambda q: q[0] + q[1])[1]
+    yf_t = min(front_pts, key=lambda q: q[1] - q[0])[1]
+    tr, tf = (cr - yr_t, yr_t), (yf_t - cf, yf_t)
+    apex = ((cr - cf) / 2, (cr + cf) / 2)
+    t = p.lu_bow_t * s2
+    yb, ym = o["bottom"], -p.blk_mount_y
+    ua = (apex[0], apex[1] - t)
+    p1 = (cr - t - yb, yb)
+    under = face_xy([p1, ua, (p.blk_rear_x, ym), (p.blk_rear_x, o["floor"]), (p1[0], o["floor"])])
+    ub = prism_sym(under, p.guard_width)
+    xa, xe, y0, zo, zi = R.taper                            # the rail's taper toward the grip runs through the bow too
+    for sg in (1, -1):
+        tri = bd.Face(bd.Wire.make_polygon([(xa, y0, sg * zo), (xe, y0, sg * zo), (xe, y0, sg * zi)]))
+        ub = K.cut(ub, bd.Solid.extrude(tri, bd.Vector(0, yb - 30 - y0, 0)))
+    g = K.fuse(g, ub)
+    g = K.cut(g, prism_sym(face_xy([tr, apex, tf]), p.guard_width + 2))
+    if R is not None:
+        on = lambda e, q: abs(K.mid(e).X - q[0]) < 0.05 and abs(K.mid(e).Y - q[1]) < 0.05 and K.along(e, "z")
+        g = R.fillet(g, [e for e in g.edges() if on(e, p1)], p.lu_bow_r, "bow_under_round")
+        g = R.fillet(g, [e for e in g.edges() if on(e, ua)], p.lu_bow_r / 2, "bow_apex_round")
+        hw = p.guard_width / 2
+        side = [e for e in g.edges() if abs(abs(e.position_at(0).Z) - hw) < 1e-3 and abs(abs(e.position_at(1).Z) - hw) < 1e-3
+                and p1[0] - 12 < K.mid(e).X < p.blk_rear_x + 0.5 and K.mid(e).Y < o["floor"] + 4 and K.sharp(e, g)
+                and abs(K.mid(e).X + K.mid(e).Y - cr) > 0.2 and abs(K.mid(e).Y - K.mid(e).X - cf) > 0.2]   # V flanks stay
+                # sharp-edged at the sides: a round there meshes open and, near the V's bottom, turns flat
+        g = R.fillet(g, side, p.guard_round, "bow_side_round")
+    return g
+
+
+def lower_joint(p, kit, main, lower, R=None):
+    """Guard + grip printed apart, upside down on the stock face (Darren 2026-12-11: cards, sketch approved); standing
+    block on a dovetail. A 45 degree V key (lu_key_*) hangs from the main body's underside into a V pocket in the grip's
+    top, so the grip's top prints flat on the plate and the pocket's roof is 45 degrees. DIN 7984 M5 x lu_rs_len up from
+    inside the grip through the key and the main body floor into a T-nut in the rear beam's bottom slot, driven through
+    a bore up the grip from its base (capped). In front, DIN 7984 M5 x lu_fs_len up the guard's front leg into a nut on
+    a main body floor (head hidden in the dovetail groove)."""
+    w, fit, yu = p.lu_key_w / 2, p.lu_key_fit, p.wrist_under_y
+    up = -1      # design Z of the main body's up side in print (print_export: right side down)
+
+    def key(g):
+        """V key grown by g on each face (its two flanks at 45 degrees; the top runs 1 mm into the main body)."""
+        e = g * math.sqrt(2)
+        pts = [(-(w + 1 + e), yu + 1), (w + 1 + e, yu + 1), (0, yu - w - e)]
+        return prism_x(face_yz_sketch([(-z, y) for z, y in pts]), p.lu_key_x0 - g, p.lu_key_x1 - p.lu_key_x0 + 2 * g)
+    # rear: up from inside the grip into the rear beam's T-nut; a bore up the grip from its base reaches the head
+    x, L = p.lu_rs_x, p.lu_rs_len
+    seat, gbot = p.oc_rb_bot + p.oc_tip - L, p.grip_top_y - p.grip_length
+    main = K.fuse(main, key(0))
+    lower = K.cut(lower, K.fuse(key(fit), cyl_y(x, 0, p.cap_screw_d, yu + 1, yu + 1 - seat)))
+    yr = p.oc_rb_bot + p.oc_rib_h + 1                   # up through the slot's rib to the T-nut
+    main = K.cut(main, _tear_y(x, 0, p.cap_screw_d, yr, yr - seat, (0, up)))
+    lower = K.cut(lower, K.fuse(cyl_y(x, 0, p.cap_head_d + 1, seat, seat - gbot + 1),
+                                cyl_y(x, 0, p.oc_cap_groove_d, gbot + p.oc_cap_t / 2 + p.oc_cap_groove_h / 2, p.oc_cap_groove_h)))
+    kit.caps.append(_cap_y(p, x, 0, gbot))
+    kit.beams += [cyl_y(x, 0, p.cap_head_d, seat, p.cap_head_h), cyl_y(x, 0, 5, seat + L, L)]
+    lower = trigger_floor_v(p, R, lower)
+    # the mount plate's rounded top side edges left a cove under the guard's flat sides; fill it so the side runs
+    # straight down to the plate (Darren 2026-12-11 markup: smooth transition; printed upside down the cove's
+    # lower round was a roof)
+    hw, yg = p.guard_width / 2, -p.guard_bottom
+    for sg in (1, -1):
+        lower = K.fuse(lower, box(p.blk_rear_x + 2, p.blk_heel_x, yg - p.guard_round, yg, sg * (hw - p.guard_round), sg * hw))
+    # front: DIN 7984 up the guard's front leg into a captive nut; its head sits in the dovetail groove's ceiling,
+    # hidden once the standing block is on (Darren 2026-12-11)
+    x, tip, L = p.lu_fs_x, p.lu_fs_tip, p.lu_fs_len
+    seat, ym = tip - L, -p.blk_mount_y
+    lower = K.cut(lower, cyl_y(x, 0, p.cap_screw_d, tip + 1, L + 1))
+    lower = K.cut(lower, cyl_y(x, 0, p.cap_head_d + 1, seat, seat - (ym + p.lu_dv_h) + 1))   # into the groove only
+    # the nut lies on a main body floor (Darren 2026-12-11 markup: a nut in a pocket open at the underside pulls
+    # through): pushed rearward along a slot from the rear bedding bolt's counterbore (open below until the grip goes
+    # on) to a hex end that centres it on the screw; the screw pulls it down onto the floor
+    af, nf = p.lu_nut_af + 2 * p.fit_press, p.lu_nut_floor
+    main = K.cut(main, _tear_y(x, 0, p.cap_screw_d, tip + 1, tip + 1 - (yu - 20), (0, up)))
+    main = K.cut(main, _hex_y(x, 0, af, nf, p.lu_nut_top))
+    main = K.cut(main, box(x, p.act_screw_rear_x, nf, p.lu_nut_top, -af / 2, af / 2))
+    # the slot's print-up wall as a 45 degree roof (a flat one is a ceiling in print), over the hex end's flat too
+    zr, h2 = up * af / 2, (p.lu_nut_top - nf) / 2
+    roof = face_yz_sketch([(-zr, nf), (-(zr + up * h2), nf + h2), (-zr, p.lu_nut_top)])     # sketch x is -Z
+    main = K.cut(main, prism_x(roof, x - af / math.sqrt(3) / 2, p.act_screw_rear_x - x + af / math.sqrt(3) / 2))
+    kit.bought += [cyl_y(x, 0, p.cap_head_d, seat, p.cap_head_h), cyl_y(x, 0, 5, tip, L),
+                   _hex_y(x, 0, p.lu_nut_af, nf, nf + p.lu_nut_h)]
+    # ahead of the 45 degree belly ramp the guard's leg top would be a ledge with a free front edge when printed
+    # upside down: the main body takes that corner of the leg down to a 45 degree face (outside shape unchanged)
+    xe, yb = p.rel_front_x + p.belly_ramp, -p.forend_depth
+    tp = prism_sym(face_xy([(xe, yb + 1), (xe, yb), (xe + 20, yb - 20), (xe + 40, yb - 20), (xe + 40, yb + 1)]),
+                   p.guard_width + 2)
+    rest = K.cut(lower, tp)
+    tooth = K.cut(lower, rest)
+    main, lower = K.fuse(main, tooth), rest
+    guard, block = standing_block_split(p, kit, lower, R)
+    return main.clean(), guard.clean(), block.clean()
+
+
+def _dovetail(p, grow, x0, x1):
+    """45 degree tail section on the mount line (YZ), grown by grow on every face, as a prism x0..x1."""
+    ym, h, w = -p.blk_mount_y, p.lu_dv_h + grow, p.lu_dv_w / 2 + grow
+    pts = [(-w, ym - 1), (-w, ym), (-w - h, ym + h), (w + h, ym + h), (w, ym), (w, ym - 1)]
+    return prism_x(face_yz_sketch(pts), x0, x1 - x0)
+
+
+def standing_block_split(p, kit, lower, R=None):
+    """The standing block slides onto the guard's front from the muzzle end (Darren 2026-12-11, card: dovetail).
+    Split on the fixed mount line (blk_mount_y, where the flare starts) back from the sweep's heel; ahead of the heel
+    the block keeps its top (the finger dip) and its rear face there is the stop against the mount plate's front.
+    A 45 degree tail on the block runs in a groove under the plate (lu_dv_*); one DIN 7984 M5 x lu_lock_len down
+    from the sweep's top (hidden under the main body) through the plate into a nut in the tail locks it."""
+    ym, xh = -p.blk_mount_y, p.blk_heel_x
+    big = 300
+    if R is not None and getattr(R, "sweep", None):
+        # seam on the sweep arc's 45 degree tangent, straight down to the mount plate's front (Darren 2026-12-11 markup:
+        # one smooth face from the guard's top to the block holder): the guard, printed upside down, keeps no face
+        # flatter than 45; the block takes the lower sweep, so the fitted outside shape is unchanged
+        hx, hy, sr = R.sweep
+        e = 0.05                                    # just secant to the (concave) arc, never tangent (OCCT)
+        c = hx + hy + sr - sr * math.sqrt(2) + e    # seam line x + y = c, the arc's 45 degree tangent
+        a = math.radians(225) - math.acos(1 - e / (math.sqrt(2) * sr))
+        xa = hx + sr * math.cos(a)                  # starts where it leaves the arc, so no step
+        top = face_xy([(xa, 0), (xa, c - xa), (c - ym + 1, ym - 1), (big, ym - 1), (big, 0)])
+        region = K.fuse(K.fuse(box(p.blk_rear_x, big, -big, ym, -big / 2, big / 2), prism_sym(top, big)),
+                        box(xh, big, ym - 1, 0, -big / 2, big / 2))
+    else:
+        region = K.fuse(box(p.blk_rear_x - 10, big, -big, ym, -big / 2, big / 2), box(xh, big, ym - 1, 0, -big / 2, big / 2))
+    block = one(lower & region)
+    guard = K.cut(lower, region)
+    f = p.lu_dv_fit
+    guard = K.cut(guard, _dovetail(p, f, p.lu_dv_x0 - f, xh + 1))
+    block = K.fuse(block, _dovetail(p, 0, p.lu_dv_x0, xh + 0.5))
+    # lock screw: head from the sweep's top, nut dropped into the tail's top before the block slides on
+    x, seat, L = p.lu_lock_x, p.lu_lock_seat, p.lu_lock_len
+    head = cyl_y(x, 0, p.cap_head_d + 1, -40, -40 - seat)
+    guard, block = K.cut(guard, head), K.cut(block, head)
+    guard = K.cut(guard, cyl_y(x, 0, p.cap_screw_d, seat + 0.5, L))
+    top = ym + p.lu_dv_h
+    if R is not None and getattr(R, "dip", None):
+        # block printed on its front face: the finger dip's rear wall faces the plate; cut it back to the dip
+        # circle's 45 degree tangent (a print chamfer leaving the dip smoothly)
+        dx, dy, dr, top_y = R.dip
+        cb = dx + dy - dr * math.sqrt(2) - 0.05
+        yt = dy - dr / math.sqrt(2)
+        block = K.cut(block, prism_sym(face_xy([(cb - top_y - 1, top_y + 1), (cb - yt, yt), (dx, yt), (dx, top_y + 1)]),
+                                       p.body_width))
+    af = p.lu_nut_af + 2 * p.fit_press
+    block = K.cut(block, _hex_y(x, 0, af, top - p.lu_nut_h - 0.3, top + 1))
+    # block prints on its front face (up = -X): 45 degree roofs over the nut pocket and the hole
+    hz = af / 2
+    xr = x - af / math.sqrt(3) / 2                      # x of the hex's two rear corners (a corner points to -X)
+    tri = bd.Face(bd.Wire.make_polygon([Vector(xr + 0.01, top + 1, hz), Vector(xr - hz, top + 1, 0),
+                                        Vector(xr + 0.01, top + 1, -hz)], close=True))
+    block = K.cut(block, bd.Solid.extrude(tri, Vector(0, -(p.lu_nut_h + 1.3), 0)))
+    block = K.cut(block, _tear_y(x, 0, p.cap_screw_d, top, L + 2, (-1, 0)))
+    kit.bought += [cyl_y(x, 0, p.cap_head_d, seat + p.cap_head_h, p.cap_head_h), cyl_y(x, 0, 5, seat, L),
+                   _hex_y(x, 0, p.lu_nut_af, top - p.lu_nut_h, top)]
+    block = front_bed_chamfer(p, R, block)
+    return guard, block
 
 
 # ================================================================================================ rear stock

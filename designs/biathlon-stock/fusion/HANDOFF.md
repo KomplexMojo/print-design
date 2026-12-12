@@ -39,6 +39,9 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
 4. `python3 print_export.py out/b1` (3MF + STL per part in print orientation, plus `print/<part>.png` and
    `print/plates.png` images of each part on its plate; the drive export copies them) and
    `python3 render.py out/b1 --stock` (views stay in the repo, not in replies).
+   Then `python3 overhang_check.py out/b1 --report out/b1/overhangs.md`: no NEW down-facing region flatter than
+   45 deg in print orientation. Known, accepted regions are in `overhang_baseline.json` with a reason; add one there
+   only with Darren's OK (`--write-baseline` rewrites the whole file, review the diff).
 5. Update `b123d/PRINT_GUIDE.md` (and the Claude Doc print guide) where the change touches printing, the decision
    list below, `b123d/README.md` and `../PARTS.md` where they change.
 6. Commit code and `out/b1` together, push (fetch and merge first if rejected, never force). The viewer and the
@@ -123,6 +126,22 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
   body, head bearing on the forestock tail, nut dropped in from the barrel channel. No pocket cover. Pillars: both
   bedding bolts and the grip bolt (the front one breaks ~0.5 mm into the mag well, as on the factory stock). ISO 7089 washers.
 - Lower unit and action cradle are separate components, joined to the main body for printing. No fasteners.
+- Grip guard + standing block (Darren 2026-12-11, cards and markup): the lower unit prints apart, outside shape
+  unchanged (Darren kept the shape). `grip_guard` = grip + trigger guard + 10 mm mount plate; it goes on after the
+  bedding bolts, so there is no bolt pass-through. Joint to the main body: 16 mm key and tongue in an underside pocket,
+  DIN 7984 M5 x 8 through the tongue into a rear-beam T-nut (capped), DIN 7984 M5 x 40 up the guard's front leg into a
+  nut that LIES ON A MAIN BODY FLOOR (slid in from the bedding counterbore; Darren's markup: a nut in a pocket open
+  at the underside pulls through). `standing_block` slides onto the guard's front from the muzzle end on a 45 degree
+  dovetail under the mount plate (split on blk_mount_y back from the sweep's heel), locked by an M5 x 10 down from
+  the sweep's top. `lu_*`, `chk_lu_*`, invariant grip-front-nut-floor; b123d `heart.build(split=True)`,
+  `parts.lower_joint`, `parts.standing_block_split`. Supersedes "joined to the main body for printing" below.
+- Grip guard prints UPSIDE DOWN on its stock face (Darren 2026-12-11, card + approved sketch; supersedes the key and
+  tongue and the M5 x 8 above): a 45 degree V key hangs from the main body (X -87 to -40) into a V pocket in the grip's
+  top; DIN 7984 M5 x 30 up a bore from the grip's base into the rear-beam T-nut, cap at the base; trigger opening
+  floor and the bow under it are a 45 degree V (`lu_v_*`, `lu_bow_*`), bow tip ~14 mm deeper; belly_ramp 7 (45 deg).
+  The block seam follows the sweep arc's 45 degree tangent, so the guard top runs smoothly into the block holder
+  (Darren markup). Rail taper wedges run through the bow (a step there was a flat roof). Gate rules: <= 10 mm walled
+  flat bridges and regions within 1.5 mm of the plate pass.
 - Standing block (Darren 2026-11-30, r54): guard + top 10 mm of the block are a fixed mount point; the block below
   it is a variant chosen by `standing_block_type` (1 slab, 2 palm saddle), joined and printed as one piece.
 - Harness: a raised boss on the forestock side opposite the mags, with a T-slot, mouth toward the butt, stop toward

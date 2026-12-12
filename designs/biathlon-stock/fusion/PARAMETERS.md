@@ -133,7 +133,7 @@ One parameter per numeric value in the JSON. S and T (sides) are not parameters;
 | `barrel_d` | `barrel_d` | mm | `r_barrel_d_action` | 22 | measured |  | barrel at the action Sources: rifle.barrel_diameter_action_mm. |
 | `barrel_float` |  | mm | `2 mm` | 2 | fixed |  | free-float clearance |
 | `guard_bottom` |  | mm | `90 mm` | 90 | fixed | MC 3.1.6.4 a | bore to bottom of the trigger guard |
-| `trigger_slot_x0` |  | mm | `-44 mm` | -44 | action |  |  |
+| `trigger_slot_x0` |  | mm | `-26 mm` | -26 | action |  |  |
 | `trigger_slot_x1` |  | mm | `14 mm` | 14 | action |  |  |
 | `trigger_slot_width` |  | mm | `20 mm` | 20 | action |  |  |
 | `finger_hole_x0` |  | mm | `-42 mm` | -42 | fixed |  |  |

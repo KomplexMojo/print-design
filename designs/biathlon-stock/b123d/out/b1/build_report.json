@@ -1,5 +1,5 @@
 {
- "seconds": 197.5,
+ "seconds": 136.9,
  "parts": {
   "rear_stock": {
    "bodies": 1,
@@ -9,12 +9,12 @@
   "main_body": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 881572.8
+   "volume_mm3": 660957.1
   },
   "forestock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 496653.3
+   "volume_mm3": 496643.6
   },
   "bungee_clamp": {
    "bodies": 1,
@@ -22,14 +22,24 @@
    "volume_mm3": 2306.6
   },
   "bolt_caps": {
-   "bodies": 12,
+   "bodies": 13,
    "valid": true,
-   "volume_mm3": 1695.4
+   "volume_mm3": 1836.7
   },
   "hand_stop": {
    "bodies": 1,
    "valid": true,
    "volume_mm3": 56144.0
+  },
+  "grip_guard": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 164477.4
+  },
+  "standing_block": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 55088.4
   }
  },
  "tag": "b1",
@@ -37,15 +47,16 @@
  "pinned_params": {},
  "zero_support": true,
  "fuse_handstop": false,
+ "split_lower": true,
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-TBJNYP",
+  "serial": "R66-EN90KM",
   "revision": "r66"
  },
  "rounds_reduced": [
   "safety_notch_corners: 1 edges took 1/2 of r 2",
-  "guard_round: 13 edges took 1/2 of r 4",
+  "guard_round: 8 edges took 1/2 of r 4",
   "blk_dip_round: 8 edges took 1/2 of r 4",
   "trigger_slot_corners_block: 2 edges took 1/4 of r 5",
   "notch_sweep_round: 2 edges took 1/4 of r 6",

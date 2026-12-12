@@ -23,7 +23,7 @@ import numpy as np
 import trimesh
 
 PLATE = (340.0, 320.0, 340.0)          # H2S build volume X, Y, Z
-MATERIAL = {"main_body": "PAHT-CF", "forestock": "PAHT-CF", "rear_stock": "PAHT-CF", "hand_stop": "PAHT-CF",
+MATERIAL = {"main_body": "PAHT-CF", "forestock": "PAHT-CF", "rear_stock": "PAHT-CF", "hand_stop": "PAHT-CF", "grip_guard": "PAHT-CF", "standing_block": "PAHT-CF",
             "bungee_clamp": "PAHT-CF", "bolt_caps": "ASA"}
 
 
@@ -35,7 +35,21 @@ def rot(axis, deg):
 FIXED = {
     "forestock": rot([0, 1, 0], -90),                  # +X (muzzle) up: joint face X 140 on the plate
     "rear_stock": rot([0, 1, 0], 90),                  # +X down: joint face X -140 on the plate, butt up
+    "grip_guard": rot([1, 0, 0], -90),                 # upside down: the stock face on the plate (Darren 2026-12-11)
+    "standing_block": rot([0, 1, 0], 90) @ rot([0, 0, 1], math.degrees(math.atan(2 / 36))),   # flat on its raked front face
 }
+HOW = {"forestock": "upright on the joint face", "rear_stock": "upright on the joint face",
+       "grip_guard": "upside down on its stock face", "standing_block": "on its front face"}
+
+
+def orientation(name, m):
+    """(rotation, description) of a part's print orientation; fixed per part so the overhang gate compares like
+    with like from build to build."""
+    if name == "main_body":
+        return _main_body(), "right side down, marking side up"
+    if name in FIXED:
+        return FIXED[name], HOW[name]
+    return best_flat(m), "flat, least overhang"
 
 
 def _main_body():
@@ -144,12 +158,8 @@ def main(build_dir, images=True):
                 c.apply_translation([-(lo[0] + hi[0]) / 2 + (i % 6) * 20, -(lo[1] + hi[1]) / 2 + (i // 6) * 20, -lo[2]])
                 laid.append(c)
             m, T, how = trimesh.util.concatenate(laid), np.eye(4), f"{len(caps)} caps flat, 20 mm grid"
-        elif name == "main_body":
-            T, how = _main_body(), "right side down, marking side up"
-        elif name in ("forestock", "rear_stock"):
-            T, how = FIXED[name], "upright on the joint face"
         else:
-            T, how = best_flat(m), "flat, least overhang"
+            T, how = orientation(name, m)
         m.apply_transform(T)
         m, turn = fit_on_plate(m)
         m.export(pdir / f"{name}.stl")

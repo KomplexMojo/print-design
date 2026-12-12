@@ -47,7 +47,7 @@ DEST = VOLUME / "3D Print Exports"
 REPO_SLUG = "KomplexMojo/print-design"
 REL = "designs/biathlon-stock/b123d/out"
 PARTS = {"forestock": "front", "main_body": "mid", "rear_stock": "butt",
-         "hand_stop": "handstop", "bungee_clamp": "clamp", "bolt_caps": "caps"}
+         "hand_stop": "handstop", "grip_guard": "grip", "standing_block": "block", "bungee_clamp": "clamp", "bolt_caps": "caps"}
 GUIDE = "designs/biathlon-stock/b123d/PRINT_GUIDE.md"
 REF = re.compile(r"#(\d+)\b")
 
