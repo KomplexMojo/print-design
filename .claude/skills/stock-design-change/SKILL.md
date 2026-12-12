@@ -17,7 +17,7 @@ Source of truth: `designs/biathlon-stock/b123d/` in KomplexMojo/print-design. Ev
 ## Do the change
 1. Edit the parameters and part modules, with each parameter defined before anything uses it.
 2. Build the whole stock. Every part must be valid and its STL must close. If a cut opens the mesh somewhere else, call `solid.clean()` after the cut.
-3. From `b123d/`: `python3 invariants.py --export out/b1` (all must pass), `python3 -m pytest -q`, then `overhang_check.py` and `sliver_check.py` (no new regions). If a check fails, fix the change, or post a decision card if the fix needs a design choice.
+3. From `b123d/`: `python3 invariants.py --export out/b1` (all must pass), `python3 -m pytest -q`, then `overhang_check.py` and `sliver_check.py` (no new regions), then `fea_check.py out/b1` (every load case SF >= 2; read the pocket candidates in `out/b1/fea/report.md`, they are advice only). If a check fails, fix the change, or post a decision card if the fix needs a design choice.
 4. Run `print_export.py`. It writes the 3MF and STL files plus print-orientation images (`print/<part>.png`, `print/plates.png`).
 5. Update `PRINT_GUIDE.md` and the Claude Doc print guide, plus README and PARTS.md.
 6. Commit to a PR (attribution lines) and push. The viewer service picks it up. It does NOT export to the drive.

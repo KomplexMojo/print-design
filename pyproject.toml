@@ -18,6 +18,9 @@ dependencies = [
     "pillow-heif",
 ]
 
+[project.optional-dependencies]
+fea = ["gmsh>=4.11", "rtree"]   # fea_check.py; also needs the CalculiX ccx binary (brew install costerwi/homebrew-calculix/calculix-ccx)
+
 [project.scripts]
 printloop = "printloop.cli:main"
 
