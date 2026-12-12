@@ -3,6 +3,7 @@
     python3 fea_check.py out/b1                     # every case in fea_cases.yaml, PAHT-CF
     python3 fea_check.py out/b1 --material PLA      # prototype material
     python3 fea_check.py out/b1 --case sling_prone  # one case (repeatable)
+    python3 fea_check.py out/b1 --moves             # move-material suggestions for every part, not only SF < 4
     python3 fea_check.py out/b1 --beso              # also a beso topology density map (needs BESO_DIR; slow:
                                                     # ~25 CalculiX runs per case, use --mesh-size 8-10)
 
@@ -17,7 +18,7 @@ part, applies the load and solves it in CalculiX. It writes out/<build>/fea/:
 Exit 1 if a case is below the safety factor in fea_cases.yaml. It never changes geometry: removal goes through
 Darren (diagram first) as a parameter change.
 
-Needs: ccx (CalculiX 2.2x: `brew install calculix-ccx` or the ccx in FreeCAD.app; CCX env var to override), and
+Needs: ccx (CalculiX 2.2x: `brew install costerwi/homebrew-calculix/calculix-ccx` or the ccx in FreeCAD.app; CCX env var to override), and
 pip gmsh. beso (github.com/calculix/beso, LGPL) is optional: BESO_DIR points at a checkout.
 """
 
@@ -140,6 +141,8 @@ def _gmsh_mesh(path: Path, size, size_min, from_stl):
         gmsh.option.setNumber("Mesh.MeshSizeMax", size)
         gmsh.option.setNumber("Mesh.MeshSizeMin", size_min)
         gmsh.option.setNumber("Mesh.Algorithm3D", 10)       # HXT, parallel
+        gmsh.option.setNumber("Mesh.Optimize", 1)
+        gmsh.option.setNumber("Mesh.OptimizeNetgen", 1)     # fewer flat slivers
         gmsh.option.setNumber("General.NumThreads", os.cpu_count() or 4)
         gmsh.model.mesh.generate(3)
         gmsh.option.setNumber("Mesh.SecondOrderLinear", 1)   # straight mid-edge nodes: no inverted tets on curves
@@ -150,13 +153,15 @@ def _gmsh_mesh(path: Path, size, size_min, from_stl):
         row[tags.astype(np.int64)] = np.arange(len(tags))
         etypes, _, enodes = gmsh.model.mesh.getElements(3)
         tets = [np.asarray(en, dtype=np.int64).reshape(-1, 10) for et, en in zip(etypes, enodes) if et == 11]
+        etags = np.concatenate([np.asarray(t) for et, t in zip(etypes, gmsh.model.mesh.getElements(3)[1]) if et == 11])
         if not tets:
             raise RuntimeError("no tetrahedra")
+        quality = np.asarray(gmsh.model.mesh.getElementQualities(etags.tolist(), "minSICN"))
         tets = row[np.concatenate(tets)][:, GMSH_TO_CCX_TET10]
         tris = [np.asarray(en, dtype=np.int64).reshape(-1, 6) for et, en in zip(*gmsh.model.mesh.getElements(2)[::2])
                 if et == 9]
         tris = row[np.concatenate(tris)]
-        return nodes, tets, tris
+        return nodes, tets, tris, quality
     finally:
         gmsh.finalize()
 
@@ -245,10 +250,23 @@ def write_inp(path: Path, nodes, tets, fixed, loaded, force, mat, n, extra_elset
         f.write("*NODE FILE\nU\n*EL FILE\nS\n*END STEP\n")
 
 
+def find_ccx():
+    """CCX env var, else ccx on PATH, else the newest versioned binary (Homebrew's costerwi tap installs ccx_2.23)."""
+    if os.environ.get("CCX"):
+        return os.environ["CCX"]
+    if shutil.which("ccx"):
+        return shutil.which("ccx")
+    for d in os.environ.get("PATH", "").split(os.pathsep) + ["/opt/homebrew/bin", "/usr/local/bin"]:
+        found = sorted(Path(d).glob("ccx_2.*")) if Path(d).is_dir() else []
+        if found:
+            return str(found[-1])
+    return None
+
+
 def run_ccx(job: Path):
-    ccx = os.environ.get("CCX") or shutil.which("ccx") or shutil.which("ccx_2.22") or shutil.which("ccx_2.21")
+    ccx = find_ccx()
     if not ccx:
-        raise SystemExit("fea_check: CalculiX not found (brew install calculix-ccx, or set CCX=/path/to/ccx)")
+        raise SystemExit("fea_check: CalculiX not found (brew install costerwi/homebrew-calculix/calculix-ccx, or set CCX=/path/to/ccx)")
     env = dict(os.environ, OMP_NUM_THREADS=str(os.cpu_count() or 4), CCX_NPROC_EQUATION_SOLVER=str(os.cpu_count() or 4))
     r = subprocess.run([ccx, "-i", job.stem], cwd=job.parent, env=env, capture_output=True, text=True)
     (job.parent / f"{job.stem}.log").write_text(r.stdout + r.stderr)
@@ -320,8 +338,28 @@ def candidates(part, nodes, tets, util_max, cfg, P, build, surf_dist):
     return free, cent
 
 
-def lever_groups(part, cent, vol, mask, cfg, P, min_cm3):
-    """Candidate elements grouped by their nearest lever (the parameter that would pocket or open them up)."""
+def move_suggestions(hot, idle, sf):
+    """Pair each hot spot with the biggest unused idle group under a different, unlocked lever: add material at the
+    one, remove about the same from the other."""
+    ok = lambda g: g.get("lever") and not g["lever"].get("locked")
+    out, used, added = [], set(), set()      # a lever is either added to or trimmed, never both
+    for h in sorted([g for g in hot if ok(g)], key=lambda g: -g.get("util_max", 0)):
+        if h["lever"]["what"] in used:
+            continue
+        free = [i for i, g in enumerate(idle) if ok(g) and g["lever"]["what"] not in used | added | {h["lever"]["what"]}]
+        if not free:
+            continue
+        k = max(free, key=lambda i: idle[i]["cm3"])
+        used.add(idle[k]["lever"]["what"])
+        added.add(h["lever"]["what"])
+        trade = round(min(idle[k]["cm3"] * 0.5, max(h["cm3"], 2.0)), 1)
+        out.append({"thicken": h["lever"], "at": h["centre"], "trim": idle[k]["lever"], "trim_at": idle[k]["centre"],
+                    "cm3": trade, "sf_now": round(sf, 2)})
+    return out
+
+
+def lever_groups(part, cent, vol, mask, cfg, P, min_cm3, util=None):
+    """Elements grouped by their nearest lever (the parameter that would thicken or pocket them)."""
     levers = [lv for lv in cfg.get("levers", []) if lv["part"] == part]
     if not mask.any():
         return []
@@ -339,9 +377,12 @@ def lever_groups(part, cent, vol, mask, cfg, P, min_cm3):
             continue
         q = pts[sel]
         lv = levers[k] if levers else None
-        out.append({"cm3": round(float(cm3), 1), "centre": q.mean(0).round(1).tolist(),
-                    "min": q.min(0).round(1).tolist(), "max": q.max(0).round(1).tolist(),
-                    "lever": {"what": lv["what"], "params": lv["params"]} if lv else None})
+        g = {"cm3": round(float(cm3), 1), "centre": q.mean(0).round(1).tolist(),
+             "min": q.min(0).round(1).tolist(), "max": q.max(0).round(1).tolist(),
+             "lever": {"what": lv["what"], "params": lv["params"], "locked": bool(lv.get("locked"))} if lv else None}
+        if util is not None:
+            g["util_max"] = round(float(util[mask][sel].max()), 4)
+        out.append(g)
     return sorted(out, key=lambda c: -c["cm3"])
 
 
@@ -387,7 +428,7 @@ def run_beso(work: Path, inp: Path, design_ids, mat, mass_goal=0.6):
         if f.name != "beso_conf.py":
             shutil.copy(f, run / f.name)
     shutil.copy(inp, run / inp.name)
-    ccx = os.environ.get("CCX") or shutil.which("ccx")
+    ccx = find_ccx()
     elastic = "*ELASTIC \\n" + f"{mat['E_xy']:.6g}, {mat['nu']}"
     (run / "beso_conf.py").write_text(f'''
 path = "{run}"
@@ -436,7 +477,7 @@ cpu_cores = 0
 
 
 # ---------------------------------------------------------------------------------------------------- main
-def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES, mesh_size=None, keep=False):
+def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES, mesh_size=None, keep=False, moves_always=False):
     cfg = load_config(cfg_path)
     st = cfg["settings"]
     P = Params(build)
@@ -452,19 +493,19 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
         if prev.get("material") == mat_name:
             results["cases"].update({k: v for k, v in prev["cases"].items() if k not in cases})
             results["parts"].update(prev.get("parts", {}))
-    meshes, per_part_util = {}, {}
+    meshes, per_part_util, per_part_hot = {}, {}, {}
     for name, cs in cases.items():
         t0 = time.time()
         part = cs["part"]
         if part not in meshes:
             size = mesh_size or st.get("mesh_size_part", {}).get(part, st["mesh_size"])
-            nodes, tets, tris = mesh_part(build / f"{part}.step", size, min(st["mesh_min"], size / 2))
+            nodes, tets, tris, quality = mesh_part(build / f"{part}.step", size, min(st["mesh_min"], size / 2))
             import trimesh
             sm = trimesh.load(build / f"{part}.stl")
             cent = nodes[tets[:, :4]].mean(1)
             sd = surface_distance(sm, cent)
-            meshes[part] = (nodes, tets, tris, sd, layer_normal(part, build))
-        nodes, tets, tris, sd, n = meshes[part]
+            meshes[part] = (nodes, tets, tris, sd, layer_normal(part, build), quality)
+        nodes, tets, tris, sd, n, quality = meshes[part]
         surf = np.unique(tris)
         sp = nodes[surf]
         held = near_meshes(sp, hardware_paths(build, cs["support"].get("hardware", [])), st["support_tol"])
@@ -494,6 +535,7 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
         from scipy.spatial import cKDTree
         d_bc, _ = cKDTree(nodes[fixed]).query(cent, workers=-1)
         away = d_bc > st["bc_margin"]                      # stress at the held edges is singular (loads are spread)
+        away &= quality >= st["min_quality"]               # a flat sliver tet gives a false hot spot
         vol_el = tet_volumes(nodes, tets)
         peak, worst = critical_distance_peak(cent, u_el, vol_el, away, st["avg_radius"])
         sf = 1.0 / peak if peak > 0 else float("inf")
@@ -507,6 +549,7 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
             "worst_at": worst.round(1).tolist(), "max_disp_mm": round(float(np.linalg.norm(U, axis=1).max()), 3),
             "seconds": round(time.time() - t0, 1)}
         per_part_util[part] = np.maximum(per_part_util.get(part, np.zeros(len(tets))), u_el)
+        per_part_hot[part] = np.maximum(per_part_hot.get(part, np.zeros(len(tets))), np.where(away, u_el, 0.0))
         if beso:
             states = run_beso(work, inp, np.where(~locked)[0], mat)
             if states:
@@ -520,12 +563,18 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
 
     all_boxes = []
     for part, u in per_part_util.items():
-        nodes, tets, tris, sd, n = meshes[part]
+        nodes, tets, tris, sd, n, _ = meshes[part]
         free, cent = candidates(part, nodes, tets, u, cfg, P, build, sd)
         vol = tet_volumes(nodes, tets)
         cl = lever_groups(part, cent, vol, free, cfg, P, st["cluster_min_cm3"])
-        results["parts"][part] = {"volume_cm3": round(float(vol.sum() / 1000), 1),
-                                  "candidate_cm3": round(float(vol[free].sum() / 1000), 1), "groups": cl}
+        part_sf = min(c["safety_factor"] for c in results["cases"].values() if c["part"] == part)
+        peak_u = 1.0 / part_sf if part_sf > 0 else 0.0
+        uh = per_part_hot[part]                             # away from held faces and bad tets
+        hot = lever_groups(part, cent, vol, uh >= st["hot_frac"] * peak_u, cfg, P, 0.0, util=uh)
+        moves = move_suggestions(hot, cl, part_sf) if (moves_always or part_sf < st["sf_comfort"]) else []
+        results["parts"][part] = {"volume_cm3": round(float(vol.sum() / 1000), 1), "sf": part_sf,
+                                  "candidate_cm3": round(float(vol[free].sum() / 1000), 1), "groups": cl,
+                                  "hot_spots": hot, "moves": moves}
         all_boxes += [dict(c, part=part) for c in cl]
         heat_map(work / f"candidates_{part}.png", f"{part}: max utilisation over its cases; pink boxes = pocket candidates by lever",
                  cent, u, vmax=0.5, boxes=cl)
@@ -546,12 +595,34 @@ def report_md(r, cfg):
     for k, c in r["cases"].items():
         L.append(f"| {k} | {c['part']} | {c['force_N']} | {c['safety_factor']} | {'pass' if c['pass'] else '**FAIL**'} | "
                  f"{c['worst_at']} | {c['max_disp_mm']} |")
-    L += ["", "## Pocket candidates", "",
+    L += ["", "## Suggestions (advice only)", "",
           "Regions below "
           f"{st['low_util']:.0%} utilisation in every case, deeper than {st['skin']} mm, outside locked zones and "
           f"{st['hardware_lock']} mm from any bought part. Interior material is already infill, so a candidate is worth a "
           "pocket or a larger window only where it also cuts print time or weight. Any change goes through a diagram "
           "and Darren's OK, as a parameter change, then the normal gates.", ""]
+    L += ["## Move material (strength for the same weight)", "",
+          f"Parts below SF {st['sf_comfort']} get suggestions to thicken their hot spots (utilisation at least "
+          f"{st['hot_frac']:.0%} of the part's peak) with material taken from idle regions, so weight stays the same. "
+          "Volumes are a starting size, not a calculation: rerun the check after the change.", ""]
+    any_move = False
+    for part, p in r["parts"].items():
+        hs = ", ".join(f"{h['lever']['what'] if h.get('lever') else 'no lever'} (peak {h.get('util_max', 0):.2f})"
+                       for h in p.get("hot_spots", [])[:3])
+        if p.get("moves"):
+            any_move = True
+            L.append(f"### {part} (SF {p['sf']})")
+            for m in p["moves"]:
+                th = f"{m['thicken']['what']} ({', '.join(m['thicken']['params'])})" if m["thicken"] else "hot spot"
+                tr = f"{m['trim']['what']} ({', '.join(m['trim']['params'])})" if m["trim"] else "idle region"
+                L.append(f"- Add about {m['cm3']} cm³ at the {th} near {m['at']}; remove the same from the {tr} "
+                         f"near {m['trim_at']}.")
+            L.append("")
+        else:
+            L.append(f"- {part}: SF {p.get('sf', '?')}, no reinforcement needed. Hot spots: {hs or 'none'}.")
+    if not any_move:
+        L.append("")
+    L += ["## Idle material by lever", ""]
     for part, p in r["parts"].items():
         L.append(f"### {part}: {p['candidate_cm3']} of {p['volume_cm3']} cm³ below threshold")
         if not p["groups"]:
@@ -571,9 +642,10 @@ def main(argv=None):
     ap.add_argument("--material")
     ap.add_argument("--mesh-size", type=float)
     ap.add_argument("--beso", action="store_true")
+    ap.add_argument("--moves", action="store_true", help="move-material suggestions for every part, whatever its SF")
     ap.add_argument("--keep", action="store_true", help="keep the CalculiX deck and results (.inp, .frd) in fea/")
     a = ap.parse_args(argv)
-    r = run(a.build, a.case, a.material, a.beso, mesh_size=a.mesh_size, keep=a.keep)
+    r = run(a.build, a.case, a.material, a.beso, mesh_size=a.mesh_size, keep=a.keep, moves_always=a.moves)
     print(f"report: {a.build / 'fea' / 'report.md'}")
     return 0 if all(c["pass"] for c in r["cases"].values()) else 1
 

@@ -16,6 +16,9 @@ inputs. Workflow: [HANDOFF.md](HANDOFF.md). Design history: [DESIGN_HISTORY.md](
 | `invariants.py` + `invariants.yaml` | locked design invariants (gate) |
 | `compare_exports.py`, `verify.py` | same-geometry check between two builds; part-by-part deviation vs a reference |
 | `overhang_check.py`, `sliver_check.py` | printability gates |
+| `clash_check.py` + `clash_baseline.json` | action gate (template phase 2): keep-solid zones solid, nothing in the action's envelope (receiver, bolt travel, trigger, magazine and its drop path, floating barrel), no overlapping bodies |
+| `lr_check.py` | left/right gate: a right-handed build is the mirror image of the left-handed one (marking text excepted) |
+| `action_template.py` | action + barrel template: cavities, anchors, keep-solid zones, envelope, barrel profile, fit cradle |
 | `fea_check.py` + `fea_cases.yaml` | advisory FEA strength check (CalculiX + Gmsh): safety factor per load case, heat maps, pocket candidates by lever |
 | `print_export.py`, `render.py`, `view.py`, `auto_export.py` | print files, views, local viewer, drive export |
 | `make_param_table.py` -> `PARAMETERS.md` | parameter table from the registry |
@@ -46,6 +49,12 @@ Design constraints every change and review is checked against: [DESIGN_CONSTRAIN
 - **rear_stock**: blank, hook taper, graded joint round, flange, bungee slot, fork window, spare rounds, strap
   hole, beam channel, R1 to R3 screws.
 - **bungee_clamp**, **bolt_caps**, and hardware (beams, T-nuts, screws, bought parts) under `hardware/`.
+- **Action template** (`action_template.py`, Darren 2026-12-12): the main body and forestock are built generic; the
+  action's template cuts every action and barrel cavity (cradle pocket, openings, pillars, counterbores, magazine
+  flare, cradle, trigger slot in the guard, bolt-notch S-curve, barrel channel), names its anchor points and the
+  keep-solid zones round the action. Picked by `action_type` (1 = Anschütz 1827F; Izhmash waits on measurements).
+- **fit/fit_cradle** (test print, not part of the stock or its assembly): the quick-print fit cradle from the
+  template, with printed pins for the bedding bolt holes and a printed recoil bar. Printed in PLA, rim up.
 
 Parameters: `stock_params_eval.py` evaluates the `stock_params.py` registry with the `design_params.py` rows laid
 over it. Edit design dimensions in `design_params.py`.
@@ -64,6 +73,49 @@ python3 render.py out/b1 --stock               # views/10..15, whole stock, one 
 python3 render.py out/b1 --image               # render/stock_iso_left.png + _right.png, shaded image (on demand)
 python3 render.py out/b1 --image --all         # every view: left, right, top, bottom, front, back, iso left/right
 ```
+
+### Build for an athlete (stock builder)
+
+**From the fit app (Darren's Mac).** Install the builder service once; it starts at login:
+
+```
+.venv/bin/python designs/biathlon-stock/b123d/builder_service.py --install-service
+.venv/bin/python designs/biathlon-stock/b123d/view.py --install-service     # again, so the viewer can pin builds
+```
+
+The fit app's review step then shows **Build my stock** (only on a Mac where the service answers, so clients never
+see it): it posts the record to http://127.0.0.1:3940, shows each step with a progress bar, then the result in plain
+words, with Open the viewer, Open folder, Render images (`render.py --image --all`) and Export to drive (a build that
+passes every check only; `/Volumes/Darren_Ditto_Ext/3D Print Exports/athletes/<serial>_<name>/`: front, mid, butt,
+handstop, grip, block, clamp, caps as .3mf + .stl, BUILD.md, the fit record, print guide, renders). The service
+builds from its own clone at origin/main, updated before each build, into `~/Documents/Biathlon Stock Builds/`.
+The finished build is pinned on the viewer until a newer committed design build or `view.py --unpin`.
+`builder_service.py --status` says whether it answers; log in `~/Library/Application Support/BiathlonStockBuilder`.
+
+**From the command line** (same build, any checkout, about 4 to 8 min):
+
+```
+.venv/bin/python designs/biathlon-stock/b123d/build_athlete.py ~/Downloads/biathlon-fit-<athlete>-<date>.json
+```
+
+Everything fitted comes from the record: the measurements (the record wins over the prototype rows in
+design_params.py, e.g. `m_AA`), handedness and bolt side, and the choices standing block (`slab` / `palm_saddle`),
+butt (`fork` / `skeleton`, fit app 1.5), sling (`larsen` / `anschutz`) and mag side (`left` / `right`), read from
+`cad_parameters.<name>.value` or `rifle.<name>`; a choice the record leaves out keeps the design_params.py default
+and `BUILD.md` says so. Name and club for the marking come from `client.name` / `client.club_nation`
+(design_params.py `MARKING` only if those are empty).
+
+It writes `out/athletes/<serial>/` (local, not committed; `--out-root` elsewhere): the build, `invariants.md`,
+`print/` (3MF + STL per part in print orientation, plate images), `overhangs.md`, `slivers.md`, `clashes.md`,
+`review/thin_spots.*`, the record as `fit.json`, `status.json` and `BUILD.md`: what failed in plain words, the
+athlete, every choice and where it came from, the record's warnings and each check as PASS or FAIL. The serial
+hashes every parameter, name, club and revision, so the same record reuses its folder (`--force` rebuilds). Then
+it shows the build in the viewer and opens `print/` in Finder (`--no-view` skips both). Exit code 0 only when every
+check passes. Same build in steps: `stock.py --fit FILE --out DIR`.
+
+Known limit (phase 2, not done yet): the overhang and sliver baselines list the accepted spots of the committed
+design build, so an athlete whose sizes move those spots fails the gates until the range sweep sets them per
+feature, and the fit app's limits are not yet set to what builds cleanly.
 
 ### Viewing locally (browser)
 
@@ -122,6 +174,11 @@ ignored. Regions facing other material within 40 mm (hidden faces) pass too. Run
 Sliver gate (Darren 2026-12-12 rule: never make thin slivers): `python3 sliver_check.py out/b1 --report
 out/b1/slivers.md` flags walls under 0.8 mm that form a blade (wider than 1.2 mm, over 4 mm2) and fails on any not in
 `sliver_baseline.json` (the regions that predate the rule are listed there for review).
+Action gate (template phase 2): `python3 clash_check.py out/b1 --report out/b1/clashes.md` checks the template's
+keep-solid zones are solid main body, that no printed part, beam or bought part enters the action's envelope (the
+magazine must drop free, the barrel floats by `brl_float_min`), and that no two bodies overlap (accepted overlaps in
+`clash_baseline.json`). Left/right gate: build the same athlete right-handed (`stock.py --export samples/right-hand --out out/rh`) and run
+`python3 lr_check.py out/b1 out/rh`: every part must be the mirror image, except the marking text.
 
 ### Viewing in another CAD app
 

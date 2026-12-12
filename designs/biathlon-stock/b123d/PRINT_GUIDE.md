@@ -10,6 +10,8 @@ Dec 12, 2026 · @Darren
 
 This guide matches build b1 (build123d, PR 57) and the print files its print_export writes. The beam cavities used to fill with support because every beam channel ended in a flat 20 mm roof, and Bambu Studio supports any bridge longer than its "Max bridge length" (10 mm by default). b1 fixes this in the design: the channel ends have 45-degree roofs, the main body socket roofs bridge with 0.2 mm extra clearance, and the hand stop prints as its own part. The forestock and rear stock now print with no supports. Since 2026-12-11 the grip and trigger guard are one separate part (grip guard) and the standing block slides onto the guard's front on a dovetail (standing block), so the main body no longer floats a grip and block flank above the plate. The main body cannot reach zero without changing the locked action interfaces; it keeps short supports inside the mag well and trigger pocket. The grip guard prints upside down on its stock face; its only support is inside the trigger opening, on the opening's floor (a less visible face). The standing block prints on its front face with almost none. Support marks are fine on hidden faces (internal faces, joints, pockets and faces covered by another part; Darren 2026-12-11), so geometry and print orientation are not changed to avoid supports there. Every visible face must print clean, at 45 degrees or steeper. PAHT-CF bridges cleanly up to about 40 mm ([Bambu PAHT-CF data sheet](https://cdn.shopify.com/s/files/1/0380/5149/files/Bambu_PAHT-CF_Technical_Data_Sheet.pdf)).
 
+Template phase 2 (2026-12-12): the hand stop's top edges now stop 2 mm above the forend underside on one symmetric line (no 0.4 mm feather lip up the belly facet). It is a hidden joint face; orientation, supports and settings are unchanged for every part.
+
 Where the supports came from, measured on the oc8 exports before the fix:
 
 | Part, print position | Cavity | Roof the slicer supported | Support height inside the cavity | b1 |
@@ -121,6 +123,24 @@ Support marks are fine on hidden faces (internal faces, joints, pockets, faces c
 | Stop face | on the plate | None. |
 | Sling slot roof | 36 mm up | Bridge. Blocker. |
 | Key | side that seats in the forestock pocket (vertical in this position) | None. |
+
+### Fit cradle (rim up, PLA test print)
+
+Quick fit check for the action (Darren 2026-12-12), made from the action template (`action_template.fit_cradle`),
+file `print/fit_cradle.3mf` (source `out/b1/fit/`). About 81 cm³, 302 x 39 x 46 mm: 2 mm walls round the bed,
+the trigger pocket and nose and the magazine well, the bed carried on a 45 degree V underside and one 3 mm centre
+web, plus 60 mm of barrel channel ahead of the action. Printed pins (4.6 mm, 4 mm tall) seat in both bedding bolt
+holes and a printed bar (the steel cross key's size, 4 mm proud) seats in the action's recoil slot.
+
+| Zone | Where | b1 |
+| --- | --- | --- |
+| Web, pocket and magazine walls | on the plate | None. Brim 5 mm (the web is thin and 302 mm long). |
+| V underside of the bed | 45 degrees | None. |
+| Pins, recoil bar, bed | top, facing up | None. |
+
+PLA, 0.2 mm layers, 3 walls, 15 % infill: a short print, so the action, trigger, magazine well, bolt handle notch and
+safety notch can be checked before the main body is printed. Report a misfit as location + mm (+ photo); it goes
+into the template's parameters, never sanding or shimming.
 
 Set **Max bridge length** to 25 mm so the slicer never adds support under a bridge you meant to print. Where a support remains, use **Support for PA/PET** as the interface only (2 layers, top Z distance 0) and the part material for the support body.
 

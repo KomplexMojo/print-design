@@ -13,6 +13,7 @@ import math
 import build123d as bd
 from build123d import Pos, Vector
 
+import action_template as AT
 import kernel as K
 import ops as Q
 from heart import O, OC
@@ -52,9 +53,7 @@ def forestock(p, R, F):
         f = R.fillet(f, Q.corner_edges(f, *pts[i]), r, f"fore_corner_{i}")
     f = R.fillet(f, Q.round_faces(f, p.body_width / 2, facets=True, skip_x=(p.front_split,)), p.body_round, "fore_round")
 
-    r = p.barrel_r
-    bc = face_yz_sketch([(-r, 5), (-r, 0), (r, 0), (r, 5)], {1: r})
-    f = K.cut(f, prism_x(bc, p.action_front, p.forend_tip + p.tip_round - p.action_front))
+    f = AT.template_for(p).cut_barrel(f)      # barrel channel: the action template's (action_template.py)
 
     f = mags_top(p, R, F, f)
     f = harness(p, R, F, f)
@@ -166,7 +165,12 @@ def harness(p, R, F, f):
 
 
 # ================================================================================================ hand stop
-def hand_stop(p, R):
+def hand_stop(p, R, trim=True):
+    """trim (since template phase 2, 2026-12-12; off for the oc8 as-built rebuild): the stop's top edges stop on one
+    symmetric line, hs_edge_drop above the forend underside, outboard of where the belly facet crosses it. Before, the
+    nest cut ran the stop's top up the facet to its side wall, a 0.4 mm feather lip that differed left to right (the
+    mag pad's flat on one side, the bare facet on the other) and tore the right-handed mesh. The face is a hidden
+    joint face under the forestock."""
     hp, ffd = p.handstop_position, -p.forend_fore_depth
     hs_top, hs_bot = ffd + p.belly_h + 2, p.hs_bot_y
     toe, top = (hp + p.handstop_length, hs_bot), (p.tip_sweep_x, ffd)
@@ -188,6 +192,13 @@ def hand_stop(p, R):
         return bd.Solid.extrude(bd.Face(w), Vector(0, hgt, 0))
     h = K.cut(h, pocket(p.sling_slot_y, p.sling_tip_x, p.sling_slot_r, p.sling_slot_h))
     h = K.cut(h, pocket(p.sling_chan_y, p.sling_hole_x + p.sling_chan_w / 2, p.sling_chan_w / 2, p.sling_chan_h))
+    if trim:
+        ye = ffd + p.hs_edge_drop
+        ze = p.body_width / 2 - p.belly_w + p.hs_edge_drop * p.belly_w / p.belly_h      # the facet crosses ye here
+        for sg in (1, -1):
+            z0, z1 = sorted((sg * ze, sg * (p.hs_width / 2 + 1)))
+            h = K.cut(h, box(hp - 1, p.tip_sweep_x + 1, ye, hs_top + 1, z0, z1))     # the stop's top runs to tip_sweep_x
+        h = one(h.clean())
     return h
 
 

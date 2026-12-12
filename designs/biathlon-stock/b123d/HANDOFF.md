@@ -14,7 +14,8 @@ mutation tests break on purpose. To look at a build in any CAD app (Fusion inclu
 Parameters: `design_params.py` (`DEMO_PARAMS`, presets, marking) and `stock_params.py` (fit registry, action
 presets, fits). `stock_params_eval.py` evaluates them for a build, so edit parameters there. Geometry lives in
 `parts.py` (forestock, hand stop, rear stock, beams, caps, clamp, hardware, marking), `heart.py` (main body + cradle +
-lower unit + sockets), `outline.py` / `sections.py` (outline and beam-section expressions), `ops.py` and `kernel.py`
+lower unit + sockets), `action_template.py` (the action and barrel template: every action cavity, anchors, keep-solid
+zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expressions), `ops.py` and `kernel.py`
 (OCCT helpers, rounds), assembled by `stock.py`.
 
 ## How Darren works (2026-12-10)
@@ -47,19 +48,28 @@ lower unit + sockets), `outline.py` / `sections.py` (outline and beam-section ex
    only with Darren's OK (`--write-baseline` rewrites the whole file, review the diff).
    Then `python3 sliver_check.py out/b1 --report out/b1/slivers.md`: no NEW thin blade (RULE, Darren 2026-12-12:
    never create geometry with thin slivers, e.g. a seam grazing a curve or a fill running out in a wedge).
+   Then `python3 clash_check.py out/b1 --report out/b1/clashes.md` (template phase 2): keep-solid zones solid,
+   nothing in the action's envelope, no overlapping bodies. And the left/right gate: build the reference athlete
+   right-handed (`python3 stock.py --export samples/right-hand --out out/rh`: the oc8 athlete with `face_side` -1 and
+   `bolt_dir` +1; out/rh is not committed)
+   and run `python3 lr_check.py out/b1 out/rh`: mirror image apart from the marking text.
    Then `python3 fea_check.py out/b1` (about 6 min; Darren 2026-12-12): advisory FEA strength check. Each load case
    in `fea_cases.yaml` (harness hang, prone sling, butt hook 250 N proof, recoil) must keep a safety factor of at least
    2 on the layer direction (exit 1 otherwise). It writes `out/b1/fea/report.md`, heat maps and pocket candidates
-   grouped by the parameter (lever) that would open them up. It never changes geometry: a candidate becomes a
+   grouped by the parameter (lever) that would open them up, and for any part below SF 4 (`--moves`: every
+   part) move-material suggestions: add material at a hot spot's lever, take the same from an idle region's lever. It never changes geometry: a candidate becomes a
    change only through a diagram and Darren's OK, then this checklist again. `--material PLA` for prototypes,
    `--beso` (BESO_DIR = a calculix/beso checkout) adds a topology density hint. Needs ccx (`brew install
-   calculix-ccx`, or CCX=path) and `pip install gmsh` (the `fea` extra).
+   costerwi/homebrew-calculix/calculix-ccx`, or CCX=path) and `pip install gmsh` (the `fea` extra).
 5. Update `PRINT_GUIDE.md` (and the Claude Doc print guide) where the change touches printing, the decision
    list below, `README.md` and `../PARTS.md` where they change.
 6. Commit code and `out/b1` together, push (fetch and merge first if rejected, never force). The viewer picks it
    up from the push (step 6 below). The drive export does not: it runs by command only (step 10).
 
 ## Where things are
+- `build_athlete.py FIT.json` / `builder_service.py` (stock builder, Darren 2026-12-12, option B): one athlete's fit
+  record to a checked build, print files and the viewer; the fit app's Build my stock button posts to the service
+  (README, "Build for an athlete"). Athlete builds are local only, never committed.
 - `stock.py`: the build. `--out out/<tag>` builds design_params.py as it stands; `--as-built` reproduces oc8.
   Keep it that way (2026-12-12): any geometry change gates its code on `F.as_built` (`Flags`, passed to
   `heart.build` / `lower_unit` / `hardware_bought`), a new row that moves oc8 geometry gets its oc8 value in
@@ -131,6 +141,15 @@ lower unit + sockets), `outline.py` / `sections.py` (outline and beam-section ex
   round's tangent chain ends where it should, and list any round you reduce in the build report.
 
 ## Decided. Do not revert
+- Action template phases 2 and 3 (2026-12-12, decided on recommendation under Darren's hand-off, logged in the
+  roadmap): the parts that hang off the action read the preset's anchor rows (`anc_*` in `stock_params.ACTIONS`), never
+  act_* directly: front beam (`anc_action_front_x`), rear beam (`anc_trig_nose_x`), standing block front, rear and
+  dip (`anc_mag_drop_x`, `anc_trig_slot_front_x`, `anc_mag_release_x`), guard leg and its tab (`anc_trig_open_front_x`),
+  spare-mag row (`anc_spare_mags_x`). Barrel: measured profile `brl_*` (collar 24.2 x 10.1, barrel 18.05) plus
+  `brl_float_min` 1.9; the channel stays ONE radius, the largest station plus the gap (Ø28), not stepped. anc_* and
+  brl_* rows stay out of the serial. Hand stop: its top edges are trimmed on one symmetric line `hs_edge_drop` above
+  the forend underside, outboard of where the belly facet reaches it (was a 0.4 mm feather lip up the facet,
+  different left and right); a hidden joint face.
 - Only stock length, cheek height, hand stop, harness positions, spare-mag side and the grip (girth M, length J,
   palm swell G; plus thumb room N) follow the athlete. r59: the forend rise behind the hand stop follows hand width J (one hand
   width behind the hand stop, DESIGN_HISTORY §18), and the sling slot follows `sling_type`. Everything
@@ -267,6 +286,15 @@ lower unit + sockets), `outline.py` / `sections.py` (outline and beam-section ex
   replaces the 10 mm `wrist_step` ramp's hard angle. Nothing stands behind the action (bolt and thumb room); the bed
   floor under the action's rear stays (2 mm shelf, hidden by the action). No grip scallop on either flank
   (`grip_scallop` = 0, Darren 2026-12-10). The as-built oc8 build keeps the ramp and the scallop.
+
+- Action and barrel templates (Darren 2026-12-12, template phase 1): the main body and forestock are generic solids;
+  `action_template.template_for(p)` (by `action_type`) cuts every action and barrel cavity, each cutter with its own
+  rounds, and owns the anchors and keep-solid zones (`test_action_template.py` checks the zones on the built main body).
+  Phase 1 moved the 1827F code unchanged (b1 compare_exports SAME GEOMETRY, oc8 as-built unchanged). A new action is a
+  new template class registered in `TEMPLATES`; never cut action features in heart.py or parts.py again.
+- Fit cradle (Darren 2026-12-12): `Template.fit_cradle()` builds the quick-print test cradle from the same cutters,
+  exported to `out/<build>/fit/` (kept out of the part list and the assembly) and `print/fit_cradle.3mf`. Pins in the
+  bedding bolt holes, a printed bar for the recoil key. `fitc_*` rows shape only the cradle and stay out of the serial.
 
 ## Still open (waiting on Darren)
 Action thread depth (`act_thread_engage`, sets the bedding-bolt seat), safety-lever side (`safety_side`, assumed the

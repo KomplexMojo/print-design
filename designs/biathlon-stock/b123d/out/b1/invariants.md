@@ -1,12 +1,13 @@
 # Design invariants: b1
 
-**PASS**: 105 of 105 checks pass.
+**PASS**: 106 of 106 checks pass.
 
 ## All checks
 
 | | Check | Constraint | Result |
 |---|---|---|---|
-| ok | locked-action-params | Fixed 1827F action interface values are unchanged | 28 values match |
+| ok | locked-action-params | Fixed 1827F action interface values are unchanged | 27 values match |
+| ok | locked-trigger-slot | Trigger slot rear end at the factory stock's X -26 (1827F, -44 before PR 60) | 1 values match |
 | ok | measured-params | Measured and decided values the build must not drift from (review F-08, F-09) | 3 values match |
 | ok | bed-receiver-clear | Receiver bed Ø30.19 is clear along the action (X -105 to 137) | clear |
 | ok | nothing-above-stock-top | Stock top beside the action and barrel stays at Y -1.0 (nothing reaches the bore line) | clear |

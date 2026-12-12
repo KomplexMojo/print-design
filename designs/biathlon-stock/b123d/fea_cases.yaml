@@ -18,8 +18,11 @@ settings:
   support_tol: 0.8        # surface nodes within this of a support hardware body are held
   sf_min: 2.0             # printed parts: safety factor on the weakest (layer) direction must be at least this
   avg_radius: 2.0         # mm; design peak = utilisation averaged over this sphere (critical distance, polymers ~1-2)
+  min_quality: 0.2       # gmsh minSICN; worse tets are left out of the design peak (they give false hot spots)
   bc_margin: 3.0          # mm; elements this close to a held node are left out of the design peak (singular)
   low_util: 0.05          # an element below this utilisation in EVERY case is a removal candidate
+  hot_frac: 0.5           # hot spot = utilisation at least this fraction of the part's design peak
+  sf_comfort: 4.0         # below this SF a part gets move-material suggestions; above it, trimming only
   cluster_min_cm3: 2.0    # candidate groups (by nearest lever) smaller than this are dropped
 
 # Transversely isotropic per part: in-plane (XY of the printer) and across layers (printer Z).
@@ -95,11 +98,18 @@ locked:
     - {why: rear joint dovetail, x: [-160, 1e9], y: [-1e9, 1e9], z: [-1e9, 1e9]}
     - {why: butt plate and hooks, x: [-1e9, "-lop_heel + 40"], y: [-1e9, 1e9], z: [-1e9, 1e9]}
 
-# Levers: the parameters that would turn a candidate region into a pocket or a bigger window. The report names the
-# nearest lever to each group of candidate material; the change itself goes through the normal diagram-first rule.
+# Levers: the parameters that thicken a hot spot or turn idle material into a pocket or a bigger window. The report
+# names the nearest lever to each hot spot and each group of idle material, and pairs them (move material from the
+# idle region to the hot spot). The change itself goes through the normal diagram-first rule.
 levers:
+  - {part: rear_stock, at: ["fork_hook_x - 20", "hook_tip_y + 10", 0], params: [hook_thickness, hook_tip_t, hook_sweep_r], what: lower butt hook section}
+  - {part: rear_stock, at: ["fork_hook_x + 30", "hook_tip_y + 50", 0], params: [fork_arm_t, fork_arm_r], what: fork lower arm into the hook root}
+  - {part: forestock, at: ["harness_front_position", "mini_y", "face_side * body_width/2"], params: [mini_wall, mini_boss_h, mini_lip_t], what: harness boss walls and lip}
+  - {part: hand_stop, at: ["sling_hole_x", "sling_slot_y", 0], params: [sling_floor_t, hs_round], what: sling slot floor}
+  - {part: main_body, at: ["act_screw_rear_x", -25, 0], params: [act_bed_w], what: action bed, locked: true}   # never moved: hot or idle here is only reported
   - {part: rear_stock, at: ["-lop_heel + 120", -60, 0], params: [fork_drop_r, fork_drops_r], what: rear stock teardrop windows}
   - {part: rear_stock, at: [-200, -20, 0], params: [butt_w], what: rear stock body width}
   - {part: forestock, at: [330, -40, 0], params: [forend_fore_depth, belly_h], what: forend depth / belly}
   - {part: main_body, at: [-110, -40, 0], params: [wrist_sweep], what: wrist behind the action}
+  - {part: forestock, at: [460, -30, 0], params: [forend_tip, tip_rake], what: forend nose}
   - {part: hand_stop, at: ["handstop_position + 40", -60, 0], params: [hs_width], what: hand stop width}

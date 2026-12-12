@@ -137,6 +137,7 @@ def test_config_serial_is_deterministic_and_unique():
     assert re.fullmatch(r"R49-[0-9A-HJKMNP-TV-Z]{6}", s)
     assert sp.config_serial(dict(reversed(list(vals.items()))), " darren  ditto", "cnsc", "R49") == s   # order, case, spaces
     assert sp.config_serial({**vals, "chk_depth": 9.0}, "Darren Ditto", "CNSC", "r49") == s            # chk_* ignored
+    assert sp.config_serial({**vals, "fitc_wall": 9.0}, "Darren Ditto", "CNSC", "r49") == s            # fit cradle rows ignored
     assert sp.config_serial({**vals, "lop": 35.5 + 1e-9}, "Darren Ditto", "CNSC", "r49") == s          # float noise
     others = {sp.config_serial({**vals, "lop": 35.6}, "Darren Ditto", "CNSC", "r49"),
               sp.config_serial(vals, "Other Athlete", "CNSC", "r49"),
