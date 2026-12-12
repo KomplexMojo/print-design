@@ -23,6 +23,7 @@ import build123d as bd
 import kernel as K
 from kernel import box, cyl_y, cyl_z, face_xy, face_yz_sketch, one, prism_sym, prism_x, prism_z
 
+import action_template as AT  # the action's cavities, anchors and keep-solid zones
 import outline as O  # side-outline expressions
 import sections as OC  # beam channel / profile sections
 
@@ -88,55 +89,10 @@ def main_body(p, R, sweep=None, scallop=True):
                 picked[K.key(e)] = e
     m = R.fillet(m, list(picked.values()), p.body_round, "main_round")
 
-    # the action cradle fills a pocket of fixed section
-    m = K.cut(m, box(p.action_rear, p.action_front, p.cradle_y, p.sight_line_above_bore + 60, -p.cradle_w / 2, p.cradle_w / 2))
-    m = inlet_openings(p, R, m, "main")
-
-    # bedding pillars (aluminium) and the washer + head counterbores from the underside; the counterbore's roof is
-    # the printed shoulder the washer bears on, so the stock cannot pull off the action (Darren 2026-12-10)
-    fd = -p.forend_depth
-    for x in (p.act_screw_front_x, p.act_screw_rear_x):
-        m = K.cut(m, cyl_y(x, 0, p.act_pillar_bore_d, 0, p.ibu_depth_max))
-        m = K.cut(m, cyl_y(x, 0, p.act_cbore_d, fd + p.act_cbore, p.act_cbore + 2))
-
-    # flared magazine entry: 45 degree chamfer round the well's bottom rim
-    x0, x1 = p.mag_well_x0 - p.fit_slide - 0.01, p.mag_well_x1 + p.fit_slide + 0.01
-    zw = p.mag_well_width / 2 + p.fit_slide + 0.01
-    rim = [e for e in m.edges()
-           if all(abs(v.Y - fd) < 1e-3 for v in (e.position_at(0), e.position_at(1), K.mid(e)))
-           and x0 < e.bounding_box().min.X and e.bounding_box().max.X < x1
-           and -zw < e.bounding_box().min.Z and e.bounding_box().max.Z < zw]
-    try:
-        m = one(m.chamfer(p.mag_flare, None, rim))
-    except Exception as ex:
-        R.square.append(f"mag_well_flare: {ex}")
-
-    # #23 round the cusps where the front counterbore breaks into the well's flare (cosmetic)
-    cx0, cx1 = p.act_screw_front_x - p.act_cbore_d / 2 - 0.05, p.mag_well_x1 + p.fit_slide + p.mag_flare + 0.05
-    cz, cy0, cy1 = p.act_cbore_d / 2 + 0.05, fd - 0.05, fd + p.act_cbore - 0.03
-
-    def cusps(s):
-        out = []
-        for e in s.edges():
-            bb = e.bounding_box()
-            if (bb.min.X > cx0 and bb.max.X < cx1 and abs(bb.min.Z) < cz and abs(bb.max.Z) < cz and bb.min.Y > cy0
-                    and bb.max.Y < cy1 and e.geom_type != bd.GeomType.CIRCLE and K.sharp(e, s)):
-                out.append(e)
-        return out
-    for r_ in (p.cusp_r, p.cusp_r / 2, p.cusp_r / 4):
-        s = R._try(m, cusps(m), r_)
-        if s is not None:
-            if r_ != p.cusp_r:
-                R.notes.append(f"front_cbore_cusps took r {r_:g}")
-            m = s
-            break
-    else:
-        R.square.append(f"front_cbore_cusps: left square ({len(cusps(m))} edges)")
-
-    # barrel channel: half-round like the receiver bed, straight walls above the bore
-    r = p.barrel_r
-    bc = face_yz_sketch([(-r, 5), (-r, 0), (r, 0), (r, 5)], {1: r})
-    m = K.cut(m, prism_x(bc, p.action_front, p.forend_tip + p.tip_round - p.action_front))
+    # the action template cuts its cavities into the generic body (action_template.py, Darren 2026-12-12)
+    T = AT.template_for(p)
+    m = T.cut_main_body(R, m)
+    m = T.cut_barrel(m)
 
     if scallop:
         m = grip_scallop(p, R, m)
@@ -144,34 +100,8 @@ def main_body(p, R, sweep=None, scallop=True):
 
 
 def inlet_openings(p, R, s, tag):
-    """The 1827 F openings that run through the main body and the cradle (main_body.py / action_cradle.py)."""
-    fd = -p.forend_depth
-
-    def through(s, name, x0, x1, y0, y1, z0, z1, corner_r=None):
-        cut = box(x0, x1, y0, y1, z0, z1)
-        s = K.cut(s, cut)
-        if corner_r:
-            s = R.fillet(s, K.cut_corner_edges(s, cut), corner_r, f"{name}_corners_{tag}")
-        return s
-
-    w = p.mag_well_width + 2 * p.fit_slide
-    s = through(s, "mag_well", p.mag_well_x0 - p.fit_slide, p.mag_well_x1 + p.fit_slide, fd - 1, 0, -w / 2, w / 2, p.pocket_r)
-    off = p.bolt_dir * p.act_trig_off
-    s = through(s, "trigger_pocket", p.act_trig_x0, p.act_trig_x1, -p.act_trig_depth, 0, off - p.act_trig_w / 2,
-                off + p.act_trig_w / 2, p.pocket_r + (p.act_trig_w - p.trigger_slot_width) / 2)
-    s = through(s, "trigger_nose", p.act_trig_nose_x0, p.act_trig_x0 + p.pocket_r, -(p.act_bed_r + p.act_trig_nose_drop), 0,
-                -p.act_trig_nose_w / 2, p.act_trig_nose_w / 2, p.pocket_r)
-    if tag == "main":
-        s = through(s, "trigger_slot", p.trigger_slot_x0, p.trigger_slot_x1, p.finger_hole_y1 - 1, -p.act_trig_depth + 1,
-                    -p.trigger_slot_width / 2, p.trigger_slot_width / 2, p.pocket_r)
-    zb = p.bolt_dir * p.body_width
-    s = through(s, "bolt_notch", p.action_rear - 1, p.bolt_notch_x + p.bolt_notch_length / 2, -p.bolt_notch_depth,
-                p.sight_line_above_bore + 60, min(0, zb), max(0, zb))
-    if p.act_bolt_step_len > 0.01:
-        x0 = p.bolt_notch_x - p.bolt_notch_length / 2
-        s = through(s, "bolt_step", x0, x0 + p.act_bolt_step_len, -p.act_bolt_step_depth, p.sight_line_above_bore + 60,
-                    min(0, zb), max(0, zb))
-    return s
+    """The action's openings through the main body and the cradle (now owned by the action template)."""
+    return AT.template_for(p).inlet_openings(R, s, tag)
 
 
 def grip_scallop(p, R, m):
@@ -198,53 +128,8 @@ def grip_scallop(p, R, m):
 
 # ------------------------------------------------------------------------------------------------ action cradle
 def action_cradle(p, R):
-    c = box(p.action_rear, p.action_front, p.cradle_y, p.stock_top_y, -p.cradle_w / 2, p.cradle_w / 2)
-    r = p.act_bed_r
-    bed = face_yz_sketch([(-r, 5), (-r, 0), (r, 0), (r, 5)], {1: r})
-    c = K.cut(c, prism_x(bed, p.action_rear, p.action_front - p.action_rear))
-    c = inlet_openings(p, R, c, "cradle")
-    # safety-lever notch in the cradle's inner wall
-    z0 = p.safety_side * (r - 1)
-    z1 = z0 + p.safety_side * (p.safety_d + 1)
-    c = K.cut(c, box(p.safety_x - p.safety_len / 2, p.safety_x + p.safety_len / 2, -p.safety_drop,
-                     p.sight_line_above_bore + 60, min(z0, z1), max(z0, z1)))
-    sn = box(p.safety_x - p.safety_len / 2, p.safety_x + p.safety_len / 2, -p.safety_drop, p.sight_line_above_bore + 60,
-             min(z0, z1), max(z0, z1))
-    c = R.fillet(c, K.cut_corner_edges(c, sn), 2, "safety_notch_corners")
-    # r51: round the vertical corners where the bolt notch's front end meets the walls (one at a time, largest that fits)
-    xn, bd_ = p.bolt_notch_x + p.bolt_notch_length / 2, (1 if p.bolt_dir > 0 else -1)
-    def notch_edges(s):
-        return [e for e in s.edges() if K.along(e, "y") and abs(K.mid(e).X - xn) < 1e-3 and K.mid(e).Z * bd_ > 0.01 and K.sharp(e, s)]
-    done = set()
-    for _ in range(8):
-        todo = [e for e in notch_edges(c) if round(K.mid(e).Z, 3) not in done]
-        if not todo:
-            break
-        key = round(K.mid(todo[0]).Z, 3)
-        for r_ in (3, 1.5, 0.6):
-            e_ = [e for e in notch_edges(c) if round(K.mid(e).Z, 3) == key][:1]
-            s_ = R._try(c, e_, r_) if e_ else None
-            if s_ is not None:
-                if r_ != 3:
-                    R.notes.append(f"notch_front_round z={key}: r {r_}")
-                c = s_
-                break
-        else:
-            R.square.append(f"notch_front_round z={key}: left square")
-        done.add(key)
-    # recoil abutment: round-ended slot under the bed for the steel cross key
-    kx0, kx1 = p.act_key_x - p.fit_slide, p.act_key_x + p.act_key_w + p.fit_slide
-    kz = p.act_key_len / 2 + p.fit_slide
-    yk = -r - p.act_key_d
-    key = box(kx0, kx1, yk, yk + p.act_key_d + 6, -kz, kz)
-    c = K.cut(c, key)
-    c = R.fillet(c, [e for e in c.edges() if K.along(e, "y") and kx0 - 1e-3 <= K.mid(e).X <= kx1 + 1e-3
-                     and abs(abs(K.mid(e).Z) - kz) < 1e-3 and K.sharp(e, c)],
-                 (p.act_key_w + 2 * p.fit_slide) / 2 - 0.05, "cross_key_ends")
-    for x in (p.act_screw_front_x, p.act_screw_rear_x):
-        c = K.cut(c, cyl_y(x, 0, p.act_pillar_bore_d, 0, p.ibu_depth_max))
-    c = K.cut(c, cyl_y(p.act_pin_x, 0, p.act_pin_d, -r + 1, 7))
-    return c
+    """The action cradle, cut by the action template (action_template.py)."""
+    return AT.template_for(p).cradle(R)
 
 
 # ------------------------------------------------------------------------------------------------ lower unit
@@ -398,14 +283,8 @@ def lower_unit(p, R, passthrough=True, sweep_y=None, as_built=False):
         if not done_dip:
             on_dip = [e for e in g.edges() if on_c(e) and not K.along(e, "z") and K.sharp(e, g)]
             g = R.fillet(g, on_dip, r_dip, "blk_dip_round")
-    # trigger slot down through the guard, rear bolt access hole through the sweep and block
-    cut = box(p.trigger_slot_x0, p.trigger_slot_x1, p.finger_hole_y1 - 1, -p.act_trig_depth + 1,
-              -p.trigger_slot_width / 2, p.trigger_slot_width / 2)
-    g = K.cut(g, cut)
-    g = R.fillet(g, K.cut_corner_edges(g, cut), p.pocket_r, "trigger_slot_corners_block")
-    if passthrough:     # head + washer pass up; not on a separate lower unit, fitted after the bolt (Darren 2026-12-11)
-        d = p.act_head_d + 2 if as_built else p.act_cbore_d      # oc8: head only; since PR 60 head + washer
-        g = K.cut(g, cyl_y(p.act_screw_rear_x, 0, d, -p.forend_depth, p.block_height))
+    # trigger slot down through the guard, rear bolt access hole through the sweep and block (action template)
+    g = AT.template_for(p).cut_lower_unit(R, g, passthrough, as_built)
     # grip: sized to the hand, palm swell on the back
     gtop, gbot = p.grip_top_y, p.grip_top_y - p.grip_length
     gt3 = gtop + 3
@@ -610,14 +489,8 @@ def wrist_sweep(p):
 
 
 def notch_sweep(p):
-    """Cutter: the bolt notch's front end rises from the notch floor to the stock top in the same kind of S-curve,
-    ahead of the notch (its length is locked by the bolt handle), on the bolt side only. The bed floor under the
-    action stays (Darren 2026-12-10: the square step beside the safety read as a hard angle)."""
-    xn = p.bolt_notch_x + p.bolt_notch_length / 2
-    zb = p.bolt_dir * (p.body_width / 2 + 2)
-    cut = s_curve(xn, -p.bolt_notch_depth, p.stock_top_y, p.notch_sweep, min(0, zb), max(0, zb))
-    r = p.act_bed_r
-    return K.cut(cut, box(xn - 1, xn + p.notch_sweep + 1, -60, -r, -r, r))
+    """Cutter: the bolt notch's front end S-curve (owned by the action template)."""
+    return AT.template_for(p).notch_sweep(s_curve)
 
 
 def build(p, zero_support=False, split=False, as_built=False):

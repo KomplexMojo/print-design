@@ -24,7 +24,7 @@ import trimesh
 
 HERE = Path(__file__).resolve().parent
 BASELINE = HERE / "sliver_baseline.json"
-PARTS = ["main_body", "forestock", "rear_stock", "grip_guard", "standing_block", "hand_stop", "bungee_clamp"]
+PARTS = ["main_body", "forestock", "rear_stock", "grip_guard", "standing_block", "hand_stop", "bungee_clamp", "fit_cradle"]
 THIN_MM = 0.8      # thinner than two 0.4 mm perimeters
 MIN_MM2 = 4.0      # smaller regions are the last fraction of a mm at an ordinary acute edge
 BAND_MM = 1.2      # narrower (area / length) is the thin rim along an ordinary edge of 35 degrees or more (0.8 / tan 35), not a blade
@@ -74,7 +74,7 @@ def inside(r, b):
 def check(build: Path, baseline: dict):
     rows, ok = [], True
     for name in PARTS:
-        f = build / f"{name}.stl"
+        f = build / f"{name}.stl" if name != "fit_cradle" else build / "fit" / f"{name}.stl"
         if not f.exists():
             continue
         for r in regions(trimesh.load(f)):

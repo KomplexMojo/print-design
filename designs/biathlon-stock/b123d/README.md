@@ -45,6 +45,12 @@ Design constraints every change and review is checked against: [DESIGN_CONSTRAIN
 - **rear_stock**: blank, hook taper, graded joint round, flange, bungee slot, fork window, spare rounds, strap
   hole, beam channel, R1 to R3 screws.
 - **bungee_clamp**, **bolt_caps**, and hardware (beams, T-nuts, screws, bought parts) under `hardware/`.
+- **Action template** (`action_template.py`, Darren 2026-12-12): the main body and forestock are built generic; the
+  action's template cuts every action and barrel cavity (cradle pocket, openings, pillars, counterbores, magazine
+  flare, cradle, trigger slot in the guard, bolt-notch S-curve, barrel channel), names its anchor points and the
+  keep-solid zones round the action. Picked by `action_type` (1 = Anschütz 1827F; Izhmash waits on measurements).
+- **fit/fit_cradle** (test print, not part of the stock or its assembly): the quick-print fit cradle from the
+  template, with printed pins for the bedding bolt holes and a printed recoil bar. Printed in PLA, rim up.
 
 Parameters: `stock_params_eval.py` evaluates the `stock_params.py` registry with the `design_params.py` rows laid
 over it. Edit design dimensions in `design_params.py`.

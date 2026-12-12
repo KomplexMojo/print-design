@@ -24,7 +24,14 @@ import trimesh
 
 PLATE = (340.0, 320.0, 340.0)          # H2S build volume X, Y, Z
 MATERIAL = {"main_body": "PAHT-CF", "forestock": "PAHT-CF", "rear_stock": "PAHT-CF", "hand_stop": "PAHT-CF", "grip_guard": "PAHT-CF", "standing_block": "PAHT-CF",
-            "bungee_clamp": "PAHT-CF", "bolt_caps": "ASA"}
+            "bungee_clamp": "PAHT-CF", "bolt_caps": "ASA",
+            "fit_cradle": "PLA"}      # quick fit test print from the action template (out/<build>/fit/)
+
+
+def source(build, name):
+    """A part's STL in a build: the stock's parts at the top, test prints (fit cradle) in fit/."""
+    top = Path(build) / f"{name}.stl"
+    return top if top.exists() else Path(build) / "fit" / f"{name}.stl"
 
 
 def rot(axis, deg):
@@ -37,9 +44,10 @@ FIXED = {
     "rear_stock": rot([0, 1, 0], 90),                  # +X down: joint face X -140 on the plate, butt up
     "grip_guard": rot([1, 0, 0], -90),                 # upside down: the stock face on the plate (Darren 2026-12-11)
     "standing_block": rot([0, 1, 0], 90) @ rot([0, 0, 1], math.degrees(math.atan(2 / 36))),   # flat on its raked front face
+    "fit_cradle": rot([1, 0, 0], 90),                  # rim up, as it sits under the action: web and pocket floors on the plate
 }
 HOW = {"forestock": "upright on the joint face", "rear_stock": "upright on the joint face",
-       "grip_guard": "upside down on its stock face", "standing_block": "on its front face"}
+       "grip_guard": "upside down on its stock face", "standing_block": "on its front face", "fit_cradle": "rim up"}
 
 
 def orientation(name, m):
@@ -145,7 +153,7 @@ def main(build_dir, images=True):
     pdir.mkdir(exist_ok=True)
     rows = []
     for name in MATERIAL:
-        src = out / f"{name}.stl"
+        src = source(out, name)
         if not src.exists():
             continue
         m = trimesh.load(src)

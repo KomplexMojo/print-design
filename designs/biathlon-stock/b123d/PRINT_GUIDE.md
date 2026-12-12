@@ -122,6 +122,24 @@ Support marks are fine on hidden faces (internal faces, joints, pockets, faces c
 | Sling slot roof | 36 mm up | Bridge. Blocker. |
 | Key | side that seats in the forestock pocket (vertical in this position) | None. |
 
+### Fit cradle (rim up, PLA test print)
+
+Quick fit check for the action (Darren 2026-12-12), made from the action template (`action_template.fit_cradle`),
+file `print/fit_cradle.3mf` (source `out/b1/fit/`). About 81 cm³, 302 x 39 x 46 mm: 2 mm walls round the bed,
+the trigger pocket and nose and the magazine well, the bed carried on a 45 degree V underside and one 3 mm centre
+web, plus 60 mm of barrel channel ahead of the action. Printed pins (4.6 mm, 4 mm tall) seat in both bedding bolt
+holes and a printed bar (the steel cross key's size, 4 mm proud) seats in the action's recoil slot.
+
+| Zone | Where | b1 |
+| --- | --- | --- |
+| Web, pocket and magazine walls | on the plate | None. Brim 5 mm (the web is thin and 302 mm long). |
+| V underside of the bed | 45 degrees | None. |
+| Pins, recoil bar, bed | top, facing up | None. |
+
+PLA, 0.2 mm layers, 3 walls, 15 % infill: a short print, so the action, trigger, magazine well, bolt handle notch and
+safety notch can be checked before the main body is printed. Report a misfit as location + mm (+ photo); it goes
+into the template's parameters, never sanding or shimming.
+
 Set **Max bridge length** to 25 mm so the slicer never adds support under a bridge you meant to print. Where a support remains, use **Support for PA/PET** as the interface only (2 layers, top Z distance 0) and the part material for the support body.
 
 ## Settings

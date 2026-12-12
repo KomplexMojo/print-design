@@ -590,6 +590,16 @@ DEMO_PARAMS = [
     ("safety_drop", "mm", "act_bed_r + 6 mm", "[demo] #35: the notch runs down past the bed line to clear the lever's hook under the action"),
     ("safety_side", "", "bolt_dir", "[demo] side of the safety lever (+1 right): bolt side, confirmed by the PLA fit photo 2026-11-29"),
     ("chk_safety_trig", "mm", "safety_x - safety_len / 2 - act_trig_x0", "[demo] the safety notch lies over the trigger pocket"),
+    # quick-print fit cradle (Darren 2026-12-12, action_template.fit_cradle): thinnest shell that holds the action and
+    # the front of the barrel. fitc_* rows shape only the cradle, so the stock's serial leaves them out
+    ("fitc_wall", "mm", "2 mm", "[demo] fit cradle: wall round the bed, trigger pocket and magazine well (5 lines of 0.4)"),
+    ("fitc_web", "mm", "3 mm", "[demo] fit cradle: centre web from the bed shell's V underside down to the plate"),
+    ("fitc_barrel_len", "mm", "60 mm", "[demo] fit cradle: barrel channel carried on ahead of the action's front"),
+    ("fitc_pin_d", "mm", "4.6 mm", "[demo] fit cradle: printed pin that seats in each bedding bolt's threaded hole (M6 minor 4.92, PLA prints fat)"),
+    ("fitc_pin_h", "mm", "4 mm", "[demo] fit cradle: pin height above the bed"),
+    ("fitc_pin_tip", "mm", "0.8 mm", "[demo] fit cradle: 45 degree lead-in on each pin's tip"),
+    ("fitc_key_proud", "mm", "4 mm", "[demo] fit cradle: printed recoil bar height above the bed, as the steel cross key stands (act_key_d note: 4 mm proud)"),
+    ("fitc_bar_gap", "mm", "0.1 mm", "[demo] fit cradle: the printed recoil bar is the steel key's size less this a side"),
     ("bungee_d", "mm", "8 mm", "[manual] measured (#17): harness bungee cord (review F-08: [manual] so the build owns the row again; a stale 9 mm was left in Fusion)"),
     ("bungee_hole_d", "mm", "9.5 mm", "[demo] #17: holes for the 8 mm cords"),
     ("bungee_pitch", "mm", "28 mm", "[demo] measured (#17): hole centres, one above the other (factory)"),
