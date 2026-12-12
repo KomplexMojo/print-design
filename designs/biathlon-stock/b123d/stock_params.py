@@ -554,7 +554,7 @@ def config_serial(values: dict, name: str, club: str, revision: str) -> str:
     """Serial of one stock configuration: '<REV>-<6 chars>', e.g. 'R49-7K3M9Q'.
 
     values: every user parameter as {name: value in cm, rad or unitless (the legacy CAD internal units, kept so serials stay the same)}. chk_* rows are
-    derived margins and are left out. Values are rounded to 1e-6 (0.00001 mm), so the same geometry always gives
+    derived margins and fitc_* rows shape only the fit cradle; both are left out. Values are rounded to 1e-6 (0.00001 mm), so the same geometry always gives
     the same serial and any change of fit, action preset, design parameter, name, club or design revision gives a
     new one. The hash is SHA-256 of a canonical JSON; its first 30 bits are written in Crockford base 32.
     """
@@ -562,7 +562,7 @@ def config_serial(values: dict, name: str, club: str, revision: str) -> str:
         "revision": revision.strip().lower(),
         "name": re.sub(r"\s+", " ", name).strip().upper(),
         "club": re.sub(r"\s+", " ", club).strip().upper(),
-        "params": {k: round(float(v), 6) + 0.0 for k, v in sorted(values.items()) if not k.startswith("chk_")},
+        "params": {k: round(float(v), 6) + 0.0 for k, v in sorted(values.items()) if not k.startswith(("chk_", "fitc_"))},
     }, sort_keys=True, separators=(",", ":"))
     n = int.from_bytes(hashlib.sha256(canon.encode("utf-8")).digest()[:4], "big") >> 2
     code = "".join(CROCKFORD[(n >> (5 * i)) & 31] for i in range(5, -1, -1))

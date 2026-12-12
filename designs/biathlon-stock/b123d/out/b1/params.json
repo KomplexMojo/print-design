@@ -2886,6 +2886,46 @@
    "unit": "mm",
    "value_mm": 47.0
   },
+  "fitc_wall": {
+   "expression": "2 mm",
+   "unit": "mm",
+   "value_mm": 2.0
+  },
+  "fitc_web": {
+   "expression": "3 mm",
+   "unit": "mm",
+   "value_mm": 3.0
+  },
+  "fitc_barrel_len": {
+   "expression": "60 mm",
+   "unit": "mm",
+   "value_mm": 60.0
+  },
+  "fitc_pin_d": {
+   "expression": "4.6 mm",
+   "unit": "mm",
+   "value_mm": 4.6
+  },
+  "fitc_pin_h": {
+   "expression": "4 mm",
+   "unit": "mm",
+   "value_mm": 4.0
+  },
+  "fitc_pin_tip": {
+   "expression": "0.8 mm",
+   "unit": "mm",
+   "value_mm": 0.8
+  },
+  "fitc_key_proud": {
+   "expression": "4 mm",
+   "unit": "mm",
+   "value_mm": 4.0
+  },
+  "fitc_bar_gap": {
+   "expression": "0.1 mm",
+   "unit": "mm",
+   "value_mm": 0.1
+  },
   "bungee_d": {
    "expression": "8 mm",
    "unit": "mm",

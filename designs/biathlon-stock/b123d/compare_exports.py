@@ -46,7 +46,7 @@ def compare_part(a: Path, b: Path, tol: float) -> tuple[bool, str]:
     return ok, f"vol {va:.1f} / {vb:.1f} mm3, sym diff {sym:.3f} mm3, bbox diff {bb:.4f} mm"
 
 
-def compare(a: Path, b: Path, tol: float = 1.0, log=print) -> bool:
+def compare(a: Path, b: Path, tol: float = 1.0, log=print, allow_new=False) -> bool:
     good = True
     parts = sorted({p.name for p in a.glob("*.stl")} | {p.name for p in b.glob("*.stl")})
     for name in parts:
@@ -67,8 +67,11 @@ def compare(a: Path, b: Path, tol: float = 1.0, log=print) -> bool:
         log(f"{'ok  ' if not bad else 'FAIL'} hardware: {len(ha)} bodies" + (f", differ: {', '.join(bad)}" if bad else ""))
         good &= not bad
     ja, jb = (json.loads((d / "params.json").read_text())["params"] for d in (a, b))
+    new = sorted(set(jb) - set(ja)) if allow_new else []
+    if new:
+        log(f"note parameters only in {b.name} (--allow-new): {', '.join(new)}")
     diff = sorted(n for n in set(ja) | set(jb)
-                  if n not in ja or n not in jb or abs(ja[n]["value_mm"] - jb[n]["value_mm"]) > 1e-6)
+                  if n not in new and (n not in ja or n not in jb or abs(ja[n]["value_mm"] - jb[n]["value_mm"]) > 1e-6))
     log(f"{'ok  ' if not diff else 'FAIL'} parameters: {len(ja)} / {len(jb)}" + (f", differ: {', '.join(diff[:20])}" if diff else ""))
     return good and not diff
 
@@ -78,8 +81,9 @@ def main(argv=None) -> int:
     ap.add_argument("a", type=Path)
     ap.add_argument("b", type=Path)
     ap.add_argument("--tol", type=float, default=1.0, help="largest symmetric difference per part, mm^3")
+    ap.add_argument("--allow-new", action="store_true", help="rows added in b (a refactor that adds parameters) are listed, not a failure")
     args = ap.parse_args(argv)
-    ok = compare(args.a, args.b, args.tol)
+    ok = compare(args.a, args.b, args.tol, allow_new=args.allow_new)
     print("SAME GEOMETRY" if ok else "GEOMETRY DIFFERS")
     return 0 if ok else 1
 

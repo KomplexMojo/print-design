@@ -13,6 +13,7 @@ import math
 import build123d as bd
 from build123d import Pos, Vector
 
+import action_template as AT
 import kernel as K
 import ops as Q
 from heart import O, OC
@@ -52,9 +53,7 @@ def forestock(p, R, F):
         f = R.fillet(f, Q.corner_edges(f, *pts[i]), r, f"fore_corner_{i}")
     f = R.fillet(f, Q.round_faces(f, p.body_width / 2, facets=True, skip_x=(p.front_split,)), p.body_round, "fore_round")
 
-    r = p.barrel_r
-    bc = face_yz_sketch([(-r, 5), (-r, 0), (r, 0), (r, 5)], {1: r})
-    f = K.cut(f, prism_x(bc, p.action_front, p.forend_tip + p.tip_round - p.action_front))
+    f = AT.template_for(p).cut_barrel(f)      # barrel channel: the action template's (action_template.py)
 
     f = mags_top(p, R, F, f)
     f = harness(p, R, F, f)

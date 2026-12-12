@@ -22,6 +22,7 @@ import build123d as bd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import action_template as AT  # noqa: E402
 import heart as H  # noqa: E402
 import kernel as K  # noqa: E402
 import parts as PA  # noqa: E402
@@ -90,7 +91,9 @@ def build(p, F, mark_lines):
     if lower is not None:
         out["grip_guard"] = lower
         out["standing_block"] = block
-    return out, kit, R, time.time() - t0
+    # quick-print fit cradle from the action template (Darren 2026-12-12); a test print, not part of the stock
+    fit = None if F.as_built else {"fit_cradle": AT.template_for(p).fit_cradle(R)}
+    return out, kit, R, time.time() - t0, fit
 
 
 VIEW_COLORS = {"main_body": (0.80, 0.78, 0.71), "forestock": (0.62, 0.72, 0.80), "rear_stock": (0.74, 0.80, 0.64),
@@ -113,7 +116,7 @@ def assembly_step(out_dir: Path, parts, kit):
     bd.export_step(bd.Compound(children=kids, label="biathlon_stock"), str(out_dir / "stock_assembly.step"))
 
 
-def export(out_dir: Path, parts, kit, p, R, seconds, meta, keep_rows=None):
+def export(out_dir: Path, parts, kit, p, R, seconds, meta, keep_rows=None, fit=None):
     """keep_rows: write only these parameter rows (--as-built: the reference's own rows, so a row added since, and the
     invariants keyed on it with needs_param / absent_param, reads as absent, like the reference)"""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -141,6 +144,15 @@ def export(out_dir: Path, parts, kit, p, R, seconds, meta, keep_rows=None):
         for i, b in enumerate(bodies):
             K.export_stl(b, out_dir / "hardware" / f"{tag}_{i + 1:02d}.stl", max_edge=0)
     assembly_step(out_dir, parts, kit)
+    # fit/: test prints made from the action template (fit cradle), kept out of the stock's part list and assembly
+    if fit:
+        (out_dir / "fit").mkdir(exist_ok=True)
+        rep["fit"] = {}
+        for name, s in fit.items():
+            bd.export_step(s, str(out_dir / "fit" / f"{name}.step"))
+            K.export_stl(s, out_dir / "fit" / f"{name}.stl")
+            rep["fit"][name] = {"bodies": len(s.solids()), "valid": all(x.is_valid for x in s.solids()),
+                                "volume_mm3": round(sum(x.volume for x in s.solids()), 1)}
     params = {n: {"expression": expr, "unit": unit, "value_mm": round(p[n], 4)} for n, (unit, expr) in p.rows.items()
               if keep_rows is None or n in keep_rows}
     (out_dir / "params.json").write_text(json.dumps(
@@ -174,11 +186,11 @@ def main(argv=None):
         rev = a.revision
         ser = serial(p, name, club, rev)
     lines = [name.upper(), "  ·  ".join(t for t in (club.upper(), ser) if t)]
-    parts, kit, R, dt = build(p, F, lines)
+    parts, kit, R, dt, fit = build(p, F, lines)
     meta = {"tag": Path(a.out).name, "as_built": a.as_built, "pinned_params": pinned,
             "zero_support": F.zero_support, "fuse_handstop": F.fuse_handstop, "split_lower": F.split_lower, "as_built_code": F.as_built,
             "marking": {"athlete_name": name, "athlete_club": club, "serial": ser, "revision": rev}}
-    rep = export(Path(a.out), parts, kit, p, R, dt, meta, keep_rows=set(pj["params"]) if a.as_built else None)
+    rep = export(Path(a.out), parts, kit, p, R, dt, meta, keep_rows=set(pj["params"]) if a.as_built else None, fit=fit)
     print(json.dumps({k: v for k, v in rep.items()}, indent=1))
 
 

@@ -134,10 +134,11 @@ def inside(r, b):
 def check(build: Path, baseline: dict):
     res = {}
     meshes = {n: trimesh.load(build / f"{n}.stl") for n in PE.MATERIAL if n != "bolt_caps" and (build / f"{n}.stl").exists()}
+    others = lambda name: [] if name == "fit_cradle" else [v for k, v in meshes.items() if k != name]   # the cradle prints alone
     for name in PE.MATERIAL:
         if name == "bolt_caps":
             continue
-        src = build / f"{name}.stl"
+        src = PE.source(build, name)
         if not src.exists():
             continue
         m = trimesh.load(src)
@@ -148,7 +149,7 @@ def check(build: Path, baseline: dict):
             hit = next((b for b in known if inside(r, b) and r["area_cm2"] <= b["area_cm2"] * 1.1 + 0.5), None)
             if hit is None and "bridge_mm" in r:
                 hit = {"why": f"short bridge, {r['bridge_mm']:g} mm wall to wall (<= {BRIDGE_MM:g})"}
-            if hit is None and hidden(m, r["_faces"], [v for k, v in meshes.items() if k != name]):
+            if hit is None and hidden(m, r["_faces"], others(name)):
                 hit = {"why": f"hidden face (internal or facing other material within {HIDE_MM:g} mm): support OK"}
             r = {k: v for k, v in r.items() if k != "_faces"}
             rows.append(dict(r, ok=hit is not None, why=hit["why"] if hit else "NEW: not in the baseline"))

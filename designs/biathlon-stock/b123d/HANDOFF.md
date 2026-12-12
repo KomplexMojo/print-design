@@ -14,7 +14,8 @@ mutation tests break on purpose. To look at a build in any CAD app (Fusion inclu
 Parameters: `design_params.py` (`DEMO_PARAMS`, presets, marking) and `stock_params.py` (fit registry, action
 presets, fits). `stock_params_eval.py` evaluates them for a build, so edit parameters there. Geometry lives in
 `parts.py` (forestock, hand stop, rear stock, beams, caps, clamp, hardware, marking), `heart.py` (main body + cradle +
-lower unit + sockets), `outline.py` / `sections.py` (outline and beam-section expressions), `ops.py` and `kernel.py`
+lower unit + sockets), `action_template.py` (the action and barrel template: every action cavity, anchors, keep-solid
+zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expressions), `ops.py` and `kernel.py`
 (OCCT helpers, rounds), assembled by `stock.py`.
 
 ## How Darren works (2026-12-10)
@@ -256,6 +257,15 @@ lower unit + sockets), `outline.py` / `sections.py` (outline and beam-section ex
   replaces the 10 mm `wrist_step` ramp's hard angle. Nothing stands behind the action (bolt and thumb room); the bed
   floor under the action's rear stays (2 mm shelf, hidden by the action). No grip scallop on either flank
   (`grip_scallop` = 0, Darren 2026-12-10). The as-built oc8 build keeps the ramp and the scallop.
+
+- Action and barrel templates (Darren 2026-12-12, template phase 1): the main body and forestock are generic solids;
+  `action_template.template_for(p)` (by `action_type`) cuts every action and barrel cavity, each cutter with its own
+  rounds, and owns the anchors and keep-solid zones (`test_action_template.py` checks the zones on the built main body).
+  Phase 1 moved the 1827F code unchanged (b1 compare_exports SAME GEOMETRY, oc8 as-built unchanged). A new action is a
+  new template class registered in `TEMPLATES`; never cut action features in heart.py or parts.py again.
+- Fit cradle (Darren 2026-12-12): `Template.fit_cradle()` builds the quick-print test cradle from the same cutters,
+  exported to `out/<build>/fit/` (kept out of the part list and the assembly) and `print/fit_cradle.3mf`. Pins in the
+  bedding bolt holes, a printed bar for the recoil key. `fitc_*` rows shape only the cradle and stay out of the serial.
 
 ## Still open (waiting on Darren)
 Action thread depth (`act_thread_engage`, sets the bedding-bolt seat), safety-lever side (`safety_side`, assumed the
