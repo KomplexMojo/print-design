@@ -26,8 +26,8 @@ EXPORT = Path(os.environ["STOCK_EXPORT_DIR"]) if os.environ.get("STOCK_EXPORT_DI
 BASELINE = inv.DESIGN / "exports" / "r63"       # known-good export the mutation tests start from (r63: spare rounds and bungee clamp raised 5 mm)
 # r63 predates the review fixes approved 2026-12-08 (F-08 bungee 8, F-09 grip 100, F-02 mag row X 252): it is known
 # to fail only this check until the next regular export becomes the baseline
-BASELINE_GAPS = {"measured-params", "locked-action-params", "bolt-washer-clear", "block-finger-dip",
-                 "finger-room-ahead-of-trigger"}   # r63 predates the 2026-12-10 washer, grip and dip, and the 2026-12-11 factory opening
+BASELINE_GAPS = {"measured-params"}   # the later washer, trigger slot, dip and factory opening checks need their own
+# parameter rows (needs_param), so they skip on r63 and on the oc8 reference
 
 
 @pytest.fixture(scope="module")

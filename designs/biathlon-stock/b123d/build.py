@@ -25,7 +25,7 @@ import heart  # noqa: E402
 import kernel as K  # noqa: E402
 import stock_params_eval as E  # noqa: E402
 
-AS_BUILT = {"oc8": {"grip_sc_x0": "35 mm"}}     # source rows changed after that export was built (not yet rebuilt)
+AS_BUILT = {"oc8": {"grip_sc_x0": "35 mm", "belly_ramp_x0": "rel_front_x"}}     # source rows changed after that export was built (not yet rebuilt)
 
 
 def exact_volume(s):
@@ -51,7 +51,7 @@ def main(argv=None):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     t = time.time()
-    h, R = heart.build(p)
+    h, R = heart.build(p, as_built=a.as_built)
     dt = time.time() - t
     bd.export_step(h, str(out / "main_body.step"))
     # mesh the STEP as written: the in-memory solid keeps triangulations from the fillet probes and can mesh open

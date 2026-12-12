@@ -20,10 +20,11 @@ from kernel import box, cyl_y, cyl_z, face_xy, face_yz_sketch, one, prism_sym, p
 
 
 class Flags:
-    def __init__(self, zero_support=True, fuse_handstop=False, split_lower=False):
+    def __init__(self, zero_support=True, fuse_handstop=False, split_lower=False, as_built=False):
         self.zero_support = zero_support
         self.fuse_handstop = fuse_handstop
         self.split_lower = split_lower      # Darren 2026-12-11: guard, block and grip print apart (grip_guard + standing_block)
+        self.as_built = as_built            # the oc8 reference: every code change since oc8 (PR 60 onward) is off
 
 
 def outline_face(p):
@@ -895,7 +896,7 @@ def bungee_clamp(p):
     return c
 
 
-def hardware_bought(p, kit):
+def hardware_bought(p, kit, F=None):
     """hardware.py (option C): bungee clamp bolts and nuts, bedding pillars and the two bedding bolts."""
     bx = p.bungee_x - p.bcp_conv - p.bcp_bar_w / 2 - 1
     for d0, d1, dia in ((p.bcp_cbore - p.cap_head_h, p.bcp_cbore, p.cap_head_d), (p.bcp_cbore, p.bcp_cbore + p.bcp_bolt_len, 5)):
@@ -909,10 +910,12 @@ def hardware_bought(p, kit):
         ring = K.cut(cyl_y(x, 0, p.act_pillar_d, y0 + p.act_pillar_len, p.act_pillar_len),
                      cyl_y(x, 0, p.act_pillar_id, y0 + p.act_pillar_len + 1, p.act_pillar_len + 2))
         kit.bought.append(ring)
-    yh = y0 - p.act_washer_t       # head seat: under the ISO 7089 M8 washer that bears on pillar and shoulder
+    as_built = F is not None and F.as_built          # oc8: no washers (added in PR 60)
+    yh = y0 if as_built else y0 - p.act_washer_t       # head seat: under the ISO 7089 M8 washer on pillar and shoulder
     for x in (p.act_screw_front_x, p.act_screw_rear_x):
-        kit.bought.append(K.cut(cyl_y(x, 0, p.act_washer_d, y0, p.act_washer_t),
-                                cyl_y(x, 0, 8.4, y0 + 1, p.act_washer_t + 2)))
+        if not as_built:
+            kit.bought.append(K.cut(cyl_y(x, 0, p.act_washer_d, y0, p.act_washer_t),
+                                    cyl_y(x, 0, 8.4, y0 + 1, p.act_washer_t + 2)))
         kit.bought.append(cyl_y(x, 0, p.act_head_d, yh, p.act_head_h))
         kit.bought.append(cyl_y(x, 0, p.act_screw_d, yh + p.act_bolt_len - 0.5, p.act_bolt_len - 0.5))
 

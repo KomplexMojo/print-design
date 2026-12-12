@@ -37,7 +37,6 @@ groups:
       act_trig_w: 26.2
       act_trig_off: 1.2
       act_trig_depth: 44.495
-      trigger_slot_x0: -26
       trigger_slot_x1: 14
       trigger_slot_width: 20
       mag_well_x0: 56
@@ -54,6 +53,15 @@ groups:
       act_key_w: 5.41            # r48: measured key (#8, #21)
       act_key_len: 20
       act_pin_x: 131
+
+  - id: locked-trigger-slot
+    kind: params
+    constraint: Trigger slot rear end at the factory stock's X -26 (1827F, -44 before PR 60)
+    source: factory stock, d3cc3f1 (2026-12-10)
+    needs_param: act_washer_t     # PR 60 onward; the oc8 reference (as-built) keeps -44
+    values:
+      trigger_slot_x0: -26
+
   - id: measured-params
     kind: params
     constraint: Measured and decided values the build must not drift from (review F-08, F-09)
@@ -195,6 +203,7 @@ groups:
   - id: bolt-washer-clear
     kind: keep_out
     constraint: Both washer and head counterbores (16.5) are open from the underside up to the shoulder
+    needs_param: act_washer_t     # PR 60 washer shoulder; not in the oc8 reference (as-built)
     parts: [main_body]    # card 2026-12-11: the rear one is filled by a push-in plug after the bolt
     region: {union: [
       {cyl: {axis: y, at: [35.4, 0], r: 8.0, span: [-54.5, -31.4]}},     # 2026-12-11: from the wrist underside (leg below)
@@ -237,6 +246,7 @@ groups:
   - id: finger-room-ahead-of-trigger
     kind: keep_out
     constraint: Room for a gloved finger ahead of the trigger blade (X 0); the opening's front is the factory X 27, so the blade sits mid-opening (Darren 2026-12-11, winter gloves)
+    needs_param: belly_ramp_x0     # PR 62 factory opening; not in the oc8 reference (as-built)
     source: scan r47 finger opening X -31..27; Darren 2026-12-11 card (factory opening)
     region: {box: {x: [4, 18], y: [-74, -60], z: [-30, 30]}}
   - id: guard-closed
@@ -248,6 +258,7 @@ groups:
   - id: block-finger-dip
     kind: keep_out
     constraint: Finger dip in the standing block's top front under the magazine release, 10 mm deep, so a gloved finger reaches between lever and block (Darren 2026-12-10); a round dish, a semicircle seen from the front (Darren 2026-12-12)
+    needs_param: blk_dip_r     # PR 60 finger dip; not in the oc8 reference (as-built)
     region: {box: {x: [62, 71], y: [-95.5, -89], z: [-6, 6]}}
 
 - name: magazine

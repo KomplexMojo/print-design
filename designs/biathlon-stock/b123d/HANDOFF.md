@@ -54,6 +54,11 @@ lower unit + sockets), `outline.py` / `sections.py` (outline and beam-section ex
 
 ## Where things are
 - `stock.py`: the build. `--out out/<tag>` builds design_params.py as it stands; `--as-built` reproduces oc8.
+  Keep it that way (2026-12-12): any geometry change gates its code on `F.as_built` (`Flags`, passed to
+  `heart.build` / `lower_unit` / `hardware_bought`), a new row that moves oc8 geometry gets its oc8 value in
+  `stock.AS_BUILT_ROWS`, and a new invariant for it takes `needs_param: <its new row>` (the as-built params.json
+  holds only the reference's rows). Check: `stock.py --as-built --out out/oc8x`, then `verify.py --ours out/oc8x
+  --ref ../exports/oc8` (main body max 1.4 mm, 40 hardware bodies) and invariants all pass.
 - `verify.py`: part-by-part comparison against any export; `compare_exports.py`: same-geometry check of two builds;
   `render.py DIR --stock`: whole-stock views.
 - `invariants.yaml` + `invariants.py`: the locked design invariants (default build: out/b1).
