@@ -1356,34 +1356,18 @@
   {
    "box": [
     [
-     -26.1,
-     -79.6,
+     -31.1,
+     -80.2,
      -15.4
     ],
     [
      24.7,
-     -76.7,
+     -76.3,
      15.4
     ]
    ],
-   "area_cm2": 15.41,
-   "why": "trigger opening floor, inside the guard (printed upside down it is a roof): support accepted, Darren 2026-12-11 (support marks fine on less visible faces; the 45 degree V floor was rejected)"
-  },
-  {
-   "box": [
-    [
-     -31.0,
-     -79.1,
-     -10.7
-    ],
-    [
-     -25.4,
-     -76.4,
-     10.5
-    ]
-   ],
-   "area_cm2": 1.14,
-   "why": "trigger opening floor, inside the guard (printed upside down it is a roof): support accepted, Darren 2026-12-11 (support marks fine on less visible faces; the 45 degree V floor was rejected)"
+   "area_cm2": 16.67,
+   "why": "trigger opening floor, inside the guard (printed upside down it is a roof): support accepted, Darren 2026-12-11 (support marks fine on less visible faces; the 45 degree V floor was rejected) (one region since the rail taper moved before the rounds)"
   }
  ]
 }
