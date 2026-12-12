@@ -131,7 +131,7 @@ Everything else is a fixed dimension. Rule: flag, never clamp.
 | PRN-6 | Overhang gate: no NEW down-facing visible region flatter than 45° vs the baseline. Hidden faces (looking into material within 40 mm) pass; baseline entries need Darren's OK | – | Hard | OH (PR #61) |
 | PRN-7 | Print orientation is fixed per part (main body on its side at 46°, forestock upright on its joint face, rear stock upright, grip guard upside down on its stock face); `print_export.py` writes it, don't auto-orient | – | Hard | HO |
 | PRN-8 | Build is good only if every part is valid, the STL closes, all invariants pass and no `chk_*` is below zero | – | Hard | HO |
-| PRN-9 | **No thin slivers.** Don't create geometry with small slivers: no wall, strip, wedge or knife edge thinner than **2 mm** (pending Darren's card) where faces, seams or cuts meet. Seams between parts meet cleanly or are trimmed back; a cut that would leave a sliver is moved, widened or merged | 2 mm | Hard | D 2026-12-12 |
+| PRN-9 | **No thin slivers.** Don't create geometry with small slivers: no wall, strip, wedge or knife edge thinner than **2 mm** where faces, seams or cuts meet. Seams between parts meet cleanly or are trimmed back; a cut that would leave a sliver is moved, widened or merged | 2 mm | Hard | D 2026-12-12 (2 mm by card) |
 
 ## 7. Ergonomics and function
 
@@ -170,7 +170,7 @@ printed ASA bolt caps.
 
 Larsen sling tab and grommet sizes (placeholder); action thread depth; harness neck width and stem thread; mag tilt
 direction and nub depth (test print); spare-round lip fit (test print); top hook shape; federation question (IBU-12);
-`STOCK_REVISION` still r49; balance estimate for Option C; sliver threshold (PRN-9, card posted).
+`STOCK_REVISION` still r49; balance estimate for Option C.
 
 ## 11. Disagreements between sources
 
