@@ -15,7 +15,9 @@ What it does, in order (about 4 to 8 minutes on the Mac):
   5. shows the build in the viewer (http://127.0.0.1:3939/viewer; pinned there when the viewer service runs, until
      a newer committed design build or `view.py --unpin`) and opens the print folder in Finder
 
-Exit code 0 only when every check passes. A failing build is still shown, so you can see what is wrong.
+Exit code 0 only when every check passes; 2 when the record cannot be read or the build itself fails; 3 when a
+measurement is outside the supported fit range (fit_range.py), refused before anything is built.
+A failing build is still shown, so you can see what is wrong.
 Athlete builds stay local (out/athletes/ is not committed); the committed design builds (out/b1) are unchanged.
 builder_service.py runs this for the fit app's "Build my stock" button.
 """
@@ -212,6 +214,7 @@ def main(argv=None):
     ap.add_argument("--force", action="store_true", help="rebuild even if this serial's folder is complete")
     ap.add_argument("--no-view", action="store_true", help="do not show the viewer or open Finder")
     ap.add_argument("--revision", default=REVISION)
+    ap.add_argument("--allow-outside-range", action="store_true", help="build even outside fit_range.py (try-out only)")
     a = ap.parse_args(argv)
     fit = a.fit.expanduser().resolve()
     t0 = time.time()
@@ -222,6 +225,12 @@ def main(argv=None):
         st.put(state="failed", ok=False, problems=[f"The fit record could not be read: {e}"])
         print(f"fit record not usable: {e}")
         return 2
+    import fit_range
+    refused = [] if a.allow_outside_range else fit_range.outside(json.loads(fit.read_text()))
+    if refused:                               # outside the supported range: say what, build nothing
+        st.put(state="failed", ok=False, refused=True, serial=pl["serial"], athlete=pl["name"], problems=refused)
+        print("outside the supported fit range:\n  - " + "\n  - ".join(refused))
+        return 3
     out = (a.out_root.expanduser() / pl["serial"]).resolve()
     head = {"serial": pl["serial"], "athlete": pl["name"], "club": pl["club"], "folder": str(out),
             "choices": choices_table(pl), "fitted": pl["fitted"], "warnings": pl["warnings"]}
