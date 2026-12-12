@@ -1,28 +1,29 @@
-"""Stock builder, phase 1: one command from a fit record to the stock in the viewer and its print files.
+"""Stock builder: one command from a fit record to the stock in the viewer and its print files.
 
     .venv/bin/python designs/biathlon-stock/b123d/build_athlete.py ~/Downloads/biathlon-fit-<athlete>-<date>.json
 
-What it does, in order (about 6 to 8 minutes on the Mac):
+What it does, in order (about 4 to 8 minutes on the Mac):
   1. reads the fit record (fit app, schema biathlon-stock-fit 1.x): measurements, block, butt, sling, mag side,
      name and club (stock_params_eval.from_fit / fit_choices / fit_marking), and works out the stock's serial
-  2. builds every part into out/athletes/<serial>/ (stock.py --fit). The serial is a hash of every parameter, the
-     name, the club and the design revision, so the same record always lands in the same folder; an existing,
-     complete folder is reused unless --force
+  2. builds every part into <out-root>/<serial>/ (stock.py --fit; out-root defaults to out/athletes). The serial is
+     a hash of every parameter, the name, the club and the design revision, so the same record always lands in the
+     same folder; an existing, complete folder is reused unless --force
   3. runs the design invariants, the print export (3MF + STL per part in print orientation, plate images), the
-     overhang gate, the sliver gate and the thin-spot review
-  4. writes BUILD.md in that folder: the athlete, the choices and where each came from, the fit warnings, and every
-     check with PASS or FAIL in plain words
-  5. shows the build in the viewer (http://127.0.0.1:3939/viewer) and opens the print folder in Finder
+     overhang, sliver and clash gates and the thin-spot review
+  4. writes BUILD.md in that folder: the athlete, the choices and where each came from, every check with PASS or
+     FAIL, and each failure in plain words; status.json carries the same for the builder service and the fit app
+  5. shows the build in the viewer (http://127.0.0.1:3939/viewer; pinned there when the viewer service runs, until
+     a newer committed design build or `view.py --unpin`) and opens the print folder in Finder
 
 Exit code 0 only when every check passes. A failing build is still shown, so you can see what is wrong.
 Athlete builds stay local (out/athletes/ is not committed); the committed design builds (out/b1) are unchanged.
+builder_service.py runs this for the fit app's "Build my stock" button.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import re
 import shutil
 import subprocess
 import sys
@@ -36,6 +37,8 @@ sys.path.insert(0, str(HERE))
 ATHLETES = HERE / "out" / "athletes"
 REVISION = "r66"         # design revision written into the serial (stock.py --revision)
 PY = sys.executable
+STEPS = ("build", "invariants", "print_export", "overhangs", "slivers", "clashes", "thin_spots")
+WEIGHT = {"build": 50, "invariants": 5, "print_export": 8, "overhangs": 7, "slivers": 12, "clashes": 8, "thin_spots": 10}
 
 
 def plan(fit: Path, revision: str):
@@ -46,7 +49,7 @@ def plan(fit: Path, revision: str):
     p = E.from_fit(fit)
     name, club = E.fit_marking(doc)
     res = E.SP.resolve(doc, E.SP.printer_fits(E.REPO))
-    return {"doc": doc, "name": name, "club": club, "choices": E.fit_choices(doc),
+    return {"name": name, "club": club, "choices": E.fit_choices(doc),
             "serial": stock.serial(p, name, club, revision), "warnings": res.warnings,
             "fitted": {n: round(p[n], 1) for n in ("lop", "cheek_to_eye", "handstop_position",
                                                      "harness_front_position", "harness_rear_position",
@@ -54,23 +57,85 @@ def plan(fit: Path, revision: str):
             "sides": {n: int(p[n]) for n in ("face_side", "bolt_dir", "mag_side")}}
 
 
-def run(step: str, cmd: list, cwd: Path, log: Path) -> dict:
+class Status:
+    """status.json: what the builder service and the fit app show while a build runs and after it."""
+
+    def __init__(self, path: Path | None, **head):
+        self.path, self.d = path, {"state": "running", "step": None, "progress": 0, "steps": [], **head}
+
+    def put(self, **kw):
+        self.d.update(kw)
+        done = sum(WEIGHT[s["step"]] for s in self.d["steps"])
+        self.d["progress"] = round(100 * done / sum(WEIGHT.values()))
+        if self.path:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(self.d, indent=1))
+            tmp.replace(self.path)
+
+
+def run(step: str, cmd: list, cwd: Path, log: Path, st: Status) -> dict:
     """Run one step, keep its output in logs/, report pass or fail and how long it took."""
     t = time.time()
     print(f"  {step} ...", flush=True)
+    st.put(step=step)
     with log.open("w") as f:
         r = subprocess.run([str(c) for c in cmd], cwd=cwd, stdout=f, stderr=subprocess.STDOUT)
     dt = round(time.time() - t)
     print(f"  {step}: {'pass' if r.returncode == 0 else 'FAIL'} ({dt} s)", flush=True)
-    return {"step": step, "ok": r.returncode == 0, "seconds": dt, "log": str(log.relative_to(log.parents[1]))}
+    res = {"step": step, "ok": r.returncode == 0, "seconds": dt, "log": f"logs/{log.name}"}
+    st.d["steps"].append(res)
+    st.put()
+    return res
 
 
-def failures(path: Path, pattern: str, limit=8) -> list[str]:
-    """The failing lines of a check report, for BUILD.md."""
+# ------------------------------------------------------------------------------------------- failures in plain words
+
+def _rows(path: Path):
     if not path.exists():
         return []
-    return [ln.strip() for ln in path.read_text().splitlines() if re.search(pattern, ln)][:limit]
+    return [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in path.read_text().splitlines()
+            if ln.startswith("|") and not ln.startswith("|---")]
 
+
+PART = {"main_body": "main body", "forestock": "forestock", "rear_stock": "rear stock", "hand_stop": "hand stop",
+        "grip_guard": "grip guard", "standing_block": "standing block", "bungee_clamp": "bungee clamp",
+        "bolt_caps": "bolt caps"}
+
+
+def plain_failures(out: Path, steps: list[dict]) -> list[str]:
+    """One plain sentence per thing that failed, worst first, for BUILD.md, status.json and the fit app."""
+    failed = {s["step"] for s in steps if not s["ok"]}
+    msgs = []
+    if "invariants" in failed:
+        for r in _rows(out / "invariants.md"):
+            if len(r) >= 4 and r[0] == "FAIL":
+                msgs.append(f"Design check '{r[1]}' fails: {r[3]}. (Rule: {r[2].rstrip('.')}.)")
+    if "clashes" in failed:
+        for r in _rows(out / "clashes.md"):
+            if len(r) >= 6 and r[0] != "check" and not r[5].lower().startswith("ok"):
+                msgs.append(f"Clash: {r[1]} and {r[2]} overlap by {r[3]} mm³ ({r[0]}, at X / Y / Z {r[4]}).")
+    if "overhangs" in failed:
+        new = [r for r in _rows(out / "overhangs.md") if len(r) >= 5 and "NEW" in r[4]]
+        for part in dict.fromkeys(r[0] for r in new):
+            rs = sorted((r for r in new if r[0] == part), key=lambda r: -float(r[2]))
+            msgs.append(f"The {PART.get(part, part)} has {len(rs)} new area{'s' if len(rs) > 1 else ''} flatter than "
+                        f"45 deg that would need support (largest {rs[0][2]} cm² at X / Y / Z {rs[0][3]}).")
+    if "slivers" in failed:
+        new = [r for r in _rows(out / "slivers.md") if len(r) >= 5 and "NEW" in r[4]]
+        for part in dict.fromkeys(r[0] for r in new):
+            rs = [r for r in new if r[0] == part]
+            msgs.append(f"The {PART.get(part, part)} has {len(rs)} new thin wall{'s' if len(rs) > 1 else ''} under "
+                        f"0.8 mm (first at X / Y / Z {rs[0][3]}, {rs[0][2]} mm thick).")
+    for s in steps:
+        if not s["ok"] and s["step"] in ("print_export", "thin_spots"):
+            msgs.append(f"The {s['step'].replace('_', ' ')} step crashed; see {s['log']}.")
+    if failed - {"thin_spots"} and not msgs:
+        msgs.append("A check failed; see BUILD.md and the logs for details.")
+    return msgs
+
+
+# ----------------------------------------------------------------------------------------------------- BUILD.md
 
 SIDE = {1: "right", -1: "left"}
 LABELS = {"standing_block_type": ("Standing block", {1: "slab", 2: "palm saddle"}),
@@ -85,37 +150,36 @@ WHAT = {"invariants": "design invariants (action and barrel fit, IBU limits, joi
         "thin_spots": "thin-spot review markers for the viewer"}
 
 
-def write_report(out: Path, fit: Path, pl: dict, build: dict, steps: list[dict]) -> str:
-    ok = all(s["ok"] for s in steps)
-    L = [f"# Stock build {pl['serial']}", "",
-         f"**{'All checks pass' if ok else 'Checks FAILED, do not print'}.** "
-         f"Athlete {pl['name'] or '(no name)'}, {pl['club'] or '(no club)'}. Built {time.strftime('%Y-%m-%d %H:%M')} "
-         f"from `{fit.name}`, design {REVISION}.", "",
-         "## Fitted to the athlete", "", "| Parameter | mm |", "|---|---|"]
-    L += [f"| {k} | {v} |" for k, v in pl["fitted"].items()]
+def choices_table(pl: dict) -> list[dict]:
     hand = "left" if pl["sides"]["face_side"] > 0 else "right"
-    L += ["", "## Choices", "", "| Choice | Value | From |", "|---|---|---|",
-          f"| Handedness | {hand} | fit record |",
-          f"| Bolt side | {SIDE[pl['sides']['bolt_dir']]} | fit record |"]
+    rows = [{"choice": "Handedness", "value": hand, "from": "fit record"},
+            {"choice": "Bolt side", "value": SIDE[pl["sides"]["bolt_dir"]], "from": "fit record"}]
     for k, (v, src) in pl["choices"].items():
         label, names = LABELS[k]
         v = pl["sides"]["mag_side"] if k == "mag_side" else v
-        L.append(f"| {label} | {names.get(v, v)} | {src} |")
+        rows.append({"choice": label, "value": names.get(v, str(v)), "from": src})
+    return rows
+
+
+def write_report(out: Path, fit_name: str, pl: dict, build: dict, steps: list[dict], msgs: list[str], ok: bool):
+    L = [f"# Stock build {pl['serial']}", "",
+         f"**{'All checks pass' if ok else 'Checks FAILED, do not print'}.** "
+         f"Athlete {pl['name'] or '(no name)'}, {pl['club'] or '(no club)'}. Built {time.strftime('%Y-%m-%d %H:%M')} "
+         f"from `{fit_name}`, design {REVISION}.", ""]
+    if msgs:
+        L += ["## What failed", ""] + [f"- {m}" for m in msgs] + [""]
+    L += ["## Fitted to the athlete", "", "| Parameter | mm |", "|---|---|"]
+    L += [f"| {k} | {v} |" for k, v in pl["fitted"].items()]
+    L += ["", "## Choices", "", "| Choice | Value | From |", "|---|---|---|"]
+    L += [f"| {c['choice']} | {c['value']} | {c['from']} |" for c in choices_table(pl)]
     L += ["", "## Checks", "", "| Check | Result | Time |", "|---|---|---|"]
     if build:
         bad = [n for n, r in build.get("parts", {}).items() if not r.get("valid")]
         L.append(f"| build: every part a valid closed solid | {'PASS' if not bad else 'FAIL: ' + ', '.join(bad)} "
                  f"| {round(build.get('seconds', 0))} s |")
     for s in steps:
-        L.append(f"| {WHAT.get(s['step'], s['step'])} | {'PASS' if s['ok'] else 'FAIL'} | {s['seconds']} s |")
-    detail = {"invariants": failures(out / "invariants.md", r"FAIL|❌"),
-              "overhangs": failures(out / "overhangs.md", r"NEW"),
-              "slivers": failures(out / "slivers.md", r"NEW"),
-              "clashes": failures(out / "clashes.md", r"FAIL")}
-    for s in steps:
-        if not s["ok"] and detail.get(s["step"]):
-            L += ["", f"### {s['step']}: what failed", ""] + [f"- {x}" for x in detail[s["step"]]]
-            L.append(f"\nFull report: `{s['step'] if s['step'] != 'invariants' else 'invariants'}.md`, log `{s['log']}`.")
+        if s["step"] != "build":
+            L.append(f"| {WHAT.get(s['step'], s['step'])} | {'PASS' if s['ok'] else 'FAIL'} | {s['seconds']} s |")
     if pl["warnings"]:
         L += ["", "## Fit record warnings", "",
               "Values the record did not give; the locked design value is used for these (most are not fitted).", ""]
@@ -123,64 +187,91 @@ def write_report(out: Path, fit: Path, pl: dict, build: dict, steps: list[dict])
     L += ["", "## Files", "", "- `print/`: 3MF and STL per part in print orientation on the H2S plate, plate images, "
           "`print/README.md`. Open the 3MF in Bambu Studio, do not auto-orient.",
           "- `stock_assembly.step`: the whole stock with hardware (viewer, Fusion).",
-          "- `fit.json`: the fit record this was built from. `review/thin_spots.*`: thin-spot markers.", ""]
+          "- `fit.json`: the fit record this was built from. `review/thin_spots.*`: thin-spot markers.",
+          "- Reports: `invariants.md`, `overhangs.md`, `slivers.md`, `clashes.md`; step output in `logs/`.", ""]
     (out / "BUILD.md").write_text("\n".join(L))
-    return "\n".join(L)
+
+
+# --------------------------------------------------------------------------------------------------------- viewer
+
+def show(out: Path):
+    """Pin the build on the viewer service if it runs, else show it once in a local viewer."""
+    import view
+    if view.PLIST.exists() and view.viewer_up(view.PORT):
+        subprocess.run([PY, HERE / "view.py", "--pin", out], cwd=HERE)
+        webbrowser.open(f"http://127.0.0.1:{view.PORT}/viewer")
+    else:
+        subprocess.run([PY, HERE / "view.py", out], cwd=HERE)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("fit", type=Path, help="fit record JSON exported by the fit app")
+    ap.add_argument("--out-root", type=Path, default=ATHLETES, help="folder for athlete builds (default out/athletes)")
+    ap.add_argument("--status", type=Path, help="also write the live status JSON here (builder service)")
     ap.add_argument("--force", action="store_true", help="rebuild even if this serial's folder is complete")
     ap.add_argument("--no-view", action="store_true", help="do not show the viewer or open Finder")
     ap.add_argument("--revision", default=REVISION)
     a = ap.parse_args(argv)
     fit = a.fit.expanduser().resolve()
     t0 = time.time()
-    pl = plan(fit, a.revision)
-    out = ATHLETES / pl["serial"]
+    st = Status(a.status)
+    try:
+        pl = plan(fit, a.revision)
+    except Exception as e:                    # not a fit record, wrong schema, unknown block / butt / sling
+        st.put(state="failed", ok=False, problems=[f"The fit record could not be read: {e}"])
+        print(f"fit record not usable: {e}")
+        return 2
+    out = (a.out_root.expanduser() / pl["serial"]).resolve()
+    head = {"serial": pl["serial"], "athlete": pl["name"], "club": pl["club"], "folder": str(out),
+            "choices": choices_table(pl), "fitted": pl["fitted"], "warnings": pl["warnings"]}
+    st.d.update(head)
+    st.put()
     print(f"{pl['name'] or 'athlete'} ({pl['club']}): serial {pl['serial']} -> {out}", flush=True)
     logs = out / "logs"
-    done = (out / "BUILD.md").exists() and (out / "build_report.json").exists() and not a.force
-    if done:
+    if (out / "status.json").exists() and (out / "build_report.json").exists() and not a.force:
         print("  already built (same serial = same stock); --force to rebuild", flush=True)
-        steps = json.loads((out / "logs" / "steps.json").read_text())
+        prev = json.loads((out / "status.json").read_text())
+        st.d.update(prev, reused=True)
+        st.put()
+        ok = prev.get("ok", False)
     else:
         if out.exists():
             shutil.rmtree(out)
         logs.mkdir(parents=True)
         shutil.copy2(fit, out / "fit.json")
-        st = run("build", [PY, HERE / "stock.py", "--fit", fit, "--out", out, "--revision", a.revision],
-                 HERE, logs / "build.log")
-        if not st["ok"]:
-            msg = (logs / "build.log").read_text().strip().splitlines()[-1:]
-            (out / "BUILD.md").write_text(f"# Stock build {pl['serial']}\n\n**The build failed**: {' '.join(msg)}\n\n"
-                                          f"Full log: `logs/build.log`.\n")
-            print(f"build failed: {' '.join(msg)}\nsee {logs / 'build.log'}")
+        b = run("build", [PY, HERE / "stock.py", "--fit", fit, "--out", out, "--revision", a.revision],
+                HERE, logs / "build.log", st)
+        if not b["ok"]:
+            tail = (logs / "build.log").read_text().strip().splitlines()[-1:]
+            msg = f"The build itself failed: {' '.join(tail)}"
+            (out / "BUILD.md").write_text(f"# Stock build {pl['serial']}\n\n**{msg}**\n\nFull log: `logs/build.log`.\n")
+            st.put(state="failed", ok=False, step=None, problems=[msg])
+            (out / "status.json").write_text(json.dumps(st.d, indent=1))
+            print(f"{msg}\nsee {logs / 'build.log'}")
             return 2
-        steps = [
-            run("invariants", [PY, HERE / "invariants.py", "--export", out, "--report", out / "invariants.md"],
-                HERE, logs / "invariants.log"),
-            run("print_export", [PY, HERE / "print_export.py", out], HERE, logs / "print_export.log"),
-            run("overhangs", [PY, HERE / "overhang_check.py", out, "--report", out / "overhangs.md"],
-                HERE, logs / "overhangs.log"),
-            run("slivers", [PY, HERE / "sliver_check.py", out, "--report", out / "slivers.md"],
-                HERE, logs / "slivers.log"),
-            run("clashes", [PY, HERE / "clash_check.py", out, "--report", out / "clashes.md"],
-                HERE, logs / "clashes.log"),
-            run("thin_spots", [PY, HERE / "sliver_review.py", out], HERE, logs / "thin_spots.log"),
-        ]
-        (logs / "steps.json").write_text(json.dumps(steps, indent=1))
-    build = json.loads((out / "build_report.json").read_text())
-    write_report(out, fit, pl, build, steps)
-    ok = all(s["ok"] for s in steps) and all(r.get("valid") for r in build.get("parts", {}).values())
+        steps = [b,
+                 run("invariants", [PY, HERE / "invariants.py", "--export", out, "--report", out / "invariants.md"],
+                     HERE, logs / "invariants.log", st),
+                 run("print_export", [PY, HERE / "print_export.py", out], HERE, logs / "print_export.log", st),
+                 run("overhangs", [PY, HERE / "overhang_check.py", out, "--report", out / "overhangs.md"],
+                     HERE, logs / "overhangs.log", st),
+                 run("slivers", [PY, HERE / "sliver_check.py", out, "--report", out / "slivers.md"],
+                     HERE, logs / "slivers.log", st),
+                 run("clashes", [PY, HERE / "clash_check.py", out, "--report", out / "clashes.md"],
+                     HERE, logs / "clashes.log", st),
+                 run("thin_spots", [PY, HERE / "sliver_review.py", out], HERE, logs / "thin_spots.log", st)]
+        build = json.loads((out / "build_report.json").read_text())
+        ok = all(s["ok"] for s in steps) and all(r.get("valid") for r in build.get("parts", {}).values())
+        msgs = plain_failures(out, steps)
+        write_report(out, fit.name, pl, build, steps, msgs, ok)
+        st.put(state="done", ok=ok, step=None, problems=msgs, seconds=round(time.time() - t0))
+        (out / "status.json").write_text(json.dumps(st.d, indent=1))
     print(f"{'ALL CHECKS PASS' if ok else 'CHECKS FAILED'}: {out / 'BUILD.md'} ({round(time.time() - t0)} s)")
+    for m in st.d.get("problems", []):
+        print("  -", m)
     if not a.no_view:
-        import view
-        was_up = view.viewer_up(view.PORT)          # view.py opens the page itself only when it starts the viewer
-        subprocess.run([PY, HERE / "view.py", f"athletes/{pl['serial']}"], cwd=HERE)
-        if was_up:
-            webbrowser.open(f"http://127.0.0.1:{view.PORT}/viewer")
+        show(out)
         subprocess.run(["open", out / "print"])
     return 0 if ok else 1
 

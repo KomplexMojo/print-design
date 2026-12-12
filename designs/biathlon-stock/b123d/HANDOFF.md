@@ -59,6 +59,9 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
    up from the push (step 6 below). The drive export does not: it runs by command only (step 10).
 
 ## Where things are
+- `build_athlete.py FIT.json` / `builder_service.py` (stock builder, Darren 2026-12-12, option B): one athlete's fit
+  record to a checked build, print files and the viewer; the fit app's Build my stock button posts to the service
+  (README, "Build for an athlete"). Athlete builds are local only, never committed.
 - `stock.py`: the build. `--out out/<tag>` builds design_params.py as it stands; `--as-built` reproduces oc8.
   Keep it that way (2026-12-12): any geometry change gates its code on `F.as_built` (`Flags`, passed to
   `heart.build` / `lower_unit` / `hardware_bought`), a new row that moves oc8 geometry gets its oc8 value in
