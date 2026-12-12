@@ -28,6 +28,9 @@ import parts as PA  # noqa: E402
 import stock_params_eval as SP  # noqa: E402
 
 LEGACY = ("oc_pin_", "oc_pf_x", "oc_pr", "oc_nut_", "chk_oc_pin", "chk_oc_pr", "chk_oc_pf")
+# rows added after oc8 that moved oc8 geometry: --as-built sets them to what oc8 used (new rows are not in its
+# params.json, so pinning alone cannot catch them)
+AS_BUILT_ROWS = {"belly_ramp_x0": "rel_front_x"}      # PR 62: belly ramp top moved from the opening front to the leg
 
 
 def load_params(export: Path | None, fit: Path | None, as_built: bool):
@@ -38,6 +41,7 @@ def load_params(export: Path | None, fit: Path | None, as_built: bool):
             if name.startswith(LEGACY) or ours is None:
                 continue
             pinned[name] = expr
+        pinned.update(AS_BUILT_ROWS)
         p = p.override(**pinned)
     return p, pinned
 
@@ -56,7 +60,7 @@ def build(p, F, mark_lines):
     if F.split_lower:
         heart, lower, RH = H.build(p, zero_support=F.zero_support, split=True)
     else:
-        heart, RH = H.build(p, zero_support=F.zero_support)
+        heart, RH = H.build(p, zero_support=F.zero_support, as_built=F.as_built)
     R.notes += RH.notes
     R.square += RH.square
     fore = PA.forestock(p, R, F)
@@ -78,7 +82,7 @@ def build(p, F, mark_lines):
     PA.option_c_heart_hw(p, kit)
     if lower is not None:
         heart, lower, block = PA.lower_joint(p, kit, heart, lower, RH)
-    PA.hardware_bought(p, kit)
+    PA.hardware_bought(p, kit, F)
     out = {"rear_stock": rear, "main_body": heart, "forestock": fore, "bungee_clamp": PA.bungee_clamp(p),
            "bolt_caps": bd.Compound(kit.caps)}
     if hs is not None:
@@ -109,7 +113,9 @@ def assembly_step(out_dir: Path, parts, kit):
     bd.export_step(bd.Compound(children=kids, label="biathlon_stock"), str(out_dir / "stock_assembly.step"))
 
 
-def export(out_dir: Path, parts, kit, p, R, seconds, meta):
+def export(out_dir: Path, parts, kit, p, R, seconds, meta, keep_rows=None):
+    """keep_rows: write only these parameter rows (--as-built: the reference's own rows, so a row added since, and the
+    invariants keyed on it with needs_param / absent_param, reads as absent, like the reference)"""
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "hardware").mkdir(exist_ok=True)
     for old in list(out_dir.glob("*.stl")) + list((out_dir / "hardware").glob("*.stl")):
@@ -135,7 +141,8 @@ def export(out_dir: Path, parts, kit, p, R, seconds, meta):
         for i, b in enumerate(bodies):
             K.export_stl(b, out_dir / "hardware" / f"{tag}_{i + 1:02d}.stl", max_edge=0)
     assembly_step(out_dir, parts, kit)
-    params = {n: {"expression": expr, "unit": unit, "value_mm": round(p[n], 4)} for n, (unit, expr) in p.rows.items()}
+    params = {n: {"expression": expr, "unit": unit, "value_mm": round(p[n], 4)} for n, (unit, expr) in p.rows.items()
+              if keep_rows is None or n in keep_rows}
     (out_dir / "params.json").write_text(json.dumps(
         {"document": "build123d " + meta.get("tag", ""), "components": list(parts), "params": params,
          "marking": meta.get("marking", {})}, indent=1))
@@ -159,7 +166,7 @@ def main(argv=None):
     pj = json.loads((export_dir / "params.json").read_text())
     name, club = SP.marking_inputs()
     if a.as_built:
-        F = PA.Flags(zero_support=False, fuse_handstop=True, split_lower=False)
+        F = PA.Flags(zero_support=False, fuse_handstop=True, split_lower=False, as_built=True)
         mk = dict(pj.get("marking", {}))
         rev, ser = mk.get("revision", "r65"), mk.get("serial", "")
     else:
@@ -169,9 +176,9 @@ def main(argv=None):
     lines = [name.upper(), "  ·  ".join(t for t in (club.upper(), ser) if t)]
     parts, kit, R, dt = build(p, F, lines)
     meta = {"tag": Path(a.out).name, "as_built": a.as_built, "pinned_params": pinned,
-            "zero_support": F.zero_support, "fuse_handstop": F.fuse_handstop, "split_lower": F.split_lower,
+            "zero_support": F.zero_support, "fuse_handstop": F.fuse_handstop, "split_lower": F.split_lower, "as_built_code": F.as_built,
             "marking": {"athlete_name": name, "athlete_club": club, "serial": ser, "revision": rev}}
-    rep = export(Path(a.out), parts, kit, p, R, dt, meta)
+    rep = export(Path(a.out), parts, kit, p, R, dt, meta, keep_rows=set(pj["params"]) if a.as_built else None)
     print(json.dumps({k: v for k, v in rep.items()}, indent=1))
 
 

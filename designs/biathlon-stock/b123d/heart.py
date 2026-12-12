@@ -248,7 +248,9 @@ def action_cradle(p, R):
 
 
 # ------------------------------------------------------------------------------------------------ lower unit
-def lower_unit(p, R, passthrough=True, sweep_y=None):
+def lower_unit(p, R, passthrough=True, sweep_y=None, as_built=False):
+    """as_built: the oc8 reference as Fusion built it (no finger dip, bolt access hole act_head_d + 2); every change
+    made here since oc8 (PR 60 onward) is off, so stock.py --as-built matches exports/oc8."""
     ev = p.ev
     gbm, fh0, y1, rf = -p.guard_bottom, p.finger_hole_y0, p.finger_hole_y1, p.rel_front_x
     bh, btop = -p.block_height, gbm
@@ -326,7 +328,7 @@ def lower_unit(p, R, passthrough=True, sweep_y=None):
     # where the block's own top (rounded) begins: the heel, or the dip's rear edge when the leg runs into the dip
     # (inside the dip's void at the block top, clear of its edge, so the two pieces' different top rounds are carved away)
     x_dip0 = p.blk_dip_x - math.sqrt(p.blk_dip_r ** 2 - (p.blk_dip_r - p.blk_dip_d) ** 2)
-    x_bt = p.blk_heel_x if lf(gbm) < x_dip0 else max(lf(gbm), x_dip0) + 1
+    x_bt = p.blk_heel_x if as_built or lf(gbm) < x_dip0 else max(lf(gbm), x_dip0) + 1
     heel = block_solid(p.block_width, p.block_corner_r, p.block_round, skip=heel_edge)
     heel = K.cut(heel, box(x_bt, p.blk_front_x + 10, bh - 5, btop + 5, -p.body_width, p.body_width))
     front = block_solid(p.block_width, p.block_corner_r, p.block_round)
@@ -349,59 +351,61 @@ def lower_unit(p, R, passthrough=True, sweep_y=None):
                 and not all(abs(y - top_e) < 1e-3 for y in ys) and not all(abs(x - x_heel) < 1e-3 for x in xs) and K.sharp(e, g)):
             chain.append(e)
     g = R.fillet(g, chain, p.guard_round, "guard_sweep_round", split=False)
-    # finger dip in the block's top front under the magazine release (Darren 2026-12-10, gloved finger)
-    yc = gbm - p.blk_dip_d + p.blk_dip_r
-    dip = cyl_z(p.blk_dip_x, yc, 2 * p.blk_dip_r, -p.body_width, p.body_width)
-    if sweep_y is not None and "blk_dip_sx" in p.rows:
-        # Darren 2026-12-12 (approved sketch block-mount-cleanup-v2): the dip is a round indent in the block's top,
-        # a semicircle seen from the front (a sphere, r blk_dip_r, blk_dip_d deep); it stops at the block mount, so
-        # the leg's front keeps its arc above the block top only
-        # sphere axis along X (poles in the air ahead of the block and over the leg's foot; seam on the far side)
-        sp = bd.Solid.make_sphere(p.blk_dip_r).rotate(bd.Axis.Y, 90)
-        from OCP.ShapeFix import ShapeFix_Shape
-        if not g.is_valid:      # the leg's chain round can leave a tolerance fault that the sphere cut trips on
-            sf = ShapeFix_Shape(g.wrapped)
-            sf.SetPrecision(1e-4)
-            sf.Perform()
-            g = one(bd.Solid(sf.Shape()))
-        g = K.cut(g, sp.moved(bd.Location((p.blk_dip_x + p.blk_dip_sx, yc, 0))))
-        R.sweep = None
-        R.dip = None      # no 45 degree cut-back: that was for the old side-on dip
-        R.leg_foot = (p.blk_dip_x - math.sqrt(p.blk_dip_r ** 2 - (yc - gbm) ** 2), gbm)
-        sph = lambda e: all(abs(math.dist((q.X, q.Y, q.Z), (p.blk_dip_x + p.blk_dip_sx, yc, 0)) - p.blk_dip_r) < 0.05
-                            for q in (e.position_at(t_) for t_ in (0, 0.5, 1)))
-        on_c = lambda e: abs(math.hypot(K.mid(e).X - p.blk_dip_x, K.mid(e).Y - yc) - p.blk_dip_r) < 0.05 and K.mid(e).Y > gbm + 0.01
-        g = R.fillet(g, [e for e in g.edges() if on_c(e) and not K.along(e, "z") and K.sharp(e, g)], p.block_round / 2,
-                     "leg_dip_round")
-        g = R.fillet(g, [e for e in g.edges() if sph(e) and K.sharp(e, g)], p.blk_dip_edge_r, "blk_dip_round")
-    else:
-        g = K.cut(g, dip)
-    # Darren 2026-12-11 (card): the guard's front leg runs into the finger dip, whose rear wall carves the sweep; the
-    # dip arc then carries the guard / block seam, and the edge across the leg where it meets the dip is rounded too
-    dip_x0 = p.blk_dip_x - math.sqrt(p.blk_dip_r ** 2 - (p.blk_dip_r - p.blk_dip_d) ** 2)    # dip's rear edge on the block top
-    into_dip = lf(gbm) > dip_x0 and not (sweep_y is not None and "blk_dip_sx" in p.rows)
-    done_dip = sweep_y is not None and "blk_dip_sx" in p.rows
-    if into_dip:
-        R.sweep = (p.blk_dip_x, yc - p.blk_dip_r, p.blk_dip_r)
-    on_c = lambda e: abs(math.hypot(K.mid(e).X - p.blk_dip_x, K.mid(e).Y - yc) - p.blk_dip_r) < 0.05
-    r_dip = p.block_round
-    if into_dip:
-        # the edge across the leg where its front meets the dip first; then the dip's side edges, which now run
-        # on one tangent chain over the leg's side rounds and the block, at half the round (what OCCT made of
-        # them before, 2 mm) so the chain keeps one radius
-        r_dip = p.block_round / 2
-        g = R.fillet(g, [e for e in g.edges() if K.along(e, "z") and K.mid(e).Y > gbm + 1 and on_c(e) and K.sharp(e, g)],
-                     r_dip, "leg_dip_round")
-    if not done_dip:
-        on_dip = [e for e in g.edges() if on_c(e) and not K.along(e, "z") and K.sharp(e, g)]
-        g = R.fillet(g, on_dip, r_dip, "blk_dip_round")
+    if not as_built:      # finger dip (PR 60 onward; oc8 has none)
+        # finger dip in the block's top front under the magazine release (Darren 2026-12-10, gloved finger)
+        yc = gbm - p.blk_dip_d + p.blk_dip_r
+        dip = cyl_z(p.blk_dip_x, yc, 2 * p.blk_dip_r, -p.body_width, p.body_width)
+        if sweep_y is not None and "blk_dip_sx" in p.rows:
+            # Darren 2026-12-12 (approved sketch block-mount-cleanup-v2): the dip is a round indent in the block's top,
+            # a semicircle seen from the front (a sphere, r blk_dip_r, blk_dip_d deep); it stops at the block mount, so
+            # the leg's front keeps its arc above the block top only
+            # sphere axis along X (poles in the air ahead of the block and over the leg's foot; seam on the far side)
+            sp = bd.Solid.make_sphere(p.blk_dip_r).rotate(bd.Axis.Y, 90)
+            from OCP.ShapeFix import ShapeFix_Shape
+            if not g.is_valid:      # the leg's chain round can leave a tolerance fault that the sphere cut trips on
+                sf = ShapeFix_Shape(g.wrapped)
+                sf.SetPrecision(1e-4)
+                sf.Perform()
+                g = one(bd.Solid(sf.Shape()))
+            g = K.cut(g, sp.moved(bd.Location((p.blk_dip_x + p.blk_dip_sx, yc, 0))))
+            R.sweep = None
+            R.dip = None      # no 45 degree cut-back: that was for the old side-on dip
+            R.leg_foot = (p.blk_dip_x - math.sqrt(p.blk_dip_r ** 2 - (yc - gbm) ** 2), gbm)
+            sph = lambda e: all(abs(math.dist((q.X, q.Y, q.Z), (p.blk_dip_x + p.blk_dip_sx, yc, 0)) - p.blk_dip_r) < 0.05
+                                for q in (e.position_at(t_) for t_ in (0, 0.5, 1)))
+            on_c = lambda e: abs(math.hypot(K.mid(e).X - p.blk_dip_x, K.mid(e).Y - yc) - p.blk_dip_r) < 0.05 and K.mid(e).Y > gbm + 0.01
+            g = R.fillet(g, [e for e in g.edges() if on_c(e) and not K.along(e, "z") and K.sharp(e, g)], p.block_round / 2,
+                         "leg_dip_round")
+            g = R.fillet(g, [e for e in g.edges() if sph(e) and K.sharp(e, g)], p.blk_dip_edge_r, "blk_dip_round")
+        else:
+            g = K.cut(g, dip)
+        # Darren 2026-12-11 (card): the guard's front leg runs into the finger dip, whose rear wall carves the sweep; the
+        # dip arc then carries the guard / block seam, and the edge across the leg where it meets the dip is rounded too
+        dip_x0 = p.blk_dip_x - math.sqrt(p.blk_dip_r ** 2 - (p.blk_dip_r - p.blk_dip_d) ** 2)    # dip's rear edge on the block top
+        into_dip = lf(gbm) > dip_x0 and not (sweep_y is not None and "blk_dip_sx" in p.rows)
+        done_dip = sweep_y is not None and "blk_dip_sx" in p.rows
+        if into_dip:
+            R.sweep = (p.blk_dip_x, yc - p.blk_dip_r, p.blk_dip_r)
+        on_c = lambda e: abs(math.hypot(K.mid(e).X - p.blk_dip_x, K.mid(e).Y - yc) - p.blk_dip_r) < 0.05
+        r_dip = p.block_round
+        if into_dip:
+            # the edge across the leg where its front meets the dip first; then the dip's side edges, which now run
+            # on one tangent chain over the leg's side rounds and the block, at half the round (what OCCT made of
+            # them before, 2 mm) so the chain keeps one radius
+            r_dip = p.block_round / 2
+            g = R.fillet(g, [e for e in g.edges() if K.along(e, "z") and K.mid(e).Y > gbm + 1 and on_c(e) and K.sharp(e, g)],
+                         r_dip, "leg_dip_round")
+        if not done_dip:
+            on_dip = [e for e in g.edges() if on_c(e) and not K.along(e, "z") and K.sharp(e, g)]
+            g = R.fillet(g, on_dip, r_dip, "blk_dip_round")
     # trigger slot down through the guard, rear bolt access hole through the sweep and block
     cut = box(p.trigger_slot_x0, p.trigger_slot_x1, p.finger_hole_y1 - 1, -p.act_trig_depth + 1,
               -p.trigger_slot_width / 2, p.trigger_slot_width / 2)
     g = K.cut(g, cut)
     g = R.fillet(g, K.cut_corner_edges(g, cut), p.pocket_r, "trigger_slot_corners_block")
     if passthrough:     # head + washer pass up; not on a separate lower unit, fitted after the bolt (Darren 2026-12-11)
-        g = K.cut(g, cyl_y(p.act_screw_rear_x, 0, p.act_cbore_d, -p.forend_depth, p.block_height))
+        d = p.act_head_d + 2 if as_built else p.act_cbore_d      # oc8: head only; since PR 60 head + washer
+        g = K.cut(g, cyl_y(p.act_screw_rear_x, 0, d, -p.forend_depth, p.block_height))
     # grip: sized to the hand, palm swell on the back
     gtop, gbot = p.grip_top_y, p.grip_top_y - p.grip_length
     gt3 = gtop + 3
@@ -616,7 +620,7 @@ def notch_sweep(p):
     return K.cut(cut, box(xn - 1, xn + p.notch_sweep + 1, -60, -r, -r, r))
 
 
-def build(p, zero_support=False, split=False):
+def build(p, zero_support=False, split=False, as_built=False):
     """(heart solid, Rounder report). The cradle and lower unit are fused into the main body, as printed.
     split=True (Darren 2026-12-11): (main body, lower unit, Rounder): guard, standing block and grip print apart,
     the lower unit cut off at the main body's underside, same outside shape; parts.lower_joint() adds the key, tongue
@@ -631,7 +635,7 @@ def build(p, zero_support=False, split=False):
         c = K.cut(c, K.cut(sweep, box(p.action_rear - 1, p.action_rear + p.wrist_sweep + 1, -60, -p.act_bed_r, -40, 40)))
     card_e = split and "lu_rt_x1" in p.rows
     sweep_y = (lambda x: underside_y(m, x)) if card_e else None
-    lu = lower_unit(p, R, passthrough=not split, sweep_y=sweep_y)
+    lu = lower_unit(p, R, passthrough=not split, sweep_y=sweep_y, as_built=as_built)
     mc = K.fuse(m, c)
     if split:
         # the leg spans the rear bolt (2026-12-11): it must not grow up into the bolt's washer hole
