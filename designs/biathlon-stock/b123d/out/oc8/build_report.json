@@ -1,0 +1,70 @@
+{
+ "seconds": 268.1,
+ "parts": {
+  "rear_stock": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 454275.9
+  },
+  "main_body": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 890531.2
+  },
+  "forestock": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 555545.6
+  },
+  "bungee_clamp": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 2306.6
+  },
+  "bolt_caps": {
+   "bodies": 12,
+   "valid": true,
+   "volume_mm3": 1695.4
+  }
+ },
+ "tag": "oc8",
+ "as_built": true,
+ "pinned_params": {
+  "act_rel_depth": "5 mm",
+  "block_ramp": "5 mm",
+  "chk_comb_flat": "comb_length - top_hook_root - top_hook_fall - 80 mm",
+  "grip_sc_x0": "35 mm",
+  "rel_scoop_r": "( act_rel_len * act_rel_len / 4 + act_rel_depth * act_rel_depth ) / ( 2 * act_rel_depth )",
+  "top_hook_fall": "30 mm"
+ },
+ "zero_support": false,
+ "fuse_handstop": true,
+ "marking": {
+  "athlete_name": "Darren Ditto",
+  "athlete_club": "CNSC",
+  "serial": "R65-EQWEJD",
+  "revision": "r65"
+ },
+ "rounds_reduced": [
+  "safety_notch_corners: 1 edges took 1/2 of r 2",
+  "guard_round: 13 edges took 1/2 of r 4",
+  "trigger_slot_corners_block: 2 edges took 1/4 of r 5",
+  "rear_joint_round: 22 edges graded 6 -> 4, rest of their chains 4",
+  "rear_round: 2 edges took 1/2 of r 4",
+  "rear_round: 2 edges took 1/4 of r 4"
+ ],
+ "rounds_left_square": [
+  "grip_scallop_ends_p_x35: left square (3 edges, r 3)",
+  "grip_scallop_ends_p_x148: left square (3 edges, r 3)",
+  "grip_scallop_ends_n_x35: left square (3 edges, r 3)",
+  "grip_scallop_ends_n_x148: left square (3 edges, r 3)",
+  "notch_front_round z=-21.0: left square",
+  "guard_sweep_round: left square (4 edges, r 4)",
+  "rear_round: 6 of 14 edges left square at (-367,-135,-12) (-343,-60,-12) (-367,-135,12) (-343,-60,12) (-367,15,12) (-355,-60,-20)",
+  "strut_round: 2 of 14 edges left square at (-343,-60,12) (-343,-60,-12)"
+ ],
+ "kernel_crashes_caught": 0,
+ "fuzzy_booleans_mm": [
+  1e-05
+ ]
+}

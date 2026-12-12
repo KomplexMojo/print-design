@@ -78,7 +78,7 @@ One parameter per numeric value in the JSON. S and T (sides) are not parameters;
 | `hook_radius` | `hook_radius` | mm | `40 mm` | 40 | estimate |  | armpit curve (design input; X positions it) Sources: X. |
 | `grip_angle_deg` |  | deg | `85 deg` | 85 | fixed |  | grip axis to bore (design input) |
 | `grip_circumference` | `grip_circumference` | mm | `PI * m_M` | 122.522 | derived |  | target grip girth; drives the grip section Sources: M. |
-| `grip_length` | `grip_length` | mm | `m_J` | 85 | measured |  | grip top to bottom = hand breadth J (IBU depth caps it) Sources: J. |
+| `grip_length` | `grip_length` | mm | `100 mm` | 100 | fixed |  | grip top to bottom, fixed 100 mm (Darren 2026-12-08, review F-09; was = hand breadth J). The grip does not count toward the IBU 140 mm depth |
 | `grip_depth` |  | mm | `48 mm` | 48 | fixed |  | front to back |
 | `grip_width` |  | mm | `40 mm` | 40 | fixed |  | side to side |
 | `grip_chamfer` |  | mm | `14 mm` | 14 | fixed |  | rounds the grip section |
@@ -133,7 +133,7 @@ One parameter per numeric value in the JSON. S and T (sides) are not parameters;
 | `barrel_d` | `barrel_d` | mm | `r_barrel_d_action` | 22 | measured |  | barrel at the action Sources: rifle.barrel_diameter_action_mm. |
 | `barrel_float` |  | mm | `2 mm` | 2 | fixed |  | free-float clearance |
 | `guard_bottom` |  | mm | `90 mm` | 90 | fixed | MC 3.1.6.4 a | bore to bottom of the trigger guard |
-| `trigger_slot_x0` |  | mm | `-44 mm` | -44 | action |  |  |
+| `trigger_slot_x0` |  | mm | `-26 mm` | -26 | action |  |  |
 | `trigger_slot_x1` |  | mm | `14 mm` | 14 | action |  |  |
 | `trigger_slot_width` |  | mm | `20 mm` | 20 | action |  |  |
 | `finger_hole_x0` |  | mm | `-42 mm` | -42 | fixed |  |  |

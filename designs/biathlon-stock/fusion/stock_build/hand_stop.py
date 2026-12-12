@@ -7,6 +7,7 @@ import adsk.core
 import adsk.fusion
 
 from . import outline as O
+from . import params as P
 
 NAME = "hand_stop"
 OWNS = ("hstop",)
@@ -22,8 +23,11 @@ def build(b):
     hp = "handstop_position"
     sk = b.sketch("hand_stop")
     hs_top, hs_bot = f"{ffd} + belly_h + 2 mm", "hs_bot_y"
-    b.poly(sk, [(hp, hs_top), (f"{hp} + handstop_length + hs_rake", hs_top), (f"{hp} + handstop_length + hs_rake", ffd),
-                   (f"{hp} + handstop_length", hs_bot), (hp, hs_bot)])
+    # front face (Darren 2026-12-08): a concave sweep from the toe up into the forend underside, tangent to it where the
+    # underside turns up to the nose (tip_sweep_x), so the hand stop flows into the nose. The stop face (rear) is unchanged.
+    toe, top = (f"{hp} + handstop_length", hs_bot), ("tip_sweep_x", ffd)
+    way = b.away(top, toe, (b.ev("tip_sweep_x"), b.ev(f"{ffd} - hs_sweep_r")))
+    b.poly(sk, [(hp, hs_top), ("tip_sweep_x", hs_top), top, toe, (hp, hs_bot)], arcs={2: ("hs_sweep_r", way)})
     b.done(sk)
     b.extrude(hs, sk.profiles.item(0), NEW, sym="hs_width", name="hand_stop")
     b.corners(hs, [(f"{hp} + handstop_length", hs_bot, "hs_toe_r")], "hand_stop_toe")
@@ -48,6 +52,9 @@ def build(b):
 
     pocket("sling_slot", "sling_slot_y", "sling_tip_x", "sling_slot_r", "sling_slot_h")
     pocket("sling_grommet_channel", "sling_chan_y", "sling_hole_x + sling_chan_w / 2", "sling_chan_w / 2", "sling_chan_h")
+    if P.OPTION_C:
+        return      # option C: the sling bolt goes on up into a T-nut in the front beam; option_c.py drills it after
+                    # the hand stop is fused to the forestock (no captive nut here)
     sk = b.sketch("sling_nut_slot")
     b.rect(sk, "sling_hole_x - m5_nut_af / 2 - fit_snug", "sling_hole_x + m5_nut_af / 2 + fit_snug",
               "sling_nut_y", "sling_nut_y + m5_nut_m + 2 * fit_snug")

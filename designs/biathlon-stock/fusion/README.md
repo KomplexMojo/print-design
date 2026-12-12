@@ -1,5 +1,9 @@
 # biathlon-stock: fit record → Fusion 360 parametric model
 
+> **Frozen at oc8 (Darren 2026-12-10).** The design is now built in build123d (`../b123d/`, see its README and
+> `HANDOFF.md`). Fusion is a viewer only: open `b123d/out/<build>/stock_assembly.step`. This document is the
+> design history; the parameter files it describes (`stock_params.py`, `stock_build/params.py`) are still live.
+
 Design doc for driving the stock's Fusion 360 model entirely from User Parameters that
 are loaded from the fit app's JSON export. Status: proposal plus a working parameter
 loader (tested outside Fusion; not yet run inside Fusion, see "Verified so far").
@@ -405,7 +409,7 @@ So only these follow the fit record (`USER_FITTED` in `fusion_build_demo.py`):
 | Rear harness connector | `harness_rear_position` | AI | from 35 mm ahead of the butt plate to the butt's flare | `chk_harness_rear_lo`, `chk_harness_rear_hi` |
 | Spare-mag side | `mag_side` (default: away from the face) | T | left or right; same place along the forestock | |
 | Grip girth (TPU sleeve) | `grip_circumference` = PI x M; `grip_depth`, `grip_width` scale with it | M | M from about 34 mm up | `chk_grip_tpu_side`, `chk_grip_tpu_back`, `chk_grip_round` |
-| Grip length (TPU sleeve) | `grip_length` = J | J | up to about 85 mm | `chk_depth_grip` (IBU 140 mm) |
+| Grip length | `grip_length` 100 mm, fixed (Darren 2026-12-08, F-09; was = J) | | fixed | not part of the IBU 140 mm depth (invariant `ibu-depth-140` starts at the grip front) |
 | Palm swell (TPU sleeve) | `grip_swell` = G / 20, sets `grip_back_r` | G | starting rule, tune after printing | |
 | Thumb room behind the bolt | `bolt_thumb_room` = 0.37 x N | N | moves the comb start | `chk_comb_flat` |
 
@@ -893,7 +897,15 @@ below).
   parts just either side of each joint face, and `joint mismatch` must read `none` (0.5 mm tolerance). Invariants and
   the snapshot diff run on the exports as before.
 - **Proof of no change.** An offline trace (the old and new code against a stubbed Fusion) runs the same operations,
-  in the same order, on every part, apart from the three cuts above. In Fusion: VERIFY_PLACEHOLDER
+  in the same order, on every part, apart from the three cuts above. In Fusion (Darren's r63 design, 2026-12-08): a
+  full build matches `exports/r63` part for part (`compare_exports.py`: SAME GEOMETRY), 83/83 invariants, every body
+  valid, `joint mismatch: none` (rear joint sections agree to 0.11 mm, front 0.00). Timings: full 216 s, no change
+  67 s, main body only 92 s, lower unit only 71 s. A main-body-only rebuild gives exactly the full build.
+- **Known: one unstable corner.** A lower-unit-only rebuild can land on a second, equally valid result at the trigger
+  slot's front corner, where the lower unit's top meets the main body (y -50 to -49): about 6 mm³ moves between the
+  lower unit and the main body. The old single script does the same: run with its sketch-point nudge counter started
+  at 3 instead of 0 it gives exactly that result. Both results pass every check; making that corner deterministic is
+  a follow-up. Until then, run `STOCK_REBUILD=full` before exporting parts to print.
 - **`compare_exports.py`** checks two exports part by part (volume, bounding box, symmetric difference of the solids,
   hardware, parameters); use it whenever a code change must not move geometry.
 - Fixed on the way: with `BUTT_TYPE = 1` the old script stopped (`tag` undefined in the skeleton butt's window sketch).
@@ -910,7 +922,7 @@ Goal: no outside face on the plate or on a support, and more strength for the pr
 - Rear stock, main body and forestock are split on their centre plane (`cast_z` for the butt) into `<part>_left_half`
   and `<part>_right_half`. Each half prints cut-face down. The hidden alternative butt is not split. Lower unit, cradle
   and hand stop stay whole (they join the main body / forestock for printing).
-- Tubes, one per half: front 12 x 1.5 x 90 at Y -26, Z +-15, X 150 to 240; rear 8 x 1 x 68 at Y -29, Z +-15, X -122 to -54.
+- Tubes, one per half: front 12 x 1.5 x 90 at Y -26, Z +-15, X 147 to 237; rear 8 x 1 x 68 at Y -29, Z +-15.5, X -122 to -54.
   Bodies in `hardware_tubes`. `chk_ob_*` keep them clear of the barrel channel, tongues, nut slots, cradle, trigger
   pocket, mag slots and the butt flare. The rear pair is short because the wrist narrows to the 25 mm butt.
 - Cross bolts (`XBOLTS` in option_b.py): DIN 7984 M5 head recessed on the face side, captive ISO 4032 nut 1 mm under the
@@ -928,6 +940,112 @@ Goal: no outside face on the plate or on a support, and more strength for the pr
   (was 45 x 16, `OPTION_B_PARAMS` in params.py) and the front bolt sits 12 mm behind the face on it. The tubes are
   bonded in the main body only and slide (`ob_ft_fit`) into the forestock and butt, so both joints still come apart.
 - First build: `build_ob1.log`, views `views-ob1/` (11 and 12 show the right halves' cut faces and the tubes).
+- Flipped joints (Darren 2026-12-08, `build_ob5.log`, `views-ob5/`): both short keys (25 x 12) come out of the main
+  body; the sockets and seal grooves are in the rear stock and forestock (`b.socket` / `b.seal` in builder.py). The
+  front bolt goes up through the forestock into the key (`fjv_x` = front_split + 10, nut from the barrel channel). The
+  rear key is held by an M5 x 40 cross bolt across the rear stock's socket walls and the key (`ob_rk_x`); the forestock
+  has the same through its front key (`ob_fk_x`). The grip bolt now only holds the lower unit (main body solid there).
+  Main bolts: 207 / -46 (between the IBU marking surface and the joint, `chk_ob_xb_mark`) and the wrist -96 / -44.
+  Fore: key bolt 234 and one ahead of the harness boss (`ob_xb_nose_x`). Main body halves are 373 long: they go on the
+  plate at about 37 degrees.
+- Hand stop (all builds, 2026-12-08): 45 wide, near-semicircle rear (`hs_rear_r`), sling hole 20.5 from the tab tip
+  (ported from PR 46), and it drops 25 mm below the forend (`handstop_height`, was 32) with an M5 x 16 sling bolt.
+- Review fixes F-01 to F-10 (Darren 2026-12-08, `designs/biathlon-stock/review/fable-review-findings.md` §7,
+  `build_ob7.log`, `views-ob7/`):
+  - F-01: both action pillars are bonded with a keyed structural epoxy (PARTS item 16). No geometry change.
+  - F-02: spare-mag row from X 252 (`mag_holder_start`, was 242); front tubes stay 90 mm, X 150 to 240;
+    `chk_ob_ft_mags` measures to slot 1's deep rear corner (the slot leans 7 degrees toward the butt).
+  - F-03/F-04: check rows fixed (`chk_rjg_tail_tip` now guards the rear key behind its cross bolt, sling nut, rear tubes
+    at Z +-16); `wrist_under_y` and `plug_x0` pinned so the guard, block and trigger floor stay where r63 has them.
+  - F-05: with `OPTION_B` the lower unit, cradle and hand stop are fused into their segment (`FUSE_*`) before the
+    split, so each half prints as one piece with its share of them, cut face down.
+  - F-06: the removable parts' tube bores print `ob_ream` (0.3 mm) undersize on the face side and are reamed to 12 H7 /
+    8 H7; the mag-side bore of each pair has `ob_tube_play` (0.2 mm) so the pair cannot bind. The rear tubes are
+    alignment pins; the rear key and its cross bolt carry the rear joint.
+  - F-07 load cases (no geometry change; proof-load a printed joint pair, PETG first, before PAHT-CF): 250 N at the
+    hook tip (5x shock, 87 N·m about the rear joint), harness 221 N at the front boss (about 22 N·m sideways at the
+    front joint), prone sling 150 N at 45 degrees with the forestock free (about 17 N·m at the front joint).
+  - F-08: `bungee_d` is `[manual]` 8 mm again (a stale 9 mm sat in Fusion); the report now prints
+    "parameter differs from params.py" and the `measured-params` invariant locks bungee_d, grip_length and the mag row.
+  - F-09: grip 100 mm, its own row (no longer = J); ISO 4762 M6 x 120 grip bolt, 93 mm pillar, `rjg_x` pinned at
+    -80.5; `chk_depth_grip` is now the report row `grip_base_depth`; invariant `ibu-depth-140` starts at `grip_front_x`.
+  - F-10: the marking invariants need a fully closed surface over the whole 50 mm (Y -47 to -7) and no bought part
+    within 2 mm of it; mag-slot, guard, depth and marking boxes follow their parameters.
+
+## 22. Option C: aluminium backbone (Darren 2026-12-08)
+
+Goal: the heart (main body with cradle, mag well, trigger well) and two 20 x 20 slot-6 aluminium beams carry the load;
+the forestock and rear stock are bodies that slide over the beams and screw to them. Concept sheets: project files
+`design/option-c-backbone/` (Darren chose C1, the main body is the heart).
+
+- `OPTION_C` (params.py; on by default on this branch, `OPTION_B=1` selects option B instead, `OPTION_C=0` with
+  `OPTION_B=0` is the per-part build) runs the last stage, `stock_build/option_c.py`. Any option forces a full rebuild.
+  Build it in its own Fusion document ("Biathlon Stock Option C").
+- One cut of a 500 mm bar at 330 mm (Darren 2026-12-08): front beam 330 (X 140 to 470, centre Y -29), rear beam the
+  rest, about 168 (X -236 to -68, centre Y -36; the channel takes 167 to 169). The rear beam stops ahead of the bungee
+  holes; the bungee clamp keeps its captive nuts.
+- Sockets and channels are the profile plus `oc_fit` 0.2 mm per side, with printed ribs filling the slot openings
+  (Darren: no gap between print and extrusion): heart top, bottom and plate side; forestock top and mag side; rear stock
+  top and cheek side. The slots the screws use stay open. Beams reach 75 mm (front) and 72 mm (rear) into the heart; screwed since 2026-12-09 (below), epoxied before.
+- No dovetails, seal grooves, joint bolts, grip bolt, pillar, tubes or centre split. `rear_split` is -140 (was -108), so
+  the rear stock is 315 tall and prints upright on its joint face; the 355 mm heart goes on the plate turned. Behind the
+  wrist heel the main body follows the fork's core line (`main_heel_core`) so the joint is flush.
+- Forestock 40 mm longer (`forend_tip` 495, `tip_depth` 45) so the floor runs under the front beam to its end.
+- Screws: DIN 7984 M5 into drop-in T-nuts, tip `oc_tip` 5 mm inside the slot, all heads recessed: F1 X 228 x 20, F3 X 300
+  x 10, sling bolt x 35 up through the fused hand stop (no captive nut), F4 x 16 through the harness track's floor (the
+  harness module sits on the beam's centre line, `mini_y` = `oc_fb_y`; its lower wall is `oc_boss_low` 5 so the boss
+  stays above the belly facet's round), R1 X -157 x 12 from the mag side, R2 X -190 x 12, R3 X -226 x 20.
+- Rear stock: thicker core (`oc_pad_w` 32, IBU cheek limit 40) round the beam, X -240 to -160.
+- Spare mags: the side-loading slots crossed the beam, so the four slots (same 36 x 9.5 x 42, 7 degree lean, tab and nub)
+  load from the top in a raised pad on the mag side (`forestock.mags_top`, `oc_mag_z0`, `mag_pad_h` 6.5).
+- The assembly stage fuses every hand-stop body into the forestock (the mag pad can split the nest cut).
+- Builds: oc1 (4 faults), oc2 (harness boss corners skipped), oc3 clean (2026-12-08, `build_oc3.log`, `views-oc3/`).
+  oc4 clean with the V-slot ribs (cfb2547; about an hour to rebuild; `build_oc4.log`, `views-oc4/`, `exports/oc4/`).
+  Invariants: `exports/oc4/invariants-oc4.md`, 100 of 100 (option C checks use `needs_param: oc_mag_z0`).
+- Profile and nuts (Darren's photos 2026-12-08, rounded to the manufacturer's sizes): 20 x 20 V-slot, 9.2 opening at
+  the face narrowing at 45 degrees to a 6.2 throat, 6 deep; the ribs fill the V (8.8 root, 5.8 tip, 1.5 high). M5
+  slide-in T-nuts 15 x 10 x 4.2: they go in from each beam's free end before the forestock / rear stock slides on.
+- No legacy elements (Darren 2026-12-09): the first document was a copy of option B and every full rebuild left its
+  old component set behind (6 sets, 65 empty components with their sketches, about 1100 of 1617 timeline items, an
+  hour per build). Now `Builder.clear()` removes everything with the timeline at its end, option C makes no
+  `hardware_tubes` or hidden-butt component, and 123 legacy parameter rows (dovetails, seals, joint bolts, tubes, cross
+  bolts, parked checks: `OPTION_C_DROPPED`) are neither written nor kept. The rows are ordered by dependency and
+  `blk_front_x` has a row, so a new empty document builds. Clean document: "Biathlon Stock Option C clean" (oc6,
+  cdc0ac0, 11 components, 448 timeline items, 619 parameters, 210 s; `build_oc6.log`, `views-oc6/`, `exports/oc6/`,
+  invariants 100 of 100). Same geometry as oc4 except the debossed serial (it is hashed from the parameters).
+  The loader's three IBU rows (`chk_depth_block`, `chk_depth_guard`, `chk_cheek`) were copied in by script: a new
+  document needs the loader run, or those rows copied, before the build.
+- Beams held by screws, no epoxy, nothing through the extrusion (Darren 2026-12-09; the oc7 cross pins are gone): heart
+  sockets are a slip fit (`oc_sock_fit` 0.1 per side). DIN 7984 M5 x 12 side screws into T-nuts in the side slots:
+  `oc_hf_x` 207 both sides (just ahead of the IBU marking surface), `oc_hr_x` -104 on both sides (rear beam; Darren
+  2026-12-09: every side screw has a twin at the same X on the other side, R1 too); plus M5 x 20 up from the underside at X 150 into the front beam's bottom slot.
+  Their holes open the printed ribs. Checks `chk_oc_hs_*`, `chk_oc_hf_*`, `chk_oc_hr_split`, `chk_oc_tf_*`.
+- Bolt caps (Darren 2026-12-09): every exposed screw head (heart 5, F1, F3, sling bolt, R1 both sides, R2, R3; not F4, under the harness
+  block) gets a printed snap-in cap, component `bolt_caps` (`oc_cap_*`): a 2 mm disc 0.3 past the head, bead into a groove in
+  the counterbore wall. Seat checks now use `oc_cap_recess` (cap at least 0.2 inside the surface); R1 x 12 -> x 10.
+  `fits-h2s` skips `bolt_caps` (loose discs exported in place).
+- Marking (Darren 2026-12-09): name, club and serial moved off the main body onto the spare-mag pad's outer face
+  (`mark_face` = `mag_mouth_z`, band X 252 to 420, lines centred on the pad); the marking stage cuts the forestock.
+- oc7 (r64, 2026-12-09, superseded by the screws and caps above, not yet rebuilt): cross pins and marking plus the grip scallop, flute removal and flared bungee slot from
+  `claude/option-c-grip-scallop` (a5fc8d7). Clean report, 492 s full rebuild; invariants 100 of 100
+  (`out/invariants-oc7.md`); `build_oc7.log`, `views-oc7/`, `exports/oc7/`.
+- oc8 (r65, 2026-12-09): screws into T-nuts (symmetric), 12 snap-in caps, grip scallop X 35-148. Clean report, 463 s;
+  invariants 100 of 100 (`exports/oc8/invariants-oc8.md`); `build_oc8.log`, `views-oc8/`, `exports/oc8/`. Cap sketches must
+  live in the caps component (`b.at(caps)`), or the extrude fails with `bSet`.
+- Zero supports (Darren 2026-12-10, not yet built): the print guide (Claude Doc "Option C print guide (Bambu H2S)", project
+  files `design/print-guide-option-c/`) found that every channel's flat end and the heart sockets' up face drew support,
+  because Bambu Studio supports bridges past its 10 mm "Max bridge length". Picked changes: D1 a 45 degree roof past each
+  channel's closed end (forestock pyramid `oc_end_roof_f` 9.7, rear stock 6 mm chamfer to an 8 mm flat clear of the
+  bungee slot); D2 `oc_roof_gap` 0.2 more on the heart sockets' up face (bridge sag; the V ribs still locate the beam);
+  D3 45 degree wedges ahead of the mag pad's rear end and the harness boss's rear face, and a 45 degree chamfer on the
+  outer corner of the lips' rear ends (lip chamfer later dropped, Darren 2026-12-10) (`forestock.ramp`, check `chk_mag_ramp_joint`); D4 the hand stop prints apart
+  (`FUSE_HANDSTOP = False` under option C): the nest cut still shapes its top, slivers left beside the belly facet are
+  removed, a 30 x 12 x 4 key on its top sits in a pocket (0.15 per side) in the forestock's underside, and the M5 x 35
+  sling bolt now passes through both parts (`hs_key_*`, `chk_hs_key_roof`); D6 the fork window's rear corner points at
+  the butt with 45 degree rear edges (window area about 2700 to 1180 mm2) and the top hook falls to the comb at 45
+  degrees (`top_hook_fall` 35). Print positions unchanged: main body right side down, forestock and rear stock upright;
+  the hand stop prints on its side.
+- Open: the exploded views do not pull option C's parts apart.
 
 ## Files
 | File | Purpose |

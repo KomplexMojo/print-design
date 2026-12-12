@@ -9,6 +9,7 @@ import adsk.core
 import adsk.fusion
 
 from . import outline as O
+from . import params as P
 from . import skeleton
 
 NAME = "main_body"
@@ -24,6 +25,19 @@ def build(b):
     fd = O.FD
     body, through, drill = b.body, b.through, b.drill
     b.extrude(main, skeleton.regions(b)[1], NEW, sym="body_width", name="main_blank")
+    if P.OPTION_C:
+        # option C: the rear joint face is behind the wrist heel, so the heel's sweep into the butt underside is on the
+        # main body (the rear stock rounds it otherwise)
+        if P.BUTT_TYPE == 2:
+            # swept fork: behind the heel the underside follows the fork's core line (the shared outline runs to the
+            # hook root instead), so the main body meets the rear stock flush at the joint face
+            yl = lambda x: f"wrist_heel_y + (({x}) - wrist_heel_x) * (fork_core_y - wrist_heel_y) / (fork_core_x - wrist_heel_x)"
+            xr = "rear_split - 2 mm"
+            sk = b.sketch("main_heel_core")
+            b.poly(sk, [("wrist_heel_x", "wrist_heel_y"), (xr, yl(xr)), (xr, f"{yl(xr)} - 20 mm")])
+            b.done(sk)
+            b.extrude(main, sk.profiles.item(0), CUT, sym="body_width + 2 mm", name="main_heel_core")
+        b.corners(main, [(*O.outline_points()[17], "wrist_heel_r")], "main_wrist")
     # ---- faceted belly under the forend, then the side rounds
     b.belly(main, "main")
     b.round_faces(main, "body_width / 2", "body_round", "main_round", facets=True, skip_x=("rear_split", "front_split"))
@@ -120,47 +134,47 @@ def build(b):
     # tail (on the rear stock / forestock) has 60 degree flanks, is wide at its base and narrows 1:20 along its
     # length, so it wedges tight as the joint bolt pulls it home. A 2 mm EPDM cord in a groove round the tail seals
     # the joint face. One fixed joint size: the stock length changes by reprinting the rear stock.
-    def socket(label, x_lo, length, grow, y, h, w):
-        sk = b.yz_sketch(f"{label}_socket", x_lo)
-        d0 = f"fit_snug - ({length}) * tan(dt_taper)" if grow else "fit_snug"
-        b.trap(sk, y, h, w, d0)
-        b.done(sk)
-        b.extrude(main, sk.profiles.item(0), CUT, dist=length, taper="dt_taper" if grow else "-dt_taper",
-                  name=f"{label}_socket")
-
-    def seal(label, x_face, inward, y, h, w):
-        sk = b.yz_sketch(f"{label}_seal", f"{x_face} - 0.5 mm" if inward > 0 else f"{x_face} - seal_depth")
-        b.trap(sk, y, h, w, "seal_off + seal_w")
-        b.trap(sk, y, h, w, "seal_off")
-        b.done(sk)
-        ring = [pr for pr in b.profiles(sk) if pr.profileLoops.count == 2]
-        b.extrude(main, ring, CUT, dist="seal_depth + 0.5 mm", name=f"{label}_seal_groove")
-
-    # rear joint: the rear stock's tail (rear_stock.py) into the main body
-    ry, rh, rw, rl = "rear_tongue_y", "rear_tongue_height", "rear_tongue_width", "rear_tongue_length"
-    socket("rear", "rear_split - 1 mm", f"{rl} + 1 mm + dt_tip_gap", False, ry, rh, rw)
-    seal("rear", "rear_split", 1, ry, rh, rw)
-    # front joint: the forestock's tail (forestock.py) into the main body
     fy, fh, fw, fl = "front_tongue_y", "front_tongue_height", "front_tongue_width", "front_tongue_length"
-    socket("front", f"front_split - {fl} - dt_tip_gap", f"{fl} + 1 mm + dt_tip_gap", True, fy, fh, fw)
-    seal("front", "front_split", -1, fy, fh, fw)
+    ry, rh, rw, rl = "rear_tongue_y", "rear_tongue_height", "rear_tongue_width", "rear_tongue_length"
+    if P.OPTION_C:
+        pass    # option C: no dovetails; the beams' channels are cut by option_c.py after the parts are fused
+    elif P.OPTION_B:
+        # option B (Darren 2026-12-08): flipped joints, both short keys come out of the main body; the sockets and seal
+        # grooves are in the rear stock and forestock. Each key narrows toward its tip.
+        b.dovetail("rear", (main,), f"rear_split - {rl}", f"{rl} + 1 mm", True, ry, rh, rw)
+        b.dovetail("front", (main,), "front_split - 1 mm", f"{fl} + 1 mm", False, fy, fh, fw)
+    else:
+        # rear joint: the rear stock's tail (rear_stock.py) into the main body
+        b.socket(main, "rear", "rear_split - 1 mm", f"{rl} + 1 mm + dt_tip_gap", False, ry, rh, rw)
+        b.seal(main, "rear", "rear_split", 1, ry, rh, rw)
+        # front joint: the forestock's tail (forestock.py) into the main body
+        b.socket(main, "front", f"front_split - {fl} - dt_tip_gap", f"{fl} + 1 mm + dt_tip_gap", True, fy, fh, fw)
+        b.seal(main, "front", "front_split", -1, fy, fh, fw)
 
     # flutes: shallow recesses on both sides of the main body, on the line of the spare-mag slots. They stop
     # short of the IBU marking surface. The forestock's harness side is plain (Darren 2026-11-24: no indents).
-    sk = b.sketch("body_flute")
-    b.rect(sk, "flute_x0", "flute_x1", "mag_holder_top - mag_slot_h", "mag_holder_top")
-    b.done(sk)
-    for nm, start in (("p", "body_width / 2 - flute_d"), ("n", "-(body_width / 2) - 1 mm")):
-        fl_ = b.extrude(main, sk.profiles.item(0), CUT, start=start, dist="flute_d + 1 mm", name=f"body_flute_{nm}")
-        b.fillet_z_edges(main, fl_, "mag_slot_r", f"body_flute_corners_{nm}")
+    # Option C: none on the main body (Darren 2026-12-09: remove them from both sides)
+    if not P.OPTION_C:
+        sk = b.sketch("body_flute")
+        b.rect(sk, "flute_x0", "flute_x1", "mag_holder_top - mag_slot_h", "mag_holder_top")
+        b.done(sk)
+        for nm, start in (("p", "body_width / 2 - flute_d"), ("n", "-(body_width / 2) - 1 mm")):
+            fl_ = b.extrude(main, sk.profiles.item(0), CUT, start=start, dist="flute_d + 1 mm", name=f"body_flute_{nm}")
+            b.fillet_z_edges(main, fl_, "mag_slot_r", f"body_flute_corners_{nm}")
 
+    if P.OPTION_C:
+        _grip_scallop(b, main)
+
+    if P.OPTION_C:
+        return      # option C: no joint bolts (the forestock and rear stock are screwed to the beams)
     # ---- front joint bolt (r53): up from the main body's underside, head on the tail, nut from the barrel channel
     drill("fjv_hole", "fjv_tip_y + 1 mm", "fjv_x", "hole_d_bolt", "fjv_tip_y + 1 mm - fjv_tail_y + 1 mm", comps)
-    drill("fjv_recess", "fjv_tail_y + 1.5 mm", "fjv_x", "rj_cbore_d", "fjv_tail_y + forend_depth + 2.5 mm", comps)
-    sk, fx, down = b.xz_sketch("fjv_nut_pocket", "fjv_nut_y0")
-    b.hex_y(sk, fx, "fjv_x", "nut_slot_af")
-    b.done(sk)
-    b.extrude(main, sk.profiles.item(0), CUT, dist=b.up(down, "-barrel_r - fjv_nut_y0 + 2 mm"), name="fjv_nut_pocket")
+    if not P.OPTION_B:      # option B: the bolt goes up through the forestock into the main body's key
+        drill("fjv_recess", "fjv_tail_y + 1.5 mm", "fjv_x", "rj_cbore_d", "fjv_tail_y + forend_depth + 2.5 mm", comps)
+        sk, fx, down = b.xz_sketch("fjv_nut_pocket", "fjv_nut_y0")
+        b.hex_y(sk, fx, "fjv_x", "nut_slot_af")
+        b.done(sk)
+        b.extrude(main, sk.profiles.item(0), CUT, dist=b.up(down, "-barrel_r - fjv_nut_y0 + 2 mm"), name="fjv_nut_pocket")
 
     # ---- rear joint bolt (r53): straight up from the grip base through the tail into a nut above it. The hex nut
     # pocket (flats along X, so it cannot turn) runs from the nut seat up through the cradle floor: the nut drops in
@@ -171,3 +185,29 @@ def build(b):
     b.hex_y(sk, fx, "rjg_x", "nut_slot_af")
     b.done(sk)
     b.extrude(main, sk.profiles.item(0), CUT, dist=b.up(down, "stock_top_y - rjg_nut_y0 + 1 mm"), name="rjg_nut_pocket")
+
+
+def _grip_scallop(b, main):
+    """Grip scallop (Darren 2026-12-09): a concave cylindrical cut on each flank, X grip_sc_x0..grip_sc_x1, between
+    grip_sc_top and grip_sc_bot, grip_sc_d deep at its middle; its two end walls are rounded into the flank."""
+    CUT = adsk.fusion.FeatureOperations.CutFeatureOperation
+    ymid = "(grip_sc_top + grip_sc_bot) / 2"
+    for nm, side in (("p", 1), ("n", -1)):
+        # yz sketch: sketch x = -Z, so the +Z flank is at sketch x = -body_width / 2
+        sx = "-" if side > 0 else ""
+        edge = f"{sx}(body_width / 2)"
+        out = f"{sx}(body_width / 2 + 2 mm)"
+        sk = b.yz_sketch(f"grip_scallop_{nm}", "grip_sc_x0")
+        a, c = (edge, "grip_sc_top"), (edge, "grip_sc_bot")
+        way = b.away(a, c, (b.ev(out), b.ev(ymid)))
+        b.poly(sk, [a, c, (out, "grip_sc_bot"), (out, "grip_sc_top")], arcs={0: ("grip_sc_r", way)})
+        b.done(sk)
+        f = b.extrude(main, sk.profiles.item(0), CUT, dist="grip_sc_x1 - grip_sc_x0", name=f"grip_scallop_{nm}")
+        ends = {}
+        for fc in f.faces:
+            g = fc.geometry
+            if isinstance(g, adsk.core.Plane) and abs(g.normal.x) > 0.99:
+                for e in fc.edges:
+                    if b.sharp(e):
+                        ends[e.tempId] = e
+        b.fillet(main.component, [(list(ends.values()), "grip_sc_end_r")], f"grip_scallop_ends_{nm}")

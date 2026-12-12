@@ -1,40 +1,96 @@
 # Biathlon stock: handoff notes for whoever changes the design next
 
-Read this before touching the build. The longer history is in `README.md` §10 and §11; the module layout is §20.
+Read this before touching the build. The design is now built in build123d (`../b123d/`); the Fusion build is frozen at oc8. The longer design history is in `README.md` §10 and §11.
+
+## Source of truth: build123d (Darren 2026-12-10)
+The design is built by **build123d** in `../b123d/`. The Fusion build is **frozen at oc8**: do not run
+`fusion_build_demo.py` or edit `stock_build/<part>.py` / `builder.py` any more. Fusion is a viewer only: open
+`b123d/out/<build>/stock_assembly.step` in Fusion (File > Open, or Insert > Insert Derive/Upload into a scratch
+document) to inspect a build. The oc8 Fusion document and `exports/oc8` stay as the reference the port was
+verified against (b123d README).
+
+Parameters still live where they did: `stock_build/params.py` (`DEMO_PARAMS`, presets) and `stock_params.py`
+(registry, action presets, fits). The build123d evaluator (`b123d/stock_params_eval.py`) reads them directly, so
+edit parameters there. Geometry lives in `b123d/parts.py` (forestock, hand stop, rear stock, beams, caps, clamp,
+hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets), `b123d/ops.py` and
+`b123d/kernel.py` (OCCT helpers, rounds), assembled by `b123d/stock.py`.
+
+## How Darren works (2026-12-10)
+- **Pinned image comments are change requests** on the current build. Find the feature, make the change, rebuild.
+  If the spot is unclear, ask in one line.
+- **Options only when asked.** When he asks for options, show sketches and a decision card; change nothing until he
+  picks. Otherwise make the change directly.
+- **Report in one or two lines** (what changed, checks pass, PR link). **No renders or diagrams** unless he asks
+  or he must choose between options; he reviews in the viewer.
+- **Zero supports, 45 degree rule.** Every overhang must be 45 degrees or steeper *in that part's print
+  orientation* (main body 46 deg on its right side; forestock upright on its joint face, +X up; rear stock upright,
+  butt up, -X up). Use teardrop or diamond tops on horizontal holes and 45 degree roofs or chamfers on down-facing
+  steps; cut chamfers into a part rather than adding wedges. Keep strength and the smooth, curved style: no hard
+  angles or flat-faced blocks; transitions are S-curves of two rounds (comb, wrist step, bolt notch end).
+- Locked: every action and barrel interface (measured 1827F), IBU limits (marking panel = flat sticker area),
+  bought parts in round catalogue sizes. Flag anything that would touch them.
+- One change request = one batched build when several arrive together.
+
+## Per-change checklist (all on the PR branch, then push)
+1. Parameters in `stock_build/params.py` / `stock_params.py`; geometry in `b123d/`.
+2. `cd b123d && python3 stock.py --out out/b1` (about 3 to 5 min). Every part valid and the STL export closes.
+3. `cd fusion && python3 invariants.py --export ../b123d/out/b1 --report ../b123d/out/b1/invariants.md`: 100 of 100.
+   `python3 -m pytest -q` in `fusion/` and `python3 -m pytest -q test_b123d.py` in `b123d/`.
+4. `python3 print_export.py out/b1` (3MF + STL per part in print orientation, plus `print/<part>.png` and
+   `print/plates.png` images of each part on its plate; the drive export copies them) and
+   `python3 render.py out/b1 --stock` (views stay in the repo, not in replies).
+   Then `python3 overhang_check.py out/b1 --report out/b1/overhangs.md`: no NEW down-facing region flatter than
+   45 deg in print orientation. Known, accepted regions are in `overhang_baseline.json` with a reason; add one there
+   only with Darren's OK (`--write-baseline` rewrites the whole file, review the diff).
+   Then `python3 sliver_check.py out/b1 --report out/b1/slivers.md`: no NEW thin blade (RULE, Darren 2026-12-12:
+   never create geometry with thin slivers, e.g. a seam grazing a curve or a fill running out in a wedge).
+5. Update `b123d/PRINT_GUIDE.md` (and the Claude Doc print guide) where the change touches printing, the decision
+   list below, `b123d/README.md` and `../PARTS.md` where they change.
+6. Commit code and `out/b1` together, push (fetch and merge first if rejected, never force). The viewer and the
+   drive export pick it up from the push (step 6 below).
 
 ## Where things are
-- `fusion_build_demo.py`: the script Fusion runs. It loads the `stock_build/` package and rebuilds only the parts
-  whose code or parameter values changed (README §20). `STOCK_REBUILD=full` rebuilds everything,
-  `STOCK_PARTS=hand_stop,...` forces parts.
-- `stock_build/params.py`: `DEMO_PARAMS` (name, unit, expression, comment), `OBSOLETE_PARAMS` (names to delete), the
-  block, butt and sling presets and the `FUSE_*` switches. `stock_build/<part>.py`: one module per part, each with
-  `build(b)`; `builder.py` holds the shared helpers (`b.through`, `b.drill`, `b.xz_sketch`, `b.dovetail`, ...).
-  Anything that needs two parts goes in `assembly.py`, never in a part module.
-- `stock_params.py`: the parameter registry and the action presets (`ACTIONS`). `PARAMETERS.md` is generated from it.
-- `fusion_render_views.py`: saves the standard views. `fusion_balance.py`: centre of gravity estimate.
-- `invariants.yaml`: the locked design invariants (unit tests for the geometry). `snapshot_diff.py`: soft visual diff.
-- `../review/design-constraints.md`: every constraint with value, source and hard/soft, plus known source conflicts.
-  `../review/fable-review-brief.md`: the brief for a read-only design review.
-- `../PARTS.md`: every bought part. `../brief.md`: requirements. `../part.py`: the older build123d model (not current).
+- `../b123d/stock.py`: the build. `--out out/<tag>` builds params.py as it stands; `--as-built` reproduces oc8.
+- `../b123d/verify.py`: part-by-part comparison against any export; `render.py DIR --stock`: whole-stock views.
+- `invariants.yaml` + `invariants.py` (this folder): the locked design invariants; they run on build123d outputs
+  unchanged (the output folder has the Fusion-export shape).
+- `stock_params.py`, `stock_build/params.py`: parameters (above). `PARAMETERS.md` is generated from them.
+- `../PARTS.md`: every bought part. `../brief.md`: requirements. `../part.py`: the old pre-Fusion model (not current).
+- Frozen, reference only: `fusion_build_demo.py`, `stock_build/<part>.py`, `builder.py`, `fusion_render_views.py`,
+  `fusion_export_bodies.py`, `snapshot_diff.py` against Fusion renders.
 
 ## How to change and check
-1. Edit `stock_build/params.py` and the part's module. Never edit the live Fusion timeline or user parameters by
-   hand: recorded rounds break. Always rebuild from the script. A part module may only use its own bodies, the
-   parameters and the skeleton sketches; read a parameter through `b.ev`, `b.vi`, `b.evu` or `b.pv` (never
-   `userParameters` directly), or a later change to it will not trigger that part's rebuild.
-2. Rebuild in Fusion through the Fusion MCP `script` call: load `fusion_build_demo.py` with importlib and call
-   `run('')`, then the same for `fusion_render_views.py` (set `STOCK_VIEWS_DIR`). Only the changed parts rebuild; a
-   full run takes about five minutes and can outlast the MCP timeout; it still finishes. Write stdout to a log file
-   and wait for the `build time:` line. The log's `rebuilt this run:` says which parts were rebuilt.
-3. A build is good only if the report shows every body `valid=True lumps=1`, `chk_* below zero: none`,
-   `joint mismatch: none`, `timeline problems: none` and `skipped rounds: none`. `notes:` lists soft results (a round that took a smaller
-   radius, a kink left sharp); read them. Then look at the rendered views.
-4. Export with `fusion_export_bodies.py` (`STOCK_EXPORT_DIR` = `../exports/rNN`), then
-   `python3 invariants.py --export ../exports/rNN --report ../out/invariants-rNN.md`. Every check must pass before
-   a commit; a failure names the constraint it broke. Then `python3 snapshot_diff.py --candidate ../views-rNN` and
-   look at any flagged overlay (soft, never blocks). README §13. For a code change that must not move geometry,
-   `python3 compare_exports.py ../exports/rOLD ../exports/rNEW` must say `SAME GEOMETRY`.
-5. `python3 make_param_table.py`, run `pytest` here, update `README.md` and `PARTS.md`, commit.
+1. Edit parameters in `stock_build/params.py` / `stock_params.py`, geometry in `b123d/`. Put new dimensions in
+   params, never as numbers in the geometry code.
+2. Build: `cd b123d && python3 stock.py --out out/<tag>` (about 5 min, no Fusion, no credits beyond the session).
+   A build is good only if `build_report.json` shows every part `valid: true`, and the STL export closes (it
+   raises otherwise). `rounds_reduced` / `rounds_left_square` list the cosmetic rounds OCCT could not make; read them.
+3. `cd fusion && python3 invariants.py --export ../b123d/out/<tag> --report ../b123d/out/<tag>/invariants.md`.
+   Every check must pass before a commit; a failure names the constraint it broke.
+4. For a change that must not move geometry elsewhere: `python3 verify.py --ours out/<new> --fusion out/<old>`
+   (cells table shows where they differ).
+5. `python3 render.py out/<tag> --stock`, look at the views. Then `python3 -m pytest test_b123d.py`, update the
+   b123d README, `PARTS.md` and the decision list below, commit.
+6. **Every completed design change commits its exports and its print guide**, in the same commit as the code, and
+   pushes:
+   - the rebuilt `b123d/out/<tag>/` folder (per-part STEP/STL, `stock_assembly.step`, `params.json`,
+     `build_report.json`, `invariants.md`, views) and its `print/` folder (`python3 print_export.py out/<tag>`);
+   - `b123d/PRINT_GUIDE.md` brought in line with the build (plates and orientations, supports per part, settings,
+     modifiers, anything the change moved), and the same edit made in the Claude Doc "Option C print guide (Bambu
+     H2S)" (https://claude.ai/artifact/CebEMjS8KqrgXksvJicFmm). The repo file is what ships; the doc is for reading.
+   Darren's Mac then does the rest within a minute (`b123d/view.py --install-service`): the viewer
+   (http://127.0.0.1:3939/viewer) shows the newest pushed `stock_assembly.step`, and `b123d/auto_export.py` copies
+   the build to `/Volumes/Darren_Ditto_Ext/3D Print Exports/biathlon_stock_v1_<PR>_<issue>/` (front, mid, butt,
+   handstop, clamp, caps as .stl + .3mf, print_guide.md, print_orientations.md, version.json; PR = highest PR in the
+   build, issue = highest issue it references; see auto_export.py). An unpushed build reaches neither. Say "open it
+   in the viewer" or "it is on the export drive" only after the push.
+7. To print: `python3 print_export.py out/<tag>` writes `out/<tag>/print/<part>.3mf` already in print
+   orientation on the H2S plate (do not auto-orient in Bambu Studio).
+8. To look at it in Fusion: open `out/<tag>/stock_assembly.step` (named, coloured component per part, beams and
+   hardware). Never model in that document; changes go into the code.
+9. **Reporting (Darren 2026-12-10): no diagrams or renders after every change.** When a change builds clean and
+   passes the checks, just tell him it is done (one line); he reviews it in the viewer. Send pictures only for
+   options he must choose between, or when he asks.
 
 ## Rules that bite
 - A new parameter must be defined above every parameter that uses it. A unitless parameter cannot be evaluated
@@ -44,8 +100,10 @@ Read this before touching the build. The longer history is in `README.md` §10 a
 - Bought parts get round sizes (Darren 2026-11-30). A pillar, tube, rod or anything cut to length is a whole millimetre
   (32, not 31.234): make the cut length the parameter and derive the printed geometry from it, never the other way round.
   Bolts are catalogue lengths. Fit clearances stay as calculated; they are printed, not bought.
-- Rebuilds cost credits. Batch changes, one rebuild per request where possible. A change to `builder.py` or
-  `outline.py` rebuilds every part; a change to the skeleton rebuilds rear stock, main body and forestock.
+- A cut that splits faces can leave a mesh that will not close (STL export raises) far from the change; `solid.clean()`
+  after the cut fixes it (the bolt-notch S-curve needed it).
+- Batch changes into one build where possible. OCCT rounds can fail where Fusion's succeed: order operations so a
+  round's tangent chain ends where it should, and list any round you reduce in the build report.
 
 ## Decided. Do not revert
 - Only stock length, cheek height, hand stop, harness positions, spare-mag side and the grip (girth M, length J,
@@ -70,6 +128,42 @@ Read this before touching the build. The longer history is in `README.md` §10 a
   body, head bearing on the forestock tail, nut dropped in from the barrel channel. No pocket cover. Pillars: both
   bedding bolts and the grip bolt (the front one breaks ~0.5 mm into the mag well, as on the factory stock). ISO 7089 washers.
 - Lower unit and action cradle are separate components, joined to the main body for printing. No fasteners.
+- Grip guard + standing block (Darren 2026-12-11, cards and markup): the lower unit prints apart, outside shape
+  unchanged (Darren kept the shape). `grip_guard` = grip + trigger guard + 10 mm mount plate; it goes on after the
+  bedding bolts, so there is no bolt pass-through. Joint to the main body: 16 mm key and tongue in an underside pocket,
+  DIN 7984 M5 x 8 through the tongue into a rear-beam T-nut (capped), DIN 7984 M5 x 40 up the guard's front leg into a
+  nut that LIES ON A MAIN BODY FLOOR (slid in from the bedding counterbore; Darren's markup: a nut in a pocket open
+  at the underside pulls through). `standing_block` slides onto the guard's front from the muzzle end on a 45 degree
+  dovetail under the mount plate (split on blk_mount_y back from the sweep's heel), locked by an M5 x 10 down from
+  the sweep's top. `lu_*`, `chk_lu_*`, invariant grip-front-nut-floor; b123d `heart.build(split=True)`,
+  `parts.lower_joint`, `parts.standing_block_split`. Supersedes "joined to the main body for printing" below.
+- Grip guard prints UPSIDE DOWN on its stock face (Darren 2026-12-11, card + approved sketch; supersedes the key and
+  tongue and the M5 x 8 above): a 45 degree V key hangs from the main body (X -87 to -40) into a V pocket in the grip's
+  top; DIN 7984 M5 x 30 up a bore from the grip's base into the rear-beam T-nut, cap at the base; trigger opening
+  floor and the bow under it are a 45 degree V (`lu_v_*`, `lu_bow_*`), bow tip ~14 mm deeper; belly_ramp 7 (45 deg).
+  The block seam follows the sweep arc's 45 degree tangent, so the guard top runs smoothly into the block holder
+  (Darren markup). Rail taper wedges run through the bow (a step there was a flat roof). Gate rules: <= 10 mm walled
+  flat bridges and regions within 1.5 mm of the plate pass.
+- Trigger guard opening (Darren 2026-12-11, cards; supersedes the V floor above): the opening's front is the
+  factory X 27 (scan -31..27) so the blade (X 0) sits mid-opening for winter gloves; the front leg spans X 27 to 50
+  (`guard_front_x` 50, `guard_rake` 14), hides the rear bedding bolt and runs into the finger dip, whose arc carries the
+  guard / block seam (55 degree tangent). Two DIN 7984 M4 x 45 beside the rear bolt (`lu_fs_*`), nuts slid in from the
+  washer hole; block lock DIN 7984 M5 x 35 up from a capped recess in the block's underside into a nut in the leg
+  (`lu_lock_*`). The opening keeps its normal rounded shape: no V floor, no bow (`lu_v_*`, `lu_bow_*` unused).
+- Simplified grip guard (Darren 2026-12-11, cards E and markup; supersedes the V key, rear screw up the grip base,
+  2 x M4 front screws and the block's lock screw above): original grip back with a small r 12 sweep into a rear
+  tab under the wrist (`lu_rt_*`, Darren 22:22: the long sweep to the rear joint left no glove room), top
+  countersunk 6 mm into the main body (`lu_pk_*`), hooked front tab by the mag well (`lu_tab_*`), one capped DIN 7984
+  M5 x 12 up through the rear tab into a rear-beam T-nut (`lu_rs_*`), printed plug in the rear bedding bolt's washer hole,
+  block locked by a DIN 7984 M5 x 20 up into a square nut slid into the mount from its back (`lu_ss_*`, 2026-12-12). Fit order: action and bedding bolts, plug, block onto guard,
+  hook guard in, swing up, rear screw. The top-down grip bolt (`lu_tb_*`) was tried and dropped (it needed the action
+  out while the guard hides the bedding bolt). The block front's print bevels stay (Darren: printing aid).
+  Markup cleanups: the holder's sharp rear tip is cut off (a seam to the block is fine), the side cove fill meets the
+  dip on the dip circle itself (no notch above the slot), and the rail narrows into the grip along an arc cut BEFORE
+  the side rounds (`heart.rail_taper`), so the rounds follow it with no fold (the old after-round V wedges made one).
+- RULE (Darren 2026-12-11): support marks are fine on internal or less visible faces; never bend geometry or the
+  print orientation to avoid them there. overhang_check.py passes regions whose faces look into material within
+  40 mm (hidden), plus baseline entries; only visible faces must print clean.
 - Standing block (Darren 2026-11-30, r54): guard + top 10 mm of the block are a fixed mount point; the block below
   it is a variant chosen by `standing_block_type` (1 slab, 2 palm saddle), joined and printed as one piece.
 - Harness: a raised boss on the forestock side opposite the mags, with a T-slot, mouth toward the butt, stop toward
@@ -98,18 +192,53 @@ Read this before touching the build. The longer history is in `README.md` §10 a
 - No snag: every fastener head or nut is recessed. Every bought part is a real catalogue size, listed in PARTS.md.
 - No thumb shelf on the grip. Action bolt positions are explicit.
 - Marking (Darren 2026-11-29, r49): name, club and a derived serial debossed 0.6 mm on the main body's mag side below
-  the flute, clear of the IBU marking surface. Name/club from the fit record (`MARKING` overrides); serial from
+  the flute, clear of the IBU marking surface. Option C (Darren 2026-12-09): on the spare-mag pad's outer face instead. Name/club from the fit record (`MARKING` overrides); serial from
   `stock_params.config_serial`. Bump `STOCK_REVISION` each revision. README §15.
 - Spare rounds (Darren 2026-12-04, r58; replaces the r56/r57 main-body column): one horizontal row of six .22 LR bores
   in the swept-fork butt's comb, on the side away from the cheek (`round_side` = -`face_side`), X -202 to -252 at 10 mm,
   15 mm below the comb top, 21 deep, leaning 20° so a round settles in muzzle up. The main body is solid there again
   and the flutes and marking band run to their pre-r56 end. Swept fork only. Printed bores only, no holder.
 - IBU: 140 mm depth below the bore (block, guard and magazine count), cheek 40 mm, marking surface from 150 mm.
+  The marking panel is only a sticker area (Darren 2026-12-10): it needs a flat, unbroken surface on each side
+  (X marking_start..+50, Y -47..-7, invariants `ibu-marking-*`); openings elsewhere, such as the T-nut screw from
+  below at X 150, are fine.
 
 - Option B (Darren 2026-12-08, branch claude/option-b-halves, README §21): halves on the centre plane, aluminium tubes
   across both joints, M5 cross bolts. Built in its own Fusion document, never in "Biathlon Stock Prototype". Every
   sketch and plane lives in its part's component; parts are tied by as-built rigid joints. With OPTION_B the front
   dovetail is a short 25 x 12 key (tubes take the bending); tubes are bonded in the main body only.
+- Option C (Darren 2026-12-08, branch claude/option-c-backbone, README §22): two 20 x 20 slot-6 aluminium beams (one
+  500 mm bar cut once at 330) held in the one-piece main body by M5 screws from outside into T-nuts (Darren 2026-12-09: no epoxy, nothing drilled through the extrusion, snap-in caps over every exposed head; README §22); forestock and rear stock slide on and screw to the
+  beams with M5 into T-nuts. No dovetails, joint bolts, grip bolt, tubes or halves; top-loading spare mags; rear joint
+  at X -140; forend tip 495. OPTION_C is the default on that branch. Own Fusion document "Biathlon Stock Option C".
+
+- Zero supports (Darren 2026-12-10, print guide "Option C print guide (Bambu H2S)", README §22): goal is a design that
+  prints with no support. D1 45 degree roofs past both channel ends (`oc_end_roof_f`, `oc_end_roof_r`); D2 +0.2 mm on the
+  heart sockets' up face (`oc_roof_gap`, bridged roof); D3 45 degree wedge on the harness boss's rear face, and a 45 degree
+  chamfer cut into the mag pad's rear end (build123d; Darren 2026-12-10: the added wedge there read as a separate block) (Darren 2026-12-10: NO lip chamfer; it thinned the T-slot lips under the block and failed
+  `harness-lips`; the lip end prints as a 1.6 mm bridge); D4 hand stop printed apart (option C `FUSE_HANDSTOP = False`, supersedes r55 for
+  C): held by the sling bolt, located by a key in a forestock pocket (`hs_key_*`), no new screws; D6 top hook falls to the comb at 45 degrees (`top_hook_fall`). Fork windows (Darren 2026-12-10, supersede the D6
+  diamond and the echo window, whose rear edge was a ceiling): one large teardrop near the main stock (`fork_drop_*`)
+  and three small drops on an arc concentric with the butt plate (`fork_drops_*`), all pointing at the butt with 45
+  degree flanks, so the upright print needs no support (only a 2 mm crown at each 1.5 mm point round). The large drop
+  sits between the bungee clamp nut holes and its point aims at the middle small drop (tilted 14.5 deg); the upper and
+  lower small drops point 15 deg up and down (`fork_drops_tilt`).
+- Sling-cable tie-off (Darren 2026-12-10, zero-support builds): 3.5 mm teardrop-section hole from the underside of
+  the toe, leaning 45 deg out to the right side (`tie_*`), replacing the side-to-side strap hole. Rear stock stays upright (D5): 100 % infill behind the beam and a
+  250 N hook proof load on a PETG print before PAHT-CF. The main body keeps supports only in the mag well, trigger
+  pocket (locked action geometry) and under the grip/block flank.
+- Action hold-down (Darren 2026-12-10, PLA test: the stock pulled off the action with the bolts tight; no epoxy):
+  an ISO 7089 M8 washer (16 x 8.4 x 1.6) under each bedding bolt head bears on the pillar and on a printed shoulder
+  round it (`act_washer_*`, counterbore 16.5, pillars 16). Supersedes F-01 (epoxy-bonded pillars).
+- Grip 18 mm forward (Darren 2026-12-10, `grip_fwd`): guard opening rear 31 behind the trigger blade, as on his
+  factory 1827F; 1827F `trigger_slot_x0` -44 -> -26.
+- Finger dip in the standing block's top front under the mag release (Darren 2026-12-10, gloved finger):
+  `blk_dip_*`, 10 deep, r 20, same on every block variant.
+- Wrist behind the action (Darren 2026-12-10, r66 builds): the bolt flat rises to the stock top beside the action in
+  an S-curve of two equal rounds over `wrist_sweep` (24 mm) starting at the action's rear, like the comb's S-curve;
+  replaces the 10 mm `wrist_step` ramp's hard angle. Nothing stands behind the action (bolt and thumb room); the bed
+  floor under the action's rear stays (2 mm shelf, hidden by the action). No grip scallop on either flank
+  (`grip_scallop` = 0, Darren 2026-12-10). The as-built oc8 build keeps the ramp and the scallop.
 
 ## Still open (waiting on Darren)
 Action thread depth (`act_thread_engage`, sets the bedding-bolt seat), safety-lever side (`safety_side`, assumed the

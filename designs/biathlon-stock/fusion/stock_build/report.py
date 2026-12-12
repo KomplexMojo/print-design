@@ -5,14 +5,20 @@ notes recorded by every stage (kept in the design, so a part that was not rebuil
 import adsk.core
 import adsk.fusion
 
-JOINTS = (("rear_split", "rear", "main"), ("front_split", "main", "fore"))
+from . import params as P
+
+# (joint, part behind, part ahead, lowest Y compared): the fused grip (option B, F-05; 100 mm grip, F-09) reaches 2.5 mm
+# behind the rear joint face under the rear stock, so the rear section is compared above the wrist underside only
+JOINTS = (("rear_split", "rear", "main", "wrist_under_y - 1 mm"), ("front_split", "main", "fore", None))
 JOINT_TOL = 0.05        # cm: neighbouring sections must agree to 0.5 mm in height and width
 
 
-def section(body, x0, x1):
-    """Bounding box (y0, y1, z0, z1) in cm of the part of `body` between x0 and x1, or None."""
+def section(body, x0, x1, y_lo=None):
+    """Bounding box (y0, y1, z0, z1) in cm of the part of `body` between x0 and x1 (and above y_lo), or None."""
     tb = adsk.fusion.TemporaryBRepManager.get()
     bb = body.boundingBox
+    if y_lo is not None:
+        bb = adsk.core.BoundingBox3D.create(adsk.core.Point3D.create(bb.minPoint.x, y_lo, bb.minPoint.z), bb.maxPoint)
     box = adsk.core.OrientedBoundingBox3D.create(
         adsk.core.Point3D.create((x0 + x1) / 2, (bb.minPoint.y + bb.maxPoint.y) / 2, (bb.minPoint.z + bb.maxPoint.z) / 2),
         adsk.core.Vector3D.create(1, 0, 0), adsk.core.Vector3D.create(0, 1, 0),
@@ -38,10 +44,11 @@ def joint_sections(design, occs):
     must match, so the parts still line up after one of them is rebuilt on its own."""
     um = design.unitsManager
     out, bad = [], []
-    for split, a, b in JOINTS:
+    for split, a, b, low in JOINTS:
         x = um.evaluateExpression(split, "mm")
-        sa = union([section(bd, x - 0.1, x - 0.02) for bd in occs[a].component.bRepBodies])
-        sb = union([section(bd, x + 0.02, x + 0.1) for bd in occs[b].component.bRepBodies])
+        y_lo = um.evaluateExpression(low, "mm") if low else None
+        sa = union([section(bd, x - 0.1, x - 0.02, y_lo) for bd in occs[a].component.bRepBodies])
+        sb = union([section(bd, x + 0.02, x + 0.1, y_lo) for bd in occs[b].component.bRepBodies])
         if sa is None or sb is None:
             bad.append(f"{split}: no section")
             continue
@@ -76,10 +83,30 @@ def report(design, occs, problems=(), log=print, notes=(), built=()):
     bad = [f"{up.item(i).name} ({up.item(i).value * 10:.2f})" for i in range(up.count)
            if up.item(i).name.startswith("chk_") and up.item(i).value < -1e-7]
     log("chk_* below zero: " + (", ".join(bad) if bad else "none"))
+    # review F-08: a live parameter that does not match its row in params.py (for example a stale [manual] hand value
+    # that the build may not overwrite) is reported, so the model never silently differs from the source
+    from . import params as P
+    um, diff = design.unitsManager, []
+    for name, unit, expr, _c in P.DEMO_PARAMS:
+        q = up.itemByName(name)
+        if q is None:
+            diff.append(f"{name} (missing)")
+            continue
+        if q.expression.replace(" ", "") == expr.replace(" ", ""):
+            continue
+        try:
+            want = um.evaluateExpression(expr, unit or "")
+        except Exception:
+            want = None
+        if want is None or abs(want - q.value) > 1e-6:
+            diff.append(f"{name} ({q.expression} vs {expr})")
+    log("parameter differs from params.py: " + ("; ".join(diff) if diff else "none"))
     for n in ("action_type", "lop", "lop_heel", "comb_top", "act_screw_front_x", "act_screw_rear_x", "act_cbore", "cradle_w",
               "rjg_x", "rjg_nut_y0", "rjg_head_y", "fjv_x", "fjv_nut_y0", "fjv_head_y", "bungee_x", "block_length",
               "block_position", "grip_round", "barrel_r", "bolt_clear_x", "chk_rear_plate"):
         q = up.itemByName(n)
+        if q is None and n in getattr(P, "OPTION_C_DROPPED", ()):
+            continue            # option C has no joint bolts: those rows are not written
         log(f"{n} = {q.value * 10:.2f} mm" if q else f"{n}: missing")
     try:
         lines, bad = joint_sections(design, occs)

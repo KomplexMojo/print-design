@@ -19,6 +19,8 @@ variants:
     overrides: {wall_loops: "4", sparse_infill_density: "40%"}
   petg:
     filament: "Bambu PETG Basic @BBL H2S"
+  thin_walls:     # biathlon stock (Darren 2026-12-12): rims under one line width print as variable-width walls
+    overrides: {wall_generator: "arachne", detect_thin_wall: "1"}
 
 # Extra directories to search for preset JSON files (user presets live in
 # BambuStudio/user/<id>/{machine,process,filament}).
