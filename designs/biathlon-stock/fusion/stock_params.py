@@ -99,7 +99,8 @@ ACTIONS = {
                    # trigger pocket 26.2 wide -51..20, 1.2 mm off centre toward the bolt side (scan walls -14.3 / +11.9; Darren 2026-11-27), ledge 44.5 below the bore (29.4 below the bed, 43.5 below the top)
                    "act_trig_x0": "-51 mm", "act_trig_x1": "20 mm", "act_trig_off": "1.2 mm", "act_wall_h": "14.1 mm", "act_trig_drop": "29.4 mm",
                    "act_trig_nose_x0": "-63 mm", "act_trig_nose_w": "16 mm", "act_trig_nose_drop": "14.9 mm",
-                   "trigger_slot_x0": "-44 mm", "trigger_slot_x1": "14 mm", "trigger_slot_width": "20 mm",
+                   # slot rear -44 -> -26 (Darren 2026-12-10): the guard opening rear moved 18 mm forward with the grip; the trigger blade is at X 0
+                   "trigger_slot_x0": "-26 mm", "trigger_slot_x1": "14 mm", "trigger_slot_width": "20 mm",
                    "act_screw_d": "6 mm", "act_head_d": "10 mm", "act_pillar_d": "10 mm",
                    # Fortner straight-pull handle: one notch in the bolt-side wall, -71..2, floor 17.6 below the bore
                    "bolt_notch_x": "-34.5 mm", "bolt_notch_length": "73 mm", "bolt_notch_depth": "17.6 mm",
