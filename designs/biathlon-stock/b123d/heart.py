@@ -270,6 +270,10 @@ def lower_unit(p, R, passthrough=True, sweep_y=None):
     bh, btop = -p.block_height, gbm
     top_e = y1 + 6
     rr, rc, rb = p.guard_rear_r, p.guard_corner_r, p.guard_blend_r
+    if sweep_y is not None:
+        # Darren 2026-12-12 markup (ugly step at the mount's back): the rail's blend ends tangent to the block's rear
+        # face exactly on the mount line, so the guard and the block meet flush there
+        rb = min(rb, gbm + p.blk_mount_y)
     gf = lambda y: ev(O.gf(f"{y} mm"))
     lf = lambda y: ev(O.lf(f"{y} mm"))
     k = p.blk_front_rake / (p.block_height - p.forend_depth)
@@ -343,6 +347,11 @@ def lower_unit(p, R, passthrough=True, sweep_y=None):
     heel = K.cut(heel, box(x_bt, p.blk_front_x + 10, bh - 5, btop + 5, -p.body_width, p.body_width))
     front = block_solid(p.block_width, p.block_corner_r, p.block_round)
     front = K.cut(front, box(p.blk_rear_x - 10, x_bt, bh - 5, btop + 5, -p.body_width, p.body_width))
+    sph_dip = sweep_y is not None and "blk_dip_sx" in p.rows
+    if sph_dip:
+        # Darren 2026-12-12: the dip stops at the block mount; the leg's front keeps its arc, cut from the guard alone
+        # before the block joins (a cut bounded on the block's top plane gave OCCT an invalid solid)
+        g = K.cut(g, cyl_z(p.blk_dip_x, gbm - p.blk_dip_d + p.blk_dip_r, 2 * p.blk_dip_r, -p.body_width, p.body_width))
     g = K.fuse(K.fuse(g, heel), front)
     # leg front and the sweep, rounded as one tangent chain on the joined part
     hw = p.guard_width / 2
@@ -359,11 +368,35 @@ def lower_unit(p, R, passthrough=True, sweep_y=None):
     # finger dip in the block's top front under the magazine release (Darren 2026-12-10, gloved finger)
     yc = gbm - p.blk_dip_d + p.blk_dip_r
     dip = cyl_z(p.blk_dip_x, yc, 2 * p.blk_dip_r, -p.body_width, p.body_width)
-    g = K.cut(g, dip)
+    if sweep_y is not None and "blk_dip_sx" in p.rows:
+        # Darren 2026-12-12 (approved sketch block-mount-cleanup-v2): the dip is a round indent in the block's top,
+        # a semicircle seen from the front (a sphere, r blk_dip_r, blk_dip_d deep); it stops at the block mount, so
+        # the leg's front keeps its arc above the block top only
+        # sphere axis along X (poles in the air ahead of the block and over the leg's foot; seam on the far side)
+        sp = bd.Solid.make_sphere(p.blk_dip_r).rotate(bd.Axis.Y, 90)
+        from OCP.ShapeFix import ShapeFix_Shape
+        if not g.is_valid:      # the leg's chain round can leave a tolerance fault that the sphere cut trips on
+            sf = ShapeFix_Shape(g.wrapped)
+            sf.SetPrecision(1e-4)
+            sf.Perform()
+            g = one(bd.Solid(sf.Shape()))
+        g = K.cut(g, sp.moved(bd.Location((p.blk_dip_x + p.blk_dip_sx, yc, 0))))
+        R.sweep = None
+        R.dip = None      # no 45 degree cut-back: that was for the old side-on dip
+        R.leg_foot = (p.blk_dip_x - math.sqrt(p.blk_dip_r ** 2 - (yc - gbm) ** 2), gbm)
+        sph = lambda e: all(abs(math.dist((q.X, q.Y, q.Z), (p.blk_dip_x + p.blk_dip_sx, yc, 0)) - p.blk_dip_r) < 0.05
+                            for q in (e.position_at(t_) for t_ in (0, 0.5, 1)))
+        on_c = lambda e: abs(math.hypot(K.mid(e).X - p.blk_dip_x, K.mid(e).Y - yc) - p.blk_dip_r) < 0.05 and K.mid(e).Y > gbm + 0.01
+        g = R.fillet(g, [e for e in g.edges() if on_c(e) and not K.along(e, "z") and K.sharp(e, g)], p.block_round / 2,
+                     "leg_dip_round")
+        g = R.fillet(g, [e for e in g.edges() if sph(e) and K.sharp(e, g)], p.blk_dip_edge_r, "blk_dip_round")
+    else:
+        g = K.cut(g, dip)
     # Darren 2026-12-11 (card): the guard's front leg runs into the finger dip, whose rear wall carves the sweep; the
     # dip arc then carries the guard / block seam, and the edge across the leg where it meets the dip is rounded too
     dip_x0 = p.blk_dip_x - math.sqrt(p.blk_dip_r ** 2 - (p.blk_dip_r - p.blk_dip_d) ** 2)    # dip's rear edge on the block top
-    into_dip = lf(gbm) > dip_x0
+    into_dip = lf(gbm) > dip_x0 and not (sweep_y is not None and "blk_dip_sx" in p.rows)
+    done_dip = sweep_y is not None and "blk_dip_sx" in p.rows
     if into_dip:
         R.sweep = (p.blk_dip_x, yc - p.blk_dip_r, p.blk_dip_r)
     on_c = lambda e: abs(math.hypot(K.mid(e).X - p.blk_dip_x, K.mid(e).Y - yc) - p.blk_dip_r) < 0.05
@@ -375,8 +408,9 @@ def lower_unit(p, R, passthrough=True, sweep_y=None):
         r_dip = p.block_round / 2
         g = R.fillet(g, [e for e in g.edges() if K.along(e, "z") and K.mid(e).Y > gbm + 1 and on_c(e) and K.sharp(e, g)],
                      r_dip, "leg_dip_round")
-    on_dip = [e for e in g.edges() if on_c(e) and not K.along(e, "z") and K.sharp(e, g)]
-    g = R.fillet(g, on_dip, r_dip, "blk_dip_round")
+    if not done_dip:
+        on_dip = [e for e in g.edges() if on_c(e) and not K.along(e, "z") and K.sharp(e, g)]
+        g = R.fillet(g, on_dip, r_dip, "blk_dip_round")
     # trigger slot down through the guard, rear bolt access hole through the sweep and block
     cut = box(p.trigger_slot_x0, p.trigger_slot_x1, p.finger_hole_y1 - 1, -p.act_trig_depth + 1,
               -p.trigger_slot_width / 2, p.trigger_slot_width / 2)

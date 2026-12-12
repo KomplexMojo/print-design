@@ -3782,9 +3782,9 @@
    "value_mm": 20.0
   },
   "lu_rt_proud": {
-   "expression": "5 mm",
+   "expression": "6 mm",
    "unit": "mm",
-   "value_mm": 5.0
+   "value_mm": 6.0
   },
   "chk_lu_tb_tip": {
    "expression": "0 mm",
@@ -3812,9 +3812,9 @@
    "value_mm": 0.6
   },
   "lu_ss_len": {
-   "expression": "8 mm",
+   "expression": "20 mm",
    "unit": "mm",
-   "value_mm": 8.0
+   "value_mm": 20.0
   },
   "lu_ss_bore": {
    "expression": "6 mm",
@@ -3825,6 +3825,21 @@
    "expression": "lu_dv_x0 + 12 mm",
    "unit": "mm",
    "value_mm": 20.0
+  },
+  "lu_lk_skin": {
+   "expression": "1.5 mm",
+   "unit": "mm",
+   "value_mm": 1.5
+  },
+  "blk_dip_sx": {
+   "expression": "3 mm",
+   "unit": "mm",
+   "value_mm": 3.0
+  },
+  "blk_dip_edge_r": {
+   "expression": "4 mm",
+   "unit": "mm",
+   "value_mm": 4.0
   },
   "lu_tab_len": {
    "expression": "4 mm",
@@ -3865,7 +3880,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-ASQGB3",
+  "serial": "R66-7VSKVJ",
   "revision": "r66"
  }
 }

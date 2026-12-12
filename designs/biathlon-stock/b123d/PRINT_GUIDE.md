@@ -1,5 +1,5 @@
 <!-- Repo copy of the Claude Doc "Option C print guide (Bambu H2S)", https://claude.ai/artifact/CebEMjS8KqrgXksvJicFmm
-     (rev 15, 2026-12-12, matches build b1 print_export at PR 63 dfa6839: grip guard + standing block split, rear tab, countersunk top, hooked front tab, bore plug with the caps, hidden-face support rule). This file is what auto_export.py ships with every build as <version>_print_guide.md.
+     (rev 15, 2026-12-12, matches build b1 print_export at PR 63 4550458: grip guard + standing block split, block dish dip and M5 x 20 lock, rear tab, countersunk top, hooked front tab, bore plug with the caps, hidden-face support rule). This file is what auto_export.py ships with every build as <version>_print_guide.md.
      Every design change that affects printing updates this file AND the doc in the same commit (HANDOFF.md step 6). -->
 
 # Option C print guide (Bambu H2S)
@@ -36,10 +36,10 @@ Pictures of each part on its plate, in print orientation: `out/b1/print/plates.p
 | 2 | Forestock | Upright on its joint face, beam channel open at the bottom | none | 64 x 61, 279 tall | 25 cm² |
 | 3 | Rear stock | Upright on its joint face, butt at the top | none | 50 x 197, 315 tall | 46 cm² |
 | 4 | Hand stop | Upright, stop face on the plate (least overhang) | none | 45 x 29, 80 tall | 8.5 cm² |
-| 6 | Grip guard (grip, trigger guard, mount plate, rear tab) | Upside down on its stock face, grip base at the top | none | 173 x 36, 106 tall | 19 cm² (17 of it the trigger opening floor, inside the guard) |
-| 6 | Standing block | On its front face, palm saddle to the side | none | 39 x 30, 70 tall | 1.2 cm² (hidden faces) |
+| 6 | Grip guard (grip, trigger guard, mount plate, rear tab) | Upside down on its stock face, grip base at the top | none | 173 x 36, 106 tall | 20 cm² (17 of it the trigger opening floor, inside the guard) |
+| 6 | Standing block | On its front face, palm saddle to the side | none | 39 x 34, 70 tall | 2.6 cm² (1.4 of it on hidden faces in the lock recess) |
 | 4 | Bungee clamp bar | Flat | none | 12 x 43, 6 tall | 0 |
-| 5 | 14 bolt caps and the bedding-bolt bore plug (ASA) | Flat, outer face down, 20 mm grid | none | 110 x 53, 15 tall (the plug; caps 2 tall) | 1.2 cm² |
+| 5 | 15 bolt caps and the bedding-bolt bore plug (ASA) | Flat, outer face down, 20 mm grid | none | 110 x 53, 15 tall (the plug; caps 2 tall) | 1.3 cm² |
 
 The main body at 29.5 degrees leaves only about 2.5 mm a side along the plate's X edge (335 of 340 mm). Use no brim, or a brim of 2 mm at most, and add mouse ears (brim ears) at the corners if the first layer lifts. The caps are ASA, so they run on their own plate or with other ASA parts.
 
@@ -49,7 +49,7 @@ Why these positions:
 - **Forestock upright.** No outside face touches the plate or a support. Layers run across the bore, which is fine here because the front beam carries the bending. Harness loads run along the layers.
 - **Rear stock upright.** Its sides are rounded, so on its side a large show face would sit on supports. Upright needs none. The trade-off is strength: see D5 and the proof load below.
 - **Grip guard upside down on its stock face** (Darren 2026-12-11, replaces upright on the grip's base). The stock face, mount plate and dovetail sit flat on the plate. The trigger opening keeps its normal rounded shape; its floor is a roof in this position and takes support inside the opening (Darren 2026-12-11: support marks are fine on internal or less visible faces, so the earlier 45 degree V floor is gone). Layers cross the grip; it is short and stout (36 x 40 mm).
-- **Standing block on its front face.** Least overhang (1.2 cm², all on hidden faces; the front bevels and the finger dip's 45 degree cut-back are print aids); the palm saddle and both flanks print as walls, so the face the hand touches has no support marks. The dovetail's 45 degree flanks print without support in every position.
+- **Standing block on its front face.** Least overhang (2.6 cm², mostly hidden in the lock recess; the front bevel is a print aid and the round finger dish prints as a steep bowl); the palm saddle and both flanks print as walls, so the face the hand touches has no support marks. The dovetail's 45 degree flanks print without support in every position.
 - **Hand stop upright.** The stop face prints flat on the plate, so the face the hand pushes on comes out clean. On its side works too (about the same overhang).
 
 ## Supports per part
@@ -111,8 +111,8 @@ Support marks are fine on hidden faces (internal faces, joints, pockets, faces c
 | Zone | Where | b1 |
 | --- | --- | --- |
 | Front face | on the plate | None. Brim 5 mm. |
-| Finger dip and front bevels | top front | None: the flat front bevels and the dip's 45 degree cut-back are print aids (Darren 2026-12-11: keep them). |
-| Dovetail tail; set screw access bore and square nut slot | top and bottom | None (teardrop bore); 0.5 cm² hidden roof in the nut slot. |
+| Round finger dish and front bevel | top front | None: the dish is a sphere with 4 mm edge rounds (Darren 2026-12-12), its walls stand steep in this position; the flat front bevel is a print aid (Darren 2026-12-11: keep it). |
+| Dovetail tail and the lock screw's capped recess | top, bottom | About 1.4 cm² hidden roof in the recess; support marks fine there. The square nut slot is in the grip guard's mount (from its rear face), a short hidden bridge. |
 
 ### Hand stop (upright)
 
@@ -204,7 +204,7 @@ After printing (PAHT-CF):
 2. Remove brim and the few remaining supports (main body, inside the grip guard's trigger opening). Support for PA/PET peels off by hand; do not pry inside channels.
 3. Anneal at 100 °C for 8 h, part lying on its side on a flat tray, slow ramp both ways.
 4. Check each beam slides in by hand, the hand stop key seats, the grip guard's top plugs into its pocket in the main body and its front tab hooks into its slot and the standing block slides onto its dovetail. If a roof bridge sagged, report the spot and the amount (no sanding: the fix goes into the CAD).
-5. Fit T-nuts (one more in the rear beam's bottom slot for the grip guard), beams, the action and both bedding bolts, then: push the printed bore plug up into the rear bolt's washer hole; drop the square nut into the standing block's tail, slide the block onto the guard from the front and snug its set screw from below; hook the guard's front tab into its slot by the magazine well, swing the grip up into its pocket and fit the M5 x 12 up through the rear tab, then its cap. Then the snap caps. Take the grip guard off before pulling the action.
+5. Fit T-nuts (one more in the rear beam's bottom slot for the grip guard), beams, the action and both bedding bolts, then: push the printed bore plug up into the rear bolt's washer hole; slide the square nut into the mount's slot from its rear face, slide the block onto the guard from the front and fit the M5 x 20 up from the block's underside, then its cap; hook the guard's front tab into its slot by the magazine well, swing the grip up into its pocket and fit the M5 x 12 up through the rear tab, then its cap. Then the snap caps. Take the grip guard off before pulling the action.
 
 First print to run: a 40 mm long coupon of each socket and channel end (cut from the b1 export), PLA, to check bridge sag against the 0.1 and 0.2 mm fits before a full part.
 
@@ -220,7 +220,7 @@ D1 to D4 and D6 are built in b1 ([PR 57](https://github.com/KomplexMojo/print-de
 | D4 | Hand stop printed as its own part, held by the M5 sling bolt plus a printed key (30 x 12 x 4 mm, 0.15 mm a side) into the forestock underside | The 135 mm support under the stop face | Key takes the shear | Fine joint line round the hand-stop root | Built in b1 (reverses r55 fused hand stop) |
 | D5 | Rear stock strength upright: behind the beam, layers run across the struts and hook (PAHT-CF across layers 64 against 88 MPa tensile, 13 against 58 kJ/m² impact) | (strength item) | 100 % modifier and a 250 N hook proof load | None | Decided: upright, proof-load first |
 | D6 | Rear stock echo fork window: rear edge parallel to the butt plate with a 45-degree gable roof, lower edge parallel to the arm; top hook falls to the comb at 45 degrees (35 mm) | The window and comb supports | Neutral | Window echoes the butt plate | Built in b1 |
-| D8 | Grip, trigger guard and standing block as one lower assembly printed in two parts (Darren 2026-12-11, cards E + markup): original grip with a small sweep into a rear tab (Darren 22:22), top countersunk 6 mm into the main body (seam hidden), hooked front tab in a slot by the magazine well, one capped DIN 7984 M5 x 12 up through the rear tab into a rear-beam T-nut; block on a 45 degree dovetail locked by a set screw from below; printed plug fills the rear bedding bolt's washer hole. Grip guard printed upside down on its flat top, trigger opening normal (support inside). | The main body's grip and block flank supports | Rear screw into the rear beam; front tab carries the front | Pocket mouth along the main body's underside; block flare line | Built in b1 (draft PR 63) |
+| D8 | Grip, trigger guard and standing block as one lower assembly printed in two parts (Darren 2026-12-11, cards E + markup): original grip with a small sweep into a rear tab (Darren 22:22), top countersunk 6 mm into the main body (seam hidden), hooked front tab in a slot by the magazine well, one capped DIN 7984 M5 x 12 up through the rear tab into a rear-beam T-nut; block on a 45 degree dovetail locked by an M5 x 20 up into a nut in the mount; round finger dish in the block top; printed plug fills the rear bedding bolt's washer hole. Grip guard printed upside down on its flat top, trigger opening normal (support inside). | The main body's grip and block flank supports | Rear screw into the rear beam; front tab carries the front | Pocket mouth along the main body's underside; block flare line | Built in b1 (draft PR 63) |
 | D7 | Barrel channel left lip as a 45-degree flat | One hidden support strip | None | Hidden | Rejected: barrel interface is locked |
 
 Result in b1: forestock, rear stock, hand stop, clamp bar and caps print with **zero supports** (watch the 1 cm² rear hook tip); the main body keeps supports only inside the mag well and trigger pocket and under the barrel lip, plus hidden support in the grip guard pocket; the grip guard needs support only inside the trigger opening (a less visible face, accepted by Darren 2026-12-11), and the standing block almost none.

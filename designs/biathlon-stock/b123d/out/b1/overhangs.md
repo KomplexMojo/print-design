@@ -12,11 +12,11 @@
 | main_body | right side down, marking side up | 11.64 | -140..215 / -21.8..-2.8 / 23.2..24.9 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | main_body | right side down, marking side up | 11.16 | -140..215 / -57.6..-47.6 / 23..24.9 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | main_body | right side down, marking side up | 7.37 | 137..215 / -9.5..-1 / -14..-10.3 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
-| main_body | right side down, marking side up | 4.68 | -115..-35.4 / -55..-48.8 / -18.2..-10.5 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| main_body | right side down, marking side up | 4.71 | -115.7..-35.4 / -55..-48.8 / -18.2..-11 | ok: hidden face (internal or facing other material within 40 mm): support OK |
 | main_body | right side down, marking side up | 3.91 | -24.3..12.3 / -55..-44.5 / -10..-8.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | main_body | right side down, marking side up | 2.91 | -3.3..25.4 / -21.1..-1 / -19.8..-19 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | main_body | right side down, marking side up | 2.29 | 29.6..41.2 / -48.8..-31.1 / -8.2..-5.8 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
-| main_body | right side down, marking side up | 1.94 | 21.3..48.8 / -60.6..-48.8 / -16.2..-14 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| main_body | right side down, marking side up | 2.04 | 21.3..49.9 / -60.9..-48.8 / -16.2..-14 | ok: hidden face (internal or facing other material within 40 mm): support OK |
 | main_body | right side down, marking side up | 1.43 | -61.3..-50.5 / -30..-17.6 / -9.5..-6.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | main_body | right side down, marking side up | 1.32 | 31.8..39.2 / -31.1..-14.2 / -5.1..-3.4 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | main_body | right side down, marking side up | 1.27 | 117..124 / -31.1..-14.2 / -5.1..-3.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
@@ -80,4 +80,7 @@
 | hand_stop | flat, least overhang | 0.44 | 356.5..357.2 / -50..-46 / -5.3..5.3 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | hand_stop | flat, least overhang | 0.33 | 374.8..376.2 / -73.4..-69 / -3.4..3.4 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | grip_guard | upside down on its stock face | 16.67 | -31.1..24.7 / -80.2..-76.3 / -14.8..14.8 | ok: trigger opening floor, inside the guard (printed upside down it is a roof): support accepted, Darren 2026-12-11 (support marks fine on less visible faces; the 45 degree V floor was rejected) (one region since the rail taper moved before the rounds) |
-| standing_block | on its front face | 0.46 | 53..53 / -98..-94.9 / -9.1..9.1 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| grip_guard | upside down on its stock face | 1.8 | 0.3..24.2 / -92.3..-92.3 / -4.2..4.2 | ok: short bridge, 8.5 mm wall to wall (<= 10) |
+| standing_block | on its front face | 0.67 | 17.2..18.1 / -109.3..-94 / -2..2 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| standing_block | on its front face | 0.38 | 15.2..16.7 / -119.8..-114.6 / -3.4..3.4 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| standing_block | on its front face | 0.33 | 15.2..16.7 / -113.8..-109.3 / -3.4..3.4 | ok: hidden face (internal or facing other material within 40 mm): support OK |
