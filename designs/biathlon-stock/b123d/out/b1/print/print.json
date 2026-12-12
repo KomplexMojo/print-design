@@ -22,7 +22,7 @@
    278.8
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 25.0,
+  "overhang_cm2": 25.2,
   "watertight": true
  },
  {
@@ -35,7 +35,7 @@
    315.1
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 44.9,
+  "overhang_cm2": 39.0,
   "watertight": true
  },
  {

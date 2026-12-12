@@ -45,7 +45,7 @@ Design constraints every change and review is checked against: [DESIGN_CONSTRAIN
 - **forestock**: front region, belly, barrel channel, mag pad with 4 slots, harness boss and T-slot, beam channel,
   hand stop nest, IBU marking deboss.
 - **hand_stop**: fused into the forestock (oc8) or printed separately with its key (PR 55 D4).
-- **rear_stock**: blank, hook taper, graded joint round, flange, bungee slot, fork window, spare rounds, strap
+- **rear_stock**: blank, hook taper, graded joint round, flange, bungee slot, recessed side panel (teardrop windows with `rear_window_type` 1), spare rounds, strap
   hole, beam channel, R1 to R3 screws.
 - **bungee_clamp**, **bolt_caps**, and hardware (beams, T-nuts, screws, bought parts) under `hardware/`.
 - **Action template** (`action_template.py`, Darren 2026-12-12): the main body and forestock are built generic; the
@@ -213,7 +213,7 @@ block finger dip under the mag release, see HANDOFF "Decided"). PR 55's D3 lip c
 4 mm of the harness block and failed `harness-lips` (93 % solid); Darren dropped it (2026-12-10), the lip end prints
 as a 1.6 mm bridge. Compared with oc8, the parts differ only where PR 54/55 changed something: grip
 scallop start (X 73), block ramp 15, release scoop, 0.2 mm socket roof gaps, 45° beam-channel end roofs, mag pad
-and harness boss ramps, separate hand stop with key, teardrop fork windows (1 large + 3 small on the butt plate arc, Darren 2026-12-10), hook fall 35 (out/b1/diff_vs_oc8.md).
+and harness boss ramps, separate hand stop with key, recessed side panel on both faces, 12.5 mm web (replaces the teardrop fork windows, Darren 2026-12-12), hook fall 35 (out/b1/diff_vs_oc8.md).
 
 ## Simplified rounds and known differences (cosmetic only)
 

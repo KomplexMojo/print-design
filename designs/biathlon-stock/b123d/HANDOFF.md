@@ -258,6 +258,14 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
   degree flanks, so the upright print needs no support (only a 2 mm crown at each 1.5 mm point round). The large drop
   sits between the bungee clamp nut holes and its point aims at the middle small drop (tilted 14.5 deg); the upper and
   lower small drops point 15 deg up and down (`fork_drops_tilt`).
+- Rear-stock recessed panel (Darren 2026-12-12, supersedes the teardrop windows; `rear_window_type` 2, 1 brings the
+  drops back): a panel recessed `rp_depth` 6.25 into both faces, leaving a 12.5 mm web (50 % of butt_w). Outline =
+  the rear stock's side outline inset `rp_margin` 10, back edge `rp_back` 7 ahead of the plate post face and front edge
+  `rp_front_wall` 5 behind the bungee groove ends (both arcs concentric with the butt plate), top capped at
+  `rp_top` (min(comb_top, -2) - margin, so a raised comb does not lift it), lower tip `rp_tie_wall` 7 above the tie-off.
+  Corners `rp_corner_r` 10 (>= depth + blend, so the floor corners stay round); this also ends the panel where the
+  toe arm narrows below about 20 mm (Y -103), since a narrower panel would leave a sliver floor. Walls 45 deg
+  (`rp_wall_ang`), rim and floor blends `rp_blend` 3. Upright print: no support, overhang gate 0 new.
 - Sling-cable tie-off (Darren 2026-12-10, zero-support builds): 3.5 mm teardrop-section hole from the underside of
   the toe, leaning 45 deg out to the right side (`tie_*`), replacing the side-to-side strap hole. Rear stock stays upright (D5): 100 % infill behind the beam and a
   250 N hook proof load on a PETG print before PAHT-CF. The main body keeps supports only in the mag well, trigger

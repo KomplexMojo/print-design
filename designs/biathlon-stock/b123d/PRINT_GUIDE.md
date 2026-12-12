@@ -89,7 +89,7 @@ Support marks are fine on hidden faces (internal faces, joints, pockets, faces c
 | Zone | Where | b1 |
 | --- | --- | --- |
 | Beam channel closed end | X -236 | None: 6 mm 45-degree roof (short, to clear the bungee slot). |
-| Echo fork window | X -330 | None: rear edge has a 45-degree gable roof from a ridge on the centre plane. Blocker. |
+| Recessed side panel, both faces (replaces the teardrop windows, Darren 2026-12-12) | X -338 to -289 | None: floor prints as a vertical wall; walls lean 45 degrees, so the wall facing the joint is a 45-degree overhang; 3 mm blends at rim and floor. Overhang gate: 0 new regions. |
 | Lower hook and strut curve | X -344 to -314 | None: mostly 30 to 45 degrees from flat, prints as a steep overhang. About 3 cm² is flatter and may show slight droop on a show face. |
 | Top hook and comb | X -361 to -339 | None: top hook falls to the comb at 45 degrees (35 mm fall). |
 | Hook tip | X -357 | About 1 cm² near flat. Try without; paint a small support only if the preview shows a sag. |

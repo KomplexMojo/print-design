@@ -785,6 +785,8 @@ def fork_window(p, R, F, r):
     plate_c = (-p.lop_heel - math.sqrt(p.buttplate_curve_radius ** 2 - p.buttplate_length ** 2 / 4) + p.plate_thickness,
                -p.buttplate_drop)
     roof, on_roof = None, (lambda m: False)
+    if F.zero_support and p.rear_window_type > 1.5:
+        return rear_panel(p, R, r, plate_c)
     if F.zero_support:
         # teardrop windows (Darren 2026-12-10, supersede the echo window): one large drop near the main stock and three
         # small drops on an arc concentric with the butt plate. Every drop points at the butt (up in the upright print)
@@ -849,6 +851,66 @@ def fork_window(p, R, F, r):
         return not (x0 < m.X < x1 and y0 < m.Y < y1) or on_roof(m)
     return R.fillet(r, Q.round_faces(r, p.butt_w / 2, zc=p.cast_z, skip=not_window, half_max=p.plate_w / 2),
                     p.strut_round, "strut_round")
+
+
+def rear_panel_face(p, plate_c):
+    """Outline of the recessed panel (Darren 2026-12-12) in the XY plane: the rear stock's side outline inset rp_margin,
+    between two arcs concentric with the butt plate (back rp_back ahead of the plate post face, front rp_front_wall
+    behind the bungee groove ends), and above the sling tie-off by rp_tie_wall and under rp_top. Corners rounded rp_corner_r."""
+    Rp = p.buttplate_curve_radius
+    inner = bd.offset(fork_face(p), -p.rp_margin, kind=bd.Kind.ARC)
+    # bungee groove end nearest the plate (bungee_slot: xe, yc), and the hole radius
+    xe = p.bungee_x_fork - p.bcp_conv - p.bcp_bar_w - 1 - p.bcp_tail
+    rf = min(math.hypot(xe - plate_c[0], p.bungee_y_fork + sg * p.bcp_cord_dy - plate_c[1]) for sg in (1, -1)) \
+        - p.bungee_hole_d / 2 - p.rp_front_wall
+    ring = circle_face(*plate_c, 2 * rf) - circle_face(*plate_c, 2 * (Rp + p.rp_back))
+    ylo = p.strap_hole_y + p.strap_hole_d / 2 + p.rp_tie_wall
+    yhi = p.rp_top
+    clip = face_xy([(plate_c[0] - 10, ylo), (plate_c[0] + rf + 10, ylo), (plate_c[0] + rf + 10, yhi), (plate_c[0] - 10, yhi)])
+    f = inner & ring & clip
+    fs = sorted(f.faces(), key=lambda q: -q.area)
+    f = fs[0]
+    c = p.rp_corner_r
+    f = bd.offset(bd.offset(f, -c, kind=bd.Kind.ARC).faces()[0], c, kind=bd.Kind.ARC).faces()[0]
+    f = bd.offset(bd.offset(f, c, kind=bd.Kind.ARC).faces()[0], -c, kind=bd.Kind.ARC).faces()[0]
+    return f
+
+
+def rear_panel(p, R, r, plate_c):
+    """Recessed panel on both faces in place of the teardrop windows (Darren 2026-12-12): rp_depth deep each side, so
+    the web is rp_web (50 %). The walls lean rp_wall_ang from the face normal, so in the upright print (butt up) the
+    wall facing the joint is a 45 degree overhang and the floor is a vertical wall: no support. Rim and floor edges
+    take an rp_blend round."""
+    f = rear_panel_face(p, plate_c)
+    t = math.degrees(p.rp_wall_ang) if p.rp_wall_ang < 2 else p.rp_wall_ang           # deg row evaluates to radians
+    a = f.area
+    rims = []
+    for sg in (1, -1):
+        zf = p.cast_z + sg * p.butt_w / 2
+        top = Pos(0, 0, zf) * f
+        cut = bd.extrude(top, amount=p.rp_depth, dir=(0, 0, -sg), taper=t)
+        cap = bd.extrude(top, amount=3, dir=(0, 0, sg))
+        r = K.cut(r, K.fuse(cut, cap))
+        rims.append((zf, zf - sg * p.rp_depth))
+    x0, y0, x1, y1 = f.bounding_box().min.X - 1, f.bounding_box().min.Y - 1, f.bounding_box().max.X + 1, f.bounding_box().max.Y + 1
+
+    def at(z):
+        return [e for e in r.edges() if all(abs(v.Z - z) < 1e-3 for v in Q.ends(e)) and x0 < K.mid(e).X < x1
+                and y0 < K.mid(e).Y < y1 and K.sharp(e, r)]
+    for i, (zf, zb) in enumerate(rims):
+        for z, lab in ((zb, "floor"), (zf, "rim")):
+            es = at(z)
+            for rr in (p.rp_blend, p.rp_blend / 2):
+                s = R._try(r, es, rr)
+                if s is not None:
+                    if rr != p.rp_blend:
+                        R.notes.append(f"rear_panel_{lab}_{i} took r {rr:g}")
+                    r = s
+                    break
+            else:
+                R.square.append(f"rear_panel_{lab}_{i}: left square")
+    R.notes.append(f"rear panel {a / 100:.1f} cm2 per face, {p.rp_depth:g} mm deep each side, web {p.rp_web:g} mm")
+    return r.clean() if hasattr(r, "clean") else r
 
 
 def spare_rounds(p, r):
