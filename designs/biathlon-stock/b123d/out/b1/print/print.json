@@ -2,14 +2,14 @@
  {
   "part": "main_body",
   "orientation": "right side down, marking side up",
-  "turned_deg": 46.0,
+  "turned_deg": 37.5,
   "size_mm": [
-   335.0,
-   286.6,
+   335.9,
+   251.7,
    50.0
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 232.9,
+  "overhang_cm2": 212.6,
   "watertight": true
  },
  {
@@ -22,7 +22,7 @@
    278.8
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 25.8,
+  "overhang_cm2": 25.1,
   "watertight": true
  },
  {
@@ -35,7 +35,7 @@
    315.1
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 41.0,
+  "overhang_cm2": 44.9,
   "watertight": true
  },
  {

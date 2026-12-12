@@ -100,7 +100,8 @@ def fuse(a, b):
         raise RuntimeError("fuse of an invalid solid")
     out = one(a + b)
     va, vb = a.volume, b.volume
-    vi = (a & b).volume
+    inter = a & b
+    vi = inter.volume if inter is not None else 0.0      # touching faces only: OCCT returns no shape
     if abs(out.volume - (va + vb - vi)) > 1e-2 * max(1.0, va + vb) * 1e-3 + 0.5 or not out.is_valid:
         out = one((a.clean() + b.clean()).clean())
         if out.volume < max(va, vb) - 1e-3:
@@ -301,6 +302,16 @@ class Rounder:
 
 # ---------------------------------------------------------------------------------------------------- export
 def export_stl(solid, path, tol=0.02, ang=0.1, max_edge=20.0, watertight=True):
+    """Watertight STL (see _export_stl); if OCCT's mesh at tol leaves a gap, retry finer before giving up."""
+    for t in (tol, tol * 0.75, tol * 0.5):
+        try:
+            return _export_stl(solid, path, t, ang, max_edge, watertight)
+        except RuntimeError as ex:
+            err = ex
+    raise err
+
+
+def _export_stl(solid, path, tol=0.02, ang=0.1, max_edge=20.0, watertight=True):
     """Watertight STL: one OCCT mesh of the whole solid (shared edges), near-coincident vertices merged and the
     zero-area triangles that leaves dropped. Returns the trimesh (raises if it is still open)."""
     import trimesh

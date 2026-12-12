@@ -15,6 +15,35 @@ edit parameters there. Geometry lives in `b123d/parts.py` (forestock, hand stop,
 hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets), `b123d/ops.py` and
 `b123d/kernel.py` (OCCT helpers, rounds), assembled by `b123d/stock.py`.
 
+## How Darren works (2026-12-10)
+- **Pinned image comments are change requests** on the current build. Find the feature, make the change, rebuild.
+  If the spot is unclear, ask in one line.
+- **Options only when asked.** When he asks for options, show sketches and a decision card; change nothing until he
+  picks. Otherwise make the change directly.
+- **Report in one or two lines** (what changed, checks pass, PR link). **No renders or diagrams** unless he asks
+  or he must choose between options; he reviews in the viewer.
+- **Zero supports, 45 degree rule.** Every overhang must be 45 degrees or steeper *in that part's print
+  orientation* (main body 46 deg on its right side; forestock upright on its joint face, +X up; rear stock upright,
+  butt up, -X up). Use teardrop or diamond tops on horizontal holes and 45 degree roofs or chamfers on down-facing
+  steps; cut chamfers into a part rather than adding wedges. Keep strength and the smooth, curved style: no hard
+  angles or flat-faced blocks; transitions are S-curves of two rounds (comb, wrist step, bolt notch end).
+- Locked: every action and barrel interface (measured 1827F), IBU limits (marking panel = flat sticker area),
+  bought parts in round catalogue sizes. Flag anything that would touch them.
+- One change request = one batched build when several arrive together.
+
+## Per-change checklist (all on the PR branch, then push)
+1. Parameters in `stock_build/params.py` / `stock_params.py`; geometry in `b123d/`.
+2. `cd b123d && python3 stock.py --out out/b1` (about 3 to 5 min). Every part valid and the STL export closes.
+3. `cd fusion && python3 invariants.py --export ../b123d/out/b1 --report ../b123d/out/b1/invariants.md`: 100 of 100.
+   `python3 -m pytest -q` in `fusion/` and `python3 -m pytest -q test_b123d.py` in `b123d/`.
+4. `python3 print_export.py out/b1` (3MF + STL per part in print orientation, plus `print/<part>.png` and
+   `print/plates.png` images of each part on its plate; the drive export copies them) and
+   `python3 render.py out/b1 --stock` (views stay in the repo, not in replies).
+5. Update `b123d/PRINT_GUIDE.md` (and the Claude Doc print guide) where the change touches printing, the decision
+   list below, `b123d/README.md` and `../PARTS.md` where they change.
+6. Commit code and `out/b1` together, push (fetch and merge first if rejected, never force). The viewer and the
+   drive export pick it up from the push (step 6 below).
+
 ## Where things are
 - `../b123d/stock.py`: the build. `--out out/<tag>` builds params.py as it stands; `--as-built` reproduces oc8.
 - `../b123d/verify.py`: part-by-part comparison against any export; `render.py DIR --stock`: whole-stock views.
@@ -54,6 +83,9 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
    orientation on the H2S plate (do not auto-orient in Bambu Studio).
 8. To look at it in Fusion: open `out/<tag>/stock_assembly.step` (named, coloured component per part, beams and
    hardware). Never model in that document; changes go into the code.
+9. **Reporting (Darren 2026-12-10): no diagrams or renders after every change.** When a change builds clean and
+   passes the checks, just tell him it is done (one line); he reviews it in the viewer. Send pictures only for
+   options he must choose between, or when he asks.
 
 ## Rules that bite
 - A new parameter must be defined above every parameter that uses it. A unitless parameter cannot be evaluated
@@ -63,6 +95,8 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
 - Bought parts get round sizes (Darren 2026-11-30). A pillar, tube, rod or anything cut to length is a whole millimetre
   (32, not 31.234): make the cut length the parameter and derive the printed geometry from it, never the other way round.
   Bolts are catalogue lengths. Fit clearances stay as calculated; they are printed, not bought.
+- A cut that splits faces can leave a mesh that will not close (STL export raises) far from the change; `solid.clean()`
+  after the cut fixes it (the bolt-notch S-curve needed it).
 - Batch changes into one build where possible. OCCT rounds can fail where Fusion's succeed: order operations so a
   round's tangent chain ends where it should, and list any round you reduce in the build report.
 
@@ -139,15 +173,31 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
 
 - Zero supports (Darren 2026-12-10, print guide "Option C print guide (Bambu H2S)", README §22): goal is a design that
   prints with no support. D1 45 degree roofs past both channel ends (`oc_end_roof_f`, `oc_end_roof_r`); D2 +0.2 mm on the
-  heart sockets' up face (`oc_roof_gap`, bridged roof); D3 45 degree wedges on the mag pad's rear end and the harness
-  boss's rear face (Darren 2026-12-10: NO lip chamfer; it thinned the T-slot lips under the block and failed
+  heart sockets' up face (`oc_roof_gap`, bridged roof); D3 45 degree wedge on the harness boss's rear face, and a 45 degree
+  chamfer cut into the mag pad's rear end (build123d; Darren 2026-12-10: the added wedge there read as a separate block) (Darren 2026-12-10: NO lip chamfer; it thinned the T-slot lips under the block and failed
   `harness-lips`; the lip end prints as a 1.6 mm bridge); D4 hand stop printed apart (option C `FUSE_HANDSTOP = False`, supersedes r55 for
-  C): held by the sling bolt, located by a key in a forestock pocket (`hs_key_*`), no new screws; D6 top hook falls to the comb at 45 degrees (`top_hook_fall`). Fork window (Darren 2026-12-10,
-  supersedes the D6 diamond): an echo of the rear stock, top edge from the tip to the comb corner, rear edge parallel
-  to the butt plate, lower edge parallel to the arm; the rear edge has a 45 degree gable roof through the depth
-  (`fork_echo_post` ridge wall, `fork_roof_d`, `fork_echo_tip_r`) so the upright print needs no support. Rear stock stays upright (D5): 100 % infill behind the beam and a
+  C): held by the sling bolt, located by a key in a forestock pocket (`hs_key_*`), no new screws; D6 top hook falls to the comb at 45 degrees (`top_hook_fall`). Fork windows (Darren 2026-12-10, supersede the D6
+  diamond and the echo window, whose rear edge was a ceiling): one large teardrop near the main stock (`fork_drop_*`)
+  and three small drops on an arc concentric with the butt plate (`fork_drops_*`), all pointing at the butt with 45
+  degree flanks, so the upright print needs no support (only a 2 mm crown at each 1.5 mm point round). The large drop
+  sits between the bungee clamp nut holes and its point aims at the middle small drop (tilted 14.5 deg); the upper and
+  lower small drops point 15 deg up and down (`fork_drops_tilt`).
+- Sling-cable tie-off (Darren 2026-12-10, zero-support builds): 3.5 mm teardrop-section hole from the underside of
+  the toe, leaning 45 deg out to the right side (`tie_*`), replacing the side-to-side strap hole. Rear stock stays upright (D5): 100 % infill behind the beam and a
   250 N hook proof load on a PETG print before PAHT-CF. The main body keeps supports only in the mag well, trigger
   pocket (locked action geometry) and under the grip/block flank.
+- Action hold-down (Darren 2026-12-10, PLA test: the stock pulled off the action with the bolts tight; no epoxy):
+  an ISO 7089 M8 washer (16 x 8.4 x 1.6) under each bedding bolt head bears on the pillar and on a printed shoulder
+  round it (`act_washer_*`, counterbore 16.5, pillars 16). Supersedes F-01 (epoxy-bonded pillars).
+- Grip 18 mm forward (Darren 2026-12-10, `grip_fwd`): guard opening rear 31 behind the trigger blade, as on his
+  factory 1827F; 1827F `trigger_slot_x0` -44 -> -26.
+- Finger dip in the standing block's top front under the mag release (Darren 2026-12-10, gloved finger):
+  `blk_dip_*`, 10 deep, r 20, same on every block variant.
+- Wrist behind the action (Darren 2026-12-10, r66 builds): the bolt flat rises to the stock top beside the action in
+  an S-curve of two equal rounds over `wrist_sweep` (24 mm) starting at the action's rear, like the comb's S-curve;
+  replaces the 10 mm `wrist_step` ramp's hard angle. Nothing stands behind the action (bolt and thumb room); the bed
+  floor under the action's rear stays (2 mm shelf, hidden by the action). No grip scallop on either flank
+  (`grip_scallop` = 0, Darren 2026-12-10). The as-built oc8 build keeps the ramp and the scallop.
 
 ## Still open (waiting on Darren)
 Action thread depth (`act_thread_engage`, sets the bedding-bolt seat), safety-lever side (`safety_side`, assumed the

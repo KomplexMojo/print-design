@@ -1,20 +1,20 @@
 {
- "seconds": 116.9,
+ "seconds": 197.5,
  "parts": {
   "rear_stock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 452512.6
+   "volume_mm3": 471293.4
   },
   "main_body": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 894114.5
+   "volume_mm3": 881572.8
   },
   "forestock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 498384.9
+   "volume_mm3": 496653.3
   },
   "bungee_clamp": {
    "bodies": 1,
@@ -40,27 +40,27 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-A9ZWW9",
+  "serial": "R66-TBJNYP",
   "revision": "r66"
  },
  "rounds_reduced": [
   "safety_notch_corners: 1 edges took 1/2 of r 2",
   "guard_round: 13 edges took 1/2 of r 4",
+  "blk_dip_round: 8 edges took 1/2 of r 4",
   "trigger_slot_corners_block: 2 edges took 1/4 of r 5",
+  "notch_sweep_round: 2 edges took 1/4 of r 6",
   "hand stop: removed a 67 mm3 sliver left by the nest cut",
   "hand stop: removed a 50 mm3 sliver left by the nest cut",
   "rear_joint_round: 22 edges graded 6 -> 4, rest of their chains 4",
   "rear_round: 2 edges took 1/2 of r 4",
-  "rear_round: 2 edges took 1/4 of r 4"
+  "rear_round: 3 edges took 1/4 of r 4",
+  "large drop point tilted -14.5 deg toward the middle drop"
  ],
  "rounds_left_square": [
-  "grip_scallop_ends_p_x73: left square (3 edges, r 3)",
-  "grip_scallop_ends_p_x148: left square (3 edges, r 3)",
-  "grip_scallop_ends_n_x73: left square (3 edges, r 3)",
-  "grip_scallop_ends_n_x148: left square (3 edges, r 3)",
   "notch_front_round z=-21.0: left square",
   "guard_sweep_round: left square (4 edges, r 4)",
-  "rear_round: 6 of 14 edges left square at (-367,-135,-12) (-343,-60,-12) (-367,-135,12) (-343,-60,12) (-367,15,12) (-355,-60,-20)"
+  "rear_round: 5 of 14 edges left square at (-343,-60,-12) (-367,-135,12) (-343,-60,12) (-367,15,12) (-355,-60,-20)",
+  "strut_round: 10 of 34 edges left square at (-339,-47,13) (-341,-50,12) (-327,-50,12) (-339,-53,13) (-343,-60,12) (-339,-47,-12) (-341,-50,-12) (-327,-50,-12) (-339,-53,-12) (-343,-60,-12)"
  ],
  "kernel_crashes_caught": 0,
  "fuzzy_booleans_mm": [

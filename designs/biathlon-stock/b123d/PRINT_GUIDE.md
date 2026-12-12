@@ -25,6 +25,11 @@ The channel ribs (V-slot fillers) are not the cause: their flanks are 45 degrees
 
 Print each large part on its own plate, so a failed print costs one part. The print files from print_export are already in these positions and turns; load them as they are.
 
+Pictures of each part on its plate, in print orientation: `out/b1/print/plates.png` (all parts on one sheet) and
+`out/b1/print/<part>.png`. In the drive export they are `print_plates.png` and `<front|mid|butt|handstop|clamp|caps>_print_orientation.png`.
+
+![Every part on its plate](out/b1/print/plates.png)
+
 | Plate | Part | Position | Turn on the plate | Size on the plate (mm) | Overhang area |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Main body (heart) | On its side, right side down, marking side up | 46 degrees | 335.0 x 286.6, 50 tall | 233 cm² |

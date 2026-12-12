@@ -6,6 +6,7 @@
         butt.stl  butt.3mf    (rear stock)       caps.stl     caps.3mf     (bolt caps)
         print_guide.md        (PRINT_GUIDE.md: the H2S print guide as of the build)
         print_orientations.md (print/README.md from print_export.py)
+        <short>_print_orientation.png, print_plates.png (print-orientation images from print_export.py)
         version.json          (commit, branch, PRs and issues counted)
 
 - major: MAJOR below (Darren 2026-12-10: 1). Bump it by hand for a new generation of the stock.
@@ -167,6 +168,12 @@ def export(repo: Path, sha: str, build: str, branch: str, state: Path, log=print
         elif stl in files:
             oriented = False
             (tmp / f"{name}.stl").write_bytes(_git(repo, "show", f"{sha}:{stl}", binary=True))
+    for part, short in PARTS.items():      # print-orientation images (Darren 2026-12-10)
+        png = f"{REL}/{build}/print/{part}.png"
+        if png in files:
+            (tmp / f"{short}_print_orientation.png").write_bytes(_git(repo, "show", f"{sha}:{png}", binary=True))
+    if f"{REL}/{build}/print/plates.png" in files:
+        (tmp / "print_plates.png").write_bytes(_git(repo, "show", f"{sha}:{REL}/{build}/print/plates.png", binary=True))
     orient = f"{REL}/{build}/print/README.md"
     if orient in files:
         (tmp / "print_orientations.md").write_text(_git(repo, "show", f"{sha}:{orient}"))
