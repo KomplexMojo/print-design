@@ -8,3 +8,4 @@ out/viewer.log
 out/*/print/*.stl
 # shaded images (render.py --image); the export's full render goes to the drive, not git
 out/*/render/
+out/athletes/

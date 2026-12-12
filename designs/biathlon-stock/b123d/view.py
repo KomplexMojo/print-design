@@ -16,6 +16,9 @@ The service only shows builds; it never writes to the print-export drive (that i
     view.py b1                 # a named local build
     view.py --build b1         # run stock.py --out out/b1 (~5 min), then show it
     view.py --status           # what the service is showing, from its log
+    view.py --pin DIR          # service: show this build (an athlete build) instead of the committed one, on every
+                               # page load, until a newer committed build or --unpin (build_athlete.py does this)
+    view.py --unpin
     view.py --uninstall-service
 
 View only: change the code and rebuild, never the viewed model.
@@ -24,6 +27,7 @@ View only: change the code and rebuild, never the viewed model.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import plistlib
 import queue
@@ -46,6 +50,7 @@ HARDWARE = ("beams", "hardware")
 READY = "Browser as viewer client registered"      # ocp_viewer prints this when a page connects
 
 SUPPORT = Path.home() / "Library" / "Application Support" / "BiathlonStockViewer"
+PIN = SUPPORT / "pinned.json"                      # {"build": folder, "at": time}: an athlete build to show
 LABEL = "com.komplexmojo.biathlon-stock-viewer"
 PLIST = Path.home() / "Library" / "LaunchAgents" / f"{LABEL}.plist"
 
@@ -161,6 +166,7 @@ def serve(repo: Path, port: int, poll: int):
     threading.Thread(target=pump, daemon=True).start()
 
     current, nodes, title, last_poll = None, None, "", 0.0
+    pin_seen, committed = None, None        # pin file mtime shown; (nodes, title, when) of the newest committed build
     while True:
         try:
             ev = events.get(timeout=5)
@@ -179,21 +185,46 @@ def serve(repo: Path, port: int, poll: int):
                     if not step.exists():
                         step.write_bytes(subprocess.run(["git", "-C", str(repo), "show", f"{sha}:{path}"],
                                                         capture_output=True, check=True).stdout)
-                    nodes = load(step)
+                    cnodes = load(step)
                     spots = cache / f"{sha[:12]}-{build}-thin_spots.step"
                     if not spots.exists():
                         r = subprocess.run(["git", "-C", str(repo), "show", f"{sha}:{REL}/{build}/review/thin_spots.step"],
                                            capture_output=True)
                         if r.returncode == 0:
                             spots.write_bytes(r.stdout)
-                    nodes = with_thin_spots(nodes, spots)
-                    title = (f"{build} from {branch} @ {sha[:7]} "
-                             f"({time.strftime('%Y-%m-%d %H:%M', time.localtime(when))})")
-                    (SUPPORT / "current.txt").write_text(title + "\n")
+                    cnodes = with_thin_spots(cnodes, spots)
+                    ctitle = (f"{build} from {branch} @ {sha[:7]} "
+                              f"({time.strftime('%Y-%m-%d %H:%M', time.localtime(when))})")
+                    committed = (cnodes, ctitle, when)
                     current = sha
-                    ev = "new"
+                    pin = _pin()
+                    if pin and when > pin["at"]:            # a newer design build replaces the pinned athlete build
+                        PIN.unlink(missing_ok=True)
+                        pin, pin_seen = None, None
+                    if not pin:
+                        nodes, title = cnodes, ctitle
+                        (SUPPORT / "current.txt").write_text(title + "\n")
+                        ev = "new"
             except Exception as e:  # network down, auth prompt, half-pushed branch: try again next poll
                 print(f"poll failed: {e}", flush=True)
+        pin = _pin()
+        mt = PIN.stat().st_mtime if pin else None
+        if mt != pin_seen:                          # pinned or unpinned since the last loop
+            pin_seen = mt
+            try:
+                if pin:
+                    b = Path(pin["build"])
+                    pinned_nodes = with_thin_spots(load(b / "stock_assembly.step"), b / "review" / "thin_spots.step")
+                    pinned_title = f"athlete build {b.name} ({time.strftime('%Y-%m-%d %H:%M', time.localtime(pin['at']))})"
+                    nodes, title = pinned_nodes, pinned_title
+                elif committed:
+                    nodes, title = committed[0], committed[1]
+                if nodes:
+                    (SUPPORT / "current.txt").write_text(title + "\n")
+                    ev = "new"
+            except Exception as e:
+                print(f"pinned build not shown: {e}", flush=True)
+                PIN.unlink(missing_ok=True)
             # the drive export is by command only (auto_export.py, Darren 2026-12-12), never from here
         if ev in ("page", "new") and nodes:
             time.sleep(0.5 if ev == "page" else 0)      # let a fresh page finish setting up
@@ -201,6 +232,27 @@ def serve(repo: Path, port: int, poll: int):
                 show_nodes(nodes, port, title, camera=ev == "page")
             except Exception as e:
                 print(f"show failed: {e}", flush=True)
+
+
+def _pin():
+    try:
+        return json.loads(PIN.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def pin(build: Path | None):
+    """Pin a build on the service (None unpins). The service picks it up within 5 seconds."""
+    if build is None:
+        PIN.unlink(missing_ok=True)
+        print("unpinned: the viewer goes back to the newest committed build")
+        return
+    build = build.expanduser().resolve()
+    if not (build / "stock_assembly.step").exists():
+        sys.exit(f"{build / 'stock_assembly.step'} not found")
+    SUPPORT.mkdir(parents=True, exist_ok=True)
+    PIN.write_text(json.dumps({"build": str(build), "at": time.time()}))
+    print(f"pinned {build.name}: shown on every page load until a newer committed build or --unpin")
 
 
 def install_service(poll: int):
@@ -254,6 +306,8 @@ def main(argv=None):
     ap.add_argument("--install-service", action="store_true")
     ap.add_argument("--uninstall-service", action="store_true")
     ap.add_argument("--status", action="store_true")
+    ap.add_argument("--pin", type=Path, metavar="DIR", help="service: show this build until a newer commit or --unpin")
+    ap.add_argument("--unpin", action="store_true")
     ap.add_argument("--serve", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--repo", type=Path, help=argparse.SUPPRESS)
     ap.add_argument("--poll", type=int, default=60, help="seconds between GitHub checks (service)")
@@ -265,6 +319,8 @@ def main(argv=None):
         return uninstall_service()
     if a.serve:
         return serve(a.repo, a.port, a.poll)
+    if a.pin or a.unpin:
+        return pin(None if a.unpin else a.pin)
     if a.status:
         cur = SUPPORT / "current.txt"
         print("service:", "installed" if PLIST.exists() else "not installed", "| viewer:",
@@ -276,7 +332,7 @@ def main(argv=None):
         subprocess.run([sys.executable, str(HERE / "stock.py"), "--out", str(OUT / a.rebuild)], cwd=HERE, check=True)
     name = a.rebuild or a.build
     if name:
-        build = OUT / name
+        build = Path(name) if Path(name).is_absolute() else OUT / name
     else:
         builds = sorted(OUT.glob("*/stock_assembly.step"), key=lambda f: f.stat().st_mtime)
         if not builds:

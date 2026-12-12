@@ -145,12 +145,89 @@ def from_export(export_dir: Path) -> Params:
 
 
 def from_fit(fit_json: Path) -> Params:
-    """A fit record from the fit app (schema biathlon-stock-fit v1), resolved by stock_params.resolve()."""
+    """A fit record from the fit app (schema biathlon-stock-fit v1), resolved by stock_params.resolve().
+
+    The athlete's record wins over the prototype rows in design_params.py: every measurement it holds (m_*) and every choice
+    it makes (fit_choices: block, butt, sling, mag side) is put back after the DEMO_PARAMS overlay. Without this,
+    design_params.py's m_AA 355 (Darren's factory stock) would replace every athlete's length of pull.
+    """
     doc = SP.load_fit(fit_json)
     res = SP.resolve(doc, SP.printer_fits(REPO))
     rows = {r.name: (r.unit, r.expression) for r in res.rows}
     _overlay_demo(rows)
+    for r in res.rows:
+        if r.status == "measured" and r.name.startswith("m_"):
+            rows[r.name] = (r.unit, r.expression)
+    rows.update(choice_rows(fit_choices(doc)))
     return Params(rows)
+
+
+# Fit-record words for the choices, and the value the build takes. A choice the record leaves empty keeps the
+# design_params.py default (the "source" says so, so the builder can report it).
+BLOCK_CODES = {"slab": 1, "palm_saddle": 2, "palm saddle": 2}
+BUTT_CODES = {"skeleton": 1, "fork": 2, "swept_fork": 2}
+SIDE_CODES = {"right": 1, "left": -1}
+
+
+def _code(table, v):
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return int(v)
+    return table.get(str(v or "").strip().lower())
+
+
+def fit_choices(doc: dict) -> dict:
+    """The build choices a fit record makes: {name: (value, source)}.
+
+    standing_block_type 1 slab / 2 palm saddle, butt_type 1 skeleton / 2 fork, sling_type 1 Larsen / 2 Anschutz,
+    mag_side +1 right / -1 left. Read from cad_parameters, then rifle; missing -> the design_params.py default.
+    """
+    cad = doc.get("cad_parameters") or {}
+    rifle = doc.get("rifle") or {}
+
+    def pick(key, table):
+        for where, v in (("cad_parameters", (cad.get(key) or {}).get("value")), ("rifle", rifle.get(key))):
+            c = _code(table, v)
+            if c is not None:
+                return c, f"fit record ({where}.{key} = {v})"
+        return None
+
+    out = {}
+    for key, table, default in (("standing_block_type", BLOCK_CODES, BP.STANDING_BLOCK_TYPE),
+                                 ("butt_type", BUTT_CODES, BP.BUTT_TYPE),
+                                 ("sling_type", SP.SLING_CODES, BP.SLING_TYPE)):
+        out[key] = pick(key, table) or (default, "default (design_params.py), not in the fit record")
+    side = pick("mag_side", SIDE_CODES)
+    out["mag_side"] = side or (None, "default: the side away from the face (-face_side)")
+    return out
+
+
+def choice_rows(ch: dict) -> dict:
+    """Parameter rows for the choices: the type switches and the preset rows each type sets (design_params.py presets)."""
+    rows = {}
+    bt = ch["standing_block_type"][0]
+    if bt not in BP.BLOCK_TYPES:
+        raise ValueError(f"standing_block_type {bt}: no such block (have {sorted(BP.BLOCK_TYPES)})")
+    rows["standing_block_type"] = ("", str(bt))
+    rows.update({k: ("mm", v) for k, v in BP.BLOCK_TYPES[bt].items() if k != "label"})
+    st = ch["sling_type"][0]
+    if st not in BP.SLING_TYPES:
+        raise ValueError(f"sling_type {st}: no such sling (have {sorted(BP.SLING_TYPES)})")
+    rows["sling_type"] = ("", str(st))
+    rows.update({k: ("mm", v) for k, v in BP.SLING_TYPES[st].items() if k != "label"})
+    ut = ch["butt_type"][0]
+    if ut not in BP.BUTT_TYPES:
+        raise ValueError(f"butt_type {ut}: no such butt (have {sorted(BP.BUTT_TYPES)})")
+    rows["butt_type"] = ("", str(ut))
+    if ch["mag_side"][0] is not None:
+        rows["mag_side"] = ("", str(ch["mag_side"][0]))
+    return rows
+
+
+def fit_marking(doc: dict) -> tuple[str, str]:
+    """(athlete name, club) for the marking of a fit build: the fit record's client, design_params.MARKING if it is empty."""
+    mk = SP.marking_text(doc)
+    name, club = marking_inputs()
+    return mk["athlete_name"] or name, mk["athlete_club"] or club
 
 
 if __name__ == "__main__":

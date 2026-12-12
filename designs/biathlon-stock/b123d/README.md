@@ -73,6 +73,49 @@ python3 render.py out/b1 --image               # render/stock_iso_left.png + _ri
 python3 render.py out/b1 --image --all         # every view: left, right, top, bottom, front, back, iso left/right
 ```
 
+### Build for an athlete (stock builder)
+
+**From the fit app (Darren's Mac).** Install the builder service once; it starts at login:
+
+```
+.venv/bin/python designs/biathlon-stock/b123d/builder_service.py --install-service
+.venv/bin/python designs/biathlon-stock/b123d/view.py --install-service     # again, so the viewer can pin builds
+```
+
+The fit app's review step then shows **Build my stock** (only on a Mac where the service answers, so clients never
+see it): it posts the record to http://127.0.0.1:3940, shows each step with a progress bar, then the result in plain
+words, with Open the viewer, Open folder, Render images (`render.py --image --all`) and Export to drive (a build that
+passes every check only; `/Volumes/Darren_Ditto_Ext/3D Print Exports/athletes/<serial>_<name>/`: front, mid, butt,
+handstop, grip, block, clamp, caps as .3mf + .stl, BUILD.md, the fit record, print guide, renders). The service
+builds from its own clone at origin/main, updated before each build, into `~/Documents/Biathlon Stock Builds/`.
+The finished build is pinned on the viewer until a newer committed design build or `view.py --unpin`.
+`builder_service.py --status` says whether it answers; log in `~/Library/Application Support/BiathlonStockBuilder`.
+
+**From the command line** (same build, any checkout, about 4 to 8 min):
+
+```
+.venv/bin/python designs/biathlon-stock/b123d/build_athlete.py ~/Downloads/biathlon-fit-<athlete>-<date>.json
+```
+
+Everything fitted comes from the record: the measurements (the record wins over the prototype rows in
+design_params.py, e.g. `m_AA`), handedness and bolt side, and the choices standing block (`slab` / `palm_saddle`),
+butt (`fork` / `skeleton`, fit app 1.5), sling (`larsen` / `anschutz`) and mag side (`left` / `right`), read from
+`cad_parameters.<name>.value` or `rifle.<name>`; a choice the record leaves out keeps the design_params.py default
+and `BUILD.md` says so. Name and club for the marking come from `client.name` / `client.club_nation`
+(design_params.py `MARKING` only if those are empty).
+
+It writes `out/athletes/<serial>/` (local, not committed; `--out-root` elsewhere): the build, `invariants.md`,
+`print/` (3MF + STL per part in print orientation, plate images), `overhangs.md`, `slivers.md`, `clashes.md`,
+`review/thin_spots.*`, the record as `fit.json`, `status.json` and `BUILD.md`: what failed in plain words, the
+athlete, every choice and where it came from, the record's warnings and each check as PASS or FAIL. The serial
+hashes every parameter, name, club and revision, so the same record reuses its folder (`--force` rebuilds). Then
+it shows the build in the viewer and opens `print/` in Finder (`--no-view` skips both). Exit code 0 only when every
+check passes. Same build in steps: `stock.py --fit FILE --out DIR`.
+
+Known limit (phase 2, not done yet): the overhang and sliver baselines list the accepted spots of the committed
+design build, so an athlete whose sizes move those spots fails the gates until the range sweep sets them per
+feature, and the fit app's limits are not yet set to what builds cleanly.
+
 ### Viewing locally (browser)
 
 The viewer shows the newest **committed** build at http://127.0.0.1:3939/viewer (OCP CAD Viewer: tree to hide
