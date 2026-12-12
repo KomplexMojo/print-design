@@ -43,6 +43,7 @@ python3 stock.py --out out/b1                  # ~4.8 min, params.py today = PR 
 cd ../fusion && python3 invariants.py --export ../b123d/out/b1 --report ../b123d/out/b1/invariants.md
 cd ../b123d && python3 verify.py --ours out/oc8 --fusion ../exports/oc8 --report out/oc8/verify.md
 python3 render.py out/b1 --stock               # views/10..15, whole stock, one colour per part
+python3 render.py out/b1 --image               # render/stock_iso_left.png + _right.png, shaded image (on demand)
 ```
 
 ### Viewing locally (browser)

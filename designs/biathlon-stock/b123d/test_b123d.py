@@ -57,3 +57,15 @@ def test_pillar_bores(heart, x):
     import build123d as bd
     circ = [e for e in heart.edges() if e.geom_type == bd.GeomType.CIRCLE and abs(e.radius - 5.1) < 1e-6]
     assert any(abs(e.arc_center.X - x) < 1e-3 and abs(e.arc_center.Z) < 1e-3 for e in circ)
+
+
+def test_shaded_image(tmp_path):
+    """render.py --image draws a shaded, shadowed picture (smoke test on a box, no STEP needed)."""
+    import numpy as np
+    import trimesh
+    from PIL import Image
+    import render
+    box = trimesh.creation.box((300.0, 40.0, 30.0)).smooth_shaded
+    out = render.shaded_image([(box, (0.8, 0.78, 0.71), render.PRINT_SPEC)], tmp_path / "box.png", 22, -128, width=200)
+    a = np.asarray(Image.open(out), float)
+    assert a.shape[1] == 200 and a.std() > 10        # not blank

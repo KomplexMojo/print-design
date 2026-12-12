@@ -6,3 +6,5 @@ out/*/deviation_*.npy
 out/*/views/_*.stl
 out/viewer.log
 out/*/print/*.stl
+# on-demand shaded images (render.py --image)
+out/*/render/

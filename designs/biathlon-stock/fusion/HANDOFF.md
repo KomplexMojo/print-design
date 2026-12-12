@@ -51,7 +51,8 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
 
 ## Where things are
 - `../b123d/stock.py`: the build. `--out out/<tag>` builds params.py as it stands; `--as-built` reproduces oc8.
-- `../b123d/verify.py`: part-by-part comparison against any export; `render.py DIR --stock`: whole-stock views.
+- `../b123d/verify.py`: part-by-part comparison against any export; `render.py DIR --stock`: whole-stock check views;
+  `render.py DIR --image`: shaded image of the completed stock, on demand.
 - `invariants.yaml` + `invariants.py` (this folder): the locked design invariants; they run on build123d outputs
   unchanged (the output folder has the Fusion-export shape).
 - `stock_params.py`, `stock_build/params.py`: parameters (above). `PARAMETERS.md` is generated from them.
@@ -91,6 +92,9 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
 9. **Reporting (Darren 2026-12-10): no diagrams or renders after every change.** When a change builds clean and
    passes the checks, just tell him it is done (one line); he reviews it in the viewer. Send pictures only for
    options he must choose between, or when he asks.
+   When he asks for a rendered image of the stock: `python3 render.py out/<tag> --image` (about 30 s, no GUI)
+   writes `out/<tag>/render/stock_iso_left.png` and `stock_iso_right.png` (`--view left|right|iso_left|iso_right`,
+   repeatable; `--width`). On demand only, never part of the per-change checklist; `render/` is gitignored.
 
 ## Rules that bite
 - A new parameter must be defined above every parameter that uses it. A unitless parameter cannot be evaluated
