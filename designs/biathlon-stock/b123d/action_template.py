@@ -25,6 +25,7 @@ from __future__ import annotations
 import math
 
 import build123d as bd
+from build123d import Pos
 
 import kernel as K
 from kernel import box, cyl_y, face_yz_sketch, one, prism_x
@@ -66,6 +67,10 @@ class Anschutz1827F:
             "bolt_notch_front": (p.bolt_notch_x + p.bolt_notch_length / 2, -p.bolt_notch_depth, p.bolt_dir * p.act_bed_r),
             "bolt_travel_end": (p.action_rear - p.act_bolt_travel, 0.0, 0.0),
             "barrel_channel_start": (p.action_front, -p.barrel_r, 0.0),
+            # phase 2: the points the generic parts hang off, from the preset's anc_* rows (stock_params.ACTIONS)
+            "trigger_opening_front": (p.anc_trig_open_front_x, fd, 0.0),
+            "mag_drop": (p.anc_mag_drop_x, fd, 0.0),
+            "spare_mags": (p.anc_spare_mags_x, 0.0, 0.0),
         }
 
     # -------------------------------------------------------------------------------------------- keep-solid zones
@@ -127,6 +132,65 @@ class Anschutz1827F:
         z1 = z0 + p.safety_side * (p.safety_d + 1)
         out.append(box(p.safety_x - p.safety_len / 2, p.safety_x + p.safety_len / 2, -p.safety_drop,
                        p.sight_line_above_bore + 60, min(z0, z1), max(z0, z1)))
+        return out
+
+    # -------------------------------------------------------------------------------------------- barrel (phase 3)
+    def barrel_profile(self) -> list[tuple[float, float, float]]:
+        """The measured barrel as (x0, x1, diameter) stations from the action's front step (template phase 3, Darren
+        card 2026-12-12: measured profile plus a free-float gap). 1827F (#9, calipers 2026-11-27): the receiver's front
+        collar 24.2 x 10.1, then the barrel 18.05 (taken straight to the forend tip; its slow taper only adds float)."""
+        p = self.p
+        x0 = p.action_front
+        x1 = x0 + p.brl_collar_len
+        return [(x0, x1, p.brl_collar_d), (x1, p.forend_tip + p.tip_round + 1, p.brl_d)]
+
+    # -------------------------------------------------------------------------------------------- clash envelope
+    def envelope(self) -> list[tuple[str, bd.Solid]]:
+        """The space the action, its moving parts and the floating barrel take: nothing printed or bought may enter it
+        (clash_check.py). Built from the cavities, each pulled in by the round its cutter puts in the cavity's corners
+        (so the envelope sits inside what the cutters leave), plus the receiver less its bolt holes and key slot, the
+        bolt's travel behind the action, the magazine's drop path below the stock and the barrel with its float."""
+        p = self.p
+        r, fd = p.act_bed_r - 0.05, -p.forend_depth
+        out = []
+
+        def xcyl(x0, x1, rad):
+            return Pos(x0, 0, 0) * bd.Rot(0, 90, 0) * bd.Cylinder(rad, x1 - x0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN))
+
+        rec = xcyl(p.action_rear, p.action_front, r)
+        for x in (p.act_screw_front_x, p.act_screw_rear_x):          # the action's threaded bolt holes
+            rec = K.cut(rec, cyl_y(x, 0, p.act_screw_d + 1, -r + 30, 30))
+        kz = p.act_key_len / 2 + 1
+        rec = K.cut(rec, box(p.act_key_x - 1, p.act_key_x + p.act_key_w + 1, -r - 1, -r + p.fitc_key_proud + 1, -kz, kz))
+        rec = K.cut(rec, cyl_y(p.act_pin_x, 0, p.act_pin_d + 1, -r + 8, 9))
+        out.append(("receiver", rec))
+        out.append(("bolt_travel", xcyl(p.action_rear - p.act_bolt_travel, p.action_rear, r)))
+        # the steel key below the bed (round ends: inset by half its width)
+        kz = p.act_key_len / 2 - p.act_key_w / 2
+        out.append(("recoil_key", box(p.act_key_x, p.act_key_x + p.act_key_w, -p.act_bed_r - p.act_key_d + 0.05, -r, -kz, kz)))
+        # cavities, pulled in along X by their corner rounds
+        off = p.bolt_dir * p.act_trig_off
+        w = p.mag_well_width + 2 * p.fit_slide
+        rp, rt = p.pocket_r + 0.05, p.pocket_r + (p.act_trig_w - p.trigger_slot_width) / 2 + 0.05
+        out.append(("magazine", box(p.mag_well_x0 - p.fit_slide + rp, p.mag_well_x1 + p.fit_slide - rp, fd - 0.5, -r - 0.1, -w / 2 + 0.05, w / 2 - 0.05)))
+        # nothing hangs under the magazine itself: it drops free (the release lever zone behind it is the block's)
+        out.append(("magazine_drop", box(p.anc_mag_drop_x, p.mag_well_x1 + p.fit_slide - rp, fd - 120, fd - 0.5, -w / 2 + 0.05, w / 2 - 0.05)))
+        out.append(("trigger_pocket", box(p.act_trig_x0 + rt, p.act_trig_x1 - rt, -p.act_trig_depth + 0.05, -r - 0.1,
+                                          off - p.act_trig_w / 2 + 0.05, off + p.act_trig_w / 2 - 0.05)))
+        out.append(("trigger_nose", box(p.act_trig_nose_x0 + rp, p.act_trig_x0, -(p.act_bed_r + p.act_trig_nose_drop) + 0.05, -r - 0.1,
+                                        -p.act_trig_nose_w / 2 + 0.05, p.act_trig_nose_w / 2 - 0.05)))
+        out.append(("trigger_slot", box(p.trigger_slot_x0 + rp, p.trigger_slot_x1 - rp, p.finger_hole_y1 + 0.05, -p.act_trig_depth + 0.5,
+                                        -p.trigger_slot_width / 2 + 0.05, p.trigger_slot_width / 2 - 0.05)))
+        zb = p.bolt_dir * p.body_width
+        xn = p.bolt_notch_x + p.bolt_notch_length / 2
+        out.append(("bolt_handle", box(p.action_rear, xn - 3.05, -p.bolt_notch_depth + 0.05, p.sight_line_above_bore + 60,
+                                       min(0, zb) + 0.05 * (zb < 0), max(0, zb) - 0.05 * (zb > 0))))
+        z0 = p.safety_side * (p.act_bed_r - 1)
+        z1 = z0 + p.safety_side * (p.safety_d + 1 - 0.05)
+        out.append(("safety", box(p.safety_x - p.safety_len / 2 + 2.05, p.safety_x + p.safety_len / 2 - 2.05, -p.safety_drop + 0.05,
+                                  p.sight_line_above_bore + 60, min(z0, z1), max(z0, z1))))
+        for i, (x0, x1, d) in enumerate(self.barrel_profile()):
+            out.append((f"barrel_{i}", xcyl(x0, x1, d / 2 + p.brl_float_min - 0.05)))
         return out
 
     # -------------------------------------------------------------------------------------------- cutters

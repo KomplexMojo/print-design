@@ -66,7 +66,7 @@ def build(p, F, mark_lines):
     R.square += RH.square
     fore = PA.forestock(p, R, F)
     fore = PA.marking(p, fore, mark_lines)
-    hs = PA.hand_stop(p, R)
+    hs = PA.hand_stop(p, R, trim=not F.as_built)
     pieces = K.cut_all(hs, fore)                       # assembly: hand stop nested under the forend
     if F.fuse_handstop:
         for x in pieces:

@@ -124,6 +124,8 @@ def _registry_rows(inputs: dict[str, tuple[str, str]], action_key: str) -> tuple
             fallback[p.name] = p.default
         else:
             rows[p.name] = (p.unit, p.default)
+    for name, expr, _note in SP.anchor_rows(action_key):      # the action's anchor points (template phase 2)
+        rows[name] = ("mm", expr)
     return rows, fallback
 
 
