@@ -1,0 +1,115 @@
+# FEA strength check (fea_check.py): materials, load cases, locked zones and pocket levers.
+# Darren 2026-12-12: CalculiX + Gmsh, advisory only. Nothing here changes geometry; the report suggests, Darren decides.
+#
+# Coordinates are the design frame (X forward along the bore, 0 at the trigger; Y up, 0 on the bore; Z to the
+# shooter's right), in mm. Any number may be an expression of build parameters from out/<build>/params.json
+# (e.g. "harness_front_position + 10"), so cases follow the athlete fit and handedness (mag_side, face_side).
+#
+# Loads are ESTIMATES, to be calibrated against the first PLA prints and a hang test. Results rank where material
+# matters; they are not a certified strength.
+
+settings:
+  mesh_size: 6.0          # target tet10 edge length, mm (4 is finer but the rear stock then takes ~15 min)
+  solver: SPOOLES         # CalculiX *STATIC solver; ITERATIVE CHOLESKY uses less memory but is slower
+  mesh_size_part: {hand_stop: 2.0}   # small parts with thin walls
+  mesh_min: 1.0
+  skin: 2.0               # material within this of the outside surface is never a pocket candidate
+  hardware_lock: 4.0      # material within this of a bought part (beam, screw, T-nut, pillar) is locked
+  support_tol: 0.8        # surface nodes within this of a support hardware body are held
+  sf_min: 2.0             # printed parts: safety factor on the weakest (layer) direction must be at least this
+  avg_radius: 2.0         # mm; design peak = utilisation averaged over this sphere (critical distance, polymers ~1-2)
+  min_quality: 0.2       # gmsh minSICN; worse tets are left out of the design peak (they give false hot spots)
+  bc_margin: 3.0          # mm; elements this close to a held node are left out of the design peak (singular)
+  low_util: 0.05          # an element below this utilisation in EVERY case is a removal candidate
+  hot_frac: 0.5           # hot spot = utilisation at least this fraction of the part's design peak
+  sf_comfort: 4.0         # below this SF a part gets move-material suggestions; above it, trimming only
+  cluster_min_cm3: 2.0    # candidate groups (by nearest lever) smaller than this are dropped
+
+# Transversely isotropic per part: in-plane (XY of the printer) and across layers (printer Z).
+# Values: Bambu Lab technical data sheets, dry, rounded down. Verify before trusting absolute safety factors.
+materials:
+  PLA:      {E_xy: 2700, E_z: 2300, nu: 0.35, S_xy: 35, S_z: 20, T_z: 14, density: 1.24}
+  PETG:     {E_xy: 1800, E_z: 1500, nu: 0.38, S_xy: 30, S_z: 18, T_z: 12, density: 1.27}
+  PAHT-CF:  {E_xy: 4200, E_z: 2400, nu: 0.35, S_xy: 70, S_z: 35, T_z: 22, density: 1.06}
+  ASA:      {E_xy: 2000, E_z: 1700, nu: 0.36, S_xy: 35, S_z: 22, T_z: 15, density: 1.05}
+default_material: PAHT-CF   # --material PLA for prototype prints
+
+# Load cases. support: hardware globs (out/<build>/hardware/*.stl) whose touching surface nodes are held,
+# plus optional boxes of held surface nodes (contact with a neighbouring part). load: a box of surface nodes
+# sharing the total force [Fx, Fy, Fz] in N.
+cases:
+  harness_hang:
+    part: forestock
+    why: rifle (~4 kg) carried on the back, muzzle up, 5 g ski shock on the harness boss, plus a side pull
+    support:
+      hardware: ["hardware_beams_*"]
+      boxes:
+        - {x: [-1e9, "oc_hf_x + 9"], y: [-1e9, 1e9], z: [-1e9, 1e9]}       # joint face onto the main body
+    load:
+      box: {x: ["harness_front_position - mini_block_len/2 - 2", "harness_front_position + mini_block_len/2 + 2"],
+            y: ["mini_y - mini_track_w/2 - 1", "mini_y + mini_track_w/2 + 1"],
+            z: ["face_side * body_width/2 - 1 if face_side > 0 else -1e9", "1e9 if face_side > 0 else face_side * body_width/2 + 1"]}
+      force: [200, 0, "100 * face_side"]
+  sling_prone:
+    part: hand_stop
+    why: prone sling pull on the hand stop slot, toward the shooter and down
+    support:
+      hardware: [hardware_beams_07, hardware_beams_08]                    # sling bolt up into the beam T-nut
+      boxes:
+        - {x: [-1e9, 1e9], y: ["hs_bot_y + handstop_height - 1", 1e9], z: [-1e9, 1e9]}   # top face on the forestock
+    load:
+      box: {x: ["sling_hole_x - 12", "sling_hole_x + 22"], y: ["sling_slot_y - sling_slot_h/2 - 0.5", "sling_slot_y + sling_slot_h/2 + 0.5"],
+            z: [-1e9, 1e9]}
+      force: [-230, -95, 0]
+  butt_hook_proof:
+    part: rear_stock
+    why: 250 N proof load up into the lower butt hook (armpit)
+    support:
+      hardware: ["hardware_beams_*", "hardware_bought_0[4-9]"]
+      boxes:
+        - {x: [-141, 1e9], y: [-1e9, 1e9], z: [-1e9, 1e9]}                 # joint face onto the main body
+    load:
+      box: {x: [-1e9, "fork_hook_x + 6"], y: [-1e9, "hook_tip_y + 6"], z: [-1e9, 1e9]}
+      force: [0, 250, 0]
+  recoil:
+    part: main_body
+    why: .22 LR recoil through the action bed (small; checks the bed and the backbone seats)
+    support:
+      hardware: ["hardware_beams_*"]
+    load:
+      box: {x: ["act_screw_rear_x - 15", "act_screw_front_x + 15"], y: [-22, 0], z: ["-act_bed_r - 1", "act_bed_r + 1"]}
+      force: [-50, -20, 0]
+
+# Never proposed for removal (besides the skin and anything near a bought part). Boxes per part.
+locked:
+  main_body:
+    - {why: action and barrel interface, x: ["action_rear - 5", "action_front + 5"], y: [-60, 5], z: ["-action_width/2 - 4", "action_width/2 + 4"]}
+    - {why: IBU marking panel (flat sticker area), x: ["marking_start - 3", "marking_start + marking_length + 3"], y: [-60, 5], z: [-1e9, 1e9]}
+    - {why: rear joint dovetail, x: [-1e9, -125], y: [-1e9, 1e9], z: [-1e9, 1e9]}
+    - {why: front joint dovetail, x: [195, 1e9], y: [-1e9, 1e9], z: [-1e9, 1e9]}
+  forestock:
+    - {why: barrel channel, x: [-1e9, 1e9], y: [-12, 5], z: [-12, 12]}
+    - {why: front joint, x: [-1e9, 235], y: [-1e9, 1e9], z: [-1e9, 1e9]}
+    - {why: spare-mag slots, x: ["mag_holder_start - 6", "mark_x1 + 6"], y: [-1e9, 1e9], z: ["-1e9 if mag_side < 0 else oc_mag_z0 - 4", "-oc_mag_z0 + 4 if mag_side < 0 else 1e9"]}
+    - {why: harness boss and T-slot, x: ["harness_front_position - 25", "harness_front_position + 25"], y: [-1e9, 1e9], z: ["0 if face_side > 0 else -1e9", "1e9 if face_side > 0 else 0"]}
+  hand_stop:
+    - {why: sling slot and bolt, x: [-1e9, 1e9], y: [-1e9, 1e9], z: [-1e9, 1e9]}
+  rear_stock:
+    - {why: rear joint dovetail, x: [-160, 1e9], y: [-1e9, 1e9], z: [-1e9, 1e9]}
+    - {why: butt plate and hooks, x: [-1e9, "-lop_heel + 40"], y: [-1e9, 1e9], z: [-1e9, 1e9]}
+
+# Levers: the parameters that thicken a hot spot or turn idle material into a pocket or a bigger window. The report
+# names the nearest lever to each hot spot and each group of idle material, and pairs them (move material from the
+# idle region to the hot spot). The change itself goes through the normal diagram-first rule.
+levers:
+  - {part: rear_stock, at: ["fork_hook_x - 20", "hook_tip_y + 10", 0], params: [hook_thickness, hook_tip_t, hook_sweep_r], what: lower butt hook section}
+  - {part: rear_stock, at: ["fork_hook_x + 30", "hook_tip_y + 50", 0], params: [fork_arm_t, fork_arm_r], what: fork lower arm into the hook root}
+  - {part: forestock, at: ["harness_front_position", "mini_y", "face_side * body_width/2"], params: [mini_wall, mini_boss_h, mini_lip_t], what: harness boss walls and lip}
+  - {part: hand_stop, at: ["sling_hole_x", "sling_slot_y", 0], params: [sling_floor_t, hs_round], what: sling slot floor}
+  - {part: main_body, at: ["act_screw_rear_x", -25, 0], params: [act_bed_w], what: action bed, locked: true}   # never moved: hot or idle here is only reported
+  - {part: rear_stock, at: ["-lop_heel + 120", -60, 0], params: [fork_drop_r, fork_drops_r], what: rear stock teardrop windows}
+  - {part: rear_stock, at: [-200, -20, 0], params: [butt_w], what: rear stock body width}
+  - {part: forestock, at: [330, -40, 0], params: [forend_fore_depth, belly_h], what: forend depth / belly}
+  - {part: main_body, at: [-110, -40, 0], params: [wrist_sweep], what: wrist behind the action}
+  - {part: forestock, at: [460, -30, 0], params: [forend_tip, tip_rake], what: forend nose}
+  - {part: hand_stop, at: ["handstop_position + 40", -60, 0], params: [hs_width], what: hand stop width}
