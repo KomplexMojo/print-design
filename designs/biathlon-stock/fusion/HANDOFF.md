@@ -42,6 +42,8 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
    Then `python3 overhang_check.py out/b1 --report out/b1/overhangs.md`: no NEW down-facing region flatter than
    45 deg in print orientation. Known, accepted regions are in `overhang_baseline.json` with a reason; add one there
    only with Darren's OK (`--write-baseline` rewrites the whole file, review the diff).
+   Then `python3 sliver_check.py out/b1 --report out/b1/slivers.md`: no NEW thin blade (RULE, Darren 2026-12-12:
+   never create geometry with thin slivers, e.g. a seam grazing a curve or a fill running out in a wedge).
 5. Update `b123d/PRINT_GUIDE.md` (and the Claude Doc print guide) where the change touches printing, the decision
    list below, `b123d/README.md` and `../PARTS.md` where they change.
 6. Commit code and `out/b1` together, push (fetch and merge first if rejected, never force). The viewer and the
@@ -148,6 +150,17 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
   guard / block seam (55 degree tangent). Two DIN 7984 M4 x 45 beside the rear bolt (`lu_fs_*`), nuts slid in from the
   washer hole; block lock DIN 7984 M5 x 35 up from a capped recess in the block's underside into a nut in the leg
   (`lu_lock_*`). The opening keeps its normal rounded shape: no V floor, no bow (`lu_v_*`, `lu_bow_*` unused).
+- Simplified grip guard (Darren 2026-12-11, cards E and markup; supersedes the V key, rear screw up the grip base,
+  2 x M4 front screws and the block's lock screw above): original grip back with a small r 12 sweep into a rear
+  tab under the wrist (`lu_rt_*`, Darren 22:22: the long sweep to the rear joint left no glove room), top
+  countersunk 6 mm into the main body (`lu_pk_*`), hooked front tab by the mag well (`lu_tab_*`), one capped DIN 7984
+  M5 x 12 up through the rear tab into a rear-beam T-nut (`lu_rs_*`), printed plug in the rear bedding bolt's washer hole,
+  block locked by a DIN 7984 M5 x 20 up into a square nut slid into the mount from its back (`lu_ss_*`, 2026-12-12). Fit order: action and bedding bolts, plug, block onto guard,
+  hook guard in, swing up, rear screw. The top-down grip bolt (`lu_tb_*`) was tried and dropped (it needed the action
+  out while the guard hides the bedding bolt). The block front's print bevels stay (Darren: printing aid).
+  Markup cleanups: the holder's sharp rear tip is cut off (a seam to the block is fine), the side cove fill meets the
+  dip on the dip circle itself (no notch above the slot), and the rail narrows into the grip along an arc cut BEFORE
+  the side rounds (`heart.rail_taper`), so the rounds follow it with no fold (the old after-round V wedges made one).
 - RULE (Darren 2026-12-11): support marks are fine on internal or less visible faces; never bend geometry or the
   print orientation to avoid them there. overhang_check.py passes regions whose faces look into material within
   40 mm (hidden), plus baseline entries; only visible faces must print clean.

@@ -264,12 +264,16 @@ def action_cradle(p, R):
 
 
 # ------------------------------------------------------------------------------------------------ lower unit
-def lower_unit(p, R, passthrough=True):
+def lower_unit(p, R, passthrough=True, sweep_y=None):
     ev = p.ev
     gbm, fh0, y1, rf = -p.guard_bottom, p.finger_hole_y0, p.finger_hole_y1, p.rel_front_x
     bh, btop = -p.block_height, gbm
     top_e = y1 + 6
     rr, rc, rb = p.guard_rear_r, p.guard_corner_r, p.guard_blend_r
+    if sweep_y is not None:
+        # Darren 2026-12-12 markup (ugly step at the mount's back): the rail's blend ends tangent to the block's rear
+        # face exactly on the mount line, so the guard and the block meet flush there
+        rb = min(rb, gbm + p.blk_mount_y)
     gf = lambda y: ev(O.gf(f"{y} mm"))
     lf = lambda y: ev(O.lf(f"{y} mm"))
     k = p.blk_front_rake / (p.block_height - p.forend_depth)
@@ -299,7 +303,10 @@ def lower_unit(p, R, passthrough=True):
         if min(a_.X, b_.X) > x_open + 0.05:
             return True
         return min(a_.X, b_.X) > x_rear - 0.01 and max(a_.X, b_.X) < x_heel + 0.01 and max(a_.Y, b_.Y) < y_top + 0.01
-    g = R.fillet(g, side_edges(g, p.guard_width / 2, skip=lambda e: in_heel(e) or both_y(e, top_e)), p.guard_round, "guard_round")
+    if sweep_y is not None:
+        g = rail_taper(p, g, gf, fh0, rr_b, gbm)
+    edges = side_edges(g, p.guard_width / 2, skip=lambda e: in_heel(e) or both_y(e, top_e))
+    g = R.fillet(g, edges, p.guard_round, "guard_round")
     # plug that goes up into the stock underside
     # (split: only to the opening's front, so the leg over the rear bolt leaves its washer hole empty, 2026-12-11)
     g = K.fuse(g, box(p.plug_x0, p.guard_front_x if passthrough else rf, y1, y1 + p.plug_h, -p.plug_w / 2, p.plug_w / 2))
@@ -340,6 +347,11 @@ def lower_unit(p, R, passthrough=True):
     heel = K.cut(heel, box(x_bt, p.blk_front_x + 10, bh - 5, btop + 5, -p.body_width, p.body_width))
     front = block_solid(p.block_width, p.block_corner_r, p.block_round)
     front = K.cut(front, box(p.blk_rear_x - 10, x_bt, bh - 5, btop + 5, -p.body_width, p.body_width))
+    sph_dip = sweep_y is not None and "blk_dip_sx" in p.rows
+    if sph_dip:
+        # Darren 2026-12-12: the dip stops at the block mount; the leg's front keeps its arc, cut from the guard alone
+        # before the block joins (a cut bounded on the block's top plane gave OCCT an invalid solid)
+        g = K.cut(g, cyl_z(p.blk_dip_x, gbm - p.blk_dip_d + p.blk_dip_r, 2 * p.blk_dip_r, -p.body_width, p.body_width))
     g = K.fuse(K.fuse(g, heel), front)
     # leg front and the sweep, rounded as one tangent chain on the joined part
     hw = p.guard_width / 2
@@ -356,11 +368,35 @@ def lower_unit(p, R, passthrough=True):
     # finger dip in the block's top front under the magazine release (Darren 2026-12-10, gloved finger)
     yc = gbm - p.blk_dip_d + p.blk_dip_r
     dip = cyl_z(p.blk_dip_x, yc, 2 * p.blk_dip_r, -p.body_width, p.body_width)
-    g = K.cut(g, dip)
+    if sweep_y is not None and "blk_dip_sx" in p.rows:
+        # Darren 2026-12-12 (approved sketch block-mount-cleanup-v2): the dip is a round indent in the block's top,
+        # a semicircle seen from the front (a sphere, r blk_dip_r, blk_dip_d deep); it stops at the block mount, so
+        # the leg's front keeps its arc above the block top only
+        # sphere axis along X (poles in the air ahead of the block and over the leg's foot; seam on the far side)
+        sp = bd.Solid.make_sphere(p.blk_dip_r).rotate(bd.Axis.Y, 90)
+        from OCP.ShapeFix import ShapeFix_Shape
+        if not g.is_valid:      # the leg's chain round can leave a tolerance fault that the sphere cut trips on
+            sf = ShapeFix_Shape(g.wrapped)
+            sf.SetPrecision(1e-4)
+            sf.Perform()
+            g = one(bd.Solid(sf.Shape()))
+        g = K.cut(g, sp.moved(bd.Location((p.blk_dip_x + p.blk_dip_sx, yc, 0))))
+        R.sweep = None
+        R.dip = None      # no 45 degree cut-back: that was for the old side-on dip
+        R.leg_foot = (p.blk_dip_x - math.sqrt(p.blk_dip_r ** 2 - (yc - gbm) ** 2), gbm)
+        sph = lambda e: all(abs(math.dist((q.X, q.Y, q.Z), (p.blk_dip_x + p.blk_dip_sx, yc, 0)) - p.blk_dip_r) < 0.05
+                            for q in (e.position_at(t_) for t_ in (0, 0.5, 1)))
+        on_c = lambda e: abs(math.hypot(K.mid(e).X - p.blk_dip_x, K.mid(e).Y - yc) - p.blk_dip_r) < 0.05 and K.mid(e).Y > gbm + 0.01
+        g = R.fillet(g, [e for e in g.edges() if on_c(e) and not K.along(e, "z") and K.sharp(e, g)], p.block_round / 2,
+                     "leg_dip_round")
+        g = R.fillet(g, [e for e in g.edges() if sph(e) and K.sharp(e, g)], p.blk_dip_edge_r, "blk_dip_round")
+    else:
+        g = K.cut(g, dip)
     # Darren 2026-12-11 (card): the guard's front leg runs into the finger dip, whose rear wall carves the sweep; the
     # dip arc then carries the guard / block seam, and the edge across the leg where it meets the dip is rounded too
     dip_x0 = p.blk_dip_x - math.sqrt(p.blk_dip_r ** 2 - (p.blk_dip_r - p.blk_dip_d) ** 2)    # dip's rear edge on the block top
-    into_dip = lf(gbm) > dip_x0
+    into_dip = lf(gbm) > dip_x0 and not (sweep_y is not None and "blk_dip_sx" in p.rows)
+    done_dip = sweep_y is not None and "blk_dip_sx" in p.rows
     if into_dip:
         R.sweep = (p.blk_dip_x, yc - p.blk_dip_r, p.blk_dip_r)
     on_c = lambda e: abs(math.hypot(K.mid(e).X - p.blk_dip_x, K.mid(e).Y - yc) - p.blk_dip_r) < 0.05
@@ -372,8 +408,9 @@ def lower_unit(p, R, passthrough=True):
         r_dip = p.block_round / 2
         g = R.fillet(g, [e for e in g.edges() if K.along(e, "z") and K.mid(e).Y > gbm + 1 and on_c(e) and K.sharp(e, g)],
                      r_dip, "leg_dip_round")
-    on_dip = [e for e in g.edges() if on_c(e) and not K.along(e, "z") and K.sharp(e, g)]
-    g = R.fillet(g, on_dip, r_dip, "blk_dip_round")
+    if not done_dip:
+        on_dip = [e for e in g.edges() if on_c(e) and not K.along(e, "z") and K.sharp(e, g)]
+        g = R.fillet(g, on_dip, r_dip, "blk_dip_round")
     # trigger slot down through the guard, rear bolt access hole through the sweep and block
     cut = box(p.trigger_slot_x0, p.trigger_slot_x1, p.finger_hole_y1 - 1, -p.act_trig_depth + 1,
               -p.trigger_slot_width / 2, p.trigger_slot_width / 2)
@@ -386,6 +423,8 @@ def lower_unit(p, R, passthrough=True):
     gt3 = gtop + 3
     gb = lambda y: gf(y) - p.grip_depth
     gp = face_xy([(gf(gt3), gt3), (gb(gt3), gt3), (gb(gbot), gbot), (gf(gbot), gbot)], {1: p.grip_back_r})
+    if sweep_y is not None:
+        gp = grip_back_tab(p, gf, gb, gt3, gbot, sweep_y)
     grip = one(prism_z(gp, p.grip_z0, p.grip_z0 + p.face_side * p.grip_width))
     zs = (p.grip_z0, p.grip_z0 + p.face_side * p.grip_width)
     long_edges = [e for e in grip.edges() if any(abs(K.mid(e).Z - z) < 1e-3 for z in zs)
@@ -393,18 +432,94 @@ def lower_unit(p, R, passthrough=True):
     grip = R.fillet(grip, long_edges, p.grip_round, "grip_girth", split=False)
     bottom = [e for e in grip.edges() if abs(e.position_at(0).Y - gbot) < 1e-3 and abs(e.position_at(1).Y - gbot) < 1e-3]
     grip = R.fillet(grip, bottom, 4, "grip_bottom_round", split=False)
+    if sweep_y is not None:     # the rear tab's profile ran up past the top line for the girth round: clip it back
+        grip = one(grip & box(gb(gbot) - 200, gf(gbot) + 50, gbot - 5, gt3, -p.body_width, p.body_width))
     # the rail narrows toward the grip (wedges trimmed to the grip's shape first)
     xa, xe = gf(fh0) + rr_b + p.rail_taper_len, gf(gbm) - 6
     depth = rr_b + p.guard_bar + 1
     y0 = fh0 + rr_b
     R.taper = (xa, xe, y0, hw + 1, p.rail_taper_w)
-    for sg in (1, -1):
+    for sg in ((1, -1) if sweep_y is None else ()):    # Darren 2026-12-11 markup: the taper's V cut where the rail
+        # meets the grip read as broken geometry; the simplified grip guard keeps the rail full width into the grip
         tri = bd.Face(bd.Wire.make_polygon([(xa, y0, sg * (hw + 1)), (xe, y0, sg * (hw + 1)), (xe, y0, sg * p.rail_taper_w)]))
         wedge = bd.Solid.extrude(tri, bd.Vector(0, -depth, 0))
         # Fusion trims each wedge to the grip first; (g - wedge) + grip is the same solid and keeps OCCT valid
         g = K.cut(g, wedge)
     return K.fuse(g, grip)
 
+
+
+def rail_taper(p, g, gf, fh0, rr_b, gbm):
+    """Darren 2026-12-11 markup: the old V wedges (cut after the rounds) left a folded patch where the guard rail
+    meets the grip. The split guard narrows the rail in plan BEFORE the rounds, along an arc tangent to its sides,
+    so the side rounds run on round the curve into the grip with no crease."""
+    hw, w = p.guard_width / 2, p.rail_taper_w
+    xa, xe = gf(fh0) + rr_b + p.rail_taper_len, gf(gbm) - 6
+    d, h = xa - xe, hw - w
+    rad = (d * d + h * h) / (2 * h)
+    th = math.asin(d / rad)
+    y0, y_lo = fh0 + rr_b, gbm - 1
+    for sg in (1, -1):
+        cz = sg * (hw - rad)
+        pt = lambda t: bd.Vector(xa - rad * math.sin(t), y0, cz + sg * rad * math.cos(t))
+        wire = bd.Wire([bd.Edge.make_line(bd.Vector(xa, y0, sg * (hw + 1)), pt(0)),
+                        bd.Edge.make_three_point_arc(pt(0), pt(th / 2), pt(th)),
+                        bd.Edge.make_line(pt(th), bd.Vector(xe, y0, sg * (hw + 1))),
+                        bd.Edge.make_line(bd.Vector(xe, y0, sg * (hw + 1)), bd.Vector(xa, y0, sg * (hw + 1)))])
+        g = K.cut(g, bd.Solid.extrude(bd.Face(wire), bd.Vector(0, y_lo - y0, 0)))
+    return g
+
+
+def grip_back_tab(p, gf, gb, gt3, gbot, uy):
+    """Grip side profile, original shape, with a small sweep at the back of its top into a rear tab (Darren
+    2026-12-11 22:22, approved sketch design/grip-guard-simplify/grip-rear-tab.png; the long back sweep left no room
+    for a gloved hand). The tab runs back under the wrist lu_rt_proud below the underside (uy(x) = underside height)
+    to lu_rt_x1 and carries the rear screw; it sits in a slot in the main body (heart.countersink). The profile runs
+    up past the top line so the girth round fits; lower_unit clips it back to gt3."""
+    b1, b2, rb = (gb(gt3), gt3), (gb(gbot), gbot), p.grip_back_r
+    mx, my = (b1[0] + b2[0]) / 2, (b1[1] + b2[1]) / 2
+    ch = math.hypot(b2[0] - b1[0], b2[1] - b1[1])
+    nx, ny = (b2[1] - b1[1]) / ch, -(b2[0] - b1[0]) / ch
+    h = math.sqrt(rb * rb - (ch / 2) ** 2)
+    cb = (mx - nx * h, my - ny * h)                                # back arc's centre, ahead of the grip
+    r, re, x1 = p.lu_rt_r, p.lu_rt_end_r, p.lu_rt_x1
+    # tab underside: a line lu_rt_proud under the wrist underside, from the grip's back to the end round
+    xa, xb = b1[0], x1 + re
+    A, B = (xa, uy(xa) - p.lu_rt_proud), (xb, uy(xb) - p.lu_rt_proud)
+    L = math.hypot(B[0] - A[0], B[1] - A[1])
+    tx, ty = (B[0] - A[0]) / L, (B[1] - A[1]) / L                 # along the line, rearward
+    dn = (-ty, tx) if tx < 0 else (ty, -tx)                       # unit normal pointing down (out of the tab)
+    # sweep circle: r below the line, rb + r from the back arc's centre (concave, tangent to both)
+    ox, oy = A[0] + r * dn[0] - cb[0], A[1] + r * dn[1] - cb[1]
+    bq, cq = 2 * (ox * tx + oy * ty), ox * ox + oy * oy - (rb + r) ** 2
+    t = (-bq + math.sqrt(bq * bq - 4 * cq)) / 2
+    c = (A[0] + r * dn[0] + t * tx, A[1] + r * dn[1] + t * ty)
+    if not t < (x1 + re - xa) / tx:
+        raise ValueError("grip rear tab: sweep runs past the tab's end")
+    d = math.hypot(c[0] - cb[0], c[1] - cb[1])
+    T = (cb[0] + rb * (c[0] - cb[0]) / d, cb[1] + rb * (c[1] - cb[1]) / d)   # on the grip's back
+    F = (c[0] - r * dn[0], c[1] - r * dn[1])                                   # on the tab's underside
+    if not gbot < T[1] < gt3:
+        raise ValueError(f"grip rear tab: sweep tangent {T} off the grip's back")
+    # end round: re above the line, its rear tangent vertical at x1
+    s_ = (x1 + re - A[0]) / tx
+    ce = (A[0] + s_ * tx - re * dn[0], A[1] + s_ * ty - re * dn[1])
+    G = (ce[0] + re * dn[0], ce[1] + re * dn[1])                               # on the underside
+    H_ = (ce[0] - re, ce[1])                                                   # rear end, vertical tangent
+    y_hi = max(gt3, H_[1]) + 20
+
+    def mid(cc, rr, a, b):
+        vx, vy = (a[0] + b[0]) / 2 - cc[0], (a[1] + b[1]) / 2 - cc[1]
+        k = rr / math.hypot(vx, vy)
+        return (cc[0] + vx * k, cc[1] + vy * k)
+    E = bd.Edge
+    v = lambda q: (q[0], q[1], 0)
+    edges = [E.make_line(v((gf(y_hi), y_hi)), v((x1, y_hi))), E.make_line(v((x1, y_hi)), v(H_)),
+             E.make_three_point_arc(v(H_), v(mid(ce, re, H_, G)), v(G)), E.make_line(v(G), v(F)),
+             E.make_three_point_arc(v(F), v(mid(c, r, F, T)), v(T)),
+             E.make_three_point_arc(v(T), v(mid(cb, rb, T, b2)), v(b2)), E.make_line(v(b2), v((gf(gbot), gbot))),
+             E.make_line(v((gf(gbot), gbot)), v((gf(y_hi), y_hi)))]
+    return bd.Face(bd.Wire(edges))
 
 def both_y(e, y):
     return abs(e.position_at(0).Y - y) < 0.01 and abs(e.position_at(1).Y - y) < 0.01
@@ -530,13 +645,78 @@ def build(p, zero_support=False, split=False):
     c = action_cradle(p, R)
     if sweep is not None:      # the bed floor under the action stays (a 2 mm shelf under the action's rear, hidden)
         c = K.cut(c, K.cut(sweep, box(p.action_rear - 1, p.action_rear + p.wrist_sweep + 1, -60, -p.act_bed_r, -40, 40)))
-    lu = lower_unit(p, R, passthrough=not split)
+    card_e = split and "lu_rt_x1" in p.rows
+    sweep_y = (lambda x: underside_y(m, x)) if card_e else None
+    lu = lower_unit(p, R, passthrough=not split, sweep_y=sweep_y)
     mc = K.fuse(m, c)
     if split:
         # the leg spans the rear bolt (2026-12-11): it must not grow up into the bolt's washer hole
         lu = K.cut(K.cut(lu, mc), cyl_y(p.act_screw_rear_x, 0, p.act_cbore_d + 1, -20, -20 - p.wrist_under_y))
+        if card_e:
+            mc, lu = countersink(p, mc, lu)
         return finish(p, R, mc, zero_support), lu, R
     return finish(p, R, K.fuse(mc, lu), zero_support), R
+
+
+
+def underside_y(m, x):
+    """Height of the main body's underside on the centre line at x."""
+    sec = m & box(x - 0.05, x + 0.05, -90, -30, -0.05, 0.05)
+    return sec.bounding_box().min.Y
+
+
+def footprint(solid, y_min, tol=0.05):
+    """Plan (XZ) outline of a part's upward faces above y_min (where it meets the main body), as shapely geometry."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    tris = []
+    for f in solid.faces():
+        c = f.center()
+        if c.Y < y_min or f.normal_at(c).Y < 0.2:
+            continue
+        vs, ts = f.tessellate(tol, 0.2)
+        for a, b, cc in ts:
+            pg = Polygon([(vs[i].X, vs[i].Z) for i in (a, b, cc)])
+            if pg.area > 1e-6:
+                tris.append(pg.buffer(1e-4))
+    import shapely
+    return shapely.set_precision(unary_union(tris).buffer(-1e-4).simplify(0.01), 1e-3)
+
+
+def _prism_plan(geom, y0, y1):
+    """Vertical prism (along Y, y0..y1) of shapely polygons in plan (x, z)."""
+    out = None
+    polys = getattr(geom, "geoms", [geom])
+    for pg in polys:
+        if pg.area < 1:
+            continue
+        w = lambda ring: bd.Wire.make_polygon([(x, y0, z) for x, z in list(ring.coords)[:-1]], close=True)
+        f = bd.Face(w(pg.exterior), [w(r) for r in pg.interiors])
+        out = (out or []) + [bd.Solid.extrude(f, bd.Vector(0, y1 - y0, 0))]
+    return bd.Compound(out)       # the grip and the leg are apart: never fuse them to one()
+
+
+def countersink(p, mc, lu):
+    """Darren 2026-12-11 (card E): the grip guard is countersunk lu_pk_d into the main body's underside. Its top
+    carries on straight up (plan = where it meets the body) to a flat roof, so it still prints flat on that face; the
+    pocket walls locate it and the seam sits in the pocket's mouth."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    top = p.wrist_under_y + p.lu_pk_d
+    fp = footprint(lu, -64)
+    fp = unary_union([Polygon(g.exterior) for g in getattr(fp, "geoms", [fp])])
+    # the rear bolt's washer hole over the leg is filled too (a separate plug fills the rest of it, card 2026-12-11)
+    bore = cyl_y(p.act_screw_rear_x, 0, p.act_cbore_d, top, top + 70)
+    mb = K.fuse(mc, bore)
+    # the plug stands 0.05 inside the part's outline: a wall coinciding with the part's own (faceted against curved)
+    # meshes open; the 0.05 step is hidden in the pocket's mouth
+    for pr in _prism_plan(fp.buffer(-0.05, join_style=1), -70, top).solids():
+        for s in (pr & mb).solids():
+            if s.volume > 1:
+                lu = K.fuse(lu, s)
+    for pk in _prism_plan(fp.buffer(p.lu_pk_fit, join_style=1), -70, top + p.lu_pk_fit).solids():
+        mc = K.cut(mc, pk)
+    return mc.clean(), lu.clean()
 
 
 def finish(p, R, h, zero_support):

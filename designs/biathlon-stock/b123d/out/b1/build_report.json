@@ -1,5 +1,5 @@
 {
- "seconds": 141.6,
+ "seconds": 142.8,
  "parts": {
   "rear_stock": {
    "bodies": 1,
@@ -9,12 +9,12 @@
   "main_body": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 653078.2
+   "volume_mm3": 629360.4
   },
   "forestock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 496640.8
+   "volume_mm3": 496658.2
   },
   "bungee_clamp": {
    "bodies": 1,
@@ -22,9 +22,9 @@
    "volume_mm3": 2306.6
   },
   "bolt_caps": {
-   "bodies": 14,
+   "bodies": 15,
    "valid": true,
-   "volume_mm3": 1978.0
+   "volume_mm3": 4599.1
   },
   "hand_stop": {
    "bodies": 1,
@@ -34,12 +34,12 @@
   "grip_guard": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 177087.6
+   "volume_mm3": 216955.5
   },
   "standing_block": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 52075.9
+   "volume_mm3": 55324.6
   }
  },
  "tag": "b1",
@@ -51,12 +51,13 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-B89DEM",
+  "serial": "R66-7VSKVJ",
   "revision": "r66"
  },
  "rounds_reduced": [
   "safety_notch_corners: 1 edges took 1/2 of r 2",
-  "guard_round: 13 edges took 1/2 of r 4",
+  "guard_round: 2 edges took 1/2 of r 4",
+  "blk_dip_round: 8 edges took 1/2 of r 4",
   "notch_sweep_round: 2 edges took 1/4 of r 6",
   "hand stop: removed a 67 mm3 sliver left by the nest cut",
   "hand stop: removed a 50 mm3 sliver left by the nest cut",
@@ -67,12 +68,11 @@
  ],
  "rounds_left_square": [
   "notch_front_round z=-21.0: left square",
-  "blk_dip_round: round at (54,-94,16) stops short of a 5 mm cube at (48,-88,12) (48,-88,-12)",
+  "guard_round: round at (25,-57,-16) stops short of a 10 mm cube at (-26,-79,-13) (-26,-79,13)",
+  "guard_sweep_round: left square (4 edges, r 4)",
   "rear_round: 6 of 14 edges left square at (-367,-135,-12) (-343,-60,-12) (-367,-135,12) (-343,-60,12) (-367,15,12) (-355,-60,-20)",
   "strut_round: 10 of 34 edges left square at (-339,-47,13) (-341,-50,12) (-327,-50,12) (-339,-53,13) (-343,-60,12) (-339,-47,-12) (-341,-50,-12) (-327,-50,-12) (-339,-53,-12) (-343,-60,-12)"
  ],
  "kernel_crashes_caught": 0,
- "fuzzy_booleans_mm": [
-  1e-05
- ]
+ "fuzzy_booleans_mm": []
 }

@@ -4,14 +4,14 @@ Open each .3mf in Bambu Studio (File > Import, or drag in). It is already in pri
 
 | Part | Orientation | Turned on plate | Size X x Y x Z (mm) | Material | Overhang > 45° (cm²) |
 |---|---|---|---|---|---|
-| main_body | right side down, marking side up | 29.5° | 334.9 x 213.9 x 50.0 | PAHT-CF | 146.7 |
+| main_body | right side down, marking side up | 29.5° | 334.9 x 213.9 x 50.0 | PAHT-CF | 149.6 |
 | forestock | upright on the joint face | 0° | 64.0 x 61.0 x 278.8 | PAHT-CF | 25.1 |
 | rear_stock | upright on the joint face | 0° | 50.0 x 196.7 x 315.1 | PAHT-CF | 45.5 |
 | hand_stop | flat, least overhang | 0° | 45.0 x 29.0 x 80.0 | PAHT-CF | 8.5 |
-| grip_guard | upside down on its stock face | 0° | 147.4 x 36.0 x 100.0 | PAHT-CF | 25.0 |
-| standing_block | on its front face | 0° | 38.8 x 30.3 x 70.3 | PAHT-CF | 0.9 |
+| grip_guard | upside down on its stock face | 0° | 173.2 x 36.0 x 106.0 | PAHT-CF | 20.0 |
+| standing_block | on its front face | 0° | 38.8 x 33.8 x 70.0 | PAHT-CF | 2.6 |
 | bungee_clamp | flat, least overhang | 0° | 12.0 x 43.0 x 6.0 | PAHT-CF | 0.0 |
-| bolt_caps | 14 caps flat, 20 mm grid | 0° | 109.9 x 49.9 x 2.0 | ASA | 1.3 |
+| bolt_caps | 15 caps flat, 20 mm grid | 0° | 109.9 x 52.9 x 15.3 | ASA | 1.3 |
 
 Images: `plates.png` (every part on its plate) and `<part>.png` for each part.
 

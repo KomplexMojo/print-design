@@ -8,17 +8,19 @@ now a viewer (open `out/<build>/stock_assembly.step`). Workflow: `../fusion/HAND
 
 - **main_body** (heart): main body minus cradle pocket, plus the 1827F action cradle and the Option C beam sockets,
   side screws, T-nut screw and cap grooves; the lower unit is fused in only for oc8 (as built).
-- **grip_guard** + **standing_block** (Darren 2026-12-11, current builds): the lower unit printed apart, same
-  outside shape, cut off at the main body's underside; no bedding-bolt pass-through (it goes on after the bolt).
-  Printed upside down on its stock face: a 45 degree V key on the main body's underside (`lu_key_*`, X -87 to -40)
-  seats in a V pocket in the grip's top; DIN 7984 M5 x 30 up a bore from the grip's base into a T-nut in the rear
-  beam, capped (`lu_rs_*`); the trigger opening keeps its normal rounded shape (the 45 degree V floor was dropped, Darren 2026-12-11: supports inside it are fine); the trigger opening's front is
-  the factory X 27 (blade mid-opening, winter gloves; Darren 2026-12-11) and the front leg, X 27 to 50, covers the rear
-  bedding bolt and runs into the finger dip; two DIN 7984 M4 x 45 up the leg beside the bolt into nuts lying on a
-  main body floor, slid in sideways from the bolt's washer hole (`lu_fs_*`, `lu_nut_*`). The standing block splits
-  from the guard on the mount line (`blk_mount_y`) and on the dip arc's 45 degree tangent, slides on a 45 degree
-  dovetail (`lu_dv_*`) and is locked by a DIN 7984 M5 x 35 up from a capped recess in its underside into a nut
-  seated in the leg (`lu_lock_*`).
+- **grip_guard** + **standing_block** (Darren 2026-12-11, current builds): the lower unit printed apart.
+  The grip keeps its original shape (glove room); a small sweep at its back runs into a rear tab under the wrist
+  (`heart.grip_back_tab`, `lu_rt_*`, Darren 2026-12-11 22:22) and the grip guard's top plugs
+  `lu_pk_d` into a pocket in the main body (`heart.countersink`: plan of the part where it meets the body, carried up
+  to a flat roof; prints upside down on that face). Front: a hooked tab on the leg in a slot by the magazine well
+  (`lu_tab_*`); hook it in and swing the grip up. Rear: DIN 7984 M5 x 12 up from a capped counterbore in the rear
+  tab into a T-nut in the rear beam (`lu_rs_*`). The rear bedding bolt's washer hole is filled by a printed plug
+  (in `bolt_caps`, `lu_bp_gap`). The trigger opening is the factory X -31 to 27 with its normal rounded shape. The
+  standing block splits from the guard on the mount line and a seam 30 deg off vertical from the leg's foot (no
+  sliver), slides on a 45 degree dovetail (`lu_dv_*`) and is locked by a DIN 7984 M5 x 20 up from a capped recess in
+  its underside into a DIN 562 square nut that slides into the mount from its rear face (`lu_ss_*`, `lu_lk_skin`,
+  Darren 2026-12-12). The finger dip is a round dish in the block top (`blk_dip_sx`, `blk_dip_edge_r`), a semicircle
+  seen from the front. The front's print bevel stays (Darren 2026-12-11).
   `heart.build(split=True)` + `parts.lower_joint()` / `standing_block_split()`.
 - **forestock**: front region, belly, barrel channel, mag pad with 4 slots, harness boss and T-slot, beam channel,
   hand stop nest, IBU marking deboss.
@@ -86,6 +88,9 @@ flatter than 45 deg in each part's print orientation and fails on any region not
 (known, accepted regions from PR 60 with their reason). Flat regions up to 10 mm across with walls or upward
 faces on every side pass as short bridges, and regions within 1.5 mm of the plate (bottom-edge rounds) are
 ignored. Run it after `print_export.py` on every change.
+Sliver gate (Darren 2026-12-12 rule: never make thin slivers): `python3 sliver_check.py out/b1 --report
+out/b1/slivers.md` flags walls under 0.8 mm that form a blade (wider than 1.2 mm, over 4 mm2) and fails on any not in
+`sliver_baseline.json` (the regions that predate the rule are listed there for review).
 
 ### Viewing in Fusion
 
@@ -117,7 +122,7 @@ counterbores, mag well, trigger pocket, notch, key seat, pin, beam sockets) is w
 
 ### Current design r66 (PR 54 + PR 55)
 
-**Invariants: 102 of 102** (out/b1/invariants.md; 2026-12-10: bedding-bolt washer shoulders, grip 18 mm forward,
+**Invariants: 105 of 105** (out/b1/invariants.md, 2026-12-11 simplified grip guard; earlier 2026-12-10: bedding-bolt washer shoulders, grip 18 mm forward,
 block finger dip under the mag release, see HANDOFF "Decided"). PR 55's D3 lip chamfer thinned the T-slot lips under the rear
 4 mm of the harness block and failed `harness-lips` (93 % solid); Darren dropped it (2026-12-10), the lip end prints
 as a 1.6 mm bridge. Compared with oc8, the parts differ only where PR 54/55 changed something: grip
