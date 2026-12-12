@@ -1,11 +1,11 @@
-"""The whole Option C stock in build123d: every printed part and every bought part, exported the way
-fusion_export_bodies.py exports a Fusion build (one STL per part, hardware/ one STL per body, params.json), so the
-Fusion tools (invariants.py, compare_exports.py) run on it unchanged.
+"""The whole Option C stock in build123d: every printed part and every bought part (one STEP + STL per part, hardware/
+one STL per body, params.json, stock_assembly.step), so invariants.py and compare_exports.py run on it.
 
-    python3 stock.py --as-built oc8 --out out/oc8        # rebuild the Fusion oc8 document (its code and parameters)
-    python3 stock.py --out out/b1                         # the current design (params.py as it stands, PR 54 + 55)
+    python3 stock.py --as-built --out out/oc8            # rebuild the oc8 reference (its code and parameters)
+    python3 stock.py --out out/b1                         # the current design (design_params.py as it stands)
 
---as-built pins every parameter that differs from params.py to the export's value and turns off the code changes
+The fit inputs (athlete measurements and sides) come from --export's params.json, by default exports/oc8, the
+reference athlete. --as-built pins every parameter that differs from design_params.py to the export's value and turns off the code changes
 made since that build (zero-support D1-D4 and D6, separate hand stop), so the result is comparable vertex for vertex.
 """
 
@@ -43,7 +43,7 @@ def load_params(export: Path | None, fit: Path | None, as_built: bool):
 
 
 def serial(p, name, club, revision):
-    """stock_params.config_serial from our parameter values (Fusion internal units: mm -> cm)."""
+    """stock_params.config_serial from our parameter values (cm, the legacy CAD internal unit, so serials stay the same: mm -> cm)."""
     vals = {n: (p[n] / 10 if unit in ("mm", "cm") else p[n]) for n, (unit, _) in p.rows.items()}
     return SP.SP.config_serial(vals, name, club, revision)
 
@@ -94,7 +94,7 @@ VIEW_COLORS = {"main_body": (0.80, 0.78, 0.71), "forestock": (0.62, 0.72, 0.80),
 
 
 def assembly_step(out_dir: Path, parts, kit):
-    """One STEP of the whole stock for viewing in Fusion (File > Open or Insert): one named, coloured component
+    """One STEP of the whole stock for viewing (OCP viewer, or any CAD app that opens STEP): one named, coloured component
     per printed part, plus the beams and bought hardware. View only; the parts' own STEPs are for printing."""
     kids = []
     for name, s in parts.items():
@@ -149,8 +149,8 @@ def export(out_dir: Path, parts, kit, p, R, seconds, meta):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--export", default=str(SP.STOCK / "exports" / "oc8"), help="Fusion export with the fit inputs")
-    ap.add_argument("--as-built", action="store_true", help="rebuild that export's document exactly")
+    ap.add_argument("--export", default=str(SP.STOCK / "exports" / "oc8"), help="build or export folder whose params.json holds the fit inputs")
+    ap.add_argument("--as-built", action="store_true", help="rebuild that export exactly (oc8 reference)")
     ap.add_argument("--revision", default="r66", help="design revision for the serial (current builds)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)

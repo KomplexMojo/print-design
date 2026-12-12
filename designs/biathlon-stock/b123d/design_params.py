@@ -1,8 +1,6 @@
-"""Shared parameters for the stock build: every User Parameter the build writes (DEMO_PARAMS), the variant presets
-(standing block, butt, sling) and the build switches. Every part module reads its sizes from here through Fusion
-User Parameter expressions; nothing here touches Fusion except use_sling_type().
-
-Editing a DEMO_PARAMS row only rebuilds the parts whose geometry reads that parameter (fusion_build_demo.py, README §20).
+"""Design parameters for the stock: every parameter row the build uses beyond the fit registry (DEMO_PARAMS), the
+variant presets (standing block, butt, sling) and the build switches. stock_params_eval.py lays these rows over the
+stock_params.py registry; heart.py and parts.py read the evaluated values. Edit design dimensions here.
 """
 
 import os
@@ -30,33 +28,16 @@ OBSOLETE_PARAMS = ("snap_bead", "chk_depth_grip", "ob_ft_fit", "chk_bungee_win",
                    "tpu_wall", "sleeve_tuck", "lip_t", "lip_len", "grip_core_depth", "grip_core_width", "grip_core_round",
                    "cap_t", "cap_cbore", "pad_t", "pad_wrap", "keel_w", "keel_flare", "keel_h", "spine_d", "detent_w", "detent_d",
                    "heel_sweep")
-FUSE_BLOCK = False   # True joins the standing block into the main body (the printed part)
-FUSE_HANDSTOP = False  # True joins the hand stop into the forestock (the printed part); False keeps it apart for review
-FUSE_ACTION = False  # True joins the action cradle into the main body (the printed part); False keeps it apart for review
-# Option B (Darren 2026-12-08, design/print-strength-options/): each outer segment (rear stock, main body, forestock) is
-# split into left and right halves on its centre plane and printed cut-face down, so no outside face touches the plate
-# or a support. Two pairs of aluminium tubes bridge the two joints; M5 cross bolts and epoxy join the halves.
-# False builds the design exactly as before (the per-component sketches and rigid joints stay either way).
-OPTION_B = os.environ.get("OPTION_B", "0") != "0"
-# Option C (Darren 2026-12-08, design/option-c-backbone/, README §22): the "heart" (main body with the action cradle,
-# both wells, guard, standing block and grip, one PAHT-CF print) carries two 20 x 20 slot-6 aluminium profiles bonded
-# into it with epoxy: the backbone. The forestock and rear stock are one-piece bodies that slide over the beams and are
-# held by DIN 7984 M5 screws into drop-in T-nuts. No dovetails, no joint bolts, no centre split. The default on this
-# branch; OPTION_B=1 builds option B instead (never both).
-OPTION_C = not OPTION_B and os.environ.get("OPTION_C", "1") != "0"
-if OPTION_B or OPTION_C:
-    # review F-05 (Darren 2026-12-08): lower unit, action cradle and hand stop join their segment before the split, so
-    # each half prints as one piece with its share of them, cut face down (JNT-5 with JNT-6)
-    FUSE_BLOCK = FUSE_ACTION = FUSE_HANDSTOP = True
-if OPTION_C:
-    # zero-support D4 (Darren 2026-12-10, supersedes r55 for option C): the hand stop is printed apart, on its side, so
-    # its stop face needs no support. It is held by the M5 sling bolt it already has (up into a T-nut in the front beam)
-    # and located by a printed key in a pocket in the forestock's underside. No new screws.
-    FUSE_HANDSTOP = False
+# Option C (Darren 2026-12-08, design/option-c-backbone/, DESIGN_HISTORY.md §22): the "heart" (main body with the
+# action cradle, both wells, guard, standing block and grip, one PAHT-CF print) carries two 20 x 20 slot-6 aluminium
+# profiles: the backbone. The forestock and rear stock are one-piece bodies that slide over the beams and are held by
+# DIN 7984 M5 screws into drop-in T-nuts. No dovetails, no joint bolts, no centre split. The hand stop is printed apart
+# (zero-support D4) and located by a key in the forestock's underside.
+OPTION_C = os.environ.get("OPTION_C", "1") != "0"
 # Marking (Darren 2026-11-29): athlete name, club and a configuration serial, debossed on the main body's mag side
 # below the flute. Name and club come from the fit record (client.name / client.club_nation, stored by the loader as
 # design attributes); a non-empty value here overrides it, like a [manual] parameter. The serial is derived, never typed:
-# stock_params.config_serial(every user parameter, name, club, STOCK_REVISION). README §15.
+# stock_params.config_serial(every user parameter, name, club, STOCK_REVISION). DESIGN_HISTORY.md §15.
 STOCK_REVISION = os.environ.get("STOCK_REVISION", "r49")
 MARKING = {"athlete_name": "Darren Ditto", "athlete_club": "CNSC"}   # prototype values; set to "" to use the fit record
 MARK_FONT = "Arial"
@@ -72,9 +53,9 @@ _BT = BLOCK_TYPES[STANDING_BLOCK_TYPE]
 # Butt (Darren 2026-12-04, r58): BUTT_TYPE picks the visible rear stock. Both are built every time: the visible one is the
 # component rear_stock (exported, rendered, balanced); the other is kept as rear_stock_<label> with its lightbulb off, so
 # it can be compared or swapped in by rebuilding with the other BUTT_TYPE. Exports and renders skip hidden components.
-#   1 = skeleton: the r42-r57 butt, one thickness opened by two windows (README §10 "Organic butt").
+#   1 = skeleton: the r42-r57 butt, one thickness opened by two windows (DESIGN_HISTORY.md §10 "Organic butt").
 #   2 = swept fork: a solid core from the rear joint back to a fork, an open belly under it, one rounded teardrop window
-#       between the comb and a 20 mm lower arm that sweeps down into the hook root (README §17).
+#       between the comb and a 20 mm lower arm that sweeps down into the hook root (DESIGN_HISTORY.md §17).
 BUTT_TYPES = {1: {"label": "skeleton"}, 2: {"label": "fork"}}
 BUTT_TYPE = int(os.environ.get("BUTT_TYPE", "2"))
 _BUTT_ALT = 3 - BUTT_TYPE
@@ -90,7 +71,7 @@ SLING_TYPES = {
     2: {"label": "Anschütz", "sling_tab_w": "40 mm", "sling_tab_t": "3.5 mm", "sling_hole_d": "5.5 mm",
         "sling_hole_inset": "20.5 mm", "sling_grom_d": "12 mm", "sling_grom_h": "5.5 mm"},
 }
-SLING_TYPE = int(os.environ.get("SLING_TYPE", "1"))   # run() uses the fit record's sling_type when SLING_TYPE is unset
+SLING_TYPE = int(os.environ.get("SLING_TYPE", "1"))   # the builder phase will take this from the fit record
 _ST = SLING_TYPES[SLING_TYPE]
 
 # r2 values (PR 3) that differ from the r1 registry defaults: written as [manual] so the
@@ -705,7 +686,7 @@ DEMO_PARAMS = [
     ("chk_fjv_tail_tip", "mm", "fjv_x - rj_cbore_d / 2 - (front_split - front_tongue_length) - 3 mm", "[demo] the head recess stays on the tail"),
     ("chk_fjv_flat", "mm", "(body_width / 2 - belly_w) - rj_cbore_d / 2 - 2 mm", "[demo] the head recess sits on the flat underside, inside the belly facets"),
     ("chk_mark_wall", "mm", "body_width / 2 - cradle_w / 2 - mark_depth - 3 mm", "[demo] at least 3 mm of side wall left behind the letters, beside the action pocket"),
-    # ---- option B (Darren 2026-12-08): halves + aluminium tubes across the joints (README §21)
+    # ---- option B (Darren 2026-12-08): halves + aluminium tubes across the joints (DESIGN_HISTORY.md §21)
     ("ob_ft_d", "mm", "12 mm", "[demo] option B front tubes: 6061-T6 round tube 12 x 1.5, one in each half, across the front joint"),
     ("ob_ft_wall", "mm", "1.5 mm", "[demo] option B front tube wall"),
     ("ob_ream", "mm", "0.3 mm", "[demo] option B (review F-06): the tube bores in the forestock and butt print this much undersize and are reamed to the tube size with a 12 H7 / 8 H7 hand reamer (close sliding fit)"),
@@ -767,29 +748,6 @@ DEMO_PARAMS = [
     ("chk_ob_rk_key", "mm", "(ob_rk_x - (cap_head_d + 1 mm) / 2) - (rear_split - rear_tongue_length) - 2 mm", "[demo] option B: rear key bolt sits on the key"),
     ("chk_ob_fsock_mags", "mm", "mag_holder_start + mag_holder_wall - (front_split + front_tongue_length + dt_tip_gap) - 2 mm", "[demo] option B: the forestock's front socket ends 2 mm short of the first spare-mag slot"),
 ]
-
-
-# Option B (Darren 2026-12-08): the tubes carry most of the joint's bending and side load, so both dovetails shrink
-# to short keys (25 x 12, were 45 x 16). Both keys come out of the main body; the sockets are in the rear stock and
-# forestock. The front bolt moves onto the key, the rear key is held by a cross bolt.
-OPTION_B_PARAMS = {
-    "front_tongue_length": ("25 mm", "[manual] option B: short dovetail key (was 45 mm, #24); the joint tubes carry the bending"),
-    "front_tongue_height": ("12 mm", "[manual] option B: short dovetail key height (was 16 mm, 60 degree flanks)"),
-    "fjv_x": ("front_split + 10 mm", "[demo] option B: front joint bolt line on the main body's short key, 10 mm ahead of the joint face (flipped joint)"),
-    "fjv_tail_y": ("front_tongue_y - front_tongue_height / 2 + ((fjv_x - washer_d / 2) - (front_split - 1 mm)) * tan(dt_taper)", "[demo] option B: key underside at the washer's rear edge (the key narrows toward its tip, ahead)"),
-    "chk_fjv_tail_tip": ("front_split + front_tongue_length - (fjv_x + rj_cbore_d / 2) - 3 mm", "[demo] option B: the head recess stays under the key"),
-    "chk_rjg_tail_tip": ("(ob_rk_x - cap_screw_d / 2) - (rear_split - rear_tongue_length) - 6 mm", "[demo] option B (F-03): no tail on the grip bolt; instead at least 6 mm of key behind the rear key cross bolt hole"),
-    "rear_tongue_length": ("25 mm", "[manual] option B: short rear key out of the main body (was a 45 mm tail on the rear stock); the rear tubes carry the bending"),
-    "rear_tongue_height": ("12 mm", "[manual] option B: short rear key height (was 16 mm)"),
-    "wrist_under_y": ("rear_tongue_y - 8 mm - min_wall - 1 mm", "[demo] option B: wrist underside kept where it was with the 16 mm tail (grip, guard and block unchanged)"),
-    "plug_x0": ("rear_split + 47 mm", "[demo] option B: kept where it was with the 45 mm tail"),
-    "rjg_nut_y0": ("rear_tongue_y + 8 mm + fit_snug + 2.5 mm", "[demo] option B: grip-bolt nut kept where it was (the main body is solid there now)"),
-    "rjg_pillar_top": ("rear_tongue_y - 8 mm + (rjg_x - act_pillar_d / 2 - rear_split + 1 mm) * tan(dt_taper) - fit_snug", "[demo] option B: grip-bolt pillar kept as it was (73 mm)"),
-}
-if OPTION_B:
-    for _i, (_n, _u, _e, _c) in enumerate(DEMO_PARAMS):
-        if _n in OPTION_B_PARAMS:
-            DEMO_PARAMS[_i] = (_n, _u, *OPTION_B_PARAMS[_n])
 
 
 # Option C (Darren 2026-12-08): rows that change, rows that no longer apply (the dovetails, joint bolts and side-loading
@@ -1028,8 +986,8 @@ if OPTION_C:
 
 def _ordered(rows):
     """One row per name (the last expression wins, at the first row's place), then every row after the rows it uses,
-    otherwise in the written order. A new, empty document can then take the rows top to bottom: Fusion refuses an
-    expression that names a parameter it does not have yet (found 2026-12-09 building option C in a new document)."""
+    otherwise in the written order. Rows can then be evaluated top to bottom: no expression names a
+    parameter defined below it."""
     import re
     last = {r[0]: r for r in rows}
     seq, seen = [], set()
@@ -1058,19 +1016,3 @@ def _ordered(rows):
 
 DEMO_PARAMS[:] = _ordered(DEMO_PARAMS)
 
-
-def use_sling_type(design):
-    """The fit record picks the sling (loader writes sling_type); SLING_TYPE in the environment overrides it."""
-    global SLING_TYPE, _ST
-    q = design.userParameters.itemByName("sling_type")
-    if "SLING_TYPE" in os.environ or q is None or q.comment.startswith("[demo]"):
-        return
-    code = round(q.value)
-    if code not in SLING_TYPES or code == SLING_TYPE:
-        return
-    SLING_TYPE, _ST = code, SLING_TYPES[code]
-    for i, (name, unit, expr, comment) in enumerate(DEMO_PARAMS):
-        if name in _ST:
-            DEMO_PARAMS[i] = (name, unit, _ST[name], f"[demo] {_ST['label']} sling: " + comment.split(" sling: ", 1)[-1])
-        elif name == "sling_type":
-            DEMO_PARAMS[i] = (name, unit, str(code), comment.split("visible:")[0] + f"visible: {_ST['label']}; set SLING_TYPE before the build")

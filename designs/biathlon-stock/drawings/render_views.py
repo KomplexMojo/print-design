@@ -1,6 +1,6 @@
-"""Shaded orthographic markup views of each Option C part from the STL exports (no Fusion).
+"""Shaded orthographic markup views of each Option C part from a build's STL exports.
 
-    python3 render_views.py ../exports/oc6 OUT_DIR
+    python3 render_views.py ../b123d/out/b1 OUT_DIR
 
 One PNG per part per view (front, right side, left side, back), light background, mm grid and
 design-frame scales (X along the bore from the trigger, Y up from the bore, Z to the right).
@@ -27,7 +27,7 @@ VIEWS = {
 }
 LIGHT = np.array([0.35, 0.55, 0.75])
 LIGHT /= np.linalg.norm(LIGHT)
-BASE = np.array([0.80, 0.76, 0.68])  # warm grey, like the Fusion renders
+BASE = np.array([0.80, 0.76, 0.68])  # warm grey
 
 
 def render(mesh, view, title, out, mag_side_note=""):

@@ -1,10 +1,11 @@
-"""Design invariants as pytest: one test per locked constraint, run on the newest export (no Fusion needed).
+"""Design invariants as pytest: one test per locked constraint, run on the current build (out/b1).
 
-    python3 -m pytest designs/biathlon-stock/fusion -q
-    STOCK_EXPORT_DIR=designs/biathlon-stock/exports/r48 python3 -m pytest designs/biathlon-stock/fusion -q
+    python3 -m pytest designs/biathlon-stock/b123d -q
+    STOCK_EXPORT_DIR=designs/biathlon-stock/b123d/out/oc8 python3 -m pytest designs/biathlon-stock/b123d -q
 
 The mutation tests at the bottom break a known-good export on purpose (move a part, block the magazine, flip
-a side) and check that the right constraint fails by name, so we know the invariants actually bite.
+a side) and check that the right constraint fails by name, so we know the invariants actually bite. They start from
+exports/r63, the last build with separate action_cradle and lower_unit bodies, which the mutations move one by one.
 """
 
 import copy
@@ -60,7 +61,7 @@ def test_every_check_names_its_constraint():
 @pytest.fixture(scope="module")
 def base():
     if not BASELINE.exists():
-        pytest.skip("baseline export r48 not present")
+        pytest.skip("baseline export r63 not present")
     return inv.Model.load(BASELINE, SPEC)
 
 

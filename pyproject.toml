@@ -9,6 +9,8 @@ dependencies = [
     "manifold3d>=2.4",
     "scikit-image",
     "rtree",
+    "shapely",
+    "scipy",
     "numpy",
     "matplotlib",
     "pyyaml",

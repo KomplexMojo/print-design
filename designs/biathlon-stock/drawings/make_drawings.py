@@ -1,11 +1,11 @@
-"""Option C drawing set: dimensioned orthographic views and sections from the Fusion STL exports.
+"""Option C drawing set: dimensioned orthographic views and sections from a build's STL exports.
 
-Fusion's API cannot make native drawings, so this builds A3 sheets from the exported meshes:
+This builds A3 sheets from the exported meshes:
 visible-edge views (hidden lines removed by ray test), outline, ordinate X dimensions from the
 design frame (X forward along the bore, 0 at the trigger; Y up, 0 on the bore; Z to the right),
 sections at the beam screws, title block and notes.
 
-    python3 make_drawings.py ../exports/oc6 out.pdf
+    python3 make_drawings.py ../b123d/out/b1 out.pdf
 """
 import json
 import sys
@@ -108,7 +108,7 @@ class Sheet:
         # title block
         x0, y0, w = 250, 10, 160
         rows = [("TITLE", title), ("PART", part), ("MATERIAL", material),
-                ("SOURCE", f"Fusion doc \"Biathlon Stock Option C clean\", build {rev}"),
+                ("SOURCE", f"build123d stock.py, build {rev}"),
                 ("UNITS / SCALE", f"mm  /  {scale_note}  /  third-angle"),
                 ("DATE / SHEET", f"{date.today().isoformat()}  /  {sheet_no} of {total}")]
         h = 6.0

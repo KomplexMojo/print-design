@@ -1,10 +1,10 @@
-"""Design invariants: hard pass/fail geometry checks on the exported stock bodies (no Fusion needed).
+"""Design invariants: hard pass/fail geometry checks on a build's stock bodies.
 
 The locked reference volumes and points live in invariants.yaml. Each check names the constraint it protects,
 so a failure says what broke, not just that something moved.
 
-    python3 invariants.py                    # newest designs/biathlon-stock/exports/r*/, report to stdout
-    python3 invariants.py --export ../exports/r48 --report ../out/invariants-r48.md
+    python3 invariants.py                    # out/b1 (the current build), report to stdout
+    python3 invariants.py --export out/b1 --report out/b1/invariants.md
 
 Check kinds (all coordinates in the design frame, mm: X forward along the bore with 0 at the trigger,
 Y up with 0 on the bore, Z to the shooter's right):
@@ -43,11 +43,14 @@ except ImportError as e:  # pragma: no cover
 # ---------------------------------------------------------------- loading
 
 
-def newest_export(root: Path = DESIGN / "exports") -> Path:
-    revs = sorted((int(m.group(1)), p) for p in root.glob("r*") if (m := re.fullmatch(r"r(\d+)", p.name)))
-    if not revs:
-        raise FileNotFoundError(f"no exports/r*/ under {root}; run fusion_export_bodies.py after the build")
-    return revs[-1][1]
+CURRENT = HERE / "out" / "b1"
+
+
+def newest_export(root: Path = CURRENT) -> Path:
+    """The default build to check: out/b1, what stock.py builds from design_params.py today."""
+    if not (root / "params.json").exists():
+        raise FileNotFoundError(f"no build at {root}; run stock.py --out {root.relative_to(HERE)} first")
+    return root
 
 
 def to_manifold(mesh: "trimesh.Trimesh") -> "m3d.Manifold":

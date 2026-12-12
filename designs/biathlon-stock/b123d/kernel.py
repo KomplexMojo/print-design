@@ -1,4 +1,5 @@
-"""Small build123d helpers that mirror the Fusion Builder's operations (stock_build/builder.py), in the same frame:
+"""Small build123d helpers for the stock (they keep the operation rules of the retired Fusion Builder, so the oc8
+reference rebuilds exactly), in the design frame:
 X forward along the bore (0 at the trigger), Y up (0 on the bore), Z to the shooter's right. Millimetres.
 
 Every rounding goes through Rounder, which works like Builder.fillet / round_faces: a set that will not round as one

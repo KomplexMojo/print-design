@@ -1,9 +1,9 @@
-"""Check that two exports of the stock (fusion_export_bodies.py) hold the same geometry, part by part.
+"""Check that two builds of the stock (stock.py --out DIR) hold the same geometry, part by part.
 
 Used to prove a change to the build code that should not move anything (a refactor) really did not, and to check that
 a partial rebuild gives the same parts as a full one.
 
-    python3 compare_exports.py ../exports/r63 ../exports/r63-split
+    python3 compare_exports.py out/b1 out/b1-new
 
 For every printed part in either export: volume, bounding box, and the volume of the symmetric difference of the two
 solids (manifold3d). A part passes when the symmetric difference is under --tol mm^3 (default 1, for tessellation) and

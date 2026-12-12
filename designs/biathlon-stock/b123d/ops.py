@@ -1,5 +1,5 @@
-"""Builder operations used by the outer parts (forestock, hand stop, rear stock), in build123d. Each mirrors the Fusion
-Builder method of the same name (stock_build/builder.py): the same edge-picking rules, so the same edges get rounded.
+"""Builder operations used by the outer parts (forestock, hand stop, rear stock), in build123d. Each keeps the edge-picking
+rules of the retired Fusion Builder method of the same name, so the same edges get rounded (oc8 rebuilds exactly).
 """
 
 from __future__ import annotations

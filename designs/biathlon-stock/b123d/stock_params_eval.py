@@ -1,14 +1,14 @@
-"""Parameter source for the build123d main body: the SAME rows the Fusion build writes, evaluated outside Fusion.
+"""Parameter source for the build123d stock: every parameter row, evaluated.
 
-Pipeline (mirrors fusion_load_params.py + fusion_build_demo.py, read-only, nothing here is copied):
-  1. fusion/stock_params.py REGISTRY + the action preset (ACTIONS) + printer fits (printer/h2s.yaml)
-  2. fit inputs: m_* / r_* measurements and the side switches, from a fit record JSON, or from an export's
-     params.json (the athlete that export was built for)
-  3. fusion/stock_build/params.py DEMO_PARAMS (option C rows included) override, exactly as the Fusion build does
+Pipeline:
+  1. stock_params.py REGISTRY + the action preset (ACTIONS) + printer fits (printer/h2s.yaml)
+  2. fit inputs: m_* / r_* measurements and the side switches, from a fit record JSON, or from a build's
+     params.json (the athlete that build was made for; exports/oc8 is the reference athlete)
+  3. design_params.py DEMO_PARAMS (option C rows included) override the registry
 
-Expressions are evaluated with Fusion's rules: lengths in mm, angles in radians ("7 deg" -> 0.122), sin/cos/tan take
-radians, atan returns radians, ^ is power. Every value can be checked against the params.json that Fusion wrote
-(check_against()).
+Expressions keep the CAD expression rules the rows were written in: lengths in mm, angles in radians ("7 deg" ->
+0.122), sin/cos/tan take radians, atan returns radians, ^ is power. check_against() compares every value with a
+params.json (the oc8 reference or any earlier build).
 """
 
 from __future__ import annotations
@@ -22,7 +22,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 STOCK = HERE.parent
-FUSION = STOCK / "fusion"
 REPO = STOCK.parent.parent
 
 
@@ -34,8 +33,8 @@ def _load(name, path):
     return mod
 
 
-SP = _load("b123d_stock_params", FUSION / "stock_params.py")
-BP = _load("b123d_build_params", FUSION / "stock_build" / "params.py")
+SP = _load("b123d_stock_params", HERE / "stock_params.py")
+BP = _load("b123d_build_params", HERE / "design_params.py")
 
 _NUM_UNIT = re.compile(r"(\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\s*(mm|cm|deg|rad|kg)\b")
 _SCALE = {"mm": 1.0, "cm": 10.0, "deg": math.pi / 180, "rad": 1.0, "kg": 1.0}
@@ -95,7 +94,7 @@ class Params:
         return Params(rows, self.fallback)
 
     def check_against(self, params_json: Path, tol=6e-4):
-        """(name, ours, fusion's, our expression, fusion's expression) for every value that differs."""
+        """(name, ours, reference, our expression, reference expression) for every value that differs."""
         pj = json.loads(Path(params_json).read_text())["params"]
         out = []
         for n, r in pj.items():
@@ -134,7 +133,7 @@ def _overlay_demo(rows: dict):
 
 
 def from_export(export_dir: Path) -> Params:
-    """Fit inputs (m_*, r_*, side switches) of the athlete an export was built for; everything else from the source."""
+    """Fit inputs (m_*, r_*, side switches) of the athlete a build was made for; everything else from the source."""
     pj = json.loads((Path(export_dir) / "params.json").read_text())["params"]
     keep = {n: (r["unit"], r["expression"]) for n, r in pj.items()
             if n.startswith(("m_", "r_")) or n in ("face_side", "bolt_dir", "sling_type")}
@@ -163,5 +162,5 @@ if __name__ == "__main__":
 
 
 def marking_inputs():
-    """(athlete name, club) for the marking: params.MARKING (a value there overrides the fit record, as in Fusion)."""
+    """(athlete name, club) for the marking: params.MARKING (a value there overrides the fit record)."""
     return BP.MARKING.get("athlete_name", "").strip(), BP.MARKING.get("athlete_club", "").strip()

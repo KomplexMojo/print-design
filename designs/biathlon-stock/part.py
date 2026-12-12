@@ -1,4 +1,4 @@
-"""LEGACY (not current): the r1 fit prototype. The stock is built by b123d/ (see fusion/HANDOFF.md).
+"""LEGACY (not current): the r1 fit prototype. The stock is built by b123d/ (see b123d/HANDOFF.md).
 
 biathlon-stock: see brief.md for requirements.
 

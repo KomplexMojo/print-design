@@ -11,11 +11,11 @@ and the disagreement is a finding.
 - **Frame:** X forward along the bore (0 at the trigger blade), Y up (0 on the bore), Z to the shooter's right. mm.
 - **Hard** = must hold; breaking it is a defect (rule, measured interface, or Darren's decision).
   **Soft** = target or preference; trade it only with a reason Darren approves.
-- **Precedence:** Darren's newest dated decision wins, then `fusion/HANDOFF.md` ("Decided. Do not revert"), then this
+- **Precedence:** Darren's newest dated decision wins, then `HANDOFF.md` ("Decided. Do not revert"), then this
   file, then the project instructions, then older notes. §11 lists the disagreements found.
 
-Source keys: **IBU** = MC 2026 Annex A / ECR 2026 (`research/ibu-stock-rules.md`). **HO** = `fusion/HANDOFF.md`.
-**RM §n** = `fusion/README.md`. **INV** = `fusion/invariants.yaml` (id). **P** = `fusion/stock_build/params.py`.
+Source keys: **IBU** = MC 2026 Annex A / ECR 2026 (`research/ibu-stock-rules.md`). **HO** = `HANDOFF.md`.
+**RM §n** = `DESIGN_HISTORY.md`. **INV** = `invariants.yaml` (id). **P** = `design_params.py`.
 **PARTS** = `PARTS.md`. **OH** = `b123d/overhang_check.py` (PR #61 on). **PI** = project instructions.
 **D yyyy-mm-dd** = Darren's dated decision.
 
@@ -25,9 +25,9 @@ Source keys: **IBU** = MC 2026 Annex A / ECR 2026 (`research/ibu-stock-rules.md`
 
 | ID | Constraint | H/S | Source |
 |---|---|---|---|
-| SRC-1 | build123d in `designs/biathlon-stock/b123d/` is the only source of geometry. Fusion is frozen at oc8 and is a STEP viewer only; never model or rebuild there | Hard | D 2026-12-10 |
-| SRC-2 | Parameters live in `fusion/stock_build/params.py` and `fusion/stock_params.py`; new dimensions go into params, never as numbers in geometry code | Hard | HO |
-| SRC-3 | Every change follows the HO per-change checklist: build; invariants all pass; pytest (`fusion/` and `test_b123d.py`); `print_export.py` (files plus orientation images); `overhang_check.py` (no new region); update `PRINT_GUIDE.md`, `README.md`, `PARTS.md`; commit outputs with the code; push to a PR | Hard | PI, HO |
+| SRC-1 | build123d in `designs/biathlon-stock/b123d/` is the only source of geometry and parameters. The Fusion build was removed (2026-12-12); `exports/oc8` is the accuracy reference. Any CAD app is a STEP viewer only; never model there | Hard | D 2026-12-10 |
+| SRC-2 | Parameters live in `b123d/design_params.py` and `b123d/stock_params.py`; new dimensions go into params, never as numbers in geometry code | Hard | HO |
+| SRC-3 | Every change follows the HO per-change checklist: build; invariants all pass; pytest (in `b123d/`); `print_export.py` (files plus orientation images); `overhang_check.py` and `sliver_check.py` (no new region); update `PRINT_GUIDE.md`, `README.md`, `PARTS.md`; commit outputs with the code; push to a PR | Hard | PI, HO |
 | SRC-4 | Base every change on the newest merged or stacked work. Re-check after each build that earlier fixes are still there (PR #60 once dropped PR #58's fixes; the block's finger dip has been lost twice) | Hard | D 2026-12-11, D 2026-12-12 |
 | SRC-5 | Pinned image comments are change requests. Options only when Darren asks. Batch markup into one build. No renders after a change; Darren reviews in the viewer | Hard (workflow) | PI, HO |
 | SRC-6 | The design is driven by the fit application. Every athlete-fitted value (§3) comes from the fit record, and a change of handedness rebuilds correctly (not a mirror) | Hard | PI |

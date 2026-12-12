@@ -1,6 +1,6 @@
-"""Verify a build123d export against a Fusion export, part by part.
+"""Verify a build against a reference export (the oc8 Fusion export, or any earlier build), part by part.
 
-    python3 verify.py --ours out/oc8 --fusion ../exports/oc8 --report out/oc8/verify.md
+    python3 verify.py --ours out/oc8 --ref ../exports/oc8 --report out/oc8/verify.md
 
 For each printed part: volumes, bounding boxes, the symmetric difference of the two solids (manifold3d), and the
 distance from every Fusion vertex to the build123d surface (Fusion's STL vertices lie on its exact surface; ours is
@@ -66,14 +66,14 @@ def hardware_report(ours_dir: Path, fus_dir: Path):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--ours", required=True)
-    ap.add_argument("--fusion", required=True)
+    ap.add_argument("--ref", "--fusion", dest="ref", required=True, help="reference export or build folder")
     ap.add_argument("--report", required=True)
     a = ap.parse_args(argv)
-    ours, fus = Path(a.ours), Path(a.fusion)
+    ours, fus = Path(a.ours), Path(a.ref)
     cache = Path("/tmp/b123d_verify")
     cache.mkdir(exist_ok=True)
     names = sorted({p.stem for p in fus.glob("*.stl")} & {p.stem for p in ours.glob("*.stl")})
-    L = [f"# build123d {ours.name} vs Fusion {fus.name}, part by part", "",
+    L = [f"# build123d {ours.name} vs reference {fus.name}, part by part", "",
          "Distance = from each Fusion STL vertex (on Fusion's exact surface) to the build123d surface.", "",
          "| Part | Volume build123d / Fusion (cm³) | Sym. difference (mm³) | Bbox diff (mm) | Fusion vertices | "
          "Median (mm) | Within 0.02 mm | Max (mm) |", "|---|---|---|---|---|---|---|---|"]

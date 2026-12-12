@@ -1,8 +1,8 @@
-"""Forestock, hand stop, rear stock, bungee clamp, bolt caps, marking and the bought parts in build123d, stage by stage
-like the Fusion build (stock_build/forestock.py, hand_stop.py, rear_stock.py, bungee_clamp.py, option_c.py,
-marking.py, hardware.py, assembly.py). The heart (main body + cradle + lower unit) is in heart.py.
+"""Forestock, hand stop, rear stock, bungee clamp, bolt caps, marking and the bought parts in build123d, stage by stage.
+The heart (main body + cradle + lower unit) is in heart.py; side-outline and beam-section expressions are in outline.py
+and sections.py.
 
-Two switches follow the code history, so the same port can rebuild the Fusion oc8 document exactly and the current
+Two switches follow the code history, so the same code can rebuild the oc8 reference exactly and the current
 design: zero_support (PR 55's D1-D4, D6) and fuse_handstop (r55 fused hand stop, dropped by D4).
 """
 
