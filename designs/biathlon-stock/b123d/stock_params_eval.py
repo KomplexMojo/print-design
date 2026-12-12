@@ -147,9 +147,9 @@ def from_export(export_dir: Path) -> Params:
 def from_fit(fit_json: Path) -> Params:
     """A fit record from the fit app (schema biathlon-stock-fit v1), resolved by stock_params.resolve().
 
-    The athlete's record wins over the prototype rows in params.py: every measurement it holds (m_*) and every choice
+    The athlete's record wins over the prototype rows in design_params.py: every measurement it holds (m_*) and every choice
     it makes (fit_choices: block, butt, sling, mag side) is put back after the DEMO_PARAMS overlay. Without this,
-    params.py's m_AA 355 (Darren's factory stock) would replace every athlete's length of pull.
+    design_params.py's m_AA 355 (Darren's factory stock) would replace every athlete's length of pull.
     """
     doc = SP.load_fit(fit_json)
     res = SP.resolve(doc, SP.printer_fits(REPO))
@@ -163,7 +163,7 @@ def from_fit(fit_json: Path) -> Params:
 
 
 # Fit-record words for the choices, and the value the build takes. A choice the record leaves empty keeps the
-# params.py default (the "source" says so, so the builder can report it).
+# design_params.py default (the "source" says so, so the builder can report it).
 BLOCK_CODES = {"slab": 1, "palm_saddle": 2, "palm saddle": 2}
 BUTT_CODES = {"skeleton": 1, "fork": 2, "swept_fork": 2}
 SIDE_CODES = {"right": 1, "left": -1}
@@ -179,7 +179,7 @@ def fit_choices(doc: dict) -> dict:
     """The build choices a fit record makes: {name: (value, source)}.
 
     standing_block_type 1 slab / 2 palm saddle, butt_type 1 skeleton / 2 fork, sling_type 1 Larsen / 2 Anschutz,
-    mag_side +1 right / -1 left. Read from cad_parameters, then rifle; missing -> the params.py default.
+    mag_side +1 right / -1 left. Read from cad_parameters, then rifle; missing -> the design_params.py default.
     """
     cad = doc.get("cad_parameters") or {}
     rifle = doc.get("rifle") or {}
@@ -195,14 +195,14 @@ def fit_choices(doc: dict) -> dict:
     for key, table, default in (("standing_block_type", BLOCK_CODES, BP.STANDING_BLOCK_TYPE),
                                  ("butt_type", BUTT_CODES, BP.BUTT_TYPE),
                                  ("sling_type", SP.SLING_CODES, BP.SLING_TYPE)):
-        out[key] = pick(key, table) or (default, "default (params.py), not in the fit record")
+        out[key] = pick(key, table) or (default, "default (design_params.py), not in the fit record")
     side = pick("mag_side", SIDE_CODES)
     out["mag_side"] = side or (None, "default: the side away from the face (-face_side)")
     return out
 
 
 def choice_rows(ch: dict) -> dict:
-    """Parameter rows for the choices: the type switches and the preset rows each type sets (params.py presets)."""
+    """Parameter rows for the choices: the type switches and the preset rows each type sets (design_params.py presets)."""
     rows = {}
     bt = ch["standing_block_type"][0]
     if bt not in BP.BLOCK_TYPES:
@@ -224,7 +224,7 @@ def choice_rows(ch: dict) -> dict:
 
 
 def fit_marking(doc: dict) -> tuple[str, str]:
-    """(athlete name, club) for the marking of a fit build: the fit record's client, params.MARKING if it is empty."""
+    """(athlete name, club) for the marking of a fit build: the fit record's client, design_params.MARKING if it is empty."""
     mk = SP.marking_text(doc)
     name, club = marking_inputs()
     return mk["athlete_name"] or name, mk["athlete_club"] or club

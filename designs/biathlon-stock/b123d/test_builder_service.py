@@ -19,6 +19,10 @@ doc = json.loads(fit.read_text())
 out = root / "R66-TEST01"
 out.mkdir(parents=True, exist_ok=True)
 ok = doc["measurements"]["AA"]["value"] < 400
+(out / "print").mkdir(exist_ok=True)
+for p in ("forestock", "main_body"):
+    (out / "print" / (p + ".3mf")).write_text("x")
+(out / "BUILD.md").write_text("# build")
 st = {"state": "done", "ok": ok, "serial": "R66-TEST01", "athlete": "Test", "folder": str(out), "progress": 100,
       "steps": [], "problems": [] if ok else ["Design check 'lop-reach' fails: LOP 410 is outside what the rear stock can reach."]}
 status.write_text(json.dumps(st))
@@ -92,3 +96,16 @@ def test_other_origins_and_bad_records_refused(svc):
         req(f"{base}/build", {"schema": {"id": "other"}})
     assert e.value.code == 400
     assert req(f"{base}/health", origin=None)[2]["ok"]           # curl / --status (no Origin) may read health
+
+
+def test_export_to_drive(svc, monkeypatch, tmp_path):
+    base, b = svc
+    st = wait(base, req(f"{base}/build", fit())[2]["job"])
+    monkeypatch.setattr(BS, "DRIVE", tmp_path / "drive")
+    monkeypatch.setattr(BS, "DEST", tmp_path / "drive" / "3D Print Exports" / "athletes")
+    with pytest.raises(urllib.error.HTTPError) as e:              # not mounted
+        req(f"{base}/jobs/{st['job']}/export", method="POST")
+    assert e.value.code == 409
+    (tmp_path / "drive").mkdir()
+    r = req(f"{base}/jobs/{st['job']}/export", method="POST")[2]
+    assert r["exported"].endswith("R66-TEST01_test") and {"front.3mf", "mid.3mf", "BUILD.md"} <= set(r["files"])
