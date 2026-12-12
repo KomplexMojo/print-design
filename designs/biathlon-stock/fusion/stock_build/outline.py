@@ -53,8 +53,8 @@ def outline_points():
         ("tip_sweep_x", ffd),                                                  # 11 underside turns up
         ("belly_x1", ffd),                                                     # 12 drop-belly ramp, front
         ("belly_x0", fd),                                                      # 13 drop-belly ramp, rear
-        ("rel_front_x + belly_ramp", fd),                                      # 14 ramp down from the wrist to the belly
-        ("rel_front_x", "finger_hole_y1"),                                     # 15 guard opening, top front
+        ("belly_ramp_x0 + belly_ramp", fd),                                     # 14 ramp down from the wrist to the belly
+        ("belly_ramp_x0", "finger_hole_y1"),                                   # 15 ramp top (2026-12-11: at the guard leg, was the opening front)
         (f"{gb('wrist_under_y')} - wrist_ramp", "wrist_under_y"),              # 16 behind the grip
         ("wrist_heel_x", "wrist_heel_y"),                                      # 17
         (f"-{L_} + hook_thickness", "hook_tip_y - tip_round"),                  # 18

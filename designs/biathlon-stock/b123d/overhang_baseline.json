@@ -1351,5 +1351,39 @@
    "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
   }
  ],
- "bungee_clamp": []
+ "bungee_clamp": [],
+ "grip_guard": [
+  {
+   "box": [
+    [
+     -26.1,
+     -79.6,
+     -15.4
+    ],
+    [
+     24.7,
+     -76.7,
+     15.4
+    ]
+   ],
+   "area_cm2": 15.41,
+   "why": "trigger opening floor, inside the guard (printed upside down it is a roof): support accepted, Darren 2026-12-11 (support marks fine on less visible faces; the 45 degree V floor was rejected)"
+  },
+  {
+   "box": [
+    [
+     -31.0,
+     -79.1,
+     -10.7
+    ],
+    [
+     -25.4,
+     -76.4,
+     10.5
+    ]
+   ],
+   "area_cm2": 1.14,
+   "why": "trigger opening floor, inside the guard (printed upside down it is a roof): support accepted, Darren 2026-12-11 (support marks fine on less visible faces; the 45 degree V floor was rejected)"
+  }
+ ]
 }

@@ -276,7 +276,7 @@ def lower_unit(p, R, passthrough=True):
     half_a = (math.pi / 2 - math.atan(k)) / 2
     dt = p.blk_heel_x - lf(gbm)
     sweep_r = dt * math.tan(half_a)
-    rr_b, rc_b = (rr, rc) if passthrough else (p.lu_v_rear_r, p.lu_v_front_r)
+    rr_b, rc_b = rr, rc     # 2026-12-11 (Darren markup): the split guard keeps the normal rounded opening, no V floor
     R.sweep = (p.blk_heel_x, gbm, sweep_r)
     R.dip = (p.blk_dip_x, gbm - p.blk_dip_d + p.blk_dip_r, p.blk_dip_r, gbm)     # finger dip circle (parts: print bevel)
     # trigger opening's bottom corners (parts.trigger_floor_v): rear arc endpoints + radius, front arc centre + radius
@@ -301,7 +301,8 @@ def lower_unit(p, R, passthrough=True):
         return min(a_.X, b_.X) > x_rear - 0.01 and max(a_.X, b_.X) < x_heel + 0.01 and max(a_.Y, b_.Y) < y_top + 0.01
     g = R.fillet(g, side_edges(g, p.guard_width / 2, skip=lambda e: in_heel(e) or both_y(e, top_e)), p.guard_round, "guard_round")
     # plug that goes up into the stock underside
-    g = K.fuse(g, box(p.plug_x0, p.guard_front_x, y1, y1 + p.plug_h, -p.plug_w / 2, p.plug_w / 2))
+    # (split: only to the opening's front, so the leg over the rear bolt leaves its washer hole empty, 2026-12-11)
+    g = K.fuse(g, box(p.plug_x0, p.guard_front_x if passthrough else rf, y1, y1 + p.plug_h, -p.plug_w / 2, p.plug_w / 2))
 
     def block_solid(width, corner_r, edge_r, skip=None):
         lo = bh
@@ -330,11 +331,15 @@ def lower_unit(p, R, passthrough=True):
 
     def heel_edge(e):
         a_, b_ = e.position_at(0), e.position_at(1)
-        return (abs(a_.Y - y_top) < 1e-3 and abs(b_.Y - y_top) < 1e-3) or min(a_.X, b_.X) > x_heel - 0.01
+        return (abs(a_.Y - y_top) < 1e-3 and abs(b_.Y - y_top) < 1e-3) or min(a_.X, b_.X) > x_bt - 0.01
+    # where the block's own top (rounded) begins: the heel, or the dip's rear edge when the leg runs into the dip
+    # (inside the dip's void at the block top, clear of its edge, so the two pieces' different top rounds are carved away)
+    x_dip0 = p.blk_dip_x - math.sqrt(p.blk_dip_r ** 2 - (p.blk_dip_r - p.blk_dip_d) ** 2)
+    x_bt = p.blk_heel_x if lf(gbm) < x_dip0 else max(lf(gbm), x_dip0) + 1
     heel = block_solid(p.block_width, p.block_corner_r, p.block_round, skip=heel_edge)
-    heel = K.cut(heel, box(p.blk_heel_x, p.blk_front_x + 10, bh - 5, btop + 5, -p.body_width, p.body_width))
+    heel = K.cut(heel, box(x_bt, p.blk_front_x + 10, bh - 5, btop + 5, -p.body_width, p.body_width))
     front = block_solid(p.block_width, p.block_corner_r, p.block_round)
-    front = K.cut(front, box(p.blk_rear_x - 10, p.blk_heel_x, bh - 5, btop + 5, -p.body_width, p.body_width))
+    front = K.cut(front, box(p.blk_rear_x - 10, x_bt, bh - 5, btop + 5, -p.body_width, p.body_width))
     g = K.fuse(K.fuse(g, heel), front)
     # leg front and the sweep, rounded as one tangent chain on the joined part
     hw = p.guard_width / 2
@@ -352,9 +357,23 @@ def lower_unit(p, R, passthrough=True):
     yc = gbm - p.blk_dip_d + p.blk_dip_r
     dip = cyl_z(p.blk_dip_x, yc, 2 * p.blk_dip_r, -p.body_width, p.body_width)
     g = K.cut(g, dip)
-    on_dip = [e for e in g.edges() if abs(math.hypot(K.mid(e).X - p.blk_dip_x, K.mid(e).Y - yc) - p.blk_dip_r) < 0.05
-              and not K.along(e, "z") and K.sharp(e, g)]
-    g = R.fillet(g, on_dip, p.block_round, "blk_dip_round")
+    # Darren 2026-12-11 (card): the guard's front leg runs into the finger dip, whose rear wall carves the sweep; the
+    # dip arc then carries the guard / block seam, and the edge across the leg where it meets the dip is rounded too
+    dip_x0 = p.blk_dip_x - math.sqrt(p.blk_dip_r ** 2 - (p.blk_dip_r - p.blk_dip_d) ** 2)    # dip's rear edge on the block top
+    into_dip = lf(gbm) > dip_x0
+    if into_dip:
+        R.sweep = (p.blk_dip_x, yc - p.blk_dip_r, p.blk_dip_r)
+    on_c = lambda e: abs(math.hypot(K.mid(e).X - p.blk_dip_x, K.mid(e).Y - yc) - p.blk_dip_r) < 0.05
+    r_dip = p.block_round
+    if into_dip:
+        # the edge across the leg where its front meets the dip first; then the dip's side edges, which now run
+        # on one tangent chain over the leg's side rounds and the block, at half the round (what OCCT made of
+        # them before, 2 mm) so the chain keeps one radius
+        r_dip = p.block_round / 2
+        g = R.fillet(g, [e for e in g.edges() if K.along(e, "z") and K.mid(e).Y > gbm + 1 and on_c(e) and K.sharp(e, g)],
+                     r_dip, "leg_dip_round")
+    on_dip = [e for e in g.edges() if on_c(e) and not K.along(e, "z") and K.sharp(e, g)]
+    g = R.fillet(g, on_dip, r_dip, "blk_dip_round")
     # trigger slot down through the guard, rear bolt access hole through the sweep and block
     cut = box(p.trigger_slot_x0, p.trigger_slot_x1, p.finger_hole_y1 - 1, -p.act_trig_depth + 1,
               -p.trigger_slot_width / 2, p.trigger_slot_width / 2)
@@ -376,7 +395,7 @@ def lower_unit(p, R, passthrough=True):
     grip = R.fillet(grip, bottom, 4, "grip_bottom_round", split=False)
     # the rail narrows toward the grip (wedges trimmed to the grip's shape first)
     xa, xe = gf(fh0) + rr_b + p.rail_taper_len, gf(gbm) - 6
-    depth = rr_b + p.guard_bar + 1 + (0 if passthrough else 30)   # split build: through the deeper V bow too
+    depth = rr_b + p.guard_bar + 1
     y0 = fh0 + rr_b
     R.taper = (xa, xe, y0, hw + 1, p.rail_taper_w)
     for sg in (1, -1):
@@ -514,7 +533,9 @@ def build(p, zero_support=False, split=False):
     lu = lower_unit(p, R, passthrough=not split)
     mc = K.fuse(m, c)
     if split:
-        return finish(p, R, mc, zero_support), K.cut(lu, mc), R
+        # the leg spans the rear bolt (2026-12-11): it must not grow up into the bolt's washer hole
+        lu = K.cut(K.cut(lu, mc), cyl_y(p.act_screw_rear_x, 0, p.act_cbore_d + 1, -20, -20 - p.wrist_under_y))
+        return finish(p, R, mc, zero_support), lu, R
     return finish(p, R, K.fuse(mc, lu), zero_support), R
 
 

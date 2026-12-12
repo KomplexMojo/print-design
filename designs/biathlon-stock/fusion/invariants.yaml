@@ -115,7 +115,8 @@ groups:
     kind: keep_out
     constraint: Rear action bolt / pillar bore is at X 35.4 on the centreline
     source: Darren's calipers 2026-11-27 (85.1 c-c); r48 pair 2 mm back (#12, #26)
-    region: {cyl: {axis: y, at: [35.4, 0], r: 4.95, span: [-62.5, -23.5]}}
+    # 2026-12-11: from the wrist underside (Y -55) up; the grip guard's front leg covers the bolt below it
+    region: {cyl: {axis: y, at: [35.4, 0], r: 4.95, span: [-54.5, -23.5]}}
   - id: rear-bolt-bore-cradle
     kind: keep_out
     constraint: Rear bedding pillar bore runs up through the cradle to the bed (the action bears on the pillar)
@@ -144,7 +145,8 @@ groups:
     kind: keep_out
     constraint: Rear bolt head recess dia 11 from the underside up to Y -32.1 (DIN 7984 M6 x 25 reaches the action)
     source: #7 (M6 x 25 DIN 7984, head 10 x 4.3), #12
-    region: {cyl: {axis: y, at: [35.4, 0], r: 5.3, span: [-62.5, -32.4]}}
+    # 2026-12-11: from the wrist underside up (the grip guard's front leg now covers the hole from below)
+    region: {cyl: {axis: y, at: [35.4, 0], r: 5.3, span: [-54.5, -32.4]}}
   - id: rear-bolt-access
     kind: keep_out
     constraint: The rear bolt and its dia 10 head pass up through the guard sweep and block from below
@@ -153,16 +155,18 @@ groups:
     region: {cyl: {axis: y, at: [35.4, 0], r: 5.2, span: [-117, -62]}}
   - id: grip-front-nut-floor
     kind: filled
-    constraint: The grip's front M5 nut lies on solid main body floor (it cannot pull through to the underside)
-    source: Darren 2026-12-11 markup on PR 61 (not a captive nut, it would pull through)
+    constraint: The grip guard's two front M4 nuts lie on solid main body floor (they cannot pull through to the underside)
+    source: Darren 2026-12-11 markup on PR 61 (not a captive nut, it would pull through); 2026-12-11 card (2 x M4 beside the rear bolt)
     needs_param: lu_nut_floor
     parts: [main_body]
     min_fill: 0.95
     region: {union: [
-      {box: {x: [17.5, 18.6], y: [-56.0, -54.2], z: [-3.5, 3.5]}},
-      {box: {x: [24.4, 25.5], y: [-58.0, -54.2], z: [-3.5, 3.5]}},
-      {box: {x: [18.6, 24.4], y: [-56.0, -54.2], z: [3.0, 3.9]}},
-      {box: {x: [18.6, 24.4], y: [-56.0, -54.2], z: [-3.9, -3.0]}}]}
+      {box: {x: [32.4, 33.0], y: [-54.8, -52.2], z: [9.0, 14.0]}},
+      {box: {x: [37.8, 38.4], y: [-54.8, -52.2], z: [9.0, 14.0]}},
+      {box: {x: [33.0, 37.8], y: [-54.8, -52.2], z: [13.4, 14.4]}},
+      {box: {x: [32.4, 33.0], y: [-54.8, -52.2], z: [-14.0, -9.0]}},
+      {box: {x: [37.8, 38.4], y: [-54.8, -52.2], z: [-14.0, -9.0]}},
+      {box: {x: [33.0, 37.8], y: [-54.8, -52.2], z: [-14.9, -14.4]}}]}
   - id: front-bolt-counterbore
     kind: keep_out
     constraint: Front bolt head recess dia 11 from the underside up to Y -32.1
@@ -182,7 +186,7 @@ groups:
     kind: keep_out
     constraint: Both washer and head counterbores (16.5) are open from the underside up to the shoulder
     region: {union: [
-      {cyl: {axis: y, at: [35.4, 0], r: 8.0, span: [-61.5, -31.4]}},
+      {cyl: {axis: y, at: [35.4, 0], r: 8.0, span: [-54.5, -31.4]}},     # 2026-12-11: from the wrist underside (leg below)
       {cyl: {axis: y, at: [120.5, 0], r: 8.0, span: [-61.5, -31.4]}}]}
 
 - name: trigger
@@ -219,20 +223,16 @@ groups:
     kind: keep_out
     constraint: Finger opening in the guard is clear (trigger finger reaches the blade)
     region: {box: {x: [-29, 4], y: [-77, -57], z: [-30, 30]}}
+  - id: finger-room-ahead-of-trigger
+    kind: keep_out
+    constraint: Room for a gloved finger ahead of the trigger blade (X 0); the opening's front is the factory X 27, so the blade sits mid-opening (Darren 2026-12-11, winter gloves)
+    source: scan r47 finger opening X -31..27; Darren 2026-12-11 card (factory opening)
+    region: {box: {x: [4, 18], y: [-74, -60], z: [-30, 30]}}
   - id: guard-closed
     kind: filled
     constraint: Trigger guard is closed and rigid underneath (IBU)
     source: IBU MC 3.1.6
-    absent_param: lu_bow_t
     region: {box: {x: [-25, -5], y: [{param: guard_bottom, times: -1, plus: 1}, {param: guard_bottom, times: -1, plus: 8}], z: [-3, 3]}}
-
-  - id: guard-closed-v
-    kind: filled
-    constraint: Trigger guard is closed and rigid underneath (IBU); grip guard printed upside down, its bow under the 45 degree V floor of the opening (Darren 2026-12-11)
-    source: IBU MC 3.1.6
-    needs_param: lu_bow_t
-    parts: [grip_guard]
-    region: {box: {x: [-13, -11], y: [-100.5, -96.5], z: [-3, 3]}}
 
   - id: block-finger-dip
     kind: keep_out

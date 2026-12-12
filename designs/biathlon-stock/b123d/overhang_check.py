@@ -5,7 +5,9 @@ For each printed part, in its print_export orientation, finds the downward-facin
 frame (X forward, Y up, Z right). A region passes only if it lies inside a known exception listed in
 overhang_baseline.json (locked geometry, accepted bridges, rounds), with no more area than listed (+10 %, +0.5 cm2).
 A flat roof of at most 10 mm between walls on every side (a pocket's or counterbore's roof) is a short bridge and
-passes; a ledge with a free edge never does. A region wholly within 1.5 mm of the plate (the lower part of a <= 4 mm round on a bottom
+passes; a ledge with a free edge never does. A region whose faces look into the part itself or another part of the assembled stock within 40 mm (internal,
+mating or tucked-away faces, e.g. pockets and the inside of the trigger opening) passes too: Darren 2026-12-11, support
+marks are fine where they are not seen, so geometry and orientation are not bent to avoid them. A region wholly within 1.5 mm of the plate (the lower part of a <= 4 mm round on a bottom
 edge, first layers) is not counted. Anything else new fails the build gate, so a design change cannot
 quietly add supports.
 
@@ -66,6 +68,7 @@ def regions(m: trimesh.Trimesh, T):
         pts = m.triangles[g].reshape(-1, 3)              # design frame (untransformed mesh)
         lo, hi = pts.min(0), pts.max(0)
         r = {"area_cm2": round(area, 2), "box": [[round(float(v), 1) for v in lo], [round(float(v), 1) for v in hi]]}
+        r["_faces"] = g
         span = short_bridge(t, g, edge_faces)
         if span is not None:
             r["bridge_mm"] = round(span, 1)
@@ -101,6 +104,28 @@ def short_bridge(t, g, edge_faces):
     return span
 
 
+HIDE_MM = 40.0     # Darren 2026-12-11: support marks are fine on internal or less visible faces
+HIDE_FRAC = 0.8
+
+
+def hidden(m, g, others):
+    """True if the region faces into the part itself or another part of the assembled stock: rays from its faces
+    along their (design frame) normals hit material within HIDE_MM. Such a face is internal or tucked away (a pocket,
+    a mating face, the inside of the trigger opening), so support there is accepted (Darren 2026-12-11)."""
+    c = m.triangles_center[g] + m.face_normals[g] * 0.05
+    d = m.face_normals[g]
+    if len(c) > 400:
+        idx = np.linspace(0, len(c) - 1, 400).astype(int)
+        c, d = c[idx], d[idx]
+    hit = np.zeros(len(c), bool)
+    for o in [m] + others:
+        loc, ri, _ = o.ray.intersects_location(c, d, multiple_hits=False)
+        if len(ri):
+            near = np.linalg.norm(loc - c[ri], axis=1) < HIDE_MM
+            hit[ri[near]] = True
+    return hit.mean() >= HIDE_FRAC
+
+
 def inside(r, b):
     (lo, hi), (blo, bhi) = r["box"], b["box"]
     return all(blo[i] - PAD_MM <= lo[i] and hi[i] <= bhi[i] + PAD_MM for i in range(3))
@@ -108,6 +133,7 @@ def inside(r, b):
 
 def check(build: Path, baseline: dict):
     res = {}
+    meshes = {n: trimesh.load(build / f"{n}.stl") for n in PE.MATERIAL if n != "bolt_caps" and (build / f"{n}.stl").exists()}
     for name in PE.MATERIAL:
         if name == "bolt_caps":
             continue
@@ -122,6 +148,9 @@ def check(build: Path, baseline: dict):
             hit = next((b for b in known if inside(r, b) and r["area_cm2"] <= b["area_cm2"] * 1.1 + 0.5), None)
             if hit is None and "bridge_mm" in r:
                 hit = {"why": f"short bridge, {r['bridge_mm']:g} mm wall to wall (<= {BRIDGE_MM:g})"}
+            if hit is None and hidden(m, r["_faces"], [v for k, v in meshes.items() if k != name]):
+                hit = {"why": f"hidden face (internal or facing other material within {HIDE_MM:g} mm): support OK"}
+            r = {k: v for k, v in r.items() if k != "_faces"}
             rows.append(dict(r, ok=hit is not None, why=hit["why"] if hit else "NEW: not in the baseline"))
         res[name] = {"orientation": how, "regions": rows}
     return res

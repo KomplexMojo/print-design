@@ -142,6 +142,15 @@ hardware, marking), `b123d/heart.py` (main body + cradle + lower unit + sockets)
   The block seam follows the sweep arc's 45 degree tangent, so the guard top runs smoothly into the block holder
   (Darren markup). Rail taper wedges run through the bow (a step there was a flat roof). Gate rules: <= 10 mm walled
   flat bridges and regions within 1.5 mm of the plate pass.
+- Trigger guard opening (Darren 2026-12-11, cards; supersedes the V floor above): the opening's front is the
+  factory X 27 (scan -31..27) so the blade (X 0) sits mid-opening for winter gloves; the front leg spans X 27 to 50
+  (`guard_front_x` 50, `guard_rake` 14), hides the rear bedding bolt and runs into the finger dip, whose arc carries the
+  guard / block seam (55 degree tangent). Two DIN 7984 M4 x 45 beside the rear bolt (`lu_fs_*`), nuts slid in from the
+  washer hole; block lock DIN 7984 M5 x 35 up from a capped recess in the block's underside into a nut in the leg
+  (`lu_lock_*`). The opening keeps its normal rounded shape: no V floor, no bow (`lu_v_*`, `lu_bow_*` unused).
+- RULE (Darren 2026-12-11): support marks are fine on internal or less visible faces; never bend geometry or the
+  print orientation to avoid them there. overhang_check.py passes regions whose faces look into material within
+  40 mm (hidden), plus baseline entries; only visible faces must print clean.
 - Standing block (Darren 2026-11-30, r54): guard + top 10 mm of the block are a fixed mount point; the block below
   it is a variant chosen by `standing_block_type` (1 slab, 2 palm saddle), joined and printed as one piece.
 - Harness: a raised boss on the forestock side opposite the mags, with a T-slot, mouth toward the butt, stop toward
