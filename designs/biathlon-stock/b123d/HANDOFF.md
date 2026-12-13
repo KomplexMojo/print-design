@@ -57,7 +57,9 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
    in `fea_cases.yaml` (harness hang, prone sling, butt hook 250 N proof, recoil) must keep a safety factor of at least
    2 on the layer direction (exit 1 otherwise). It writes `out/b1/fea/report.md`, heat maps and pocket candidates
    grouped by the parameter (lever) that would open them up, and for any part below SF 4 (`--moves`: every
-   part) move-material suggestions: add material at a hot spot's lever, take the same from an idle region's lever. It never changes geometry: a candidate becomes a
+   part) move-material suggestions: add material at a hot spot's lever, take the same from an idle region's lever.
+   To see it in 3D: `view.py b1 --fea` swaps each checked part for its stress bands (blue idle, teal low, green mid,
+   amber high, red at or above the part's design peak), from `out/b1/fea/view/`. It never changes geometry: a candidate becomes a
    change only through a diagram and Darren's OK, then this checklist again. `--material PLA` for prototypes,
    `--beso` (BESO_DIR = a calculix/beso checkout) adds a topology density hint. Needs ccx (`brew install
    costerwi/homebrew-calculix/calculix-ccx`, or CCX=path) and `pip install gmsh` (the `fea` extra).

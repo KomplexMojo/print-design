@@ -411,6 +411,30 @@ def heat_map(path, title, cent, val, vmax=1.0, boxes=()):
     plt.close(fig)
 
 
+# ---------------------------------------------------------------------------------------------------- viewer layers
+# Bands of utilisation relative to the part's design peak (1 / SF), low to high. view.py --fea colours them.
+VIEW_BANDS = [(0.0, 0.1, "idle"), (0.1, 0.25, "low"), (0.25, 0.5, "mid"), (0.5, 1.0, "high"), (1.0, 1e9, "peak")]
+
+
+def write_view_layers(folder: Path, part, nodes, tris, u_nodes, peak):
+    """The part's FE surface split into stress bands, one STL per band (fea/view/<part>__<band>.stl), so the 3D viewer
+    can show where the part works hard (high, peak: at or above the design peak, mostly at load and support points) and
+    where material idles. Uses the FE surface (a few MB a build), not the print STL."""
+    import trimesh
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob(f"{part}__*.stl"):
+        old.unlink()
+    rel = u_nodes / peak if peak > 0 else u_nodes
+    corners = tris[:, :3]
+    tri_rel = rel[corners].mean(1)
+    for lo, hi, name in VIEW_BANDS:
+        sel = (tri_rel >= lo) & (tri_rel < hi)
+        if sel.any():
+            m = trimesh.Trimesh(vertices=nodes, faces=corners[sel], process=False)
+            m.remove_unreferenced_vertices()
+            m.export(folder / f"{part}__{name}.stl")
+
+
 # ---------------------------------------------------------------------------------------------------- beso (optional)
 def run_beso(work: Path, inp: Path, design_ids, mat, mass_goal=0.6):
     """beso (github.com/calculix/beso) on one case's deck: DESIGN elements may go, LOCKED stay. Returns the final
@@ -493,7 +517,7 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
         if prev.get("material") == mat_name:
             results["cases"].update({k: v for k, v in prev["cases"].items() if k not in cases})
             results["parts"].update(prev.get("parts", {}))
-    meshes, per_part_util, per_part_hot = {}, {}, {}
+    meshes, per_part_util, per_part_hot, per_part_nodes = {}, {}, {}, {}
     for name, cs in cases.items():
         t0 = time.time()
         part = cs["part"]
@@ -529,7 +553,14 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
         write_inp(inp, nodes, tets, fixed, loaded, force, mat, n,
                   extra_elsets={"DESIGN": np.where(~locked)[0], "LOCKED": np.where(locked)[0]},
                   solver=st.get("solver", "SPOOLES"))
-        run_ccx(inp)
+        try:
+            run_ccx(inp)
+        except RuntimeError:                               # direct solver out of memory: rerun with the iterative one
+            print(f"  {name}: {st.get('solver', 'SPOOLES')} failed, retrying with ITERATIVE CHOLESKY (slower)")
+            write_inp(inp, nodes, tets, fixed, loaded, force, mat, n,
+                      extra_elsets={"DESIGN": np.where(~locked)[0], "LOCKED": np.where(locked)[0]},
+                      solver="ITERATIVE CHOLESKY")
+            run_ccx(inp)
         U, S = read_frd(work / f"{name}.frd", len(nodes))
         u_nodes, u_el, u_el_max = element_util(S, tets, n, mat)
         from scipy.spatial import cKDTree
@@ -549,6 +580,7 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
             "worst_at": worst.round(1).tolist(), "max_disp_mm": round(float(np.linalg.norm(U, axis=1).max()), 3),
             "seconds": round(time.time() - t0, 1)}
         per_part_util[part] = np.maximum(per_part_util.get(part, np.zeros(len(tets))), u_el)
+        per_part_nodes[part] = np.maximum(per_part_nodes.get(part, np.zeros(len(nodes))), u_nodes)
         per_part_hot[part] = np.maximum(per_part_hot.get(part, np.zeros(len(tets))), np.where(away, u_el, 0.0))
         if beso:
             states = run_beso(work, inp, np.where(~locked)[0], mat)
@@ -578,6 +610,7 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
         all_boxes += [dict(c, part=part) for c in cl]
         heat_map(work / f"candidates_{part}.png", f"{part}: max utilisation over its cases; pink boxes = pocket candidates by lever",
                  cent, u, vmax=0.5, boxes=cl)
+        write_view_layers(work / "view", part, nodes, tris, per_part_nodes[part], 1.0 / part_sf if part_sf else 1.0)
     (work / "results.json").write_text(json.dumps(results, indent=1))
     (work / "report.md").write_text(report_md(results, cfg))
     return results
