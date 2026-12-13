@@ -396,7 +396,7 @@ DEMO_PARAMS = [
     # One teardrop window: tip forward at fork_tip_x, top edge under the comb, rear edge the plate post (plate_thickness
     # ahead of the plate face), lower edge concentric with the arm, fork_arm_t inside it.
     ("butt_type", "", str(BUTT_TYPE), "[demo] visible butt: 1 = skeleton, 2 = swept fork (Darren 2026-12-04); the other is built too, hidden; set BUTT_TYPE before the build"),
-    ("fork_core_x", "mm", "-240 mm + max(0 mm, 355 mm - lop)", "[demo] swept fork: rear end of the level core underside, where the lower arm starts to sweep down. Range sweep 2026-12-12: X -240; a length of pull under 355 (b1) brings it forward with the butt plate, so the lower arm keeps its shape (else its sweep tightens into an overhang)"),
+    ("fork_core_x", "mm", "-240 mm", "[demo] swept fork: rear end of the level core underside, where the lower arm starts to sweep down"),
     ("fork_core_y", "mm", "-70 mm", "[demo] swept fork: core underside height there (wrist heel -52, so it falls 18 mm over 110)"),
     ("fork_hook_x", "mm", "-lop_heel + hook_thickness", "[demo] derived: the arm ends at the hook root (the skeleton's underside ends here too)"),
     ("fork_hook_y", "mm", "hook_tip_y - tip_round", "[demo] derived: hook root height"),
@@ -407,6 +407,7 @@ DEMO_PARAMS = [
      "[demo] derived: radius of the arm's underside, the one arc tangent to the core line that reaches the hook root"),
     ("fork_cx", "mm", "fork_core_x + fork_arm_r * fork_nx", "[demo] derived: centre of the arm arc (outside the stock)"),
     ("fork_cy", "mm", "fork_core_y + fork_arm_r * fork_ny", "[demo] derived"),
+    ("chk_fork_arm_sweep", "mm", "fork_arm_r - 123 mm", "[demo] USER-FITTED RANGE (range sweep 2026-12-12): the lower arm's sweep (b1 r 134.5) may tighten to r 123 (length of pull about 348); tighter, its underside needs support in the upright print. Moving the arm's start forward instead runs it into the rear screw R3's capped recess (tried, slivers)"),
     ("fork_arm_t", "mm", "20 mm", "[demo] swept fork: lower arm thickness, square to its edge (the window's lower edge is concentric)"),
     ("fork_win_r", "mm", "fork_arm_r + fork_arm_t", "[demo] derived: radius of the window's lower edge"),
     ("fork_tip_x", "mm", "-286 mm", "[demo] swept fork: the window's forward tip (the fork node)"),
@@ -621,7 +622,7 @@ DEMO_PARAMS = [
     ("bungee_hole_d", "mm", "9.5 mm", "[demo] #17: holes for the 8 mm cords"),
     ("bungee_pitch", "mm", "28 mm", "[demo] measured (#17): hole centres, one above the other (factory)"),
     ("bungee_x_skel", "mm", "rs_win_front_x + 9 mm", "[demo] skeleton butt: the old cord position, ahead of the front window. r62: the clamp layout does not fit the hidden skeleton (no room between its front window and the wrist flare), so it gets no cord holes until it is reworked"),
-    ("bungee_x_fork", "mm", "-252 mm", "[demo] range sweep 2026-12-12: fixed at b1's X (was fork_core_x - 12, which now moves with a short stock; the rear beam ends just ahead). r58 swept fork: the cord opening in the solid core; r62: forward so the grooves and clamp bar clear the window tip; 2026-12-09: 7 mm back, clear of the beam pad (one flared slot)"),
+    ("bungee_x_fork", "mm", "fork_core_x - 12 mm", "[demo] r58 swept fork: the cord opening in the solid core; r62: forward so the grooves and clamp bar clear the window tip; 2026-12-09: 7 mm back, clear of the beam pad (one flared slot)"),
     ("bungee_slot_w", "mm", "11 mm", "[demo] Darren 2026-12-09 (option B): one slot for both cords, this wide along X; long enough for both at bungee_pitch"),
     ("bungee_flare", "mm", "3 mm", "[demo] Darren 2026-12-09: rounded flare on the slot mouth, both faces, so the cords feed in easily"),
     ("bungee_x", "mm", "bungee_x_fork" if BUTT_TYPE == 2 else "bungee_x_skel", "[demo] derived: the cord holes of the visible butt"),

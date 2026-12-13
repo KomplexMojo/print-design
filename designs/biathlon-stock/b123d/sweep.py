@@ -87,7 +87,6 @@ def cases(check_range=True) -> dict[str, dict]:
         (ag0, ag1), (ah0, ah1) = B["AG"], B["AH"]
         c[f"{h}-AG{ag0:g}-AH{ah1:g}"] = record(hand, AG=ag0, AH=ah1)
         c[f"{h}-AG{ag1:g}-AH{ah1:g}"] = record(hand, AG=ag1, AH=ah1)
-        c[f"{h}-AA341"] = record(hand, AA=341)      # the rear panel at its narrowest (a shorter stock keeps a solid butt)
         c[f"{h}-hand-small"] = record(hand, G=B["G"][0], J=B["J"][0], M=B["M"][0])
         c[f"{h}-hand-large"] = record(hand, G=B["G"][1], J=B["J"][1], M=B["M"][1])
     if check_range:
