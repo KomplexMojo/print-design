@@ -34,7 +34,7 @@ and feed what comes off the bed back into the next revision.
    ```
    printloop profiles
    ```
-   The committed `printer/profiles/` were generated from Bambu Studio's public H2S system presets, so slicing works without this step, but your local copy is the most accurate. To use your own presets, put their names in `printer/slicer.yaml` first.
+   `printer/profiles/` is not in git: the merged configs are copies of Bambu Studio's system profiles (AGPL-3.0), so run this once to generate them from your own install before slicing. To use your own presets, put their names in `printer/slicer.yaml` first.
 4. Check slicing works:
    ```
    printloop build fit-gauge
@@ -81,3 +81,10 @@ Printing stays a deliberate, manual step: open the sliced `.gcode.3mf` in Bambu
 Studio (`printloop print <name>`), check the plate preview, and press Print plate.
 Sending directly over LAN would need LAN-only mode with the printer's access code
 and is not set up.
+
+## Licence
+
+The stock and other printed designs are under [CERN-OHL-S-2.0](LICENSES/CERN-OHL-S-2.0.txt); the tools are under
+[MIT](LICENSES/MIT.txt). [LICENSE.md](LICENSE.md) says which files are which, and
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the tools this repository uses. Academic use only: see
+[DISCLAIMER.md](DISCLAIMER.md).
