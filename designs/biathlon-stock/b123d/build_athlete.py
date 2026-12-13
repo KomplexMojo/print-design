@@ -33,6 +33,8 @@ import time
 import webbrowser
 from pathlib import Path
 
+import disclaimer
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
@@ -164,7 +166,7 @@ def choices_table(pl: dict) -> list[dict]:
 
 
 def write_report(out: Path, fit_name: str, pl: dict, build: dict, steps: list[dict], msgs: list[str], ok: bool):
-    L = [f"# Stock build {pl['serial']}", "",
+    L = [f"# Stock build {pl['serial']}", "", disclaimer.BANNER, "",
          f"**{'All checks pass' if ok else 'Checks FAILED, do not print'}.** "
          f"Athlete {pl['name'] or '(no name)'}, {pl['club'] or '(no club)'}. Built {time.strftime('%Y-%m-%d %H:%M')} "
          f"from `{fit_name}`, design {REVISION}.", ""]
@@ -256,7 +258,7 @@ def main(argv=None):
         if not b["ok"]:
             tail = (logs / "build.log").read_text().strip().splitlines()[-1:]
             msg = f"The build itself failed: {' '.join(tail)}"
-            (out / "BUILD.md").write_text(f"# Stock build {pl['serial']}\n\n**{msg}**\n\nFull log: `logs/build.log`.\n")
+            (out / "BUILD.md").write_text(f"# Stock build {pl['serial']}\n\n{disclaimer.BANNER}\n\n**{msg}**\n\nFull log: `logs/build.log`.\n")
             st.put(state="failed", ok=False, step=None, problems=[msg])
             (out / "status.json").write_text(json.dumps(st.d, indent=1))
             print(f"{msg}\nsee {logs / 'build.log'}")

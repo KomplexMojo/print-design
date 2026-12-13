@@ -22,6 +22,8 @@ from pathlib import Path
 import numpy as np
 import trimesh
 
+import disclaimer
+
 PLATE = (340.0, 320.0, 340.0)          # H2S build volume X, Y, Z
 MATERIAL = {"main_body": "PAHT-CF", "forestock": "PAHT-CF", "rear_stock": "PAHT-CF", "hand_stop": "PAHT-CF", "grip_guard": "PAHT-CF", "standing_block": "PAHT-CF",
             "bungee_clamp": "PAHT-CF", "bolt_caps": "ASA",
@@ -191,7 +193,8 @@ def main(build_dir, images=True):
                      "material": MATERIAL[name], "overhang_cm2": round(overhang_area(m) / 100, 1),
                      "watertight": bool(m.is_watertight)})
     (pdir / "print.json").write_text(json.dumps(rows, indent=1))
-    lines = [f"# Print files: {out.name}", "",
+    disclaimer.copy_to(pdir)
+    lines = [f"# Print files: {out.name}", "", disclaimer.BANNER, "",
              "Open each .3mf in Bambu Studio (File > Import, or drag in). It is already in print orientation on the "
              "H2S plate: do not auto-orient. Then pick the preset, add supports only where listed in the print guide, "
              "slice and send.", "",
