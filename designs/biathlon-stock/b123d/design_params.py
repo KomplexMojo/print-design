@@ -74,6 +74,22 @@ SLING_TYPES = {
 SLING_TYPE = int(os.environ.get("SLING_TYPE", "1"))   # the builder phase will take this from the fit record
 _ST = SLING_TYPES[SLING_TYPE]
 
+# Option D (Darren 2026-12-13, SAMPLE ONLY, off by default): topology-led recessed panels from the BESO proposal
+# (topo_proposal.py, panel variant). OPTION_D=1 builds it; every default build is unchanged. The numbers live here,
+# not as parameter rows, so the serial and every b1 row stay as they are until Darren adopts the style; then they
+# become [demo] rows. Panels are recessed the same way as the rear panel: 45 degree walls, rim and floor blends.
+#   fore_side: a long panel on the face (harness) side, between the front joint and the harness boss, where BESO
+#              took the outer layer away. fore_nose: one panel each side of the nose, ahead of the harness boss and
+#              the spare-mag pad. The rear stock keeps its panel (rear_window_type 2): BESO's rear removal falls inside it.
+OPTION_D = os.environ.get("OPTION_D", "0") == "1"
+OPTION_D_PANELS = {
+    "fore_side": {"x0": "front_split + 25 mm", "x1": "harness_front_position - 40 mm", "y0": "-40 mm", "y1": "-11 mm",
+                  "depth": "6 mm", "corner_r": "10 mm", "sides": "face"},
+    "fore_nose": {"x0": "harness_front_position + 32 mm", "x1": "forend_tip - 25 mm", "y0": "-38 mm", "y1": "-11 mm",
+                  "depth": "6 mm", "corner_r": "10 mm", "sides": "both"},
+    "wall_ang": "45 deg", "blend": "3 mm",
+}
+
 # r2 values (PR 3) that differ from the r1 registry defaults: written as [manual] so the
 # loader leaves them alone on the next run. New demo-only shape parameters are [demo].
 # What an athlete's fit record may change (Darren 2026-11-24): stock length (lop), cheek height (cheek_to_eye),
