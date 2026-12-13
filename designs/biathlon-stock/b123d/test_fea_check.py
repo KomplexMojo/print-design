@@ -94,3 +94,15 @@ def test_move_suggestions_pair_hottest_spot_with_biggest_idle_region():
     assert same == []
     locked = dict(hot[0], lever=dict(lv("bed"), locked=True))
     assert F.move_suggestions([locked], idle, 2.5) == []
+
+
+def test_view_layers_split_the_surface_into_bands(tmp_path):
+    import trimesh
+    nodes = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0], [0.5, 0, 0], [0.5, 0.5, 0], [0, 0.5, 0],
+                      [1, 0.5, 0], [0.5, 1, 0]], float)
+    tris = np.array([[0, 1, 2, 4, 5, 6], [1, 3, 2, 7, 8, 5]])
+    u = np.array([0.0, 0.01, 0.02, 2.0, 0, 0, 0, 0, 0])          # node 3 far above the peak
+    F.write_view_layers(tmp_path, "part", nodes, tris, u, peak=1.0)
+    names = sorted(p.name for p in tmp_path.glob("part__*.stl"))
+    assert names == ["part__high.stl", "part__idle.stl"]         # second face averages 0.68 of the peak
+    assert len(trimesh.load(tmp_path / "part__idle.stl").faces) == 1
