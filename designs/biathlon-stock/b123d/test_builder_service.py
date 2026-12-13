@@ -109,3 +109,99 @@ def test_export_to_drive(svc, monkeypatch, tmp_path):
     (tmp_path / "drive").mkdir()
     r = req(f"{base}/jobs/{st['job']}/export", method="POST")[2]
     assert r["exported"].endswith("R66-TEST01_test") and {"front.3mf", "mid.3mf", "BUILD.md"} <= set(r["files"])
+
+
+# ---- supported range, full render and FEA after the build, images (fit app v1.6 build panel)
+RENDER_STUB = '''import sys
+from pathlib import Path
+r = Path(sys.argv[1]) / "render"
+r.mkdir(exist_ok=True)
+for v in ("left", "right", "top", "bottom", "front", "back", "iso_left", "iso_right"):
+    (r / f"stock_{v}.png").write_bytes(b"\\\\x89PNG fake " + v.encode())
+'''
+FEA_STUB = '''import json, sys
+from pathlib import Path
+f = Path(sys.argv[1]) / "fea"
+f.mkdir(exist_ok=True)
+low = "LOW" in (Path(sys.argv[1]) / "BUILD.md").read_text()
+cases = {"harness_hang": {"part": "main_body", "why": "hang", "safety_factor": 1.4 if low else 3.2, "pass": not low},
+         "recoil": {"part": "rear_stock", "why": "recoil", "safety_factor": 5.1, "pass": True}}
+(f / "results.json").write_text(json.dumps({"material": "PAHT-CF", "cases": cases}))
+sys.exit(1 if low else 0)
+'''
+
+
+@pytest.fixture()
+def full(tmp_path, monkeypatch):
+    """A source whose stub build writes a stock_assembly.step, so the service renders and runs FEA after it."""
+    tmp_path = tmp_path / "full"
+    src = tmp_path / "src"
+    b = src / BS.REL
+    b.mkdir(parents=True)
+    (b / "build_athlete.py").write_text(STUB.replace('(out / "BUILD.md").write_text("# build")',
+        '(out / "BUILD.md").write_text("# build LOW" if doc.get("low") else "# build")\n'
+        '(out / "stock_assembly.step").write_text("x")\n(out / "logs").mkdir(exist_ok=True)'))
+    (b / "render.py").write_text(RENDER_STUB)
+    (b / "fea_check.py").write_text(FEA_STUB)
+    import subprocess
+    subprocess.run(["git", "init", "-q", str(src)], check=True)
+    subprocess.run(["git", "-C", str(src), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty",
+                    "-m", "x"], check=True)
+    monkeypatch.setattr(BS, "SUPPORT", tmp_path / "support")
+    monkeypatch.setattr(BS.Builder, "view", lambda self, job: None)
+    bl = BS.Builder(src, tmp_path / "builds", update=False)
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), BS.handler(bl))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.server_address[1]}", bl
+    srv.shutdown()
+
+
+def test_renders_and_fea_follow_the_build(full):
+    base, _ = full
+    st = wait(base, req(f"{base}/build", fit())[2]["job"])
+    assert st["ok"] and st["progress"] == 100 and "post" not in st
+    assert [r["view"] for r in st["renders"]] == list(BS.RENDER_ORDER)
+    assert st["fea"]["ran"] and st["fea"]["pass"] and st["fea"]["advisory"]
+    assert {c["case"]: c["safety_factor"] for c in st["fea"]["cases"]} == {"harness_hang": 3.2, "recoil": 5.1}
+    with urllib.request.urlopen(f"{base}/jobs/{st['job']}/image/stock_left.png", timeout=5) as r:
+        assert r.headers["Content-Type"] == "image/png" and r.read().endswith(b"left")
+    for bad in ("..%2Fstatus.json", "nothere.png", "fit.json"):
+        with pytest.raises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(f"{base}/jobs/{st['job']}/image/{bad}", timeout=5)
+        assert e.value.code == 404
+
+
+def test_fea_fail_is_advisory_and_does_not_block_export(full, monkeypatch, tmp_path):
+    base, _ = full
+    st = wait(base, req(f"{base}/build", {**fit(), "low": True})[2]["job"])
+    assert st["ok"] and st["fea"]["ran"] and not st["fea"]["pass"]
+    monkeypatch.setattr(BS, "DRIVE", tmp_path / "drive")
+    monkeypatch.setattr(BS, "DEST", tmp_path / "drive" / "athletes")
+    (tmp_path / "drive").mkdir()
+    files = req(f"{base}/jobs/{st['job']}/export", method="POST")[2]["files"]
+    assert "render_stock_left.png" in files
+
+
+RANGE_STUB = """NAMES = {"AA": "length of pull", "P": "cheek-to-eye height"}
+def envelope():
+    return {"AA": (290, 395), "P": None}
+"""
+
+
+def test_range_endpoint(full, svc):
+    (full[1].source / BS.REL / "fit_range.py").write_text(RANGE_STUB)
+    rng = req(f"{full[0]}/range")[2]
+    assert rng["available"] and rng["measurements"] == {
+        "AA": {"name": "length of pull", "min": 290, "max": 395, "unit": "mm"}, "P": None}
+    assert req(f"{full[0]}/range")[2] == rng                       # cached for this design commit
+    assert req(f"{svc[0]}/range")[2] == {"available": False}       # a design source without fit_range.py
+
+
+def test_refusal_is_flagged(full):
+    base, bl = full
+    (bl.source / BS.REL / "build_athlete.py").write_text(
+        "import json, sys\nfrom pathlib import Path\na = sys.argv\n"
+        "Path(a[a.index('--status') + 1]).write_text(json.dumps({'state': 'failed', 'ok': False, "
+        "'problems': ['AA length of pull 460 mm is outside what this stock takes']}))\nsys.exit(3)\n")
+    st = wait(base, req(f"{base}/build", fit(460))[2]["job"])
+    assert st["refused"] and st["state"] == "failed" and "460" in st["problems"][0] and "renders" not in st

@@ -74,6 +74,10 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
    up from the push (step 6 below). The drive export does not: it runs by command only (step 10).
 
 ## Where things are
+- `packaging/macos/` (Darren 2026-12-13): the installable Mac app. `install.sh` (idempotent: Homebrew deps incl. CalculiX,
+  `.venv`, builder + viewer + fit app login services, `~/Applications/Biathlon Stock Builder.app`), `uninstall.sh`,
+  README (unsigned: right-click > Open). The builder renders and runs the advisory FEA after each build; the fit app
+  (v1.6) shows the fit range, renders, FEA and Export for printing (on command, only when design checks pass).
 - `build_athlete.py FIT.json` / `builder_service.py` (stock builder, Darren 2026-12-12, option B): one athlete's fit
   record to a checked build, print files and the viewer; the fit app's Build my stock button posts to the service
   (README, "Build for an athlete"). Athlete builds are local only, never committed.
