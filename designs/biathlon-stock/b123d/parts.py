@@ -853,6 +853,25 @@ def fork_window(p, R, F, r):
                     p.strut_round, "strut_round")
 
 
+# The panel is cut only when it is this much wider than its two corner rounds; a shorter stock (length of pull under
+# about 340) keeps a solid butt (range sweep 2026-12-12). A constant, not a parameter row, so every existing serial
+# (a hash of the rows) stays the same.
+RP_MIN_FLAT = 10.0
+
+
+def rear_panel_front_r(p, plate_c):
+    """Radius (about the butt plate's centre) of the panel's front arc: rp_front_wall behind the bungee groove end."""
+    xe = p.bungee_x_fork - p.bcp_conv - p.bcp_bar_w - 1 - p.bcp_tail
+    return min(math.hypot(xe - plate_c[0], p.bungee_y_fork + sg * p.bcp_cord_dy - plate_c[1]) for sg in (1, -1)) \
+        - p.bungee_hole_d / 2 - p.rp_front_wall
+
+
+def rear_panel_width(p, plate_c):
+    """Panel width between its back and front arcs. A short length of pull brings the plate toward the bungee
+    grooves and narrows it; the corner rounds close it at 2 x rp_corner_r."""
+    return rear_panel_front_r(p, plate_c) - (p.buttplate_curve_radius + p.rp_back)
+
+
 def rear_panel_face(p, plate_c):
     """Outline of the recessed panel (Darren 2026-12-12) in the XY plane: the rear stock's side outline inset rp_margin,
     between two arcs concentric with the butt plate (back rp_back ahead of the plate post face, front rp_front_wall
@@ -861,8 +880,7 @@ def rear_panel_face(p, plate_c):
     inner = bd.offset(fork_face(p), -p.rp_margin, kind=bd.Kind.ARC)
     # bungee groove end nearest the plate (bungee_slot: xe, yc), and the hole radius
     xe = p.bungee_x_fork - p.bcp_conv - p.bcp_bar_w - 1 - p.bcp_tail
-    rf = min(math.hypot(xe - plate_c[0], p.bungee_y_fork + sg * p.bcp_cord_dy - plate_c[1]) for sg in (1, -1)) \
-        - p.bungee_hole_d / 2 - p.rp_front_wall
+    rf = rear_panel_front_r(p, plate_c)
     ring = circle_face(*plate_c, 2 * rf) - circle_face(*plate_c, 2 * (Rp + p.rp_back))
     ylo = p.strap_hole_y + p.strap_hole_d / 2 + p.rp_tie_wall
     yhi = p.rp_top
@@ -881,6 +899,11 @@ def rear_panel(p, R, r, plate_c):
     the web is rp_web (50 %). The walls lean rp_wall_ang from the face normal, so in the upright print (butt up) the
     wall facing the joint is a 45 degree overhang and the floor is a vertical wall: no support. Rim and floor edges
     take an rp_blend round."""
+    w = rear_panel_width(p, plate_c)
+    if w < 2 * p.rp_corner_r + RP_MIN_FLAT:
+        # range sweep (2026-12-12): too short a stock for a panel that still reads as one; the butt stays solid
+        R.notes.append(f"rear panel left out: {w:.1f} mm between its arcs (needs {2 * p.rp_corner_r + RP_MIN_FLAT:g})")
+        return r
     f = rear_panel_face(p, plate_c)
     t = math.degrees(p.rp_wall_ang) if p.rp_wall_ang < 2 else p.rp_wall_ang           # deg row evaluates to radians
     a = f.area
