@@ -118,6 +118,8 @@ class Builder:
             st = json.loads(f.read_text())
         st["job"] = job
         st["viewer"] = VIEWER
+        if job == self.busy and st.get("state") in ("done", "failed"):
+            st.update(state="running", step=st.get("step") or "render")    # build_athlete.py is done, the job is not
         if st.get("state") == "running" and not st.get("post"):      # build_athlete.py's own 0-100
             st["progress"] = round(st.get("progress", 0) * BUILD_SHARE)
         if st.get("state") == "queued":
