@@ -143,22 +143,54 @@ def harness(p, R, F, f):
     low = p.mini_track_w / 2 + p.oc_boss_low
     zf, zt = p.body_width / 2, p.body_width / 2 + p.mini_boss_h
     boss = box(x_end - p.mini_wall, x_stop + p.mini_wall, hy - low, hy + half, aw * zf, aw * zt)
-    f = K.fuse(f, boss)
-    bc_ = [e for x in (x_end - p.mini_wall, x_stop + p.mini_wall) for y in (hy - low, hy + half)
-           for e in Q.corner_edges(f, x, y, 1e-3) if K.sharp(e, f)]
-    f = R.fillet(f, bc_, p.mini_boss_corner, "harness_boss_corners", split=False)
-    rim = [e for e in f.edges() if K.sharp(e, f) and all(abs(abs(v.Z) - zt) < 1e-3 for v in Q.ends(e))]
-    f = R.fillet(f, rim, p.mini_boss_round, "harness_boss_round", split=False)
     zl = aw * (zt - p.mini_lip_t)
-    f = K.cut(f, box(x_end, x_stop, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, zl, zl - aw * p.mini_track_h))
     nw = p.mini_neck_w / 2 + p.fit_slide
     neck = Q.round_box_z(x_end, hx + p.mini_neck_w / 2, hy - nw, hy + nw, aw * zt, aw * (zt - p.mini_lip_t - 0.1),
                          p.mini_neck_w / 2 - 0.5)
-    f = K.cut(f, neck)
-    f = K.cut(f, box(x_end, x_lips, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, aw * zt, aw * (zt - p.mini_lip_t - 0.1)))
-    if F.zero_support:
-        f = ramp(p, f, x_end - p.mini_wall, p.body_width / 2 - 0.5, zt, hy - low + p.mini_boss_corner,
-                 hy + half - p.mini_boss_corner, aw)
+    cuts = (box(x_end, x_stop, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, zl, zl - aw * p.mini_track_h), neck,
+            box(x_end, x_lips, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, aw * zt, aw * (zt - p.mini_lip_t - 0.1)))
+    f0 = f
+    try:
+        f = K.fuse(f, boss)
+        bc_ = [e for x in (x_end - p.mini_wall, x_stop + p.mini_wall) for y in (hy - low, hy + half)
+               for e in Q.corner_edges(f, x, y, 1e-3) if K.sharp(e, f)]
+        f = R.fillet(f, bc_, p.mini_boss_corner, "harness_boss_corners", split=False)
+        rim = [e for e in f.edges() if K.sharp(e, f) and all(abs(abs(v.Z) - zt) < 1e-3 for v in Q.ends(e))]
+        f = R.fillet(f, rim, p.mini_boss_round, "harness_boss_round", split=False)
+        for c in cuts:
+            f = K.cut(f, c)
+        if F.zero_support:
+            f = ramp(p, f, x_end - p.mini_wall, p.body_width / 2 - 0.5, zt, hy - low + p.mini_boss_corner,
+                     hy + half - p.mini_boss_corner, aw)
+        if not f.is_valid:
+            raise RuntimeError("harness boss left an invalid forestock")
+    except RuntimeError as e:
+        # Range sweep (2026-12-12): at some harness positions (AH about 430 to 446 with AG 350) OCCT leaves the
+        # forestock invalid. The boss and its T-slot lie wholly outside the forestock's side face, so finish the boss
+        # on its own (same rounds, same cuts) and fuse it on: the same shape, built in another order.
+        R.notes.append(f"harness boss built on its own ({e})")
+        b = boss
+        bc_ = [e_ for x in (x_end - p.mini_wall, x_stop + p.mini_wall) for y in (hy - low, hy + half)
+               for e_ in Q.corner_edges(b, x, y, 1e-3) if K.sharp(e_, b)]
+        b = R.fillet(b, bc_, p.mini_boss_corner, "harness_boss_corners", split=False)
+        rim = [e_ for e_ in b.edges() if K.sharp(e_, b) and all(abs(abs(v.Z) - zt) < 1e-3 for v in Q.ends(e_))]
+        b = R.fillet(b, rim, p.mini_boss_round, "harness_boss_round", split=False)
+        for c in cuts:
+            b = K.cut(b, c)
+        if F.zero_support:
+            b = ramp(p, b, x_end - p.mini_wall, p.body_width / 2 - 0.5, zt, hy - low + p.mini_boss_corner,
+                     hy + half - p.mini_boss_corner, aw)
+        for dx in (0.0, 0.05, -0.05, 0.1, -0.1):          # a coincident face: nudge the finished boss along the stock
+            try:
+                f = K.fuse(f0, Pos(dx, 0, 0) * b if dx else b)
+            except RuntimeError:
+                continue
+            if f.is_valid:
+                if dx:
+                    R.notes.append(f"harness boss nudged {dx:+g} mm along the stock (kernel)")
+                break
+        else:
+            raise RuntimeError(f"harness boss at X {hx:g}: the forestock is not a valid solid either way")
         # no lip chamfer (Darren 2026-12-10): it thinned the lips under the block's rear 4 mm (harness-lips check);
         # the lip end prints as a 1.6 mm bridge without support
     return f
@@ -853,6 +885,25 @@ def fork_window(p, R, F, r):
                     p.strut_round, "strut_round")
 
 
+# The panel is cut only when it is this much wider than its two corner rounds; a shorter stock (length of pull under
+# about 340) keeps a solid butt (range sweep 2026-12-12). A constant, not a parameter row, so every existing serial
+# (a hash of the rows) stays the same.
+RP_MIN_FLAT = 10.0
+
+
+def rear_panel_front_r(p, plate_c):
+    """Radius (about the butt plate's centre) of the panel's front arc: rp_front_wall behind the bungee groove end."""
+    xe = p.bungee_x_fork - p.bcp_conv - p.bcp_bar_w - 1 - p.bcp_tail
+    return min(math.hypot(xe - plate_c[0], p.bungee_y_fork + sg * p.bcp_cord_dy - plate_c[1]) for sg in (1, -1)) \
+        - p.bungee_hole_d / 2 - p.rp_front_wall
+
+
+def rear_panel_width(p, plate_c):
+    """Panel width between its back and front arcs. A short length of pull brings the plate toward the bungee
+    grooves and narrows it; the corner rounds close it at 2 x rp_corner_r."""
+    return rear_panel_front_r(p, plate_c) - (p.buttplate_curve_radius + p.rp_back)
+
+
 def rear_panel_face(p, plate_c):
     """Outline of the recessed panel (Darren 2026-12-12) in the XY plane: the rear stock's side outline inset rp_margin,
     between two arcs concentric with the butt plate (back rp_back ahead of the plate post face, front rp_front_wall
@@ -861,8 +912,7 @@ def rear_panel_face(p, plate_c):
     inner = bd.offset(fork_face(p), -p.rp_margin, kind=bd.Kind.ARC)
     # bungee groove end nearest the plate (bungee_slot: xe, yc), and the hole radius
     xe = p.bungee_x_fork - p.bcp_conv - p.bcp_bar_w - 1 - p.bcp_tail
-    rf = min(math.hypot(xe - plate_c[0], p.bungee_y_fork + sg * p.bcp_cord_dy - plate_c[1]) for sg in (1, -1)) \
-        - p.bungee_hole_d / 2 - p.rp_front_wall
+    rf = rear_panel_front_r(p, plate_c)
     ring = circle_face(*plate_c, 2 * rf) - circle_face(*plate_c, 2 * (Rp + p.rp_back))
     ylo = p.strap_hole_y + p.strap_hole_d / 2 + p.rp_tie_wall
     yhi = p.rp_top
@@ -881,6 +931,11 @@ def rear_panel(p, R, r, plate_c):
     the web is rp_web (50 %). The walls lean rp_wall_ang from the face normal, so in the upright print (butt up) the
     wall facing the joint is a 45 degree overhang and the floor is a vertical wall: no support. Rim and floor edges
     take an rp_blend round."""
+    w = rear_panel_width(p, plate_c)
+    if w < 2 * p.rp_corner_r + RP_MIN_FLAT:
+        # range sweep (2026-12-12): too short a stock for a panel that still reads as one; the butt stays solid
+        R.notes.append(f"rear panel left out: {w:.1f} mm between its arcs (needs {2 * p.rp_corner_r + RP_MIN_FLAT:g})")
+        return r
     f = rear_panel_face(p, plate_c)
     t = math.degrees(p.rp_wall_ang) if p.rp_wall_ang < 2 else p.rp_wall_ang           # deg row evaluates to radians
     a = f.area

@@ -22,6 +22,9 @@ from pathlib import Path
 import numpy as np
 import trimesh
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import follow as FO  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 BASELINE = HERE / "sliver_baseline.json"
 PARTS = ["main_body", "forestock", "rear_stock", "grip_guard", "standing_block", "hand_stop", "bungee_clamp", "fit_cradle"]
@@ -96,12 +99,18 @@ def is_lettering(r, band):
 def check(build: Path, baseline: dict):
     rows, ok = [], True
     band = lettering(build)
+    fitted = FO.values(build)
     for name in PARTS:
         f = build / f"{name}.stl" if name != "fit_cradle" else build / "fit" / f"{name}.stl"
         if not f.exists():
             continue
         for r in regions(trimesh.load(f)):
-            hit = next((b for b in baseline.get(name, []) if inside(r, b)), None)
+            hit = None
+            for mv in FO.moves(fitted, name):                # the identity first; then the fit's displacements
+                b = next((b for b in baseline.get(name, []) if inside(r, dict(b, box=FO.moved(b["box"], *mv)))), None)
+                if b is not None:
+                    hit = {"why": FO.note(b["why"], *mv)}
+                    break
             if hit is None and name == "forestock" and is_lettering(r, band):
                 hit = {"why": "marking lettering (deboss rims, Arachne; Darren 2026-12-12)"}
             rows.append(dict(r, part=name, ok=hit is not None, why=hit["why"] if hit else "NEW: not in the baseline"))

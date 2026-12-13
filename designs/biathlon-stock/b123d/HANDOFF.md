@@ -63,6 +63,11 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
    change only through a diagram and Darren's OK, then this checklist again. `--material PLA` for prototypes,
    `--beso` (BESO_DIR = a calculix/beso checkout) adds a topology density hint. Needs ccx (`brew install
    costerwi/homebrew-calculix/calculix-ccx`, or CCX=path) and `pip install gmsh` (the `fea` extra).
+   Range sweep (2026-12-12): a change that touches anything fitted (butt, comb, forestock, hand stop, harness) also
+   runs `python3 sweep.py --run --jobs 4` (about 90 min): every in-range case passes every check, the refused
+   cases are refused. The overhang and sliver baselines are b1's; `follow.py` lets an athlete's region match a
+   baseline region only when it is the same region moved exactly by a fitted displacement (length of pull, comb
+   height, hand stop, harness, spare-round row) or mirrored for the other hand. Keep `follow.REF` = b1's values.
 5. Update `PRINT_GUIDE.md` (and the Claude Doc print guide) where the change touches printing, the decision
    list below, `README.md` and `../PARTS.md` where they change.
 6. Commit code and `out/b1` together, push (fetch and merge first if rejected, never force). The viewer picks it
@@ -305,6 +310,12 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
 - Fit cradle (Darren 2026-12-12): `Template.fit_cradle()` builds the quick-print test cradle from the same cutters,
   exported to `out/<build>/fit/` (kept out of the part list and the assembly) and `print/fit_cradle.3mf`. Pins in the
   bedding bolt holes, a printed bar for the recoil key. `fitc_*` rows shape only the cradle and stay out of the serial.
+- Fit range and range sweep (Darren card 2026-12-12: stated fit range now): the locked
+  layout takes a STATED fit range and the builder refuses the rest in plain words (`fit_range.py`); stretching the
+  design to the fit app's full range is queued. A shorter cheek-to-eye raises only the comb, a taller riser over the
+  same butt: the fork window, teardrops and bungee clamp are laid out from `min(comb_top, -2 mm)` (b1's comb top).
+  The comb ramp never leans past 45 degrees (`comb_rise = max(18, comb_top - wrist_top)`), and the spare-round row
+  stays 7.5 mm behind the ramp (`round_x0`). A right-handed main body prints on its left side, the mirror image.
 
 ## Still open (waiting on Darren)
 Action thread depth (`act_thread_engage`, sets the bedding-bolt seat), safety-lever side (`safety_side`, assumed the

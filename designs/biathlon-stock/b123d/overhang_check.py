@@ -30,6 +30,7 @@ import trimesh
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import print_export as PE  # noqa: E402
+import follow as FO  # noqa: E402
 
 BASELINE = HERE / "overhang_baseline.json"
 LIMIT_DEG = 44.5         # 45 degree faces pass (0.5 degree for mesh facets)
@@ -133,6 +134,7 @@ def inside(r, b):
 
 def check(build: Path, baseline: dict):
     res = {}
+    fitted = FO.values(build)
     meshes = {n: trimesh.load(build / f"{n}.stl") for n in PE.MATERIAL if n != "bolt_caps" and (build / f"{n}.stl").exists()}
     others = lambda name: [] if name == "fit_cradle" else [v for k, v in meshes.items() if k != name]   # the cradle prints alone
     for name in PE.MATERIAL:
@@ -142,11 +144,17 @@ def check(build: Path, baseline: dict):
         if not src.exists():
             continue
         m = trimesh.load(src)
-        T, how = PE.orientation(name, m)
+        T, how = PE.orientation(name, m, PE.face_side(build))
         known = baseline.get(name, [])
         rows = []
         for r in regions(m, T):
-            hit = next((b for b in known if inside(r, b) and r["area_cm2"] <= b["area_cm2"] * 1.1 + 0.5), None)
+            hit = None
+            for mv in FO.moves(fitted, name):                # the identity first; then the fit's displacements
+                b = next((b for b in known if inside(r, dict(b, box=FO.moved(b["box"], *mv)))
+                          and r["area_cm2"] <= b["area_cm2"] * 1.1 + 0.5), None)
+                if b is not None:
+                    hit = {"why": FO.note(b["why"], *mv)}
+                    break
             if hit is None and "bridge_mm" in r:
                 hit = {"why": f"short bridge, {r['bridge_mm']:g} mm wall to wall (<= {BRIDGE_MM:g})"}
             if hit is None and hidden(m, r["_faces"], others(name)):
