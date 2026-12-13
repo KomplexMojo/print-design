@@ -81,6 +81,16 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
 - `build_athlete.py FIT.json` / `builder_service.py` (stock builder, Darren 2026-12-12, option B): one athlete's fit
   record to a checked build, print files and the viewer; the fit app's Build my stock button posts to the service
   (README, "Build for an athlete"). Athlete builds are local only, never committed.
+- `topo_proposal.py` (Darren card 2026-12-13, ON DEMAND, not part of the per-change checklist): BESO topology
+  proposal per part on CalculiX (`BESO_DIR` = a github.com/calculix/beso checkout). Locked zones = fea_cases.yaml
+  `locked:` + `topology.locked:` + material near bought parts; `--zones` draws them (`fea/topo/zones.png`). Darren
+  approved the zones and let it cut through the skin. Every level is re-checked with quadratic tets, solid walls and
+  an infill core from the print profile (`topology.print`, PAHT-CF = final set, PLA/PETG = proto), layer direction
+  from the print orientation; the lightest level at SF >= 2 in every case wins. Two variants per part: `windows`
+  (cut through) and `panel` (recessed both faces to a 50 % web, like the rear panel). Writes
+  `out/<build>/fea/topo/<part>__windows.stl`, `__panel.stl`, `__locked.stl`, PNGs, report.md; `view.py --topo`
+  shows them above the stock. ADVISORY: an approved shape is rebuilt in build123d under the design rules
+  (smooth curves, 45 deg visible overhangs, no slivers) through the diagram-first checklist. About 2 to 3 h for all.
 - `stock.py`: the build. `--out out/<tag>` builds design_params.py as it stands; `--as-built` reproduces oc8.
   Keep it that way (2026-12-12): any geometry change gates its code on `F.as_built` (`Flags`, passed to
   `heart.build` / `lower_unit` / `hardware_bought`), a new row that moves oc8 geometry gets its oc8 value in

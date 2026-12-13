@@ -113,3 +113,92 @@ levers:
   - {part: main_body, at: [-110, -40, 0], params: [wrist_sweep], what: wrist behind the action}
   - {part: forestock, at: [460, -30, 0], params: [forend_tip, tip_rake], what: forend nose}
   - {part: hand_stop, at: ["handstop_position + 40", -60, 0], params: [hs_width], what: hand stop width}
+
+# Topology proposal (topo_proposal.py, Darren card 2026-12-13): BESO on CalculiX, ADVISORY only. Each part keeps
+# everything under `locked:` above, plus the extra zones below, plus material near bought parts (hardware_lock).
+# The extra cases make the proposal carry every way the part is used, not only its gate case; a proposal that
+# only saw the harness load would strip the forend. Loads are estimates, like the cases above.
+topology:
+  parts: [main_body, forestock, rear_stock]   # hand stop is all functional (locked); grip guard is fit-driven;
+                                              # standing block and small parts have no load case
+  mesh_size: 8.0          # BESO mesh (linear tets for the iterations, quadratic for the SF check of the result)
+  iterations_limit: 60
+  panel_web: 0.5          # recessed-panel variant (Darren 2026-12-13, like the rear panel): where BESO opens a
+                          # window, keep a centred web of this fraction of the local thickness instead
+  # Print settings in the SF check (Darren 2026-12-13): walls are solid material, the core is infill with
+  # E = E_solid * rho^E_exp and strength = S_solid * rho^S_exp (cellular-solid scaling, an estimate; gyroid is close
+  # to isotropic, grid is weaker across layers). Layer direction comes from each part's print orientation.
+  # Values from PRINT_GUIDE / print-settings.md, base profiles (modifier boxes ignored: conservative).
+  print:
+    infill_law: {E_exp: 2.0, S_exp: 1.5}
+    sets:
+      final:                # PAHT-CF, 0.6 mm nozzle
+        main_body: {walls_mm: 5.0, infill: 0.50, pattern: gyroid}
+        forestock: {walls_mm: 3.7, infill: 0.40, pattern: gyroid}
+        rear_stock: {walls_mm: 3.7, infill: 0.35, pattern: gyroid}
+      proto:                # PLA / PETG, 0.4 mm nozzle
+        main_body: {walls_mm: 1.7, infill: 0.20, pattern: grid}
+        forestock: {walls_mm: 1.3, infill: 0.15, pattern: grid}
+        rear_stock: {walls_mm: 1.3, infill: 0.15, pattern: grid}
+    material_set: {PAHT-CF: final, ASA: final, PLA: proto, PETG: proto}
+  mass_goals: [0.7, 0.5, 0.35, 0.25, 0.15]   # of the free material; BESO runs to the lowest, then levels are
+                                         # re-checked lightest first and the lightest at SF >= sf_min wins
+  skin_locked: false      # true keeps a closed outer skin (an infill-like proposal); false lets windows open
+  locked:
+    main_body:
+      - {why: grip guard joint (V key and M5 bore), x: [-95, -32], y: [-1e9, -45], z: [-1e9, 1e9]}
+    forestock:
+      - {why: hand stop seat (fit-driven), x: ["handstop_position - 5", "handstop_position + handstop_length + 5"], y: [-1e9, "-forend_fore_depth + 8"], z: [-1e9, 1e9]}
+    rear_stock:
+      - {why: cheek comb (fit-driven), x: ["-lop_heel", "-lop_heel + comb_length"], y: ["comb_top - 8", 1e9], z: [-1e9, 1e9]}
+      - {why: spare rounds, x: ["round_x0 - (round_count - 1) * round_pitch - 8", "round_x0 + 8"], y: ["round_y0 - 12", "round_y0 + 12"], z: [-1e9, 1e9]}
+      - {why: bungee pass-through and clamp, x: ["bungee_x - 20", "bungee_x + 20"], y: ["bungee_y - bungee_pitch / 2 - 14", "bungee_y + bungee_pitch / 2 + 14"], z: [-1e9, 1e9]}
+  cases:
+    forend_hand_prone:
+      part: forestock
+      why: prone, the support hand presses up under the forend behind the hand stop (rifle weight + sling tension)
+      support:
+        hardware: ["hardware_beams_*"]
+        boxes:
+          - {x: [-1e9, "oc_hf_x + 9"], y: [-1e9, 1e9], z: [-1e9, 1e9]}
+      load:
+        box: {x: ["handstop_position - 70", "handstop_position - 5"], y: [-1e9, "-forend_fore_depth + 3"], z: [-1e9, 1e9]}
+        force: [0, 250, 0]
+    forend_side_knock:
+      part: forestock
+      why: rifle knocked sideways at the nose (range rack, fall on the snow)
+      support:
+        hardware: ["hardware_beams_*"]
+        boxes:
+          - {x: [-1e9, "oc_hf_x + 9"], y: [-1e9, 1e9], z: [-1e9, 1e9]}
+      load:
+        box: {x: ["forend_tip - 40", 1e9], y: [-1e9, 1e9], z: ["body_width / 2 - 6", 1e9]}
+        force: [0, 0, -150]
+    shoulder_push:
+      part: rear_stock
+      why: butt plate pushed into the shoulder (recoil + hold, standing and prone)
+      support:
+        hardware: ["hardware_beams_*", "hardware_bought_0[4-9]"]
+        boxes:
+          - {x: [-141, 1e9], y: [-1e9, 1e9], z: [-1e9, 1e9]}
+      load:
+        box: {x: [-1e9, "-lop_heel + 6"], y: ["butt_bot_y", 1e9], z: [-1e9, 1e9]}
+        force: [300, 0, 0]
+    cheek_press:
+      part: rear_stock
+      why: cheek weld on the comb, down and toward the face side
+      support:
+        hardware: ["hardware_beams_*", "hardware_bought_0[4-9]"]
+        boxes:
+          - {x: [-141, 1e9], y: [-1e9, 1e9], z: [-1e9, 1e9]}
+      load:
+        box: {x: ["-lop_heel + 30", "-lop_heel + comb_length - 20"], y: ["comb_top - 3", 1e9], z: [-1e9, 1e9]}
+        force: [0, -80, "-40 * face_side"]
+    grip_torque:
+      part: main_body
+      why: trigger hand twists and pulls the grip (carried by the grip guard into the main body underside)
+      support:
+        hardware: ["hardware_beams_*"]
+      load:
+        box: {x: [-90, -35], y: [-1e9, -50], z: [-1e9, 1e9]}
+        force: [-150, -100, 60]
