@@ -79,3 +79,10 @@ Printing stays a deliberate, manual step: open the sliced `.gcode.3mf` in Bambu
 Studio (`printloop print <name>`), check the plate preview, and press Print plate.
 Sending directly over LAN would need LAN-only mode with the printer's access code
 and is not set up.
+
+## Licence
+
+The stock and other printed designs are under [CERN-OHL-S-2.0](LICENSES/CERN-OHL-S-2.0.txt); the tools are under
+[MIT](LICENSES/MIT.txt). [LICENSE.md](LICENSE.md) says which files are which, and
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the tools this repository uses. Academic use only: see
+[DISCLAIMER.md](DISCLAIMER.md) (added with the disclaimer change).
