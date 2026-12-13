@@ -1,0 +1,29 @@
+{
+ "main_body": {
+  "rear joint dovetail": 5.0,
+  "design": 32.3,
+  "action and barrel interface": 38.5,
+  "grip guard joint (V key and M5 bore)": 1.4,
+  "backbone, T-nuts, screws (bought parts)": 2.1,
+  "front joint dovetail": 6.0,
+  "IBU marking panel (flat sticker area)": 14.7
+ },
+ "forestock": {
+  "design": 30.1,
+  "front joint": 7.9,
+  "spare-mag slots": 30.1,
+  "barrel channel": 3.7,
+  "backbone, T-nuts, screws (bought parts)": 18.0,
+  "harness boss and T-slot": 8.3,
+  "hand stop seat (fit-driven)": 1.9
+ },
+ "rear_stock": {
+  "rear joint dovetail": 7.9,
+  "design": 30.1,
+  "spare rounds": 4.8,
+  "bungee pass-through and clamp": 9.0,
+  "backbone, T-nuts, screws (bought parts)": 9.0,
+  "butt plate and hooks": 32.1,
+  "cheek comb (fit-driven)": 7.0
+ }
+}
