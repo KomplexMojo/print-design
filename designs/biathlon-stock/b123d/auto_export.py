@@ -192,6 +192,8 @@ def export(repo: Path, sha: str, build: str, branch: str, state: Path, log=print
         (tmp / "print_guide.md").write_text(_git(repo, "show", f"{sha}:{GUIDE}"))
     except RuntimeError:
         log("export: no PRINT_GUIDE.md in this commit")
+    import disclaimer                       # academic-use notice in every drive export folder (Darren 2026-12-13)
+    disclaimer.copy_to(tmp, repo / "DISCLAIMER.md")
     (tmp / "version.json").write_text(json.dumps({
         "version": ver, "major": MAJOR, "pr": minor, "issue": sub, "prs_included": prs, "issues_included": issues,
         "commit": sha, "branch": branch, "build": build, "print_oriented": oriented,

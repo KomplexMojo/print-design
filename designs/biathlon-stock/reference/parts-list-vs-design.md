@@ -1,6 +1,6 @@
 # Anschütz 1827F parts list vs stock design r47
 
-Source: official Anschütz parts list, version 06/2015 (`reference/anschutz-1827f-parts-list.pdf`). Checked 2026-11-28 against
+Source: official Anschütz parts list, version 06/2015 (a public Anschütz document, kept out of this repository: ask Anschütz or a dealer for the 1827 F parts list). Checked 2026-11-28 against
 `fusion_build_demo.py` r47 (branch claude/scan-inlet) and the factory stock scan (`design/scan-1827f/scan-vs-design.md`).
 
 ## Stock-side parts in the factory list

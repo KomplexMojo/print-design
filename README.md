@@ -1,5 +1,7 @@
 # print-design
 
+> **Academic use only. Any real use is at your own risk.** This stock design has not been tested, certified or approved for use on a real rifle. A printed stock can crack, break or come loose, which could injure people and damage an action and barrel worth around US$6,000. No warranty of any kind, no liability, not legal advice. Read [DISCLAIMER.md](DISCLAIMER.md) before printing, fitting or shooting. The biathlon stock is shared for academic study only.
+
 Design 3D-printed parts with Claude and build123d, print them on a Bambu Lab H2S,
 and feed what comes off the bed back into the next revision.
 
