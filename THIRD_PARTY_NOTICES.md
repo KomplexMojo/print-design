@@ -29,5 +29,6 @@ build, and each keeps its own licence. Checked against each project's own LICENS
 | Bambu Studio | Slicer CLI | https://github.com/bambulab/BambuStudio | Bambu Lab | AGPL-3.0 | Run as a separate program. Its system profiles are not in this repository: `printloop profiles` merges them from the user's own install into `printer/profiles/` (ignored by git). |
 | uv | Viewer environment | https://github.com/astral-sh/uv | Astral | Apache-2.0 or MIT | |
 
-`designs/biathlon-stock/reference/anschutz-1827f-parts-list.pdf` is J.G. Anschütz GmbH's copyright and is not covered
+The Anschütz 1827F parts list used for the action interface sizes is J.G. Anschütz GmbH's own publicly available
+document. It is not part of this repository (PDFs in `designs/biathlon-stock/reference/` are ignored) and is not covered
 by this repository's licences.
