@@ -15,6 +15,8 @@ The service only shows builds; it never writes to the print-export drive (that i
                                # commit or refresh brings the committed one back)
     view.py b1                 # a named local build
     view.py --build b1         # run stock.py --out out/b1 (~5 min), then show it
+    view.py --fea              # FEA stress bands (fea_check.py) in place of the parts it checked: blue idle, teal
+                               # low, green mid, amber high, red at or above the part's design peak
     view.py --status           # what the service is showing, from its log
     view.py --pin DIR          # service: show this build (an athlete build) instead of the committed one, on every
                                # page load, until a newer committed build or --unpin (build_athlete.py does this)
@@ -85,6 +87,29 @@ def with_thin_spots(nodes, step: Path):
     except Exception as e:  # a bad marker file must never stop the viewer
         print(f"thin spots not shown: {e}", flush=True)
         return nodes
+
+
+FEA_COLOURS = {"idle": (0.27, 0.35, 0.75), "low": (0.20, 0.62, 0.70), "mid": (0.45, 0.78, 0.35),
+               "high": (0.98, 0.75, 0.15), "peak": (0.85, 0.15, 0.15)}
+
+
+def with_fea(nodes, folder: Path):
+    """Swap each part that has FEA layers (fea_check.py writes out/<build>/fea/view/<part>__<band>.stl) for its stress
+    bands: blue idle, teal low, green mid, amber high, red at or above the part's design peak (Darren 2026-12-12)."""
+    files = sorted(folder.glob("*__*.stl")) if folder.is_dir() else []
+    if not files:
+        print(f"no FEA layers in {folder}: run fea_check.py on this build first", flush=True)
+        return nodes
+    import build123d as bd
+    parts = {f.stem.split("__")[0] for f in files}
+    out = [n for n in nodes if n[0] not in parts]
+    for f in files:
+        part, band = f.stem.split("__")
+        try:
+            out.append((f"fea_{part}_{band}", bd.import_stl(str(f)), FEA_COLOURS.get(band, (0.7, 0.7, 0.7))))
+        except Exception as e:  # a bad layer must never stop the viewer
+            print(f"FEA layer {f.name} not shown: {e}", flush=True)
+    return out
 
 
 def show_nodes(nodes, port, title, camera=True):
@@ -302,6 +327,7 @@ def main(argv=None):
     ap.add_argument("build", nargs="?", help="local build folder under out/ (default: the newest)")
     ap.add_argument("--build", dest="rebuild", metavar="NAME", help="run stock.py --out out/NAME first (~5 min)")
     ap.add_argument("--no-hardware", action="store_true", help="printed parts only")
+    ap.add_argument("--fea", action="store_true", help="show the FEA stress bands (fea_check.py) on the parts it checked")
     ap.add_argument("--port", type=int, default=PORT)
     ap.add_argument("--install-service", action="store_true")
     ap.add_argument("--uninstall-service", action="store_true")
@@ -342,6 +368,8 @@ def main(argv=None):
     if not step.exists():
         sys.exit(f"{step} not found")
     nodes = with_thin_spots(load(step), build / "review" / "thin_spots.step")
+    if a.fea:
+        nodes = with_fea(nodes, build / "fea" / "view")
     if a.no_hardware:
         nodes = [n for n in nodes if n[0] not in HARDWARE]
     if not viewer_up(a.port):
