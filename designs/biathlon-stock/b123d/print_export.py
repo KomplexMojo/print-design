@@ -50,14 +50,26 @@ HOW = {"forestock": "upright on the joint face", "rear_stock": "upright on the j
        "grip_guard": "upside down on its stock face", "standing_block": "on its front face", "fit_cradle": "rim up"}
 
 
-def orientation(name, m):
+def orientation(name, m, face_side=1):
     """(rotation, description) of a part's print orientation; fixed per part so the overhang gate compares like
-    with like from build to build."""
+    with like from build to build. face_side -1 (a right-handed stock, the mirror image) mirrors the main body's
+    orientation too: it prints on its LEFT side, marking side up (range sweep 2026-12-12; the other parts print on
+    their joint or stock faces, the same either hand)."""
     if name == "main_body":
+        if face_side < 0:
+            return np.eye(4), "left side down, marking side up"
         return _main_body(), "right side down, marking side up"
     if name in FIXED:
         return FIXED[name], HOW[name]
     return best_flat(m), "flat, least overhang"
+
+
+def face_side(build):
+    """+1 for a left-handed stock (the reference), -1 for a right-handed one, from the build's params.json."""
+    pj = Path(build) / "params.json"
+    if not pj.exists():
+        return 1
+    return 1 if json.loads(pj.read_text())["params"].get("face_side", {}).get("value_mm", 1) >= 0 else -1
 
 
 def _main_body():
@@ -167,7 +179,7 @@ def main(build_dir, images=True):
                 laid.append(c)
             m, T, how = trimesh.util.concatenate(laid), np.eye(4), f"{len(caps)} caps flat, 20 mm grid"
         else:
-            T, how = orientation(name, m)
+            T, how = orientation(name, m, face_side(out))
         m.apply_transform(T)
         m, turn = fit_on_plate(m)
         m.export(pdir / f"{name}.stl")

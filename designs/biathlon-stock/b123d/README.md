@@ -104,6 +104,14 @@ butt (`fork` / `skeleton`, fit app 1.5), sling (`larsen` / `anschutz`) and mag s
 and `BUILD.md` says so. Name and club for the marking come from `client.name` / `client.club_nation`
 (design_params.py `MARKING` only if those are empty).
 
+**Fit range (2026-12-12).** The layout is locked (beams, forestock length, rear joint, butt), so it takes only part
+of the fit app's range. Before building, `fit_range.py` checks the record against every `chk_*` margin the
+reference athlete passes; a measurement outside stops the build at once (exit 3) with the measurement, the range
+that works with the other measurements, and the limit. At the reference athlete: length of pull 338 to 369,
+cheek-to-eye 25 to 51, hand stop 345 to 363, front harness 387 to 460, hand breadth 55 to 85 mm
+(`python3 fit_range.py --envelope`). `sweep.py --run` builds the range's ends and corners, both hands, into
+`out/sweep/` (`SWEEP.md`); every in-range case must pass every check.
+
 It writes `out/athletes/<serial>/` (local, not committed; `--out-root` elsewhere): the build, `invariants.md`,
 `print/` (3MF + STL per part in print orientation, plate images), `overhangs.md`, `slivers.md`, `clashes.md`,
 `review/thin_spots.*`, the record as `fit.json`, `status.json` and `BUILD.md`: what failed in plain words, the

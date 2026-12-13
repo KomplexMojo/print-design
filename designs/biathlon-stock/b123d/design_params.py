@@ -560,6 +560,7 @@ DEMO_PARAMS = [
     ("mini_boss_corner", "mm", "5 mm", "[demo] no-snag: round on the boss's four corners"),
     ("chk_harness_front_lo", "mm", "harness_front_position - mini_block_len / 2 - mini_entry_len - mini_wall - handstop_position", "[demo] USER-FITTED RANGE: the harness boss sits ahead of the prone pad"),
     ("chk_harness_front_hi", "mm", "forend_tip - tip_rake - tip_round - 2 mm - (harness_front_position + mini_block_len / 2 + 0.5 mm + mini_wall)", "[demo] USER-FITTED RANGE: the harness boss ends behind the forend's rounded nose"),
+    ("chk_harness_nose", "mm", "(mini_y - mini_track_w / 2 - oc_boss_low) - (-forend_fore_depth + (forend_fore_depth - tip_depth) * (harness_front_position + mini_block_len / 2 + 0.5 mm + mini_wall - tip_sweep_x) / (forend_tip - tip_rake - tip_sweep_x) + body_round)", "[demo] USER-FITTED RANGE (range sweep 2026-12-12): the harness boss's underside stays above the forend's lower side round where the underside rises to the nose (else the boss's cuts fail in the kernel; found at AH 456 with AG 350)"),
     ("chk_mini_lip", "mm", "(mini_track_w - mini_neck_w) / 2 - 1.5 mm", "[demo] each lip overhangs the block by at least 1.5 mm"),
     ("chk_lop_min", "mm", "comb_length - 80 mm", "[demo] USER-FITTED RANGE: shortest stock the butt takes"),
     ("belly_x1", "mm", "handstop_position - prone_hand_length", "[demo] r59 (Darren 2026-12-07): the underside reaches forend_fore_depth one hand width behind the hand stop, so the rise moves with the hand stop"),

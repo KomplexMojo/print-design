@@ -144,7 +144,7 @@ def check(build: Path, baseline: dict):
         if not src.exists():
             continue
         m = trimesh.load(src)
-        T, how = PE.orientation(name, m)
+        T, how = PE.orientation(name, m, PE.face_side(build))
         known = baseline.get(name, [])
         rows = []
         for r in regions(m, T):

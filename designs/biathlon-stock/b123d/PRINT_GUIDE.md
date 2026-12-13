@@ -34,7 +34,7 @@ Pictures of each part on its plate, in print orientation: `out/b1/print/plates.p
 
 | Plate | Part | Position | Turn on the plate | Size on the plate (mm) | Overhang area |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Main body (heart) | On its side, right side down, marking side up | 29.5 degrees | 334.9 x 213.9, 50 tall | 149 cm² |
+| 1 | Main body (heart) | On its side, right side down, marking side up (a right-handed stock: left side down, the mirror image) | 29.5 degrees | 334.9 x 213.9, 50 tall | 149 cm² |
 | 2 | Forestock | Upright on its joint face, beam channel open at the bottom | none | 64 x 61, 279 tall | 25 cm² |
 | 3 | Rear stock | Upright on its joint face, butt at the top | none | 50 x 197, 315 tall | 46 cm² |
 | 4 | Hand stop | Upright, stop face on the plate (least overhang) | none | 45 x 29, 80 tall | 8.5 cm² |
