@@ -143,22 +143,54 @@ def harness(p, R, F, f):
     low = p.mini_track_w / 2 + p.oc_boss_low
     zf, zt = p.body_width / 2, p.body_width / 2 + p.mini_boss_h
     boss = box(x_end - p.mini_wall, x_stop + p.mini_wall, hy - low, hy + half, aw * zf, aw * zt)
-    f = K.fuse(f, boss)
-    bc_ = [e for x in (x_end - p.mini_wall, x_stop + p.mini_wall) for y in (hy - low, hy + half)
-           for e in Q.corner_edges(f, x, y, 1e-3) if K.sharp(e, f)]
-    f = R.fillet(f, bc_, p.mini_boss_corner, "harness_boss_corners", split=False)
-    rim = [e for e in f.edges() if K.sharp(e, f) and all(abs(abs(v.Z) - zt) < 1e-3 for v in Q.ends(e))]
-    f = R.fillet(f, rim, p.mini_boss_round, "harness_boss_round", split=False)
     zl = aw * (zt - p.mini_lip_t)
-    f = K.cut(f, box(x_end, x_stop, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, zl, zl - aw * p.mini_track_h))
     nw = p.mini_neck_w / 2 + p.fit_slide
     neck = Q.round_box_z(x_end, hx + p.mini_neck_w / 2, hy - nw, hy + nw, aw * zt, aw * (zt - p.mini_lip_t - 0.1),
                          p.mini_neck_w / 2 - 0.5)
-    f = K.cut(f, neck)
-    f = K.cut(f, box(x_end, x_lips, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, aw * zt, aw * (zt - p.mini_lip_t - 0.1)))
-    if F.zero_support:
-        f = ramp(p, f, x_end - p.mini_wall, p.body_width / 2 - 0.5, zt, hy - low + p.mini_boss_corner,
-                 hy + half - p.mini_boss_corner, aw)
+    cuts = (box(x_end, x_stop, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, zl, zl - aw * p.mini_track_h), neck,
+            box(x_end, x_lips, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, aw * zt, aw * (zt - p.mini_lip_t - 0.1)))
+    f0 = f
+    try:
+        f = K.fuse(f, boss)
+        bc_ = [e for x in (x_end - p.mini_wall, x_stop + p.mini_wall) for y in (hy - low, hy + half)
+               for e in Q.corner_edges(f, x, y, 1e-3) if K.sharp(e, f)]
+        f = R.fillet(f, bc_, p.mini_boss_corner, "harness_boss_corners", split=False)
+        rim = [e for e in f.edges() if K.sharp(e, f) and all(abs(abs(v.Z) - zt) < 1e-3 for v in Q.ends(e))]
+        f = R.fillet(f, rim, p.mini_boss_round, "harness_boss_round", split=False)
+        for c in cuts:
+            f = K.cut(f, c)
+        if F.zero_support:
+            f = ramp(p, f, x_end - p.mini_wall, p.body_width / 2 - 0.5, zt, hy - low + p.mini_boss_corner,
+                     hy + half - p.mini_boss_corner, aw)
+        if not f.is_valid:
+            raise RuntimeError("harness boss left an invalid forestock")
+    except RuntimeError as e:
+        # Range sweep (2026-12-12): at some harness positions (AH about 430 to 446 with AG 350) OCCT leaves the
+        # forestock invalid. The boss and its T-slot lie wholly outside the forestock's side face, so finish the boss
+        # on its own (same rounds, same cuts) and fuse it on: the same shape, built in another order.
+        R.notes.append(f"harness boss built on its own ({e})")
+        b = boss
+        bc_ = [e_ for x in (x_end - p.mini_wall, x_stop + p.mini_wall) for y in (hy - low, hy + half)
+               for e_ in Q.corner_edges(b, x, y, 1e-3) if K.sharp(e_, b)]
+        b = R.fillet(b, bc_, p.mini_boss_corner, "harness_boss_corners", split=False)
+        rim = [e_ for e_ in b.edges() if K.sharp(e_, b) and all(abs(abs(v.Z) - zt) < 1e-3 for v in Q.ends(e_))]
+        b = R.fillet(b, rim, p.mini_boss_round, "harness_boss_round", split=False)
+        for c in cuts:
+            b = K.cut(b, c)
+        if F.zero_support:
+            b = ramp(p, b, x_end - p.mini_wall, p.body_width / 2 - 0.5, zt, hy - low + p.mini_boss_corner,
+                     hy + half - p.mini_boss_corner, aw)
+        for dx in (0.0, 0.05, -0.05, 0.1, -0.1):          # a coincident face: nudge the finished boss along the stock
+            try:
+                f = K.fuse(f0, Pos(dx, 0, 0) * b if dx else b)
+            except RuntimeError:
+                continue
+            if f.is_valid:
+                if dx:
+                    R.notes.append(f"harness boss nudged {dx:+g} mm along the stock (kernel)")
+                break
+        else:
+            raise RuntimeError(f"harness boss at X {hx:g}: the forestock is not a valid solid either way")
         # no lip chamfer (Darren 2026-12-10): it thinned the lips under the block's rear 4 mm (harness-lips check);
         # the lip end prints as a 1.6 mm bridge without support
     return f
