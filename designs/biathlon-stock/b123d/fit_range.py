@@ -122,6 +122,21 @@ def problems(fit: Path) -> list[str]:
         found.append((L, have, rng, mine))
     if any(f[2] for f in found):
         found = [f for f in found if f[2]]           # a measurement no value of which helps is not the cause
+    if len(found) > 1:                               # a measurement that is fine once the others are in range
+        def clamp(skip):
+            d = json.loads(json.dumps(doc))
+            for L2, v2, r2, _ in found:
+                if L2 != skip and r2:
+                    d["measurements"][L2]["value"] = float(min(max(v2, r2[0]), r2[1]))
+            return d
+        import sweep
+        keep = []
+        for f in found:                              # dropped only if also inside the reference athlete's range
+            ref = ok_range(sweep.base_record(), f[0])
+            r = ok_range(clamp(f[0]), f[0], [n for n, d in deps.items() if f[0] in d])
+            if not (ref and ref[0] <= f[1] <= ref[1] and r and r[0] <= f[1] <= r[1]):
+                keep.append(f)
+        found = keep or found
     for L, have, rng, mine in found:
         placed |= set(mine)
         span = f"{rng[0]} to {rng[1]} mm with the other measurements as given" if rng else "no value works with the other measurements as given"

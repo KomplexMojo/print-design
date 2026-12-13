@@ -39,7 +39,7 @@ def _ch(p, ribs, yc, zc="0 mm", fit="oc_fit", roof=None):
 
 
 # ================================================================================================ forestock
-def forestock(p, R, F):
+def forestock(p, R, F, mark_lines=None):
     pts, outline = outline_face(p)
     region = outline & face_xy([(p.front_split, -400), (p.forend_tip + 100, -400), (p.forend_tip + 100, 200), (p.front_split, 200)])
     f = one(prism_sym(region.faces()[0] if hasattr(region, "faces") else region, p.body_width))
@@ -56,8 +56,20 @@ def forestock(p, R, F):
     f = AT.template_for(p).cut_barrel(f)      # barrel channel: the action template's (action_template.py)
 
     f = mags_top(p, R, F, f)
+    pre = f
+    n0 = len(R.notes)
     f = harness(p, R, F, f)
-    return f
+    if mark_lines is None:
+        return f
+    try:
+        return marking(p, f, mark_lines)
+    except (RuntimeError, ValueError) as e:
+        if not any("harness boss built on its own" in n for n in R.notes[n0:]):
+            raise
+        # range sweep 2026-12-13 (AG 350 / AH 445): after the harness fallback OCCT can't cut the name on the far side;
+        # cut it first, then add the harness. Same shape, other order.
+        R.notes.append(f"name marked before the harness boss ({e})")
+        return harness(p, R, F, marking(p, pre, mark_lines))
 
 
 def mags_top(p, R, F, f):
@@ -145,10 +157,11 @@ def harness(p, R, F, f):
     boss = box(x_end - p.mini_wall, x_stop + p.mini_wall, hy - low, hy + half, aw * zf, aw * zt)
     zl = aw * (zt - p.mini_lip_t)
     nw = p.mini_neck_w / 2 + p.fit_slide
-    neck = Q.round_box_z(x_end, hx + p.mini_neck_w / 2, hy - nw, hy + nw, aw * zt, aw * (zt - p.mini_lip_t - 0.1),
-                         p.mini_neck_w / 2 - 0.5)
-    cuts = (box(x_end, x_stop, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, zl, zl - aw * p.mini_track_h), neck,
-            box(x_end, x_lips, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, aw * zt, aw * (zt - p.mini_lip_t - 0.1)))
+    mk_cuts = lambda: (box(x_end, x_stop, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, zl, zl - aw * p.mini_track_h),
+                       Q.round_box_z(x_end, hx + p.mini_neck_w / 2, hy - nw, hy + nw, aw * zt,
+                                     aw * (zt - p.mini_lip_t - 0.1), p.mini_neck_w / 2 - 0.5),
+                       box(x_end, x_lips, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, aw * zt, aw * (zt - p.mini_lip_t - 0.1)))
+    cuts = mk_cuts()
     f0 = f
     try:
         f = K.fuse(f, boss)
@@ -164,7 +177,7 @@ def harness(p, R, F, f):
                      hy + half - p.mini_boss_corner, aw)
         if not f.is_valid:
             raise RuntimeError("harness boss left an invalid forestock")
-    except RuntimeError as e:
+    except (RuntimeError, ValueError) as e:      # OCCT: invalid result, or a null shape (AG 350 / AH 445)
         # Range sweep (2026-12-12): at some harness positions (AH about 430 to 446 with AG 350) OCCT leaves the
         # forestock invalid. The boss and its T-slot lie wholly outside the forestock's side face, so finish the boss
         # on its own (same rounds, same cuts) and fuse it on: the same shape, built in another order.
@@ -175,19 +188,22 @@ def harness(p, R, F, f):
         b = R.fillet(b, bc_, p.mini_boss_corner, "harness_boss_corners", split=False)
         rim = [e_ for e_ in b.edges() if K.sharp(e_, b) and all(abs(abs(v.Z) - zt) < 1e-3 for v in Q.ends(e_))]
         b = R.fillet(b, rim, p.mini_boss_round, "harness_boss_round", split=False)
-        for c in cuts:
+        for c in mk_cuts():                          # fresh tools: a failed boolean above can spoil the old ones
             b = K.cut(b, c)
         if F.zero_support:
             b = ramp(p, b, x_end - p.mini_wall, p.body_width / 2 - 0.5, zt, hy - low + p.mini_boss_corner,
                      hy + half - p.mini_boss_corner, aw)
-        for dx in (0.0, 0.05, -0.05, 0.1, -0.1):          # a coincident face: nudge the finished boss along the stock
+        # a coincident face: nudge the finished boss along the stock, then up or down (at most 0.1 mm, far below
+        # print accuracy; AG 355 / AH 430 needed the vertical nudge, Mac app test 2026-12-13)
+        nudges = [(0.0, 0.0)] + [(d, 0.0) for d in (0.05, -0.05, 0.1, -0.1)] + [(0.0, d) for d in (0.05, -0.05, 0.1, -0.1)]
+        for dx, dy in nudges:
             try:
-                f = K.fuse(f0, Pos(dx, 0, 0) * b if dx else b)
-            except RuntimeError:
+                f = K.fuse(f0, Pos(dx, dy, 0) * b if (dx or dy) else b)
+            except (RuntimeError, ValueError):
                 continue
-            if f.is_valid:
-                if dx:
-                    R.notes.append(f"harness boss nudged {dx:+g} mm along the stock (kernel)")
+            if f.is_valid and K.fine_volume(f) > K.fine_volume(f0) + 0.5 * b.volume:   # OCCT can drop the boss
+                if dx or dy:
+                    R.notes.append(f"harness boss nudged {dx:+g} mm along, {dy:+g} mm up (kernel)")
                 break
         else:
             raise RuntimeError(f"harness boss at X {hx:g}: the forestock is not a valid solid either way")

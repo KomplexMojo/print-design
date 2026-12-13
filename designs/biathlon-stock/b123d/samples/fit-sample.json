@@ -433,7 +433,7 @@
       "name": "Current length of pull",
       "group": "rifle",
       "unit": "mm",
-      "value": 335,
+      "value": 355,
       "status": "measured",
       "how_measured": "Trigger blade to the centre of the butt plate face.",
       "typical_range": [
@@ -529,7 +529,7 @@
       "name": "Trigger to hand-stop",
       "group": "rifle",
       "unit": "mm",
-      "value": 390,
+      "value": 355,
       "status": "measured",
       "how_measured": "Trigger blade forward to the front face of the hand-stop.",
       "typical_range": [
@@ -545,7 +545,7 @@
       "name": "Trigger to front harness",
       "group": "rifle",
       "unit": "mm",
-      "value": 430,
+      "value": 400,
       "status": "measured",
       "how_measured": "Trigger blade forward to the front harness connector.",
       "typical_range": [
@@ -633,7 +633,7 @@
       "note": "Hardware side, not mirrored with handedness."
     },
     "lop": {
-      "value": 335,
+      "value": 355,
       "unit": "mm",
       "method": "direct",
       "sources": [
@@ -777,7 +777,7 @@
       "note": "Hand behind the hand stop in prone; keeps the spare-mag holder clear."
     },
     "handstop_position": {
-      "value": 390,
+      "value": 355,
       "unit": "mm",
       "method": "direct",
       "sources": [
@@ -807,7 +807,7 @@
       "note": "Bore to block bottom. IBU cap 140 mm."
     },
     "harness_front_position": {
-      "value": 430,
+      "value": 400,
       "unit": "mm",
       "method": "direct",
       "sources": [
