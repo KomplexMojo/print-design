@@ -1,0 +1,450 @@
+{
+ "build": "b1",
+ "units": "g, mm (X forward from the trigger, Y up from the bore)",
+ "hardware": [
+  {
+   "item": "20x20 V-slot beam, 330 mm",
+   "g": 150.5,
+   "material": "aluminium",
+   "x": 305.0,
+   "y": -29.0,
+   "source": "0.456 kg/m catalogue (systeal.com 20x20 V-slot)"
+  },
+  {
+   "item": "20x20 V-slot beam, 168 mm",
+   "g": 76.6,
+   "material": "aluminium",
+   "x": -152.0,
+   "y": -36.0,
+   "source": "0.456 kg/m catalogue (systeal.com 20x20 V-slot)"
+  },
+  {
+   "item": "Screws, nuts, washers (A2, modelled)",
+   "count": 43,
+   "g": 94.6,
+   "material": "steel",
+   "x": 28.1,
+   "y": -42.8,
+   "source": "modelled volume"
+  },
+  {
+   "item": "Bedding pillars (aluminium tube)",
+   "count": 2,
+   "g": 3.5,
+   "material": "aluminium",
+   "x": 78.0,
+   "y": -23.1,
+   "source": "modelled volume"
+  },
+  {
+   "item": "Slide-in T-nuts M5 (not modelled)",
+   "count": 14,
+   "g": 42.0,
+   "material": "steel",
+   "x": 150.9,
+   "y": -31.4,
+   "source": "estimate, 3 g each"
+  }
+ ],
+ "hardware_g": 367,
+ "rifle_parts": [
+  {
+   "item": "Barrelled action 1827F (receiver, bolt, trigger, barrel)",
+   "g": 1880.0,
+   "x": 229.0,
+   "y": -2.0,
+   "group": "rifle",
+   "published": true,
+   "source": "Ansch\u00fctz biathlon brochure EN 2024-04, 1827 F Bionic p.5 and Comfort p.9: weight of barreled action approx. 1880 g (https://anschutznorthamerica.com/uploads/1/9/9/7/19975381/anschutz_biathlon_brochure_-_en_-_2024-04.pdf). Its balance point (X 229) is an estimate: receiver about 650 g at X -10, barrel about 1230 g at X 355."
+  },
+  {
+   "item": "Rear sight (diopter 6807 with snow cap)",
+   "g": 160.0,
+   "x": -95.0,
+   "y": 45.0,
+   "group": "rifle",
+   "published": false,
+   "source": "estimate: Ansch\u00fctz publishes no weight for the diopter"
+  },
+  {
+   "item": "Front sight 6870 with snow cover",
+   "g": 80.0,
+   "x": 610.0,
+   "y": 35.0,
+   "group": "rifle",
+   "published": false,
+   "source": "estimate: the brochure gives only that it is 100 g lighter than the 6865"
+  },
+  {
+   "item": "Magazine in the well, empty",
+   "g": 33.0,
+   "x": 86.0,
+   "y": -40.0,
+   "group": "mag",
+   "published": true,
+   "source": "1827-U2 5-round magazine, 33 g (https://riflemags.co.uk/anschutz-5-round-22lr-biathlon-magazine-1827-u2)"
+  },
+  {
+   "item": "4 spare magazines in the forestock, empty",
+   "g": 132.0,
+   "x": 300.6,
+   "y": -41.0,
+   "group": "mag",
+   "published": true,
+   "source": "as above, x 4"
+  },
+  {
+   "item": "25 rounds .22 LR",
+   "g": 82.5,
+   "x": 257.68,
+   "y": -35.0,
+   "group": "ammo",
+   "published": false,
+   "source": "estimate: 3.3 g a round (40 gr bullet)"
+  }
+ ],
+ "profiles": {
+  "proto_pla": {
+   "label": "Prototype, PLA Basic (0.4 nozzle)",
+   "printed": [
+    {
+     "part": "main_body",
+     "g": 341.8,
+     "material": "PLA",
+     "walls": 4,
+     "infill": 0.2,
+     "volume_cm3": 629.4,
+     "x": 34.1,
+     "y": -32.6,
+     "z": 0.8
+    },
+    {
+     "part": "forestock",
+     "g": 289.8,
+     "material": "PLA",
+     "walls": 4,
+     "infill": 0.2,
+     "volume_cm3": 496.7,
+     "x": 346.9,
+     "y": -27.3,
+     "z": -2.5
+    },
+    {
+     "part": "rear_stock",
+     "g": 494.4,
+     "material": "PLA",
+     "walls": 4,
+     "infill": 0.2,
+     "volume_cm3": 460.6,
+     "x": -306.2,
+     "y": -57.2,
+     "z": 0.1
+    },
+    {
+     "part": "hand_stop",
+     "g": 37.0,
+     "material": "PLA",
+     "walls": 4,
+     "infill": 0.2,
+     "volume_cm3": 56.0,
+     "x": 383.5,
+     "y": -60.1,
+     "z": -0.0
+    },
+    {
+     "part": "grip_guard",
+     "g": 100.5,
+     "material": "PLA",
+     "walls": 4,
+     "infill": 0.2,
+     "volume_cm3": 216.9,
+     "x": -39.0,
+     "y": -90.6,
+     "z": 0.0
+    },
+    {
+     "part": "standing_block",
+     "g": 30.0,
+     "material": "PLA",
+     "walls": 4,
+     "infill": 0.2,
+     "volume_cm3": 55.3,
+     "x": 37.9,
+     "y": -106.2,
+     "z": 0.0
+    },
+    {
+     "part": "bolt_caps",
+     "g": 5.7,
+     "material": "PLA",
+     "walls": 4,
+     "infill": 0.2,
+     "volume_cm3": 4.6,
+     "x": 34.0,
+     "y": -46.5,
+     "z": 0.0
+    },
+    {
+     "part": "bungee_clamp",
+     "g": 2.9,
+     "material": "PLA",
+     "walls": 4,
+     "infill": 0.2,
+     "volume_cm3": 2.3,
+     "x": -270.0,
+     "y": -41.0,
+     "z": -9.4
+    }
+   ],
+   "printed_g": 1302,
+   "stock_g": 1669,
+   "stock_cg": [
+    9.1,
+    -44.8
+   ],
+   "rifle_no_mags_g": 3789,
+   "rifle_ready_g": 4037,
+   "rifle_cg": [
+    134.5,
+    -19.4
+   ],
+   "cg_vs_factory_mm": -6,
+   "cg_ahead_of_block_mm": 97,
+   "ibu_ok": true,
+   "ibu_margin_g": 289,
+   "vs_factory_bionic_g": 329
+  },
+  "proto_petg": {
+   "label": "Prototype, PETG HF (0.4 nozzle)",
+   "printed": [
+    {
+     "part": "main_body",
+     "g": 344.5,
+     "material": "PETG",
+     "walls": 4,
+     "infill": 0.2,
+     "volume_cm3": 629.4,
+     "x": 34.1,
+     "y": -32.6,
+     "z": 0.8
+    },
+    {
+     "part": "forestock",
+     "g": 292.1,
+     "material": "PETG",
+     "walls": 4,
+     "infill": 0.2,
+     "volume_cm3": 496.7,
+     "x": 346.9,
+     "y": -27.3,
+     "z": -2.5
+    },
+    {
+     "part": "rear_stock",
+     "g": 498.4,
+     "material": "PETG",
+     "walls": 4,
+     "infill": 0.2,
+     "volume_cm3": 460.6,
+     "x": -306.2,
+     "y": -57.2,
+     "z": 0.1
+    },
+    {
+     "part": "hand_stop",
+     "g": 37.2,
+     "material": "PETG",
+     "walls": 4,
+     "infill": 0.2,
+     "volume_cm3": 56.0,
+     "x": 383.5,
+     "y": -60.1,
+     "z": -0.0
+    },
+    {
+     "part": "grip_guard",
+     "g": 101.3,
+     "material": "PETG",
+     "walls": 4,
+     "infill": 0.2,
+     "volume_cm3": 216.9,
+     "x": -39.0,
+     "y": -90.6,
+     "z": 0.0
+    },
+    {
+     "part": "standing_block",
+     "g": 30.2,
+     "material": "PETG",
+     "walls": 4,
+     "infill": 0.2,
+     "volume_cm3": 55.3,
+     "x": 37.9,
+     "y": -106.2,
+     "z": 0.0
+    },
+    {
+     "part": "bolt_caps",
+     "g": 5.7,
+     "material": "PETG",
+     "walls": 4,
+     "infill": 0.2,
+     "volume_cm3": 4.6,
+     "x": 34.0,
+     "y": -46.5,
+     "z": 0.0
+    },
+    {
+     "part": "bungee_clamp",
+     "g": 2.9,
+     "material": "PETG",
+     "walls": 4,
+     "infill": 0.2,
+     "volume_cm3": 2.3,
+     "x": -270.0,
+     "y": -41.0,
+     "z": -9.4
+    }
+   ],
+   "printed_g": 1312,
+   "stock_g": 1680,
+   "stock_cg": [
+    8.9,
+    -44.8
+   ],
+   "rifle_no_mags_g": 3800,
+   "rifle_ready_g": 4047,
+   "rifle_cg": [
+    134.1,
+    -19.4
+   ],
+   "cg_vs_factory_mm": -6,
+   "cg_ahead_of_block_mm": 97,
+   "ibu_ok": true,
+   "ibu_margin_g": 300,
+   "vs_factory_bionic_g": 340
+  },
+  "final": {
+   "label": "Final, PAHT-CF (ASA caps, 0.6 nozzle)",
+   "printed": [
+    {
+     "part": "main_body",
+     "g": 514.7,
+     "material": "PAHT-CF",
+     "walls": 8,
+     "infill": 0.5,
+     "volume_cm3": 629.4,
+     "x": 51.2,
+     "y": -33.0,
+     "z": 0.5
+    },
+    {
+     "part": "forestock",
+     "g": 443.8,
+     "material": "PAHT-CF",
+     "walls": 6,
+     "infill": 0.4,
+     "volume_cm3": 496.7,
+     "x": 347.1,
+     "y": -27.4,
+     "z": -2.3
+    },
+    {
+     "part": "rear_stock",
+     "g": 475.2,
+     "material": "PAHT-CF",
+     "walls": 6,
+     "infill": 0.4,
+     "volume_cm3": 460.6,
+     "x": -293.5,
+     "y": -54.8,
+     "z": 0.1
+    },
+    {
+     "part": "hand_stop",
+     "g": 59.3,
+     "material": "PAHT-CF",
+     "walls": 6,
+     "infill": 1.0,
+     "volume_cm3": 56.0,
+     "x": 383.1,
+     "y": -60.7,
+     "z": 0.0
+    },
+    {
+     "part": "grip_guard",
+     "g": 191.1,
+     "material": "PAHT-CF",
+     "walls": 8,
+     "infill": 0.6,
+     "volume_cm3": 216.9,
+     "x": -40.6,
+     "y": -91.6,
+     "z": 0.0
+    },
+    {
+     "part": "standing_block",
+     "g": 45.7,
+     "material": "PAHT-CF",
+     "walls": 6,
+     "infill": 0.4,
+     "volume_cm3": 55.3,
+     "x": 38.1,
+     "y": -106.3,
+     "z": 0.0
+    },
+    {
+     "part": "bolt_caps",
+     "g": 4.8,
+     "material": "ASA",
+     "walls": 4,
+     "infill": 0.4,
+     "volume_cm3": 4.6,
+     "x": 34.0,
+     "y": -46.5,
+     "z": 0.0
+    },
+    {
+     "part": "bungee_clamp",
+     "g": 2.4,
+     "material": "PAHT-CF",
+     "walls": 4,
+     "infill": 0.4,
+     "volume_cm3": 2.3,
+     "x": -270.0,
+     "y": -41.0,
+     "z": -9.4
+    }
+   ],
+   "printed_g": 1737,
+   "stock_g": 2104,
+   "stock_cg": [
+    47.8,
+    -44.7
+   ],
+   "rifle_no_mags_g": 4224,
+   "rifle_ready_g": 4472,
+   "rifle_cg": [
+    140.6,
+    -21.8
+   ],
+   "cg_vs_factory_mm": 1,
+   "cg_ahead_of_block_mm": 103,
+   "ibu_ok": true,
+   "ibu_margin_g": 724,
+   "vs_factory_bionic_g": 764
+  }
+ },
+ "factory_stock_g": {
+  "Bionic": 1340,
+  "Comfort": 1490
+ },
+ "factory_cg_x": 140.0,
+ "ibu_min_g": 3500.0,
+ "block_x": 37.5,
+ "notes": [
+  "Printed weights are an estimate (+-10 %), calibrate against the first weighed print.",
+  "Sights, rounds and the action's balance point are estimates; action and magazine weights are published.",
+  "Harness not included (Ansch\u00fctz Harness Light 230 g, Feedback 280 g, brochure p.24)."
+ ]
+}

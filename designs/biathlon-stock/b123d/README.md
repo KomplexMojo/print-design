@@ -20,6 +20,7 @@ inputs. Workflow: [HANDOFF.md](HANDOFF.md). Design history: [DESIGN_HISTORY.md](
 | `lr_check.py` | left/right gate: a right-handed build is the mirror image of the left-handed one (marking text excepted) |
 | `action_template.py` | action + barrel template: cavities, anchors, keep-solid zones, envelope, barrel profile, fit cradle |
 | `fea_check.py` + `fea_cases.yaml` | advisory FEA strength check (CalculiX + Gmsh): safety factor per load case, heat maps, pocket candidates and move-material suggestions by lever, stress-band layers for `view.py --fea` |
+| `weight_estimate.py` | weight and balance estimate of a build (printed parts per print profile, hardware, 1827F rifle parts with sources), IBU 3.5 kg check; `weight.md` / `weight.json`, `"weight"` in the builder's job status |
 | `print_export.py`, `render.py`, `view.py`, `auto_export.py` | print files, views, local viewer, drive export |
 | `make_param_table.py` -> `PARAMETERS.md` | parameter table from the registry |
 

@@ -44,7 +44,7 @@ Flag every risk to these; never clamp a fitted value to hide one.
 | IBU-3 | No folding stock; joints fixed, tool-only, no quick release | – | Hard | IBU 3.1.6.4 c | review |
 | IBU-4 | Closed, rigid trigger guard round the trigger | – | Hard | IBU 3.1.6.4 g | INV `guard-closed` |
 | IBU-5 | Carrying harness fitted; sling width | sling ≤ 40 mm | Hard | IBU 3.1.6.4 h | `chk_sling_ibu` |
-| IBU-6 | Rifle mass incl. accessories, excl. mags and ammo | ≥ 3.5 kg | Hard | IBU 3.1.6.4 i | balance estimate; recheck for Option C |
+| IBU-6 | Rifle mass incl. accessories, excl. mags and ammo | ≥ 3.5 kg | Hard | IBU 3.1.6.4 i | `weight_estimate.py` (out/b1: 3.79 kg PLA proto, 4.22 kg PAHT-CF final, estimate) |
 | IBU-7 | IBU marking panel, **both sides**: a flat, unbroken sticker area, 40 high, from X 150 for 50 mm | X 150–200, Y −47 to −7 | Hard | IBU 3.1.6.4 l; D 2026-12-10 (sticker area only) | INV `ibu-marking-*` |
 | IBU-7a | Openings outside that panel are fine (e.g. the T-nut screw from below at X 150) | – | Hard (decided) | D 2026-12-10 | – |
 | IBU-8 | Detachable 5-round mags; holders clearly separate from the mag well; mags held securely | – | Hard | IBU 3.1.6.5 | mag-slot INVs |
