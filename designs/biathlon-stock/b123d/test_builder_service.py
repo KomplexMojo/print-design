@@ -205,3 +205,62 @@ def test_refusal_is_flagged(full):
         "'problems': ['AA length of pull 460 mm is outside what this stock takes']}))\nsys.exit(3)\n")
     st = wait(base, req(f"{base}/build", fit(460))[2]["job"])
     assert st["refused"] and st["state"] == "failed" and "460" in st["problems"][0] and "renders" not in st
+
+
+PARTS_RESULTS = {"material": "PAHT-CF", "sf_min": 2.0,
+    "cases": {"butt_hook_proof": {"part": "rear_stock", "why": "hook", "safety_factor": 3.1, "pass": True, "worst_at": [-396.5, -160.3, -5.7]},
+              "harness_hang": {"part": "forestock", "why": "hang", "safety_factor": 38.4, "pass": True, "worst_at": [404.9, -25.1, 32.1]}},
+    "parts": {"rear_stock": {"volume_cm3": 460, "candidate_cm3": 140, "sf": 3.1, "groups": [],
+                             "moves": [{"thicken": {"what": "lower butt hook section", "params": ["hook_thickness"], "locked": False},
+                                        "at": [-390, -150, 0], "trim": {"what": "rear stock teardrop windows", "params": ["fork_drop_r"], "locked": False},
+                                        "trim_at": [-300, -60, 0], "cm3": 6.0, "sf_now": 3.1}]},
+              "forestock": {"volume_cm3": 498, "candidate_cm3": 170, "sf": 38.4, "moves": [],
+                            "groups": [{"cm3": 90.7, "centre": [288, -33.5, 8.8], "lever": {"what": "forend depth / belly", "params": ["belly_h"], "locked": False}},
+                                       {"cm3": 120.0, "centre": [0, 0, 0], "lever": {"what": "action bed", "params": ["act_bed_w"], "locked": True}}]}}}
+VIEW_STUB = '''import json, sys
+from pathlib import Path
+Path(sys.argv[0]).with_name("view_args.json").write_text(json.dumps(sys.argv[1:]))
+'''
+
+
+def test_fea_panel_parts_decisions_and_focus(full):
+    base, bl = full
+    st = wait(base, req(f"{base}/build", fit())[2]["job"])
+    folder, job = Path(st["folder"]), st["job"]
+    (folder / "fea" / "results.json").write_text(json.dumps(PARTS_RESULTS))
+    (folder / "fea" / "butt_hook_proof.png").write_bytes(b"png")
+    parts = req(f"{base}/jobs/{job}")[2]["fea"]["parts"]
+    assert [(p["part"], p["verdict"]) for p in parts] == [("rear_stock", "tight"), ("forestock", "overbuilt")]
+    assert parts[0]["images"] == ["butt_hook_proof.png"] and parts[0]["worst_at"] == [-396.5, -160.3, -5.7]
+    move, trim = parts[0]["suggestions"][0], parts[1]["suggestions"][0]
+    assert move["kind"] == "move" and move["from"] == [-300, -60, 0] and move["choice"] is None
+    assert trim["kind"] == "trim" and trim["take"] == "forend depth / belly"      # the locked action bed is never offered
+    # Accept records the choice and queues it; it never touches the build's geometry
+    before = sorted(p.name for p in folder.rglob("*") if p.suffix in (".step", ".3mf"))
+    assert req(f"{base}/jobs/{job}/decide", {"id": move["id"], "choice": "accept"})[2]["queued"] == 1
+    req(f"{base}/jobs/{job}/decide", {"id": trim["id"], "choice": "ignore"})
+    parts = req(f"{base}/jobs/{job}")[2]["fea"]["parts"]
+    assert parts[0]["suggestions"][0]["choice"] == "accept" and parts[1]["suggestions"][0]["choice"] == "ignore"
+    q = json.loads((bl.out_root / "fea_queue.json").read_text())
+    assert [e["id"] for e in q] == [move["id"]] and q[0]["add_params"] == ["hook_thickness"]
+    assert sorted(p.name for p in folder.rglob("*") if p.suffix in (".step", ".3mf")) == before
+    req(f"{base}/jobs/{job}/decide", {"id": move["id"], "choice": "clear"})
+    assert json.loads((bl.out_root / "fea_queue.json").read_text()) == []
+    for bad in ({"id": move["id"], "choice": "apply"}, {"id": "nope", "choice": "accept"}):
+        with pytest.raises(urllib.error.HTTPError) as e:
+            req(f"{base}/jobs/{job}/decide", bad)
+        assert e.value.code in (400, 404)
+    # Show in viewer: pins the build with its stress bands, camera and markers on the spot
+    with pytest.raises(urllib.error.HTTPError) as e:
+        req(f"{base}/jobs/{job}/focus", {"part": "rear_stock", "at": [1, 2, 3]})
+    assert e.value.code == 409                                    # no stress layers yet
+    (folder / "fea" / "view").mkdir()
+    (bl.source / BS.REL / "view.py").write_text(VIEW_STUB)
+    req(f"{base}/jobs/{job}/focus", {"part": "rear_stock", "at": move["at"], "from": move["from"], "label": "rear stock"})
+    args = json.loads((bl.source / BS.REL / "view_args.json").read_text())
+    assert args[:3] == ["--pin", str(folder), "--fea"] and args[args.index("--focus") + 1] == "-390.0,-150.0,0.0"
+    assert args[args.index("--from") + 1] == "-300.0,-60.0,0.0"
+
+
+def test_verdicts():
+    assert [BS.verdict(s) for s in (1.5, 3.0, 10.5, 34.0)] == ["weak", "tight", "good", "overbuilt"]
