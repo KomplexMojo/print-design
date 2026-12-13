@@ -22,7 +22,9 @@ API (JSON):
     GET  /health                    {"ok", "source", "busy", "queued"}
     POST /build        fit record   {"job"}; then poll
     GET  /jobs/<id>                 {"state": queued|running|done|failed, "step", "progress" 0-100, "steps",
-                                     "serial", "athlete", "ok", "problems" (plain words), "folder", "viewer"}
+                                     "serial", "athlete", "ok", "problems" (plain words), "folder", "viewer",
+                                     "weight" (weight_estimate.summary: stock and rifle grams per print profile,
+                                     IBU 3.5 kg check, balance point; an estimate, never blocks)}
     POST /jobs/<id>/view            pin the build on the viewer again
     POST /jobs/<id>/open            open the build folder in Finder
     GET  /range                     the design's fit envelope (fit_range.envelope(), cached per design commit):
@@ -299,7 +301,7 @@ class Builder:
                 src = f / "print" / f"{part}.{ext}"
                 if src.exists():
                     shutil.copy2(src, tmp / f"{short}.{ext}")
-        for extra, to in (("BUILD.md", "BUILD.md"), ("fit.json", "fit.json"), ("print/README.md", "print_orientations.md"),
+        for extra, to in (("BUILD.md", "BUILD.md"), ("fit.json", "fit.json"), ("weight.md", "weight.md"), ("print/README.md", "print_orientations.md"),
                           ("print/plates.png", "print_plates.png")):
             if (f / extra).exists():
                 shutil.copy2(f / extra, tmp / to)

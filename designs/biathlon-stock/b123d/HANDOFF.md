@@ -87,6 +87,12 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
   `stock.AS_BUILT_ROWS`, and a new invariant for it takes `needs_param: <its new row>` (the as-built params.json
   holds only the reference's rows). Check: `stock.py --as-built --out out/oc8x`, then `verify.py --ours out/oc8x
   --ref ../exports/oc8` (main body max 1.4 mm, 40 hardware bodies) and invariants all pass.
+- `weight_estimate.py OUT` (2026-12-13): weight and balance estimate of a build: printed parts from their meshes
+  with the PRINT_GUIDE walls / infill / modifiers (PLA and PETG prototype, PAHT-CF final), the hardware, and the
+  rifle (published 1827F barrelled action and magazine weights, estimated sights and rounds). Writes `weight.json` and
+  `weight.md`, checks IBU-6 (3.5 kg without mags). The builder runs it after the print export and puts the summary in
+  status.json as `"weight"`; advisory, it never blocks. Keep its `FINAL` / `MODIFIERS` tables in line with
+  PRINT_GUIDE "Material and part" and "Strength modifiers" when those change.
 - `verify.py`: part-by-part comparison against any export; `compare_exports.py`: same-geometry check of two builds;
   `render.py DIR --stock`: whole-stock check views; `render.py DIR --image`: shaded image of the completed stock, on
   demand; `auto_export.py`: the drive export (by command, after Darren's yes; makes the full render).
