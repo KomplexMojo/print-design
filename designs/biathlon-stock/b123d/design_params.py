@@ -506,7 +506,7 @@ DEMO_PARAMS = [
     ("act_cbore", "mm", "forend_depth - act_bed_w / 2 - act_pillar_len", "[demo] derived: depth from the underside of the washer shoulder (the pillar's lower end); the head sits act_washer_t below it"),
     ("act_cbore_d", "mm", "act_washer_d + 0.5 mm", "[demo] derived: counterbore for the washer and head, from the underside up to the shoulder"),
     ("act_bolt_hole_d", "mm", "act_screw_d + 2 * fit_slide + hole_shrink", "[demo] derived: printed clearance hole for the 6 mm action bolt (the 6.84 mm reading was the hole in the wood stock)"),
-    ("act_pillar_id", "mm", "7 mm", "[demo] bedding pillar bore: 10 x 1.5 mm aluminium tube"),
+    ("act_pillar_id", "mm", "8 mm", "[demo] bedding pillar bore: 10 x 1 mm aluminium tube (10 x 8, Amazon.ca stock, Darren 2026-12-13)"),
     ("act_pillar_bore_d", "mm", "act_pillar_d + 2 * fit_press", "[demo] derived: printed bore for the pillar, press fit, no epoxy (the washer shoulder holds the stock)"),
     ("chk_pillar_head", "mm", "act_pillar_d - act_head_d", "[demo] the bolt head (through the washer) bears on the pillar, not on plastic"),
     ("chk_washer_shoulder", "mm", "(act_washer_d - act_pillar_bore_d) / 2 - 2.5 mm", "[demo] at least 2.5 mm of printed shoulder under the washer, round the pillar"),

@@ -33,14 +33,16 @@ import time
 import webbrowser
 from pathlib import Path
 
+import disclaimer
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 ATHLETES = HERE / "out" / "athletes"
 REVISION = "r66"         # design revision written into the serial (stock.py --revision)
 PY = sys.executable
-STEPS = ("build", "invariants", "print_export", "overhangs", "slivers", "clashes", "thin_spots")
-WEIGHT = {"build": 50, "invariants": 5, "print_export": 8, "overhangs": 7, "slivers": 12, "clashes": 8, "thin_spots": 10}
+STEPS = ("build", "invariants", "print_export", "weight", "overhangs", "slivers", "clashes", "thin_spots")
+WEIGHT = {"build": 50, "invariants": 5, "print_export": 8, "weight": 1, "overhangs": 7, "slivers": 12, "clashes": 8, "thin_spots": 10}
 
 
 def plan(fit: Path, revision: str):
@@ -130,11 +132,20 @@ def plain_failures(out: Path, steps: list[dict]) -> list[str]:
             msgs.append(f"The {PART.get(part, part)} has {len(rs)} new thin wall{'s' if len(rs) > 1 else ''} under "
                         f"0.8 mm (first at X / Y / Z {rs[0][3]}, {rs[0][2]} mm thick).")
     for s in steps:
-        if not s["ok"] and s["step"] in ("print_export", "thin_spots"):
+        if not s["ok"] and s["step"] in ("print_export", "thin_spots", "weight"):
             msgs.append(f"The {s['step'].replace('_', ' ')} step crashed; see {s['log']}.")
-    if failed - {"thin_spots"} and not msgs:
+    if failed - {"thin_spots", "weight"} and not msgs:
         msgs.append("A check failed; see BUILD.md and the logs for details.")
     return msgs
+
+
+def weight_summary(out: Path) -> dict:
+    """weight.json in brief for status.json and the fit app (weight_estimate.summary); advisory, never blocks."""
+    import weight_estimate
+    f = out / "weight.json"
+    if not f.exists():
+        return {"ran": False, "estimate": True, "error": "The weight estimate did not run; see logs/weight.log."}
+    return weight_estimate.summary(json.loads(f.read_text()))
 
 
 # ----------------------------------------------------------------------------------------------------- BUILD.md
@@ -149,7 +160,8 @@ WHAT = {"invariants": "design invariants (action and barrel fit, IBU limits, joi
         "overhangs": "overhang gate (no new face flatter than 45 deg in print orientation)",
         "slivers": "sliver gate (no new wall under 0.8 mm forming a blade)",
         "clashes": "clash gate (keep-solid zones solid, nothing in the action's envelope, no overlapping bodies)",
-        "thin_spots": "thin-spot review markers for the viewer"}
+        "thin_spots": "thin-spot review markers for the viewer",
+        "weight": "weight and balance estimate (weight.md; advisory)"}
 
 
 def choices_table(pl: dict) -> list[dict]:
@@ -164,7 +176,7 @@ def choices_table(pl: dict) -> list[dict]:
 
 
 def write_report(out: Path, fit_name: str, pl: dict, build: dict, steps: list[dict], msgs: list[str], ok: bool):
-    L = [f"# Stock build {pl['serial']}", "",
+    L = [f"# Stock build {pl['serial']}", "", disclaimer.BANNER, "",
          f"**{'All checks pass' if ok else 'Checks FAILED, do not print'}.** "
          f"Athlete {pl['name'] or '(no name)'}, {pl['club'] or '(no club)'}. Built {time.strftime('%Y-%m-%d %H:%M')} "
          f"from `{fit_name}`, design {REVISION}.", ""]
@@ -182,6 +194,13 @@ def write_report(out: Path, fit_name: str, pl: dict, build: dict, steps: list[di
     for s in steps:
         if s["step"] != "build":
             L.append(f"| {WHAT.get(s['step'], s['step'])} | {'PASS' if s['ok'] else 'FAIL'} | {s['seconds']} s |")
+    wj = out / "weight.json"
+    if wj.exists():
+        w = json.loads(wj.read_text())["profiles"]
+        L += ["", "## Weight and balance (estimate, `weight.md`)", "",
+              "| Profile | Stock | Rifle without mags (IBU min 3.5 kg) | Ready to shoot | Balance X |", "|---|---|---|---|---|"]
+        L += [f"| {p['label']} | {p['stock_g']} g | {p['rifle_no_mags_g']} g, {'ok' if p['ibu_ok'] else 'UNDER'} "
+              f"| {p['rifle_ready_g']} g | {p['rifle_cg'][0]:.0f} mm (factory 140) |" for p in w.values()]
     if pl["warnings"]:
         L += ["", "## Fit record warnings", "",
               "Values the record did not give; the locked design value is used for these (most are not fitted).", ""]
@@ -190,6 +209,7 @@ def write_report(out: Path, fit_name: str, pl: dict, build: dict, steps: list[di
           "`print/README.md`. Open the 3MF in Bambu Studio, do not auto-orient.",
           "- `stock_assembly.step`: the whole stock with hardware (viewer, Fusion).",
           "- `fit.json`: the fit record this was built from. `review/thin_spots.*`: thin-spot markers.",
+          "- `weight.md` / `weight.json`: weight and balance estimate (printed parts, hardware, rifle).",
           "- Reports: `invariants.md`, `overhangs.md`, `slivers.md`, `clashes.md`; step output in `logs/`.", ""]
     (out / "BUILD.md").write_text("\n".join(L))
 
@@ -244,6 +264,10 @@ def main(argv=None):
         print("  already built (same serial = same stock); --force to rebuild", flush=True)
         prev = json.loads((out / "status.json").read_text())
         st.d.update(prev, reused=True)
+        if not (prev.get("weight") or {}).get("ran"):         # built before the weight estimate existed
+            subprocess.run([PY, HERE / "weight_estimate.py", out], cwd=HERE, capture_output=True)
+            st.d["weight"] = weight_summary(out)
+            (out / "status.json").write_text(json.dumps(st.d, indent=1))
         st.put()
         ok = prev.get("ok", False)
     else:
@@ -256,7 +280,7 @@ def main(argv=None):
         if not b["ok"]:
             tail = (logs / "build.log").read_text().strip().splitlines()[-1:]
             msg = f"The build itself failed: {' '.join(tail)}"
-            (out / "BUILD.md").write_text(f"# Stock build {pl['serial']}\n\n**{msg}**\n\nFull log: `logs/build.log`.\n")
+            (out / "BUILD.md").write_text(f"# Stock build {pl['serial']}\n\n{disclaimer.BANNER}\n\n**{msg}**\n\nFull log: `logs/build.log`.\n")
             st.put(state="failed", ok=False, step=None, problems=[msg])
             (out / "status.json").write_text(json.dumps(st.d, indent=1))
             print(f"{msg}\nsee {logs / 'build.log'}")
@@ -265,6 +289,7 @@ def main(argv=None):
                  run("invariants", [PY, HERE / "invariants.py", "--export", out, "--report", out / "invariants.md"],
                      HERE, logs / "invariants.log", st),
                  run("print_export", [PY, HERE / "print_export.py", out], HERE, logs / "print_export.log", st),
+                 run("weight", [PY, HERE / "weight_estimate.py", out], HERE, logs / "weight.log", st),
                  run("overhangs", [PY, HERE / "overhang_check.py", out, "--report", out / "overhangs.md"],
                      HERE, logs / "overhangs.log", st),
                  run("slivers", [PY, HERE / "sliver_check.py", out, "--report", out / "slivers.md"],
@@ -273,9 +298,10 @@ def main(argv=None):
                      HERE, logs / "clashes.log", st),
                  run("thin_spots", [PY, HERE / "sliver_review.py", out], HERE, logs / "thin_spots.log", st)]
         build = json.loads((out / "build_report.json").read_text())
-        ok = all(s["ok"] for s in steps) and all(r.get("valid") for r in build.get("parts", {}).values())
+        ok = all(s["ok"] for s in steps if s["step"] != "weight") and all(r.get("valid") for r in build.get("parts", {}).values())
         msgs = plain_failures(out, steps)
         write_report(out, fit.name, pl, build, steps, msgs, ok)
+        st.d["weight"] = weight_summary(out)
         st.put(state="done", ok=ok, step=None, problems=msgs, seconds=round(time.time() - t0))
         (out / "status.json").write_text(json.dumps(st.d, indent=1))
     print(f"{'ALL CHECKS PASS' if ok else 'CHECKS FAILED'}: {out / 'BUILD.md'} ({round(time.time() - t0)} s)")

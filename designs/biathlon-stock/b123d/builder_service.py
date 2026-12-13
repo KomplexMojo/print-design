@@ -22,12 +22,21 @@ API (JSON):
     GET  /health                    {"ok", "source", "busy", "queued"}
     POST /build        fit record   {"job"}; then poll
     GET  /jobs/<id>                 {"state": queued|running|done|failed, "step", "progress" 0-100, "steps",
-                                     "serial", "athlete", "ok", "problems" (plain words), "folder", "viewer"}
+                                     "serial", "athlete", "ok", "problems" (plain words), "folder", "viewer",
+                                     "weight" (weight_estimate.summary: stock and rifle grams per print profile,
+                                     IBU 3.5 kg check, balance point; an estimate, never blocks)}
     POST /jobs/<id>/view            pin the build on the viewer again
     POST /jobs/<id>/open            open the build folder in Finder
     GET  /range                     the design's fit envelope (fit_range.envelope(), cached per design commit):
                                     {"available", "measurements": {letter: {"name", "min", "max", "unit"} | null}}
     GET  /jobs/<id>/image/<name>    a PNG of the build: render/<name> (stock_left.png, ...) or fea/<name>
+    POST /jobs/<id>/focus  {"part", "at": [x,y,z], "from": [x,y,z]?, "label"?}
+                                    pin the build on the viewer with its FEA stress bands, a marker at "at" (and one
+                                    at "from") and the camera on that spot (view.py --pin --fea --focus)
+    POST /jobs/<id>/decide {"id", "choice": accept|ignore|clear}
+                                    record Darren's choice on an FEA suggestion in <folder>/fea/decisions.json; an
+                                    accepted one is also queued in <builds>/fea_queue.json for the next design change.
+                                    It never changes geometry: the change still goes through the normal design flow.
     POST /jobs/<id>/render          full shaded render (render.py --image --all) into <folder>/render/ again
     POST /jobs/<id>/export          copy print files, renders, BUILD.md, fit record to the export drive:
                                     /Volumes/Darren_Ditto_Ext/3D Print Exports/athletes/<serial>_<name>/
@@ -35,7 +44,8 @@ API (JSON):
 
 After build_athlete.py (build + every gate + print files) the service makes the full render (8 views, "renders" in
 the job status) and runs the advisory FEA strength check (fea_check.py, "fea" in the job status: safety factor per
-load case). A record outside the design's fit range is refused by build_athlete.py before anything is built (exit 3):
+load case, plus "parts": per part its weakest safety factor, verdict, worst spot, heat maps and suggestions, see
+fea_summary). A record outside the design's fit range is refused by build_athlete.py before anything is built (exit 3):
 state failed, "refused": true, fit_range.problems() in "problems". The FEA result is shown but does not block the export (advisory,
 Darren 2026-12-12); the gates do.
 """
@@ -122,6 +132,8 @@ class Builder:
             st.update(state="running", step=st.get("step") or "render")    # build_athlete.py is done, the job is not
         if st.get("state") == "running" and not st.get("post"):      # build_athlete.py's own 0-100
             st["progress"] = round(st.get("progress", 0) * BUILD_SHARE)
+        if st.get("state") == "done" and st.get("folder") and (Path(st["folder"]) / "fea" / "results.json").exists():
+            st["fea"] = fea_summary(Path(st["folder"]))       # current decisions; older jobs gain the per-part view
         if st.get("state") == "queued":
             st["queued_behind"] = list(self.q.queue).index(job) + (1 if self.busy else 0) if job in self.q.queue else 0
         return st
@@ -231,6 +243,48 @@ class Builder:
         subprocess.run([self.py, self.source / REL / "view.py", "--pin", f], capture_output=True, check=True)
         return {"viewer": VIEWER, "pinned": f.name}
 
+    def focus(self, job, body: dict):
+        """Pin the build with its FEA stress bands and turn the viewer to a spot (the FEA panel's "Show in viewer")."""
+        f = self._folder(job)
+        if not (f / "fea" / "view").is_dir():
+            raise FileNotFoundError("this build has no FEA stress layers yet")
+        pt = lambda v: ",".join(f"{float(x):.1f}" for x in v) if isinstance(v, list) and len(v) == 3 else None
+        at = pt(body.get("at"))
+        cmd = [self.py, self.source / REL / "view.py", "--pin", f, "--fea"]
+        if at:
+            cmd += ["--focus", at, "--label", str(body.get("label") or body.get("part") or "")[:80]]
+            if pt(body.get("from")):
+                cmd += ["--from", pt(body.get("from"))]
+        subprocess.run(cmd, capture_output=True, check=True)
+        return {"viewer": VIEWER, "pinned": f.name, "focus": at}
+
+    def decide(self, job, body: dict):
+        """Record a choice on an FEA suggestion. Accept queues it for the next design change; nothing is rebuilt."""
+        f = self._folder(job)
+        sid, choice = str(body.get("id") or ""), body.get("choice")
+        if choice not in ("accept", "ignore", "clear"):
+            raise ValueError("choice must be accept, ignore or clear")
+        fea = fea_summary(f)
+        sug = next((s for p in fea.get("parts", []) for s in p["suggestions"] if s["id"] == sid), None)
+        if not sug:
+            raise LookupError("no such suggestion for this build")
+        dec = _decisions(f)
+        if choice == "clear":
+            dec.pop(sid, None)
+        else:
+            dec[sid] = {"choice": choice, "at": time.strftime("%Y-%m-%d %H:%M"), "suggestion": {k: v for k, v in sug.items() if k != "choice"}}
+        (f / "fea" / "decisions.json").write_text(json.dumps(dec, indent=1))
+        qf = self.out_root / "fea_queue.json"
+        try:
+            q = json.loads(qf.read_text())
+        except (OSError, ValueError):
+            q = []
+        q = [e for e in q if not (e.get("build") == f.name and e.get("id") == sid)]
+        if choice == "accept":
+            q.append({"build": f.name, "id": sid, "queued": dec[sid]["at"], **dec[sid]["suggestion"]})
+        qf.write_text(json.dumps(q, indent=1))
+        return {"id": sid, "choice": None if choice == "clear" else choice, "queued": len(q)}
+
     def open(self, job):
         f = self._folder(job)
         subprocess.run(["open", f], check=True)
@@ -299,10 +353,17 @@ class Builder:
                 src = f / "print" / f"{part}.{ext}"
                 if src.exists():
                     shutil.copy2(src, tmp / f"{short}.{ext}")
-        for extra, to in (("BUILD.md", "BUILD.md"), ("fit.json", "fit.json"), ("print/README.md", "print_orientations.md"),
+        for extra, to in (("BUILD.md", "BUILD.md"), ("fit.json", "fit.json"), ("weight.md", "weight.md"), ("print/README.md", "print_orientations.md"),
                           ("print/plates.png", "print_plates.png")):
             if (f / extra).exists():
                 shutil.copy2(f / extra, tmp / to)
+        notice = self.source / "DISCLAIMER.md"   # academic-use notice travels with every export (Darren 2026-12-13)
+        if notice.exists():
+            shutil.copy2(notice, tmp / "DISCLAIMER.md")
+        else:
+            (tmp / "DISCLAIMER.md").write_text("# Academic use only, at your own risk\n\nThis stock design has not been tested, "
+                                               "certified or approved for use on a real rifle. No warranty, no liability, "
+                                               "not legal advice.\n")
         guide = self.source / REL / "PRINT_GUIDE.md"
         if guide.exists():
             shutil.copy2(guide, tmp / "print_guide.md")
@@ -322,8 +383,63 @@ def renders(f: Path) -> list[dict]:
     return [{"view": v, "file": f"stock_{v}.png"} for v in RENDER_ORDER if (f / "render" / f"stock_{v}.png").exists()]
 
 
+# Verdict on a part's weakest safety factor (gate = fea_cases.yaml sf_min, comfort = sf_comfort): weak below the
+# gate, tight below comfort (fea_check.py suggests moves there), overbuilt at OVERBUILT_SF and above (suggest a trim).
+OVERBUILT_SF = 15.0
+SF_COMFORT = 4.0
+
+
+def verdict(sf: float, gate: float = 2.0) -> str:
+    return "weak" if sf < gate else "tight" if sf < SF_COMFORT else "overbuilt" if sf >= OVERBUILT_SF else "good"
+
+
+def _sid(*bits) -> str:
+    return ":".join(slug(str(b)) for b in bits)
+
+
+def _decisions(f: Path) -> dict:
+    try:
+        return json.loads((f / "fea" / "decisions.json").read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def fea_parts(r: dict, gate: float, decisions: dict, images: set) -> list[dict]:
+    """Per checked part, weakest first: SF, its load case and worst spot, verdict, heat maps and suggestions.
+    Suggestions: "move" (fea_check.py move_suggestions, parts below SF_COMFORT: add at a hot spot, take the same from
+    idle material) or "trim" (overbuilt parts: the biggest idle region under an unlocked lever). Advice only."""
+    out = []
+    for part, p in r.get("parts", {}).items():
+        cases = [(k, c) for k, c in r.get("cases", {}).items() if c["part"] == part]
+        if not cases:
+            continue
+        k, c = min(cases, key=lambda kc: kc[1]["safety_factor"])
+        sf = c["safety_factor"]
+        sug = []
+        for m in p.get("moves", []):
+            th, tr = m.get("thicken") or {}, m.get("trim") or {}
+            sug.append({"id": _sid(part, "move", th.get("what"), tr.get("what")), "kind": "move", "cm3": m["cm3"],
+                        "add": th.get("what"), "add_params": th.get("params", []), "at": m["at"],
+                        "take": tr.get("what"), "take_params": tr.get("params", []), "from": m["trim_at"]})
+        if verdict(sf, gate) == "overbuilt":
+            free = [g for g in p.get("groups", []) if g.get("lever") and not g["lever"].get("locked")]
+            if free:
+                g = max(free, key=lambda g: g["cm3"])
+                sug.append({"id": _sid(part, "trim", g["lever"]["what"]), "kind": "trim", "cm3": g["cm3"],
+                            "take": g["lever"]["what"], "take_params": g["lever"]["params"], "at": g["centre"]})
+        for s_ in sug:
+            d = decisions.get(s_["id"])
+            s_["choice"] = d["choice"] if d else None
+        imgs = [n for n in (f"{k}.png", f"candidates_{part}.png") if n in images]
+        out.append({"part": part, "sf": sf, "case": k, "why": c.get("why", ""), "worst_at": c.get("worst_at"),
+                    "verdict": verdict(sf, gate), "volume_cm3": p.get("volume_cm3"),
+                    "idle_cm3": p.get("candidate_cm3"), "images": imgs, "suggestions": sug})
+    return sorted(out, key=lambda x: x["sf"])
+
+
 def fea_summary(f: Path, rc: int = 0) -> dict:
-    """fea/results.json in brief: material, safety factor and pass per load case. Advisory: it never blocks."""
+    """fea/results.json in brief: material, safety factor and pass per load case, and per part (fea_parts) for the fit
+    app's FEA panel. Advisory: it never blocks."""
     res = f / "fea" / "results.json"
     if not res.exists():
         log = f / "logs" / "fea.log"
@@ -333,8 +449,12 @@ def fea_summary(f: Path, rc: int = 0) -> dict:
     r = json.loads(res.read_text())
     cases = [{"case": k, "part": c["part"], "why": c.get("why", ""), "safety_factor": c["safety_factor"],
               "pass": c["pass"]} for k, c in r.get("cases", {}).items()]
-    return {"ran": True, "advisory": True, "material": r.get("material"), "gate": 2.0,
-            "pass": all(c["pass"] for c in cases), "cases": cases}
+    gate = float(r.get("sf_min") or 2.0)
+    images = {p.name for p in (f / "fea").glob("*.png")}
+    return {"ran": True, "advisory": True, "material": r.get("material"), "gate": gate,
+            "pass": all(c["pass"] for c in cases), "cases": cases,
+            "overbuilt_sf": OVERBUILT_SF, "comfort_sf": SF_COMFORT,
+            "parts": fea_parts(r, gate, _decisions(f), images)}
 
 
 def git(repo: Path, *args) -> str:
@@ -418,6 +538,9 @@ def handler(builder: Builder):
                 return self._send(413, {"error": "fit record too large"})
             body = self.rfile.read(n) if n else b""
             try:
+                m = re.fullmatch(r"/jobs/([0-9a-f]{10})/(focus|decide)", self.path)
+                if m:
+                    return self._send(200, getattr(builder, m.group(2))(m.group(1), json.loads(body or b"{}")))
                 if self.path == "/build":
                     return self._send(202, {"job": builder.submit(json.loads(body or b"{}"))})
                 m = re.fullmatch(r"/jobs/([0-9a-f]{10})/(view|open|render|export)", self.path)

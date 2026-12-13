@@ -22,6 +22,10 @@ The service only shows builds; it never writes to the print-export drive (that i
     view.py --status           # what the service is showing, from its log
     view.py --pin DIR          # service: show this build (an athlete build) instead of the committed one, on every
                                # page load, until a newer committed build or --unpin (build_athlete.py does this)
+    view.py --pin DIR --fea --focus X,Y,Z [--from X,Y,Z]
+                               # service: show that build's FEA stress bands with the camera on X,Y,Z (assembly frame,
+                               # mm), a red marker there and a teal one at --from (where a move takes material from).
+                               # The fit app's FEA panel does this through the builder (POST /jobs/<id>/focus).
     view.py --unpin
     view.py --uninstall-service
 
@@ -138,11 +142,43 @@ def with_topo(nodes, folder: Path):
     return out
 
 
-def show_nodes(nodes, port, title, camera=True):
+FOCUS_ZOOM = 3.5           # the viewer frames the whole stock at zoom 1; 3.5 fills the view with about 300 mm round the spot
+FOCUS_COLOURS = {"focus": (0.90, 0.15, 0.15), "from": (0.10, 0.75, 0.70)}
+
+
+def with_focus(nodes, focus: dict | None):
+    """Markers for the FEA panel's "show me": a red sphere at the spot (focus["at"]) inside a see-through halo, and a
+    teal one at focus["from"] when a move takes material from there. Positions are in the assembly frame (mm)."""
+    if not focus or not focus.get("at"):
+        return nodes
+    import build123d as bd
+    out = list(nodes)
+    for key in ("at", "from"):
+        p = focus.get(key)
+        if not p:
+            continue
+        col = FOCUS_COLOURS["focus" if key == "at" else "from"]
+        out.append((f"marker_{key}", bd.Pos(*p) * bd.Sphere(5), col))
+        out.append((f"marker_{key}_halo", bd.Pos(*p) * bd.Sphere(18), col))
+    return out
+
+
+def focus_camera(focus: dict | None):
+    """Camera looking at focus["at"] from 450 mm away, above and to the side the spot is on (Z = shooter's right)."""
+    if not focus or not focus.get("at"):
+        return {}
+    x, y, z = (float(v) for v in focus["at"])
+    side = 1.0 if z >= 0 else -1.0
+    return {"target": (x, y, z), "position": (x + 180.0, y + 220.0, z + side * 350.0), "zoom": FOCUS_ZOOM}
+
+
+def show_nodes(nodes, port, title, camera=True, focus=None):
     from ocp_viewer import Camera, Collapse, show
     names, shapes, colors = zip(*nodes)
-    show(*shapes, names=[f"{n}" for n in names], colors=list(colors), port=port, up="Y",
-         reset_camera=Camera.RESET if camera else Camera.KEEP, collapse=Collapse.LEAVES, progress="")
+    alphas = [0.35 if str(n).endswith("_halo") else 1.0 for n in names]
+    cam = focus_camera(focus)
+    show(*shapes, names=[f"{n}" for n in names], colors=list(colors), alphas=alphas, port=port, up="Y",
+         reset_camera=Camera.RESET if camera or cam else Camera.KEEP, collapse=Collapse.LEAVES, progress="", **cam)
     print(f"showing {title}", flush=True)
 
 
@@ -216,7 +252,7 @@ def serve(repo: Path, port: int, poll: int):
         events.put("exit")
     threading.Thread(target=pump, daemon=True).start()
 
-    current, nodes, title, last_poll = None, None, "", 0.0
+    current, nodes, title, last_poll, focus = None, None, "", 0.0, None
     pin_seen, committed = None, None        # pin file mtime shown; (nodes, title, when) of the newest committed build
     while True:
         try:
@@ -253,7 +289,7 @@ def serve(repo: Path, port: int, poll: int):
                         PIN.unlink(missing_ok=True)
                         pin, pin_seen = None, None
                     if not pin:
-                        nodes, title = cnodes, ctitle
+                        nodes, title, focus = cnodes, ctitle, None
                         (SUPPORT / "current.txt").write_text(title + "\n")
                         ev = "new"
             except Exception as e:  # network down, auth prompt, half-pushed branch: try again next poll
@@ -267,9 +303,13 @@ def serve(repo: Path, port: int, poll: int):
                     b = Path(pin["build"])
                     pinned_nodes = with_thin_spots(load(b / "stock_assembly.step"), b / "review" / "thin_spots.step")
                     pinned_title = f"athlete build {b.name} ({time.strftime('%Y-%m-%d %H:%M', time.localtime(pin['at']))})"
+                    focus = pin.get("focus")
+                    if pin.get("fea"):              # the fit app's FEA panel: stress bands, markers, camera on the spot
+                        pinned_nodes = with_focus(with_fea(pinned_nodes, b / "fea" / "view"), focus)
+                        pinned_title += " · FEA stress" + (f" · {focus['label']}" if focus and focus.get("label") else "")
                     nodes, title = pinned_nodes, pinned_title
                 elif committed:
-                    nodes, title = committed[0], committed[1]
+                    nodes, title, focus = committed[0], committed[1], None
                 if nodes:
                     (SUPPORT / "current.txt").write_text(title + "\n")
                     ev = "new"
@@ -280,7 +320,7 @@ def serve(repo: Path, port: int, poll: int):
         if ev in ("page", "new") and nodes:
             time.sleep(0.5 if ev == "page" else 0)      # let a fresh page finish setting up
             try:
-                show_nodes(nodes, port, title, camera=ev == "page")
+                show_nodes(nodes, port, title, camera=ev == "page", focus=focus)
             except Exception as e:
                 print(f"show failed: {e}", flush=True)
 
@@ -292,8 +332,9 @@ def _pin():
         return None
 
 
-def pin(build: Path | None):
-    """Pin a build on the service (None unpins). The service picks it up within 5 seconds."""
+def pin(build: Path | None, fea: bool = False, focus: dict | None = None):
+    """Pin a build on the service (None unpins). The service picks it up within 5 seconds. fea: show its FEA stress
+    bands; focus: {"at": [x, y, z], "from": [x, y, z] or None, "label"}, a spot to mark and turn the camera to."""
     if build is None:
         PIN.unlink(missing_ok=True)
         print("unpinned: the viewer goes back to the newest committed build")
@@ -302,7 +343,12 @@ def pin(build: Path | None):
     if not (build / "stock_assembly.step").exists():
         sys.exit(f"{build / 'stock_assembly.step'} not found")
     SUPPORT.mkdir(parents=True, exist_ok=True)
-    PIN.write_text(json.dumps({"build": str(build), "at": time.time()}))
+    doc = {"build": str(build), "at": time.time()}
+    if fea:
+        doc["fea"] = True
+    if focus:
+        doc["focus"] = focus
+    PIN.write_text(json.dumps(doc))
     print(f"pinned {build.name}: shown on every page load until a newer committed build or --unpin")
 
 
@@ -362,6 +408,9 @@ def main(argv=None):
     ap.add_argument("--status", action="store_true")
     ap.add_argument("--pin", type=Path, metavar="DIR", help="service: show this build until a newer commit or --unpin")
     ap.add_argument("--unpin", action="store_true")
+    ap.add_argument("--focus", metavar="X,Y,Z", help="with --pin --fea: mark this spot and turn the camera to it")
+    ap.add_argument("--from", dest="focus_from", metavar="X,Y,Z", help="with --focus: also mark where material comes from")
+    ap.add_argument("--label", help="with --focus: shown in the viewer title")
     ap.add_argument("--serve", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--repo", type=Path, help=argparse.SUPPRESS)
     ap.add_argument("--poll", type=int, default=60, help="seconds between GitHub checks (service)")
@@ -374,7 +423,9 @@ def main(argv=None):
     if a.serve:
         return serve(a.repo, a.port, a.poll)
     if a.pin or a.unpin:
-        return pin(None if a.unpin else a.pin)
+        xyz = lambda t: [float(v) for v in t.split(",")] if t else None
+        focus = {"at": xyz(a.focus), "from": xyz(a.focus_from), "label": a.label} if a.focus else None
+        return pin(None if a.unpin else a.pin, fea=a.fea, focus=focus)
     if a.status:
         cur = SUPPORT / "current.txt"
         print("service:", "installed" if PLIST.exists() else "not installed", "| viewer:",
@@ -402,9 +453,14 @@ def main(argv=None):
         nodes = with_topo(nodes, build / "fea" / "topo")
     if a.no_hardware:
         nodes = [n for n in nodes if n[0] not in HARDWARE]
+    focus = None
+    if a.focus:
+        xyz = lambda t: [float(v) for v in t.split(",")] if t else None
+        focus = {"at": xyz(a.focus), "from": xyz(a.focus_from), "label": a.label}
+        nodes = with_focus(nodes, focus)
     if not viewer_up(a.port):
         start_viewer(a.port, OUT / "viewer.log")
-    show_nodes(nodes, a.port, f"local out/{build.name}")
+    show_nodes(nodes, a.port, f"local out/{build.name}", focus=focus)
 
 
 if __name__ == "__main__":

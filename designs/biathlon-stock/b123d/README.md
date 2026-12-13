@@ -1,5 +1,7 @@
 # Biathlon stock in build123d (source of truth)
 
+> **Academic use only. Any real use is at your own risk.** This stock design has not been tested, certified or approved for use on a real rifle. A printed stock can crack, break or come loose, which could injure people and damage an action and barrel worth around US$6,000. No warranty of any kind, no liability, not legal advice. Read [DISCLAIMER.md](../../../DISCLAIMER.md) before printing, fitting or shooting.
+
 Since 2026-12-10 (Darren) this is **the** build of the stock: every printed part and all hardware of the Option C
 stock. Everything the build needs lives in this folder; the old Fusion 360 build was removed on 2026-12-12 (it is in
 git history). Its oc8 export (`../exports/oc8`) stays as the accuracy reference and the reference athlete's fit
@@ -20,7 +22,9 @@ inputs. Workflow: [HANDOFF.md](HANDOFF.md). Design history: [DESIGN_HISTORY.md](
 | `lr_check.py` | left/right gate: a right-handed build is the mirror image of the left-handed one (marking text excepted) |
 | `action_template.py` | action + barrel template: cavities, anchors, keep-solid zones, envelope, barrel profile, fit cradle |
 | `fea_check.py` + `fea_cases.yaml` | advisory FEA strength check (CalculiX + Gmsh): safety factor per load case, heat maps, pocket candidates and move-material suggestions by lever, stress-band layers for `view.py --fea` |
+| `weight_estimate.py` | weight and balance estimate of a build (printed parts per print profile, hardware, 1827F rifle parts with sources), IBU 3.5 kg check; `weight.md` / `weight.json`, `"weight"` in the builder's job status |
 | `print_export.py`, `render.py`, `view.py`, `auto_export.py` | print files, views, local viewer, drive export |
+| `disclaimer.py` | academic-use banner for generated READMEs and BUILD.md; copies `DISCLAIMER.md` (repo root) into `print/`, drive exports and builder exports |
 | `make_param_table.py` -> `PARAMETERS.md` | parameter table from the registry |
 
 Design constraints every change and review is checked against: [DESIGN_CONSTRAINTS.md](DESIGN_CONSTRAINTS.md).

@@ -4,6 +4,8 @@
 
 # Option C print guide (Bambu H2S)
 
+> **Academic use only. Any real use is at your own risk.** This stock design has not been tested, certified or approved for use on a real rifle. A printed stock can crack, break or come loose, which could injure people and damage an action and barrel worth around US$6,000. No warranty of any kind, no liability, not legal advice. Read [DISCLAIMER.md](../../../DISCLAIMER.md) before printing, fitting or shooting.
+
 Dec 12, 2026 · @Darren
 
 ## Summary
