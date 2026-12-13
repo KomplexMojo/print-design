@@ -77,7 +77,8 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
 - `packaging/macos/` (Darren 2026-12-13): the installable Mac app. `install.sh` (idempotent: Homebrew deps incl. CalculiX,
   `.venv`, builder + viewer + fit app login services, `~/Applications/Biathlon Stock Builder.app`), `uninstall.sh`,
   README (unsigned: right-click > Open). The builder renders and runs the advisory FEA after each build; the fit app
-  (v1.6) shows the fit range, renders, FEA and Export for printing (on command, only when design checks pass).
+  (v1.6) shows the fit range, renders, FEA and Export for printing (on command, only when design checks pass);
+  v1.8 adds the weight block and the FEA decision panel (see Decisions).
 - `build_athlete.py FIT.json` / `builder_service.py` (stock builder, Darren 2026-12-12, option B): one athlete's fit
   record to a checked build, print files and the viewer; the fit app's Build my stock button posts to the service
   (README, "Build for an athlete"). Athlete builds are local only, never committed.
@@ -226,6 +227,16 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
   before print_export, ADVISORY only. `fea_check.py` gates on the safety factor (>= 2 on the layer direction) and
   suggests pockets by lever; it never removes material itself (no free-form mesh removal). Loads and material values
   in `fea_cases.yaml` are estimates to calibrate against the first prints.
+- FEA decision panel (Darren 2026-12-13, "Build as sketched"): the fit app's build panel lists each checked part
+  weakest first with its safety factor on a log bar against the target, a verdict (weak < 2, tight < 4, good,
+  overbuilt >= 15, `builder_service.verdict`), its load case and heat maps, plus suggestions: fea_check moves for
+  parts below SF 4 and a trim of the biggest unlocked idle region for overbuilt parts. Accept / Ignore only RECORD
+  the choice (`<build>/fea/decisions.json`) and queue accepted ones in `~/Documents/Biathlon Stock Builds/fea_queue.json`;
+  nothing is rebuilt. **Read that queue at the start of a design change** and take accepted items through the normal
+  flow (diagram, OK, parameter change, gates). Tapping a part or "Show in viewer" pins the build with its stress
+  bands, a red marker at the spot (teal where a move takes material from) and the camera on it
+  (`POST /jobs/<id>/focus`, `view.py --pin DIR --fea --focus X,Y,Z`). The viewer service runs its own copy of
+  view.py, so re-run `view.py --install-service` after this merges.
 - RULE (Darren 2026-12-11): support marks are fine on internal or less visible faces; never bend geometry or the
   print orientation to avoid them there. overhang_check.py passes regions whose faces look into material within
   40 mm (hidden), plus baseline entries; only visible faces must print clean.
