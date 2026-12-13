@@ -455,6 +455,10 @@ def install_service(port: int, ref: str = "main"):
         git(repo, "sparse-checkout", "set", "--no-cone", *SPARSE)
         git(repo, "checkout", "--quiet", "--detach", "origin/main")
     git(repo, "sparse-checkout", "set", "--no-cone", *SPARSE)          # an older install may predate a pattern
+    try:                                                               # the design it will build from, now
+        Builder._update_source(type("B", (), {"source": repo, "ref": ref})())
+    except Exception as e:
+        print(f"could not update the design clone ({e}); it updates before each build")
     script = SUPPORT / "builder_service.py"
     shutil.copy2(__file__, script)
     OUT_ROOT.mkdir(parents=True, exist_ok=True)
