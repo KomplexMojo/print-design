@@ -17,3 +17,5 @@ designs/biathlon-stock/b123d/out/*/fea/*.12d
 designs/biathlon-stock/b123d/out/*/fea/*.log
 designs/biathlon-stock/b123d/out/*/fea/spooles.out
 designs/biathlon-stock/b123d/out/*/fea/beso/
+# Merged Bambu Studio system profiles (AGPL-3.0, Bambu Lab): generate locally with `printloop profiles`
+printer/profiles/*.json

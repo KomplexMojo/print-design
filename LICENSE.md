@@ -29,7 +29,7 @@ STL and 3MF files are "Products" of it.
 The tools that check, export, view and serve the design are licensed under the **MIT License**
 ([LICENSES/MIT.txt](LICENSES/MIT.txt)):
 
-- everything outside `designs/` (`printloop/`, `printer/` scripts and presets, `.claude/`), except `printer/profiles/*.json`, which are Bambu Lab's (see the notices);
+- everything outside `designs/` (`printloop/`, `printer/` scripts and presets, `.claude/`);
 - `designs/_template/`;
 - in `designs/biathlon-stock/b123d/`: `auto_export.py`, `build_athlete.py`, `builder_service.py`, `clash_check.py`,
   `compare_exports.py`, `devtool.py`, `disclaimer.py`, `fea_check.py`, `fidelity.py`, `fit_range.py`, `follow.py`,

@@ -32,7 +32,7 @@ and feed what comes off the bed back into the next revision.
    ```
    printloop profiles
    ```
-   The committed `printer/profiles/` were generated from Bambu Studio's public H2S system presets, so slicing works without this step, but your local copy is the most accurate. To use your own presets, put their names in `printer/slicer.yaml` first.
+   `printer/profiles/` is not in git: the merged configs are copies of Bambu Studio's system profiles (AGPL-3.0), so run this once to generate them from your own install before slicing. To use your own presets, put their names in `printer/slicer.yaml` first.
 4. Check slicing works:
    ```
    printloop build fit-gauge
