@@ -68,7 +68,7 @@ REL = Path("designs/biathlon-stock/b123d")
 DRIVE = Path("/Volumes/Darren_Ditto_Ext")
 DEST = DRIVE / "3D Print Exports" / "athletes"
 ORIGINS = ("https://komplexmojo.github.io", "http://localhost:8765", "http://127.0.0.1:8765")
-DEPS = ("build123d", "trimesh", "manifold3d", "matplotlib", "rtree", "shapely", "scipy", "pillow", "pyyaml", "ocp_viewer",
+DEPS = ("build123d>=0.10,<0.14", "trimesh", "manifold3d", "matplotlib", "rtree", "shapely", "scipy", "pillow", "pyyaml", "ocp_viewer",
         "gmsh")
 BUILD_SHARE = 0.6           # share of the progress bar for build_athlete.py; render and FEA take the rest
 POST_STEPS = (("render", 0.6, 0.7), ("fea", 0.7, 1.0))     # (step, progress from, to)
