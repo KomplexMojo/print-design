@@ -87,4 +87,4 @@ and is not set up.
 The stock and other printed designs are under [CERN-OHL-S-2.0](LICENSES/CERN-OHL-S-2.0.txt); the tools are under
 [MIT](LICENSES/MIT.txt). [LICENSE.md](LICENSE.md) says which files are which, and
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the tools this repository uses. Academic use only: see
-[DISCLAIMER.md](DISCLAIMER.md) (added with the disclaimer change).
+[DISCLAIMER.md](DISCLAIMER.md).

@@ -34,7 +34,7 @@ The tools that check, export, view and serve the design are licensed under the *
 - in `designs/biathlon-stock/b123d/`: `auto_export.py`, `build_athlete.py`, `builder_service.py`, `clash_check.py`,
   `compare_exports.py`, `devtool.py`, `disclaimer.py`, `fea_check.py`, `fidelity.py`, `fit_range.py`, `follow.py`,
   `invariants.py`, `lr_check.py`, `make_param_table.py`, `overhang_check.py`, `print_export.py`, `render.py`,
-  `sliver_check.py`, `sliver_review.py`, `sweep.py`, `verify.py`, `view.py` and every `test_*.py`.
+  `sliver_check.py`, `sliver_review.py`, `sweep.py`, `verify.py`, `view.py`, `weight_estimate.py` and every `test_*.py`.
 
 A file whose header names its own licence (an `SPDX-License-Identifier` line) follows that header.
 
