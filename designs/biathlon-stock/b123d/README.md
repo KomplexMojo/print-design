@@ -109,7 +109,7 @@ and `BUILD.md` says so. Name and club for the marking come from `client.name` / 
 of the fit app's range. Before building, `fit_range.py` checks the record against every `chk_*` margin the
 reference athlete passes; a measurement outside stops the build at once (exit 3) with the measurement, the range
 that works with the other measurements, and the limit. At the reference athlete: length of pull 349 to 369,
-cheek-to-eye 17 to 51, hand stop 345 to 363, front harness 387 to 452, hand breadth 55 to 85, grip diameter 33 to 46 mm
+cheek-to-eye 17 to 51, hand stop 345 to 363, front harness 387 to 411 (its far end moves with the hand stop: the harness boss ends 2 mm before the forend rises to the nose), hand breadth 55 to 85, grip diameter 33 to 46 mm
 (`python3 fit_range.py --envelope`). `sweep.py --run` builds the range's ends and corners, both hands, into
 `out/sweep/` (`SWEEP.md`); every in-range case must pass every check.
 

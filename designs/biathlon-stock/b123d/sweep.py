@@ -87,6 +87,13 @@ def cases(check_range=True) -> dict[str, dict]:
         (ag0, ag1), (ah0, ah1) = B["AG"], B["AH"]
         c[f"{h}-AG{ag0:g}-AH{ah1:g}"] = record(hand, AG=ag0, AH=ah1)
         c[f"{h}-AG{ag1:g}-AH{ah1:g}"] = record(hand, AG=ag1, AH=ah1)
+        # the front harness's far end moves with the hand stop (the nose rise starts behind it): test it at three
+        # hand stops
+        for ag in (B["AG"][0], 355, B["AG"][1]):
+            import fit_range
+            ah = fit_range.ok_range(record(hand, AG=ag), "AH")
+            if ah:
+                c[f"{h}-AG{ag:g}-AH{ah[1]:g}"] = record(hand, AG=ag, AH=ah[1])
         c[f"{h}-hand-small"] = record(hand, G=B["G"][0], J=B["J"][0], M=B["M"][0])
         c[f"{h}-hand-large"] = record(hand, G=B["G"][1], J=B["J"][1], M=B["M"][1])
     if check_range:
@@ -102,6 +109,7 @@ def cases(check_range=True) -> dict[str, dict]:
         c = keep
     c["refused-AA290"] = record("left", AA=290)
     c["refused-AG480"] = record("left", AG=480)
+    c["refused-AG355-AH430"] = record("left", AA=355, AG=355, AH=430)   # Mac app test 2026-12-13: boss on the side round
     return c
 
 

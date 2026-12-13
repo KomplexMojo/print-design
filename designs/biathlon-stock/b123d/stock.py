@@ -65,8 +65,7 @@ def build(p, F, mark_lines):
         heart, RH = H.build(p, zero_support=F.zero_support, as_built=F.as_built)
     R.notes += RH.notes
     R.square += RH.square
-    fore = PA.forestock(p, R, F)
-    fore = PA.marking(p, fore, mark_lines)
+    fore = PA.forestock(p, R, F, mark_lines)        # name + serial debossed (parts.marking)
     hs = PA.hand_stop(p, R, trim=not F.as_built)
     pieces = K.cut_all(hs, fore)                       # assembly: hand stop nested under the forend
     if F.fuse_handstop:

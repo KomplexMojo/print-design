@@ -1136,6 +1136,16 @@
    "unit": "",
    "value_mm": -1.0
   },
+  "chk_grip_size_max": {
+   "expression": "body_width - 8 mm - grip_width",
+   "unit": "mm",
+   "value_mm": 6.0104
+  },
+  "chk_grip_size_min": {
+   "expression": "grip_depth - 32 mm",
+   "unit": "mm",
+   "value_mm": 7.9885
+  },
   "grip_swell": {
    "expression": "m_G / 20",
    "unit": "mm",
@@ -2921,15 +2931,10 @@
    "unit": "mm",
    "value_mm": 62.5
   },
-  "oc_boss_low": {
-   "expression": "5 mm",
-   "unit": "mm",
-   "value_mm": 5.0
-  },
   "chk_harness_nose": {
-   "expression": "(mini_y - mini_track_w / 2 - oc_boss_low) - (-forend_fore_depth + (forend_fore_depth - tip_depth) * (harness_front_position + mini_block_len / 2 + 0.5 mm + mini_wall - tip_sweep_x) / (forend_tip - tip_rake - tip_sweep_x) + body_round)",
+   "expression": "tip_sweep_x - 2 mm - (harness_front_position + mini_block_len / 2 + 0.5 mm + mini_wall)",
    "unit": "mm",
-   "value_mm": 4.4441
+   "value_mm": 11.5
   },
   "chk_mini_lip": {
    "expression": "(mini_track_w - mini_neck_w) / 2 - 1.5 mm",
@@ -3380,6 +3385,11 @@
    "expression": "20 mm",
    "unit": "mm",
    "value_mm": 20.0
+  },
+  "oc_boss_low": {
+   "expression": "5 mm",
+   "unit": "mm",
+   "value_mm": 5.0
   },
   "chk_oc_boss_facet": {
    "expression": "(mini_y - mini_track_w / 2 - oc_boss_low) - (-forend_fore_depth + belly_h + body_round * tan(atan(belly_w / belly_h) / 2)) - 0.5 mm",

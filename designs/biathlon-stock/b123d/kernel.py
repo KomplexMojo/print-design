@@ -136,9 +136,19 @@ def cut(a, b):
             raise RuntimeError("cut gave an invalid solid")
     if out.volume > a.volume * (1 + 1e-5) + 1:     # volume of curved faces is computed to ~1e-5
         va, vo = fine_volume(a), fine_volume(out)    # OCCT's default volume can be ~1 % off on fillet faces
-        if vo > va * (1 + 1e-6) + 0.1:
+        if vo > va * (1 + 1e-6) + 0.1 and mesh_volume(out) > mesh_volume(a) + 0.1:
+            # OCCT's volume integral can also misjudge a large trimmed face (range sweep 2026-12-13: the name cut on
+            # the mag pad at AG 355 / AH 430 read +18 mm3, its watertight mesh -10 mm3); the mesh has the last word
             raise RuntimeError(f"cut grew the part: {va:.0f} -> {vo:.0f}")
     return out
+
+
+def mesh_volume(s):
+    """Volume of the solid's watertight STL (same mesh settings both sides of a comparison)."""
+    import tempfile, trimesh
+    with tempfile.TemporaryDirectory() as d:
+        export_stl(s, f"{d}/v.stl", tol=0.01)
+        return trimesh.load(f"{d}/v.stl").volume
 
 
 def fine_volume(s):
