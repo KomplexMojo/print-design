@@ -122,6 +122,14 @@ def run_case(name: str, doc: dict) -> dict:
 def summary() -> str:
     L = ["# Range sweep", "", "| Case | Result | Problems |", "|---|---|---|"]
     for name in cases():
+        log = OUT / f"{name}.log"
+        if name.startswith("refused-"):
+            if not log.exists():
+                L.append(f"| {name} | not run | |")
+                continue
+            lines = [l for l in log.read_text().splitlines() if "outside what this stock takes" in l]
+            L.append(f"| {name} | {'PASS' if lines else 'FAIL'} | {'<br>'.join(lines) or 'not refused'} |")
+            continue
         st = next((OUT / name).glob("*/status.json"), None) if (OUT / name).exists() else None
         if not st:
             L.append(f"| {name} | not run | |")

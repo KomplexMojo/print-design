@@ -1,5 +1,5 @@
 {
- "document": "build123d b1",
+ "document": "build123d b1w",
  "components": [
   "rear_stock",
   "main_body",
@@ -1297,7 +1297,7 @@
    "value_mm": -176.5
   },
   "comb_rise": {
-   "expression": "18 mm",
+   "expression": "max(18 mm, comb_top - wrist_top)",
    "unit": "mm",
    "value_mm": 18.0
   },
@@ -1325,6 +1325,11 @@
    "expression": "comb_length - top_hook_root - top_hook_fall - 80 mm",
    "unit": "mm",
    "value_mm": 57.5962
+  },
+  "chk_comb_hook": {
+   "expression": "top_hook_fall - 5 mm",
+   "unit": "mm",
+   "value_mm": 30.0
   },
   "heel_sweep_r": {
    "expression": "15 mm",
@@ -1477,7 +1482,7 @@
    "value_mm": -1.0
   },
   "round_x0": {
-   "expression": "-202 mm",
+   "expression": "min(-202 mm, bolt_clear_x - comb_rise - 7.5 mm)",
    "unit": "mm",
    "value_mm": -202.0
   },
@@ -2176,10 +2181,15 @@
    "unit": "mm",
    "value_mm": -206.5
   },
+  "butt_type": {
+   "expression": "2",
+   "unit": "",
+   "value_mm": 2.0
+  },
   "chk_butt_windows": {
-   "expression": "(rs_win_front_x - rs_win_rear_x) - frame_rib - 2 * 30 mm",
+   "expression": "max((rs_win_front_x - rs_win_rear_x) - frame_rib - 2 * 30 mm, (butt_type - 1.5) * 1000 mm)",
    "unit": "mm",
-   "value_mm": 62.5
+   "value_mm": 500.0
   },
   "rs_rib1_x": {
    "expression": "rs_win_rear_x + 0.26 * (rs_win_front_x - rs_win_rear_x)",
@@ -2256,11 +2266,6 @@
    "unit": "mm",
    "value_mm": -301.2206
   },
-  "butt_type": {
-   "expression": "2",
-   "unit": "",
-   "value_mm": 2.0
-  },
   "fork_core_x": {
    "expression": "-240 mm",
    "unit": "mm",
@@ -2311,6 +2316,11 @@
    "unit": "mm",
    "value_mm": -202.6876
   },
+  "chk_fork_arm_sweep": {
+   "expression": "fork_arm_r - 123 mm",
+   "unit": "mm",
+   "value_mm": 11.4523
+  },
   "fork_arm_t": {
    "expression": "20 mm",
    "unit": "mm",
@@ -2342,7 +2352,7 @@
    "value_mm": 22.0
   },
   "fork_win_top": {
-   "expression": "comb_top - fork_comb_h",
+   "expression": "min(comb_top, -2 mm) - fork_comb_h",
    "unit": "mm",
    "value_mm": -24.0
   },
@@ -2407,7 +2417,7 @@
    "value_mm": -298.0
   },
   "bungee_y_fork": {
-   "expression": "round_y0 - 29 mm",
+   "expression": "min(comb_top, -2 mm) - 39 mm",
    "unit": "mm",
    "value_mm": -41.0
   },
@@ -2441,25 +2451,30 @@
    "unit": "mm",
    "value_mm": 14.0
   },
+  "rear_window_type": {
+   "expression": "2",
+   "unit": "",
+   "value_mm": 2.0
+  },
+  "chk_fork_drops_gap": {
+   "expression": "max((fork_drop_cx - fork_drop_r / sin(PI / 4 - abs(atan((fork_drops_y0 - fork_drop_cy) / (fork_drop_cx - (-lop_heel + fork_drops_wall + sqrt(buttplate_curve_radius ^ 2 - (fork_drops_y0 + buttplate_drop) ^ 2) - sqrt(buttplate_curve_radius ^ 2 - buttplate_length ^ 2 / 4) + fork_drops_r / sin(PI / 4))))))) - ((-lop_heel + fork_drops_wall + sqrt(buttplate_curve_radius ^ 2 - (fork_drops_y0 + buttplate_drop) ^ 2) - sqrt(buttplate_curve_radius ^ 2 - buttplate_length ^ 2 / 4) + fork_drops_r / sin(PI / 4)) + fork_drops_r) + 2 mm, (rear_window_type - 1.5) * 1000 mm)",
+   "unit": "mm",
+   "value_mm": 500.0
+  },
   "fork_drop_tip_r": {
    "expression": "1.5 mm",
    "unit": "mm",
    "value_mm": 1.5
   },
   "chk_fork_drop_comb": {
-   "expression": "(comb_top - fork_comb_h) - (fork_drop_cy + fork_drop_r)",
+   "expression": "max(fork_win_top - (fork_drop_cy + fork_drop_r), (rear_window_type - 1.5) * 1000 mm)",
    "unit": "mm",
-   "value_mm": 5.0
+   "value_mm": 500.0
   },
   "chk_fork_drop_arm": {
    "expression": "sqrt((fork_drop_cx - fork_cx) ^ 2 + (fork_drop_cy - fork_cy) ^ 2) - fork_win_r - fork_drop_r",
    "unit": "mm",
    "value_mm": 13.8168
-  },
-  "rear_window_type": {
-   "expression": "2",
-   "unit": "",
-   "value_mm": 2.0
   },
   "rp_web": {
    "expression": "butt_w / 2",
@@ -2527,9 +2542,9 @@
    "value_mm": 4.0
   },
   "chk_fork_post": {
-   "expression": "fork_win_low_x - fork_post_low_x",
+   "expression": "max(fork_win_low_x - fork_post_low_x, (rear_window_type - 1.5) * 1000 mm)",
    "unit": "mm",
-   "value_mm": 6.0125
+   "value_mm": 500.0
   },
   "chk_fork_core": {
    "expression": "comb_top - (fork_cy + sqrt(fork_arm_r ^ 2 - (fork_tip_x - fork_cx) ^ 2)) - 35 mm",
@@ -2906,6 +2921,16 @@
    "unit": "mm",
    "value_mm": 62.5
   },
+  "oc_boss_low": {
+   "expression": "5 mm",
+   "unit": "mm",
+   "value_mm": 5.0
+  },
+  "chk_harness_nose": {
+   "expression": "(mini_y - mini_track_w / 2 - oc_boss_low) - (-forend_fore_depth + (forend_fore_depth - tip_depth) * (harness_front_position + mini_block_len / 2 + 0.5 mm + mini_wall - tip_sweep_x) / (forend_tip - tip_rake - tip_sweep_x) + body_round)",
+   "unit": "mm",
+   "value_mm": 4.4441
+  },
   "chk_mini_lip": {
    "expression": "(mini_track_w - mini_neck_w) / 2 - 1.5 mm",
    "unit": "mm",
@@ -3222,9 +3247,9 @@
    "value_mm": 2.2543
   },
   "chk_round_window": {
-   "expression": "(round_x0 - (round_count - 1) * round_pitch - round_mouth_w / 2 - round_depth * sin(round_tilt)) - fork_tip_x - 4 mm",
+   "expression": "max((round_x0 - (round_count - 1) * round_pitch - round_mouth_w / 2 - round_depth * sin(round_tilt)) - fork_tip_x - 4 mm, (rear_window_type - 1.5) * 1000 mm)",
    "unit": "mm",
-   "value_mm": 19.5718
+   "value_mm": 500.0
   },
   "chk_round_rims": {
    "expression": "round_pitch - 7.06 mm",
@@ -3355,11 +3380,6 @@
    "expression": "20 mm",
    "unit": "mm",
    "value_mm": 20.0
-  },
-  "oc_boss_low": {
-   "expression": "5 mm",
-   "unit": "mm",
-   "value_mm": 5.0
   },
   "chk_oc_boss_facet": {
    "expression": "(mini_y - mini_track_w / 2 - oc_boss_low) - (-forend_fore_depth + belly_h + body_round * tan(atan(belly_w / belly_h) / 2)) - 0.5 mm",

@@ -119,6 +119,8 @@ DEMO_PARAMS = [
     ("grip_depth", "mm", "40 mm * grip_circumference / 125.7 mm", "[manual] fitted: front to back, scales with the girth (40 mm at 125.7 mm); grows toward the palm, the front stays put"),
     ("grip_width", "mm", "36 mm * grip_circumference / 125.7 mm", "[manual] fitted: side to side, scales with the girth (36 mm at 125.7 mm)"),
     ("grip_length", "mm", "100 mm", "[manual] decided (Darren 2026-12-08, review F-09): grip length 100 mm, its own row (was = J, shared with prone_hand_length). The grip is not part of the IBU 140 mm depth (see invariant ibu-depth-140)"),
+    ("chk_grip_size_max", "mm", "body_width - 8 mm - grip_width", "[demo] USER-FITTED RANGE (range sweep 2026-12-12): the grip stays at least 4 mm a side inside the main body where it is countersunk into it (grip diameter M up to about 46; at 48 the countersink fails)"),
+    ("chk_grip_size_min", "mm", "grip_depth - 32 mm", "[demo] USER-FITTED RANGE (range sweep 2026-12-12): the grip is at least 32 mm front to back (grip diameter M from 32); at 30 the rear tab's sweep leaves a 0.5 mm blade"),
     ("grip_swell", "mm", "m_G / 20", "[manual] fitted: palm swell depth on the grip's back = palm length G / 20 (starting rule, tune after the first print)"),
     ("grip_angle_deg", "deg", "78 deg", "[manual] restyle: raked like current biathlon grips"),
     ("mag_holder_start", "mm", "anc_spare_mags_x", "[manual] template anchor (phase 2), X 252 on the 1827F. Darren 2026-12-08 (review F-02 a): row from X 252, clear of the option B front tubes (was 242 since r59, 222 since r2)"),
