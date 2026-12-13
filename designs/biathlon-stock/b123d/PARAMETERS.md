@@ -37,14 +37,14 @@ One parameter per numeric value in the JSON. S and T (sides) are not parameters;
 | `measurements.X` (Pocket to armpit, prone) | `m_X` | mm | (not created: no value) |
 | `measurements.Y` (Shoulder pocket height, standing) | `m_Y` | mm | 105 mm |
 | `measurements.Z` (Support hand height) | `m_Z` | mm | 210 mm |
-| `measurements.AA` (Current length of pull) | `m_AA` | mm | 335 mm |
+| `measurements.AA` (Current length of pull) | `m_AA` | mm | 355 mm |
 | `measurements.AB` (Current comb height) | `m_AB` | mm | 10 mm |
 | `measurements.AC` (Current butt plate drop) | `m_AC` | mm | 60 mm |
 | `measurements.AD` (Current butt height) | `m_AD` | mm | 125 mm |
 | `measurements.AE` (Current hook length) | `m_AE` | mm | 55 mm |
 | `measurements.AF` (Current hook drop) | `m_AF` | mm | 150 mm |
-| `measurements.AG` (Trigger to hand-stop) | `m_AG` | mm | 390 mm |
-| `measurements.AH` (Trigger to front harness) | `m_AH` | mm | 430 mm |
+| `measurements.AG` (Trigger to hand-stop) | `m_AG` | mm | 355 mm |
+| `measurements.AH` (Trigger to front harness) | `m_AH` | mm | 400 mm |
 | `measurements.AI` (Trigger to rear harness) | `m_AI` | mm | 240 mm |
 | `measurements.AJ` (Trigger to standing hand) | `m_AJ` | mm | 160 mm |
 | `rifle.barrel_diameter_action_mm` | `r_barrel_d_action` | mm | 22 mm |
@@ -65,7 +65,7 @@ One parameter per numeric value in the JSON. S and T (sides) are not parameters;
 
 | Parameter | JSON `cad_parameters` key | Unit | Expression | Sample | Status | IBU | Note |
 |---|---|---|---|---|---|---|---|
-| `lop` | `lop` | mm | `m_AA` | 335 | measured |  | trigger blade to butt-plate centre; single value for prone and standing Sources: AA, D. |
+| `lop` | `lop` | mm | `m_AA` | 355 | measured |  | trigger blade to butt-plate centre; single value for prone and standing Sources: AA, D. |
 | `cheek_to_eye` | `cheek_to_eye` | mm | `m_P` | 27 | measured |  | cheek contact to aiming pupil Sources: P. |
 | `comb_length` |  | mm | `185 mm` | 185 | fixed |  | butt plate to comb front (design input) |
 | `comb_width` |  | mm | `40 mm` | 40 | fixed | MC 3.1.6.4 b | rear stock thickness at the cheek |
@@ -87,7 +87,7 @@ One parameter per numeric value in the JSON. S and T (sides) are not parameters;
 | `thumb_rest_depth` |  | mm | `10 mm` | 10 | fixed |  | thumb rest stands proud of the face side |
 | `glove_thickness` |  | mm | `2 mm` | 2 | fixed |  | added to grip and guard clearance (Q12) |
 | `prone_hand_length` | `prone_hand_length` | mm | `m_J` | 85 | measured |  | hand behind the hand stop in prone Sources: J. |
-| `handstop_position` | `handstop_position` | mm | `m_AG` | 390 | measured | MC 3.1.6.4 l | trigger blade to hand-stop face Sources: AG, V. |
+| `handstop_position` | `handstop_position` | mm | `m_AG` | 355 | measured | MC 3.1.6.4 l | trigger blade to hand-stop face Sources: AG, V. |
 | `handstop_height` |  | mm | `25 mm` | 25 | fixed | MC 3.1.6.4 a | below the forend |
 | `handstop_length` |  | mm | `52 mm` | 52 | fixed |  |  |
 | `sling_slot_width` |  | mm | `41 mm` | 41 | fixed | sling 40 mm | for a <= 40 mm sling |
@@ -96,7 +96,7 @@ One parameter per numeric value in the JSON. S and T (sides) are not parameters;
 | `block_height` | `block_height` | mm | `130 mm` | 130 | estimate | MC 3.1.6.4 a | bore to block bottom (design input from Z, Y) Sources: Z, Y. |
 | `block_length` |  | mm | `90 mm` | 90 | fixed |  |  |
 | `block_ramp` |  | mm | `15 mm` | 15 | fixed |  |  |
-| `harness_front_position` | `harness_front_position` | mm | `m_AH` | 430 | measured | MC 3.1.6.4 l | X of the front harness connector (not yet in part.py) Sources: AH. |
+| `harness_front_position` | `harness_front_position` | mm | `m_AH` | 400 | measured | MC 3.1.6.4 l | X of the front harness connector (not yet in part.py) Sources: AH. |
 | `harness_rear_position` | `harness_rear_position` | mm | `-m_AI` | -240 | derived |  | X of the rear harness connector, behind the trigger (not yet in part.py) Sources: AI. |
 | `harness_rail_hole_1` |  | mm | `270 mm` | 270 | fixed |  | trigger to rear rail insert (placeholder until AH and the rail are measured) |
 | `harness_rail_hole_2` |  | mm | `350 mm` | 350 | fixed |  | trigger to front rail insert |
@@ -133,9 +133,9 @@ One parameter per numeric value in the JSON. S and T (sides) are not parameters;
 | `barrel_d` | `barrel_d` | mm | `r_barrel_d_action` | 22 | measured |  | barrel at the action Sources: rifle.barrel_diameter_action_mm. |
 | `barrel_float` |  | mm | `2 mm` | 2 | fixed |  | free-float clearance |
 | `guard_bottom` |  | mm | `90 mm` | 90 | fixed | MC 3.1.6.4 a | bore to bottom of the trigger guard |
-| `trigger_slot_x0` |  | mm | `-26 mm` | -26 | action |  |  |
+| `trigger_slot_x0` |  | mm | `-46 mm` | -46 | action |  |  |
 | `trigger_slot_x1` |  | mm | `14 mm` | 14 | action |  |  |
-| `trigger_slot_width` |  | mm | `20 mm` | 20 | action |  |  |
+| `trigger_slot_width` |  | mm | `23 mm` | 23 | action |  |  |
 | `finger_hole_x0` |  | mm | `-42 mm` | -42 | fixed |  |  |
 | `finger_hole_x1` |  | mm | `38 mm` | 38 | fixed |  |  |
 | `finger_hole_y0` |  | mm | `-82 mm` | -82 | fixed |  |  |
@@ -240,8 +240,8 @@ One parameter per numeric value in the JSON. S and T (sides) are not parameters;
 | `chk_rail_mark` |  | mm | `harness_rail_hole_1 - (marking_start + marking_length + 10 mm)` | 60 | check |  | MC 3.1.6.4 l: harness-rail inserts clear of the marking surface |
 | `chk_sling` |  | mm | `ibu_sling_max + 1 mm - sling_slot_width` | 0 | check |  | sling slot implies <= 40 mm sling |
 | `chk_holder_joint` |  | mm | `mag_holder_start - (front_split + 10 mm)` | 3 | check |  | holder clear of the front joint |
-| `chk_holder_hand` |  | mm | `(handstop_position - prone_hand_length) - mag_holder_end` | -0.2 | check |  | holder clear of the prone hand |
-| `chk_rail_handstop` |  | mm | `handstop_position - 5 mm - harness_rail_hole_2` | 35 | check |  | harness-rail inserts behind the hand stop |
+| `chk_holder_hand` |  | mm | `(handstop_position - prone_hand_length) - mag_holder_end` | -35.2 | check |  | holder clear of the prone hand |
+| `chk_rail_handstop` |  | mm | `handstop_position - 5 mm - harness_rail_hole_2` | 0 | check |  | harness-rail inserts behind the hand stop |
 | `chk_main_body_plate` |  | mm | `330 mm - (front_split - rear_split)` | 7 | check |  | main body length fits the 340 mm plate with 5 mm margins |
 
 ## Fit-app keys with no parameter row

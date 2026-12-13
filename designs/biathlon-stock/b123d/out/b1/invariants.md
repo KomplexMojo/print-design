@@ -6,8 +6,8 @@
 
 | | Check | Constraint | Result |
 |---|---|---|---|
-| ok | locked-action-params | Fixed 1827F action interface values are unchanged | 27 values match |
-| ok | locked-trigger-slot | Trigger slot rear end at the factory stock's X -26 (1827F, -44 before PR 60) | 1 values match |
+| ok | locked-action-params | Fixed 1827F action interface values are unchanged | 26 values match |
+| ok | locked-trigger-slot | Trigger slot rear end at X -46, the factory 60 mm slot (1827F; -26 from PR 60 to card A, -44 before PR 60) | 3 values match |
 | ok | measured-params | Measured and decided values the build must not drift from (review F-08, F-09) | 3 values match |
 | ok | bed-receiver-clear | Receiver bed Ø30.19 is clear along the action (X -105 to 137) | clear |
 | ok | nothing-above-stock-top | Stock top beside the action and barrel stays at Y -1.0 (nothing reaches the bore line) | clear |
@@ -35,7 +35,7 @@
 | ok | trigger-pocket-wall-bolt-side | Trigger pocket wall on the bolt side is at Z -14.3 | 100% solid |
 | ok | trigger-pocket-wall-far-side | Trigger pocket wall on the far side is at Z +11.9 | 100% solid |
 | ok | trigger-pocket-floor | Trigger pocket floor is at Y -44.5 (scan ledge 44.5 below the bore) | 100% solid |
-| ok | trigger-slot-clear | Trigger blade opening X -26 to 14, 20 wide, open from pocket to finger hole (rear -44 -> -26 with the grip, Darren 2026-12-10) | clear |
+| ok | trigger-slot-clear | Trigger slot open from the pocket down to the finger hole from X -26 forward (round front end to X 14), and a blind recess 6 mm below the ledge back to X -46 so the trigger group drops in fully (Darren card A, 2026-12-13; z kept to what both hands share) | clear |
 | ok | finger-opening-clear | Finger opening in the guard is clear (trigger finger reaches the blade) | clear |
 | ok | finger-room-ahead-of-trigger | Room for a gloved finger ahead of the trigger blade (X 0); the opening's front is the factory X 27, so the blade sits mid-opening (Darren 2026-12-11, winter gloves) | clear |
 | ok | guard-closed | Trigger guard is closed and rigid underneath (IBU) | 100% solid |

@@ -59,6 +59,7 @@ Design constraints every change and review is checked against: [DESIGN_CONSTRAIN
   keep-solid zones round the action. Picked by `action_type` (1 = Anschütz 1827F; Izhmash waits on measurements).
 - **fit/fit_cradle** (test print, not part of the stock or its assembly): the quick-print fit cradle from the
   template, with printed pins for the bedding bolt holes and a printed recoil bar. Printed in PLA, rim up.
+  Viewing windows in the trigger pocket's walls (2026-12-13) show where the trigger group touches.
 
 Parameters: `stock_params_eval.py` evaluates the `stock_params.py` registry with the `design_params.py` rows laid
 over it. Edit design dimensions in `design_params.py`.
@@ -239,7 +240,7 @@ OCCT could not make some Fusion fillets; they were reduced or left square (liste
 - Grip scallop end rounds r3 (X 35 and 148, both sides): left square (0.8 mm).
 - Bolt-handle notch front corner r3 (cradle, Z -21): left square (1.4 mm).
 - Safety-lever notch corner r2: one edge at r1 (0.6 mm).
-- Trigger slot corners in the block r5: two edges at r1.25.
+- Trigger slot corners: rounded in the slot's own outline since card A (2026-12-13), no fillet left square.
 
 
 Forestock and rear stock (oc8 vs Fusion):

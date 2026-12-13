@@ -162,7 +162,7 @@ def main(argv=None):
     opening("Trigger pocket rear nose 16 wide", p.act_trig_nose_x0, p.act_trig_x0, -p.act_trig_nose_w / 2, p.act_trig_nose_w / 2,
             (-(p.act_bed_r + p.act_trig_nose_drop) - 0.05, -p.act_bed_r + 1),
             f"X {p.act_trig_nose_x0:.2f}.., Z ±{p.act_trig_nose_w / 2:.2f}")
-    opening("Trigger slot 58 x 20 (through guard)", p.trigger_slot_x0, p.trigger_slot_x1, -p.trigger_slot_width / 2,
+    opening("Trigger slot (through guard)", p.trigger_slot_x0, p.trigger_slot_x1, -p.trigger_slot_width / 2,
             p.trigger_slot_width / 2, (p.finger_hole_y1 - 1.05, -p.act_trig_depth + 0.05),
             f"X {p.trigger_slot_x0:.2f}..{p.trigger_slot_x1:.2f}, Z ±{p.trigger_slot_width / 2:.2f}")
     # bolt notch: floor height and front end

@@ -38,7 +38,6 @@ groups:
       act_trig_off: 1.2
       act_trig_depth: 44.495
       trigger_slot_x1: 14
-      trigger_slot_width: 20
       mag_well_x0: 56
       mag_well_x1: 116
       mag_well_width: 15
@@ -56,11 +55,13 @@ groups:
 
   - id: locked-trigger-slot
     kind: params
-    constraint: Trigger slot rear end at the factory stock's X -26 (1827F, -44 before PR 60)
-    source: factory stock, d3cc3f1 (2026-12-10)
-    needs_param: act_washer_t     # PR 60 onward; the oc8 reference (as-built) keeps -44
+    constraint: Trigger slot rear end at X -46, the factory 60 mm slot (1827F; -26 from PR 60 to card A, -44 before PR 60)
+    source: PLA fit cradle 2026-12-13, Darren card A (slot is the action's, decoupled from the grip)
+    needs_param: act_trig_hang    # card A onward; the oc8 reference (as-built) keeps -44 x 20
     values:
-      trigger_slot_x0: -26
+      trigger_slot_x0: -46
+      trigger_slot_width: 23        # card A: factory 1.6 mm ledges, centred on the off-centre pocket
+      act_trig_slot_off: 1.2
 
   - id: measured-params
     kind: params
@@ -235,10 +236,13 @@ groups:
     region: {box: {x: [-50, -46], y: [-45.2, -44.8], z: [-4, 2]}}
   - id: trigger-slot-clear
     kind: keep_out
-    constraint: Trigger blade opening X -26 to 14, 20 wide, open from pocket to finger hole (rear -44 -> -26 with the grip, Darren 2026-12-10)
+    constraint: Trigger slot open from the pocket down to the finger hole from X -26 forward (round front end to X 14), and a blind recess 6 mm below the ledge back to X -46 so the trigger group drops in fully (Darren card A, 2026-12-13; z kept to what both hands share)
+    needs_param: act_trig_hang    # card A onward; the oc8 reference (as-built) is the old 58 x 20 through slot
     region: {union: [
-      {box: {x: [-25.7, 13.7], y: [-55, -44.6], z: [-4.7, 4.7]}},
-      {box: {x: [-20.7, 8.7], y: [-55, -44.6], z: [-9.7, 9.7]}}]}
+      {box: {x: [-25.7, 2.3], y: [-55, -44.6], z: [-10, 10]}},
+      {box: {x: [2.3, 13], y: [-55, -44.6], z: [-2.8, 2.8]}},
+      {box: {x: [-40.7, -26], y: [-50.3, -44.6], z: [-10, 10]}},
+      {box: {x: [-45.7, -26], y: [-50.3, -44.6], z: [-5, 5]}}]}
   - id: finger-opening-clear
     kind: keep_out
     constraint: Finger opening in the guard is clear (trigger finger reaches the blade)

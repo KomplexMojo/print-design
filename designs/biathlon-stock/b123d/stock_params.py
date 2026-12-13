@@ -96,8 +96,13 @@ ACTIONS = {
                    # trigger pocket 26.2 wide -51..20, 1.2 mm off centre toward the bolt side (scan walls -14.3 / +11.9; Darren 2026-11-27), ledge 44.5 below the bore (29.4 below the bed, 43.5 below the top)
                    "act_trig_x0": "-51 mm", "act_trig_x1": "20 mm", "act_trig_off": "1.2 mm", "act_wall_h": "14.1 mm", "act_trig_drop": "29.4 mm",
                    "act_trig_nose_x0": "-63 mm", "act_trig_nose_w": "16 mm", "act_trig_nose_drop": "14.9 mm",
-                   # slot rear -44 -> -26 (Darren 2026-12-10): the guard opening rear moved 18 mm forward with the grip; the trigger blade is at X 0
-                   "trigger_slot_x0": "-26 mm", "trigger_slot_x1": "14 mm", "trigger_slot_width": "20 mm",
+                   # slot rear -44 -> -26 (Darren 2026-12-10) went with the grip by mistake: the PLA fit cradle (2026-12-13)
+                   # showed the trigger group could not drop at the rear, the slot was too narrow and square corners left a
+                   # gap round its round front lug. Darren card A (2026-12-13): the slot is the action's, decoupled from the
+                   # grip: factory 60 mm (-46..14, caliper 20 x 60 read on the wood), 23 wide centred on the pocket (1.6 mm
+                   # ledges as on the factory stock), front end a full round for the lug (photo estimate r 10)
+                   "trigger_slot_x0": "-46 mm", "trigger_slot_x1": "14 mm", "trigger_slot_width": "23 mm",
+                   "act_trig_slot_off": "1.2 mm", "act_trig_slot_front_r": "11.5 mm", "act_trig_hang": "6 mm",
                    "act_screw_d": "6 mm", "act_head_d": "10 mm", "act_pillar_d": "10 mm",
                    # Fortner straight-pull handle: one notch in the bolt-side wall, -71..2, floor 17.6 below the bore
                    "bolt_notch_x": "-34.5 mm", "bolt_notch_length": "73 mm", "bolt_notch_depth": "17.6 mm",
@@ -276,6 +281,9 @@ REGISTRY: list[P] = [
     _p("act_trig_x1", "mm", "22 mm", "action", "trigger to the front of the trigger pocket"),
     _p("act_trig_w", "mm", "26.2 mm", "action", "trigger pocket width"),
     _p("act_trig_off", "mm", "0 mm", "action", "trigger pocket centre offset from the bore centre plane, toward the bolt side"),
+    _p("act_trig_slot_off", "mm", "0 mm", "action", "trigger slot centre offset from the bore centre plane, toward the bolt side"),
+    _p("act_trig_slot_front_r", "mm", "5 mm", "action", "plan radius of the trigger slot's front corners (half the slot width = a full round)"),
+    _p("act_trig_hang", "mm", "6 mm", "action", "how far the trigger housing hangs below the pocket ledge, plus clearance: the slot's floor where it does not run through into the guard opening"),
     _p("act_trig_nose_x0", "mm", "-63 mm", "action", "trigger to the rear end of the narrow nose behind the trigger pocket"),
     _p("act_trig_nose_w", "mm", "16 mm", "action", "width of that nose"),
     _p("act_trig_nose_drop", "mm", "14.9 mm", "action", "bottom of the receiver bed down to the nose floor"),

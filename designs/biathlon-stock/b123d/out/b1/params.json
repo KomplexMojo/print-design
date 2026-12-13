@@ -1,5 +1,5 @@
 {
- "document": "build123d b1w",
+ "document": "build123d b1",
  "components": [
   "rear_stock",
   "main_body",
@@ -507,9 +507,9 @@
    "value_mm": 88.0
   },
   "trigger_slot_x0": {
-   "expression": "-26 mm",
+   "expression": "-46 mm",
    "unit": "mm",
-   "value_mm": -26.0
+   "value_mm": -46.0
   },
   "trigger_slot_x1": {
    "expression": "14 mm",
@@ -517,9 +517,9 @@
    "value_mm": 14.0
   },
   "trigger_slot_width": {
-   "expression": "20 mm",
+   "expression": "23 mm",
    "unit": "mm",
-   "value_mm": 20.0
+   "value_mm": 23.0
   },
   "finger_hole_x0": {
    "expression": "-42 mm",
@@ -665,6 +665,21 @@
    "expression": "1.2 mm",
    "unit": "mm",
    "value_mm": 1.2
+  },
+  "act_trig_slot_off": {
+   "expression": "1.2 mm",
+   "unit": "mm",
+   "value_mm": 1.2
+  },
+  "act_trig_slot_front_r": {
+   "expression": "11.5 mm",
+   "unit": "mm",
+   "value_mm": 11.5
+  },
+  "act_trig_hang": {
+   "expression": "6 mm",
+   "unit": "mm",
+   "value_mm": 6.0
   },
   "act_trig_nose_x0": {
    "expression": "-63 mm",
@@ -2637,9 +2652,9 @@
    "value_mm": 6.6
   },
   "act_pillar_id": {
-   "expression": "7 mm",
+   "expression": "8 mm",
    "unit": "mm",
-   "value_mm": 7.0
+   "value_mm": 8.0
   },
   "act_pillar_bore_d": {
    "expression": "act_pillar_d + 2 * fit_press",
@@ -2659,7 +2674,7 @@
   "chk_pillar_bolt": {
    "expression": "act_pillar_id - act_screw_d - 0.5 mm",
    "unit": "mm",
-   "value_mm": 0.5
+   "value_mm": 1.5
   },
   "chk_bolt_clamp": {
    "expression": "forend_depth - act_cbore - act_bed_r - 15 mm",
@@ -2811,10 +2826,20 @@
    "unit": "mm",
    "value_mm": 3.34
   },
-  "chk_trig_rear": {
-   "expression": "trigger_slot_x0 - (grip_front_x - grip_lean * (grip_top_y - finger_hole_y1))",
+  "trig_thru_x0": {
+   "expression": "grip_front_x - grip_lean * (grip_top_y - finger_hole_y1) + 5 mm",
    "unit": "mm",
-   "value_mm": 5.0
+   "value_mm": -26.0
+  },
+  "chk_trig_rear": {
+   "expression": "trig_thru_x0 - (grip_front_x - grip_lean * (grip_top_y - finger_hole_y1)) - 5 mm",
+   "unit": "mm",
+   "value_mm": 0.0
+  },
+  "chk_trig_recess": {
+   "expression": "(-act_trig_depth - act_trig_hang) - finger_hole_y1 - 1 mm",
+   "unit": "mm",
+   "value_mm": 3.505
   },
   "chk_trig_front": {
    "expression": "rel_front_x - trigger_slot_x1",
@@ -2822,9 +2847,9 @@
    "value_mm": 13.0
   },
   "chk_trig_pocket": {
-   "expression": "(act_trig_w - trigger_slot_width) / 2 - act_trig_off - 1.5 mm",
+   "expression": "(act_trig_w - trigger_slot_width) / 2 - abs(act_trig_off - act_trig_slot_off) - 1.5 mm",
    "unit": "mm",
-   "value_mm": 0.4
+   "value_mm": 0.1
   },
   "chk_trig_floor": {
    "expression": "-finger_hole_y1 - act_trig_depth - min_wall",
@@ -3080,6 +3105,26 @@
    "expression": "0.1 mm",
    "unit": "mm",
    "value_mm": 0.1
+  },
+  "fitc_win_n": {
+   "expression": "3",
+   "unit": "",
+   "value_mm": 3.0
+  },
+  "fitc_win_post": {
+   "expression": "3 mm",
+   "unit": "mm",
+   "value_mm": 3.0
+  },
+  "fitc_win_sill": {
+   "expression": "1.5 mm",
+   "unit": "mm",
+   "value_mm": 1.5
+  },
+  "fitc_win_apex": {
+   "expression": "-21 mm",
+   "unit": "mm",
+   "value_mm": -21.0
   },
   "bungee_d": {
    "expression": "8 mm",
@@ -3734,7 +3779,7 @@
   "lu_key_x1": {
    "expression": "trigger_slot_x0 - 14 mm",
    "unit": "mm",
-   "value_mm": -40.0
+   "value_mm": -60.0
   },
   "lu_v_rear_r": {
    "expression": "guard_rear_r",
@@ -4075,7 +4120,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-AW2MFF",
+  "serial": "R66-AFB87B",
   "revision": "r66"
  }
 }

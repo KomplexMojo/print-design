@@ -331,6 +331,16 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
 - Fit cradle (Darren 2026-12-12): `Template.fit_cradle()` builds the quick-print test cradle from the same cutters,
   exported to `out/<build>/fit/` (kept out of the part list and the assembly) and `print/fit_cradle.3mf`. Pins in the
   bedding bolt holes, a printed bar for the recoil key. `fitc_*` rows shape only the cradle and stay out of the serial.
+- Trigger slot (Darren card A, 2026-12-13, after the PLA fit cradle): the slot through the trigger pocket's ledge is
+  the action's, not the grip's. PR 60 had moved its rear with the grip (-44 -> -26) and the trigger group could not
+  drop at the rear; it was also too narrow, and its square front corners left a gap round the housing's round lug.
+  Now the factory 60 mm (`trigger_slot_x0` -46 .. 14), 23 wide centred on the off-centre pocket (`act_trig_slot_off`,
+  1.6 mm ledges), front corners `act_trig_slot_front_r` 11.5 (a full round), rear corners `pocket_r`
+  (`slot_prism`/`slot_cutter`). From `trig_thru_x0` (5 mm inside the guard opening's rear) forward it runs down into
+  the guard opening; behind that it is a blind recess `act_trig_hang` (6 mm, photo estimate) below the ledge, hidden in
+  the main body floor and the grip's plug top. Grip, guard opening and standing block do not move; IBU depth is
+  unchanged. The fit cradle got viewing windows in the pocket walls (`fitc_win_*`). Lug radius and hang are photo
+  estimates: Darren's next cradle print confirms them.
 - Fit range and range sweep (Darren card 2026-12-12: stated fit range now): the locked
   layout takes a STATED fit range and the builder refuses the rest in plain words (`fit_range.py`); stretching the
   design to the fit app's full range is queued. A shorter cheek-to-eye raises only the comb, a taller riser over the
