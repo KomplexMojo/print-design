@@ -1,5 +1,7 @@
 # Print files: b1
 
+> **Academic use only. Any real use is at your own risk.** This stock design has not been tested, certified or approved for use on a real rifle. A printed stock can crack, break or come loose, which could injure people and damage an action and barrel worth around US$6,000. No warranty of any kind, no liability, not legal advice. Read DISCLAIMER.md before printing, fitting or shooting.
+
 Open each .3mf in Bambu Studio (File > Import, or drag in). It is already in print orientation on the H2S plate: do not auto-orient. Then pick the preset, add supports only where listed in the print guide, slice and send.
 
 | Part | Orientation | Turned on plate | Size X x Y x Z (mm) | Material | Overhang > 45° (cm²) |

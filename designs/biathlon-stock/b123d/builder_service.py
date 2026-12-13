@@ -305,6 +305,13 @@ class Builder:
                           ("print/plates.png", "print_plates.png")):
             if (f / extra).exists():
                 shutil.copy2(f / extra, tmp / to)
+        notice = self.source / "DISCLAIMER.md"   # academic-use notice travels with every export (Darren 2026-12-13)
+        if notice.exists():
+            shutil.copy2(notice, tmp / "DISCLAIMER.md")
+        else:
+            (tmp / "DISCLAIMER.md").write_text("# Academic use only, at your own risk\n\nThis stock design has not been tested, "
+                                               "certified or approved for use on a real rifle. No warranty, no liability, "
+                                               "not legal advice.\n")
         guide = self.source / REL / "PRINT_GUIDE.md"
         if guide.exists():
             shutil.copy2(guide, tmp / "print_guide.md")
