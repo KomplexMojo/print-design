@@ -57,22 +57,51 @@ def record(hand: str = "left", **m) -> dict:
     return d
 
 
-def cases() -> dict[str, dict]:
+def bounds() -> dict[str, tuple[float, float]]:
+    """Each measurement's sweep range: the fit app's typical range cut to what this stock design takes
+    (fit_range.envelope, the reference athlete's other measurements held)."""
+    import fit_range
+    env = fit_range.envelope()
+    out = {}
+    for k, (lo, hi) in RANGES.items():
+        e = env.get(k)
+        out[k] = (max(lo, e[0]), min(hi, e[1])) if e else (lo, hi)
+    return out
+
+
+def cases(check_range=True) -> dict[str, dict]:
+    """The sweep: each measurement's ends alone, the butt corners (LOP x cheek), the forestock corners (hand stop x
+    front harness) and a small and a large hand, both hands. Combinations outside the fit range are dropped (the
+    builder refuses them in plain words); "refused-*" cases must be refused."""
+    B = bounds()
     c = {"est-1212": record("left", AA=350, P=30), "est-1212-rh": record("right", AA=350, P=30)}
     for hand in ("left", "right"):
         h = "lh" if hand == "left" else "rh"
-        for k in ("AG", "AH", "AI"):            # positions along the stock: each end alone
-            lo, hi = RANGES[k]
-            c[f"{h}-{k}-{lo}"] = record(hand, **{k: lo})
-            c[f"{h}-{k}-{hi}"] = record(hand, **{k: hi})
-        # corners: the butt (LOP x cheek) and the forestock (hand stop x harness front)
-        for aa in RANGES["AA"]:
-            for p in RANGES["P"]:
-                c[f"{h}-AA{aa}-P{p}"] = record(hand, AA=aa, P=p)
-        c[f"{h}-AG300-AH560"] = record(hand, AG=300, AH=560)
-        c[f"{h}-AG480-AH300"] = record(hand, AG=480, AH=300)
-        c[f"{h}-hand-small"] = record(hand, G=90, J=70, M=30)
-        c[f"{h}-hand-large"] = record(hand, G=125, J=100, M=48)
+        for k in ("AG", "AH", "AI"):
+            lo, hi = B[k]
+            c[f"{h}-{k}-{lo:g}"] = record(hand, **{k: lo})
+            c[f"{h}-{k}-{hi:g}"] = record(hand, **{k: hi})
+        for aa in B["AA"]:
+            for p in B["P"]:
+                c[f"{h}-AA{aa:g}-P{p:g}"] = record(hand, AA=aa, P=p)
+        (ag0, ag1), (ah0, ah1) = B["AG"], B["AH"]
+        c[f"{h}-AG{ag0:g}-AH{ah1:g}"] = record(hand, AG=ag0, AH=ah1)
+        c[f"{h}-AG{ag1:g}-AH{ah1:g}"] = record(hand, AG=ag1, AH=ah1)
+        c[f"{h}-hand-small"] = record(hand, G=B["G"][0], J=B["J"][0], M=B["M"][0])
+        c[f"{h}-hand-large"] = record(hand, G=B["G"][1], J=B["J"][1], M=B["M"][1])
+    if check_range:
+        import tempfile
+        import fit_range
+        keep = {}
+        for k, d in c.items():
+            with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+                json.dump(d, f)
+            if not fit_range.problems(Path(f.name)):
+                keep[k] = d
+            Path(f.name).unlink()
+        c = keep
+    c["refused-AA290"] = record("left", AA=290)
+    c["refused-AG480"] = record("left", AG=480)
     return c
 
 
@@ -85,8 +114,9 @@ def run_case(name: str, doc: dict) -> dict:
     r = subprocess.run([sys.executable, HERE / "build_athlete.py", f, "--out-root", root, "--no-view"],
                        cwd=HERE, capture_output=True, text=True)
     (OUT / f"{name}.log").write_text(r.stdout + r.stderr)
-    print(f"{name}: {'PASS' if r.returncode == 0 else 'FAIL'}", flush=True)
-    return {"case": name, "ok": r.returncode == 0}
+    ok = r.returncode == 3 if name.startswith("refused-") else r.returncode == 0
+    print(f"{name}: {'PASS' if ok else 'FAIL'}", flush=True)
+    return {"case": name, "ok": ok}
 
 
 def summary() -> str:

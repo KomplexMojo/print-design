@@ -15,6 +15,8 @@ What it does, in order (about 4 to 8 minutes on the Mac):
   5. shows the build in the viewer (http://127.0.0.1:3939/viewer; pinned there when the viewer service runs, until
      a newer committed design build or `view.py --unpin`) and opens the print folder in Finder
 
+Before step 2 the record is checked against the design's fit range (fit_range.py): a measurement outside what the
+locked layout takes stops it there, with the measurement, the range that works and why (exit 3, nothing built).
 Exit code 0 only when every check passes. A failing build is still shown, so you can see what is wrong.
 Athlete builds stay local (out/athletes/ is not committed); the committed design builds (out/b1) are unchanged.
 builder_service.py runs this for the fit app's "Build my stock" button.
@@ -222,6 +224,15 @@ def main(argv=None):
         st.put(state="failed", ok=False, problems=[f"The fit record could not be read: {e}"])
         print(f"fit record not usable: {e}")
         return 2
+    import fit_range
+    out_of_range = fit_range.problems(fit)
+    if out_of_range:                          # outside what the locked layout takes: say so before a long build
+        msgs = out_of_range
+        st.put(state="failed", ok=False, problems=msgs, serial=pl["serial"], fitted=pl["fitted"])
+        print("CHECKS FAILED: the measurements are outside what this stock design takes (nothing built)")
+        for m in msgs:
+            print("  -", m)
+        return 3
     out = (a.out_root.expanduser() / pl["serial"]).resolve()
     head = {"serial": pl["serial"], "athlete": pl["name"], "club": pl["club"], "folder": str(out),
             "choices": choices_table(pl), "fitted": pl["fitted"], "warnings": pl["warnings"]}
