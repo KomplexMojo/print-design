@@ -122,6 +122,8 @@ topology:
   parts: [main_body, forestock, rear_stock]   # hand stop is all functional (locked); grip guard is fit-driven;
                                               # standing block and small parts have no load case
   mesh_size: 8.0          # BESO mesh (linear tets for the iterations, quadratic for the SF check of the result)
+  mesh_size_part: {rear_stock: 4.0}    # rear stock: even 4 mm, no curvature refinement (with it, ~200k tets and beso's
+  mesh_curvature_part: {rear_stock: 0} # filter runs a 16 GB machine out of memory
   iterations_limit: 60
   panel_web: 0.5          # recessed-panel variant (Darren 2026-12-13, like the rear panel): where BESO opens a
                           # window, keep a centred web of this fraction of the local thickness instead

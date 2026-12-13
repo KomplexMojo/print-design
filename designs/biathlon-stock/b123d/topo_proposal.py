@@ -7,13 +7,15 @@
 Each part keeps its locked zones (fea_cases.yaml `locked:` + `topology.locked:`, material within hardware_lock of a
 bought part) and may lose the rest. BESO (github.com/calculix/beso, LGPL; BESO_DIR = a checkout) removes the least
 loaded material step by step under every load case of the part (gate cases + `topology.cases`). Each mass level is
-then re-solved with quadratic tets and the layer-direction utilisation of fea_check; the lightest level that keeps
-SF >= sf_min in every case is the proposal. It writes out/<build>/fea/topo/:
+then re-solved with quadratic tets: solid walls and an infill core from the part's print profile (topology.print;
+Darren 2026-12-13), layer direction from its print orientation, fea_check's utilisation. The lightest level that
+keeps SF >= sf_min in every case is the proposal. --resume reuses a part's finished beso run (mesh saved with it);
+--redraw re-makes the STLs and PNGs from saved runs without solving. It writes out/<build>/fea/topo/:
 
-    zones.png, zones_<part>.png      locked (by reason) vs design material
-    <part>__proposal.stl             the proposed shape (kept elements' outer surface), for the viewer
-    <part>__locked.stl               the locked material alone
-    <part>.png                       side views: current outline, proposal, locked zones
+    zones.png                        locked (by reason) vs design material
+    <part>__windows.stl              the lightest passing shape, cut through (viewer: view.py --topo)
+    <part>__panel.stl                the same with a centred web kept: recessed panels, outline kept
+    <part>__<variant>.png            side views: proposal over the current part
     results.json, report.md          mass now / proposed, saved, SF per case per level
 
 It never changes geometry. An approved shape is rebuilt in build123d under the design rules (smooth curves, 45 deg
@@ -215,8 +217,9 @@ def write_beso_deck(path, nodes, tets, design, bcs, mat):
     new[corner] = np.arange(1, len(corner) + 1)
     with open(path, "w") as f:
         f.write("*HEADING\nbiathlon stock topo_proposal\n*NODE, NSET=NALL\n")
-        for i, p in zip(new[corner], nodes[corner]):
-            f.write(f"{i},{p[0]:.5f},{p[1]:.5f},{p[2]:.5f}\n")
+        q = np.round(nodes[corner] * 1024) / 1024       # binary-exact coordinates: beso's filter sectors key on them
+        for i, p in zip(new[corner], q):
+            f.write(f"{i},{p[0]:.6f},{p[1]:.6f},{p[2]:.6f}\n")
         f.write("*ELEMENT, TYPE=C3D4, ELSET=EALL\n")
         for i, t in enumerate(tets[:, :4], 1):
             f.write(f"{i}," + ",".join(str(int(new[v])) for v in t) + "\n")
@@ -286,6 +289,11 @@ def run_beso(work: Path, deck: Path, mat, mass_goal, limit, frange):
     env = dict(os.environ, OMP_NUM_THREADS=str(os.cpu_count() or 4), MPLBACKEND="Agg")
     r = subprocess.run([sys.executable, "beso_main.py"], cwd=work, capture_output=True, text=True, env=env)
     (work / "beso.log").write_text(r.stdout + r.stderr)
+    return read_states(work)
+
+
+def read_states(work: Path):
+    """beso's element states per iteration (file<i>.csv), as [(iteration, {element: state})]."""
     out = []
     for csv in sorted(work.glob("*.csv")):
         it = "".join(ch for ch in csv.stem.rsplit("_", 1)[-1] if ch.isdigit())
@@ -332,6 +340,38 @@ def boundary_mesh(nodes, tets, keep, smooth=6):
     m.remove_unreferenced_vertices()
     if smooth:
         trimesh.smoothing.filter_taubin(m, iterations=smooth)
+    m.fix_normals()
+    return m
+
+
+def proposal_surface(nodes, tets, keep, part_mesh=None, pitch=1.0, sigma=0.7, seed=0, max_faces=60000):
+    """Clean, smooth outer surface of a proposal for the viewer: the kept tets rasterised on a voxel grid (random
+    points in each tet, about 4 per voxel volume), a light Gaussian blur, then marching cubes. Tet faces straight
+    from BESO make spikes where kept elements touch only at an edge."""
+    import trimesh
+    from scipy.ndimage import gaussian_filter
+    from skimage.measure import marching_cubes
+    rng = np.random.default_rng(seed)
+    t = tets[keep][:, :4]
+    p = nodes[t]                                              # (E, 4, 3)
+    vol = np.abs(np.einsum("ij,ij->i", np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), p[:, 3] - p[:, 0])) / 6
+    k = np.maximum(1, np.ceil(4 * vol / pitch ** 3)).astype(int)
+    e = np.repeat(np.arange(len(t)), k)
+    w = -np.log(rng.random((len(e), 4)))                      # uniform barycentric (Dirichlet 1,1,1,1)
+    w /= w.sum(1, keepdims=True)
+    pts = np.einsum("ij,ijk->ik", w, p[e])
+    lo = nodes.min(0) - 2 * pitch
+    ijk = np.floor((pts - lo) / pitch).astype(int)
+    shape = np.ceil((nodes.max(0) + 2 * pitch - lo) / pitch).astype(int) + 1
+    grid = np.zeros(shape, np.float32)
+    grid[tuple(ijk.T)] = 1.0
+    v, f, _, _ = marching_cubes(gaussian_filter(grid, sigma), 0.5)
+    m = trimesh.Trimesh(vertices=v * pitch + lo + pitch / 2, faces=f, process=True)
+    if len(m.faces) > max_faces:                              # keep the committed STLs small (a few MB)
+        try:
+            m = m.simplify_quadric_decimation(face_count=max_faces)
+        except Exception as e:  # noqa: BLE001 (optional fast_simplification)
+            print(f"  proposal surface not decimated: {e}")
     m.fix_normals()
     return m
 
@@ -476,7 +516,7 @@ def side_views(path, part, current, proposal, locked, mass_txt):
 
 
 # ---------------------------------------------------------------------------------------------------- main run
-def run(build: Path, parts, material, cfg, st, topo, out: Path):
+def run(build: Path, parts, material, cfg, st, topo, out: Path, resume=False):
     import trimesh
     out.mkdir(parents=True, exist_ok=True)
     P = fc.Params(build)
@@ -498,8 +538,15 @@ def run(build: Path, parts, material, cfg, st, topo, out: Path):
         core = infill_material(mat, ps, pr["infill_law"])
         print(f"{part}: meshing ({pset} print: {ps['walls_mm']} mm walls, {ps['infill'] * 100:.0f}% {ps['pattern']})",
               flush=True)
-        size = topo.get("mesh_size", st["mesh_size"])
-        nodes, tets, tris, quality = fc.mesh_part(build / f"{part}.step", size, min(st["mesh_min"], size / 2))
+        size = (topo.get("mesh_size_part") or {}).get(part, topo.get("mesh_size", st["mesh_size"]))
+        work = out / f"beso_{part}"
+        saved_mesh = work / "mesh.npz"                        # HXT meshing is not repeatable: keep the mesh with beso's states
+        if resume and saved_mesh.exists():
+            z = np.load(saved_mesh)
+            nodes, tets, tris = z["nodes"], z["tets"], z["tris"]
+        else:
+            nodes, tets, tris, _ = fc.mesh_part(build / f"{part}.step", size, min(st["mesh_min"], size / 2),
+                                                 (topo.get("mesh_curvature_part") or {}).get(part, 12))
         cur = trimesh.load(build / f"{part}.stl")
         cent = nodes[tets[:, :4]].mean(1)
         sd = fc.surface_distance(cur, cent) if topo.get("skin_locked") else None
@@ -512,15 +559,21 @@ def run(build: Path, parts, material, cfg, st, topo, out: Path):
                 raise SystemExit(f"topo_proposal: case {name}: {len(fx)} held nodes / {len(lt)} loaded faces")
         n = fc.layer_normal(part, build)
         vol = fc.tet_volumes(nodes, tets)
-        work = out / f"beso_{part}"
-        shutil.rmtree(work, ignore_errors=True)
-        work.mkdir(parents=True)
         deck = work / f"{part}.inp"
-        write_beso_deck(deck, nodes, tets, design, bcs, mat)
+        reuse = resume and saved_mesh.exists() and len(list(work.glob("file*.csv"))) > 1
+        if not reuse:
+            shutil.rmtree(work, ignore_errors=True)
+            work.mkdir(parents=True)
+            np.savez_compressed(saved_mesh, nodes=nodes, tets=tets, tris=tris)
+            write_beso_deck(deck, nodes, tets, design, bcs, mat)
         goals = sorted(topo["mass_goals"], reverse=True)
         print(f"{part}: {len(tets)} tets, {vol[design].sum() / vol.sum() * 100:.0f}% of volume free, {len(bcs)} cases; "
               f"beso to {goals[-1]}", flush=True)
-        its = run_beso(work, deck, mat, goals[-1], topo.get("iterations_limit", 60), round(1.5 * size, 2))
+        if reuse:                                             # an interrupted run: same mesh, keep beso's states
+            its = read_states(work)
+        else:
+            its = run_beso(work, deck, mat, goals[-1], topo.get("iterations_limit", 60),
+                           float(2 ** np.ceil(np.log2(1.5 * size))))   # power of two: exact sector arithmetic
         print(f"{part}: beso {len(its)} iterations ({time.time() - t0:.0f} s)", flush=True)
         dvol = vol[design].sum()
         anchors = np.unique(np.concatenate([b[0] for b in bcs]))
@@ -560,24 +613,24 @@ def run(build: Path, parts, material, cfg, st, topo, out: Path):
                 if rec["pass"] and (vname not in best or rec["mass_g"] < best[vname][1]["mass_g"]):
                     best[vname] = (kp, rec)
         summary = {}
+        np.savez_compressed(work / "keep.npz", **{v: kp for v, (kp, _) in best.items()})   # re-draw without re-solving
         for vname, (kp, rec) in best.items():
-            boundary_mesh(nodes, tets, kp).export(out / f"{part}__{vname}.stl")
+            surf = proposal_surface(nodes, tets, kp, cur)
+            surf.export(out / f"{part}__{vname}.stl")
             saved = base["mass_g"] - rec["mass_g"]
             txt = (f"{base['mass_g']} g -> {rec['mass_g']} g printed in {mat_name} (-{saved} g, "
                    f"{saved / base['mass_g'] * 100:.0f}%), min SF {min(rec['sf'].values()):.1f}")
-            side_views(out / f"{part}__{vname}.png", part, cur, boundary_mesh(nodes, tets, kp), None,
+            side_views(out / f"{part}__{vname}.png", part, cur, surf, None,
                        f"{vname}: {txt}")
             summary[vname] = dict(rec, saved_g=saved, saved_pct=round(saved / base["mass_g"] * 100, 1), summary=txt)
             print(f"{part} {vname}: {txt}", flush=True)
-        if (~design).any():
-            boundary_mesh(nodes, tets, ~design, smooth=0).export(out / f"{part}__locked.stl")
         results["parts"][part] = {"levels": levels, "proposals": summary, "print": ps,
                                   "cases": {k: v.get("why", "") for k, v in cases.items()},
                                   "seconds": round(time.time() - t0)}
         res_path.write_text(json.dumps(results, indent=1))
         (out / "report.md").write_text(report_md(results))
         for f in work.glob("*"):                              # keep the beso log and conf only
-            if f.name not in ("beso.log", "beso_conf.py", "Mass.png"):
+            if f.name not in ("beso.log", "beso_conf.py", "Mass.png", "mesh.npz") and not f.name.startswith("file"):
                 shutil.rmtree(f) if f.is_dir() else f.unlink()
         print(f"{part}: done ({time.time() - t0:.0f} s)", flush=True)
     (out / "report.md").write_text(report_md(results))
@@ -611,6 +664,39 @@ def report_md(r):
     return "\n".join(L) + "\n"
 
 
+def redraw(build: Path, parts, cfg, st, topo, out: Path):
+    """Re-make each proposal's STL and PNG from the saved mesh and beso states (no solving), e.g. after a change
+    to how the surface is drawn. Uses the iteration results.json recorded for each variant."""
+    import trimesh
+    P = fc.Params(build)
+    hw = hardware_tree(build)
+    results = json.loads((out / "results.json").read_text())
+    for part in parts:
+        rp = results["parts"].get(part)
+        work = out / f"beso_{part}"
+        if not rp or not (work / "mesh.npz").exists():
+            print(f"{part}: no saved mesh or results, run it first")
+            continue
+        z = np.load(work / "mesh.npz")
+        nodes, tets = z["nodes"], z["tets"]
+        cur = trimesh.load(build / f"{part}.stl")
+        cent = nodes[tets[:, :4]].mean(1)
+        design = classify(part, cent, cfg, st, P, hw) == "design"
+        states = dict(read_states(work))
+        cases = part_cases(part, cfg, topo)
+        anchors = np.unique(np.concatenate([case_bcs(cs, nodes, z["tris"], build, st, P)[0] for cs in cases.values()]))
+        for vname, rec in rp["proposals"].items():
+            s = states[rec["iteration"]]
+            keep = np.array([s.get(i + 1, 1.0) >= 0.5 for i in range(len(tets))]) | ~design
+            keep = keep_connected(tets, keep, anchors)
+            if vname == "panel":
+                keep = keep_connected(tets, panel_keep(cent, design, keep, topo.get("panel_web", 0.5)), anchors)
+            surf = proposal_surface(nodes, tets, keep, cur)
+            surf.export(out / f"{part}__{vname}.stl")
+            side_views(out / f"{part}__{vname}.png", part, cur, surf, None, f"{vname}: {rec['summary']}")
+            print(f"{part} {vname}: redrawn")
+
+
 # ---------------------------------------------------------------------------------------------------- CLI
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -621,11 +707,14 @@ def main(argv=None):
     ap.add_argument("--mesh-size", type=float, help="override topology.mesh_size (mm)")
     ap.add_argument("--iterations", type=int, help="override topology.iterations_limit")
     ap.add_argument("--goals", type=float, nargs="+", help="override topology.mass_goals")
+    ap.add_argument("--redraw", action="store_true", help="re-make the proposal STLs and PNGs from saved results")
+    ap.add_argument("--resume", action="store_true", help="reuse a part's finished beso states (same mesh settings)")
     ap.add_argument("--out", type=Path, help="output folder (default <build>/fea/topo)")
     a = ap.parse_args(argv)
     cfg, st, topo = config()
     if a.mesh_size:
         topo["mesh_size"] = a.mesh_size
+        topo["mesh_size_part"] = {}
     if a.iterations:
         topo["iterations_limit"] = a.iterations
     if a.goals:
@@ -637,7 +726,9 @@ def main(argv=None):
         print(png)
         print(json.dumps(stats, indent=1))
         return 0
-    return run(a.build, parts, a.material, cfg, st, topo, out)
+    if a.redraw:
+        return redraw(a.build, parts, cfg, st, topo, out)
+    return run(a.build, parts, a.material, cfg, st, topo, out, a.resume)
 
 
 if __name__ == "__main__":
