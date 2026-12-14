@@ -85,6 +85,8 @@ def build(p, F, mark_lines):
     if lower is not None:
         heart, lower, block = PA.lower_joint(p, kit, heart, lower, RH)
     PA.hardware_bought(p, kit, F)
+    if F.option_d:
+        heart = PA.option_d_panels(p, R, heart, "main_body")
     out = {"rear_stock": rear, "main_body": heart, "forestock": fore, "bungee_clamp": PA.bungee_clamp(p),
            "bolt_caps": bd.Compound(kit.caps)}
     if hs is not None:

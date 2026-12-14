@@ -80,13 +80,20 @@ _ST = SLING_TYPES[SLING_TYPE]
 # become [demo] rows. Panels are recessed the same way as the rear panel: 45 degree walls, rim and floor blends.
 #   fore_side: a long panel on the face (harness) side, between the front joint and the harness boss, where BESO
 #              took the outer layer away. fore_nose: one panel each side of the nose, ahead of the harness boss and
-#              the spare-mag pad. The rear stock keeps its panel (rear_window_type 2): BESO's rear removal falls inside it.
+#              the spare-mag pad. main_mag: the main body's mag side, behind the IBU marking strip. The rear stock
+#              keeps its panel (rear_window_type 2): BESO's rear removal falls inside it.
 OPTION_D = os.environ.get("OPTION_D", "0") == "1"
 OPTION_D_PANELS = {
-    "fore_side": {"x0": "front_split + 25 mm", "x1": "harness_front_position - 40 mm", "y0": "-40 mm", "y1": "-11 mm",
-                  "depth": "6 mm", "corner_r": "10 mm", "sides": "face"},
-    "fore_nose": {"x0": "harness_front_position + 32 mm", "x1": "forend_tip - 25 mm", "y0": "-38 mm", "y1": "-11 mm",
-                  "depth": "6 mm", "corner_r": "10 mm", "sides": "both"},
+    # round 2 (Darren 2026-12-13: "deeper", main body too). Depths keep at least 4.5 mm of wall to the barrel channel,
+    # the beam channels and the action inlet (measured on b1).
+    "fore_side": {"part": "forestock", "x0": "front_split + 25 mm", "x1": "harness_front_position - 40 mm",
+                  "y0": "-42 mm", "y1": "-12 mm", "depth": "10 mm", "corner_r": "12 mm", "sides": "face"},
+    "fore_nose": {"part": "forestock", "x0": "harness_front_position + 32 mm", "x1": "forend_tip - 20 mm",
+                  "y0": "-40 mm", "y1": "-12 mm", "depth": "10 mm", "corner_r": "12 mm", "sides": "both"},
+    # main body: the mag side only. It prints face side down, so a face-side panel floor would hang over support on a
+    # visible surface. Stops 10 mm short of the IBU marking strip (marking_start, 40 mm high, both sides).
+    "main_mag": {"part": "main_body", "x0": "30 mm", "x1": "marking_start - 10 mm",
+                 "y0": "-46 mm", "y1": "-12 mm", "depth": "6 mm", "corner_r": "12 mm", "sides": "mag"},
     "wall_ang": "45 deg", "blend": "3 mm",
 }
 

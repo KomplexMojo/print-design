@@ -59,7 +59,7 @@ def forestock(p, R, F, mark_lines=None):
 
     f = mags_top(p, R, F, f)
     if F.option_d:
-        f = option_d_fore(p, R, f)
+        f = option_d_panels(p, R, f, "forestock")
     pre = f
     n0 = len(R.notes)
     f = harness(p, R, F, f)
@@ -76,19 +76,22 @@ def forestock(p, R, F, mark_lines=None):
         return harness(p, R, F, marking(p, pre, mark_lines))
 
 
-def option_d_fore(p, R, f):
-    """Option D sample (Darren 2026-12-13): recessed panels on the forestock where the BESO panel proposal pressed the
-    faces in (design_params.OPTION_D_PANELS). Same construction as the rear panel: an outline on the side plane, cut
-    `depth` in with walls leaning wall_ang, rim and floor blended. Forestock prints upright (+X up), so the walls
-    facing the joint are 45 degree overhangs and the floors are vertical."""
+def option_d_panels(p, R, f, part):
+    """Option D sample (Darren 2026-12-13): recessed panels where the BESO panel proposal pressed the faces in
+    (design_params.OPTION_D_PANELS, the entries for `part`). Same construction as the rear panel: an outline on the
+    side plane, cut `depth` in with walls leaning wall_ang, rim and floor blended. The forestock prints upright (+X up):
+    walls facing the joint are 45 degree overhangs, floors vertical. The main body prints face side down, so its
+    panel is on the mag side (up): its floor faces up and its walls lean 45 degrees."""
     D = DP.OPTION_D_PANELS
     t = math.degrees(p.ev(D["wall_ang"])) if p.ev(D["wall_ang"]) < 2 else p.ev(D["wall_ang"])
-    for name in ("fore_side", "fore_nose"):
-        q = {k: (p.ev(v) if k != "sides" else v) for k, v in D[name].items()}
+    for name, spec in D.items():
+        if not isinstance(spec, dict) or spec["part"] != part:
+            continue
+        q = {k: (p.ev(v) if k not in ("sides", "part") else v) for k, v in spec.items()}
         c = q["corner_r"]
         fx = face_xy([(q["x0"], q["y0"]), (q["x1"], q["y0"]), (q["x1"], q["y1"]), (q["x0"], q["y1"])])
         fx = bd.offset(bd.offset(fx, -c, kind=bd.Kind.ARC).faces()[0], c, kind=bd.Kind.ARC).faces()[0]
-        sides = (p.face_side,) if q["sides"] == "face" else (1, -1)
+        sides = {"face": (p.face_side,), "mag": (p.mag_side,)}.get(q["sides"], (1, -1))
         for sg in sides:
             sg = 1 if sg > 0 else -1
             zf = sg * p.body_width / 2
