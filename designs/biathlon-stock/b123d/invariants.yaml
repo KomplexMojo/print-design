@@ -59,7 +59,7 @@ groups:
       trigger_slot_width: 23        # card A: factory 1.6 mm ledges, centred on the off-centre pocket
       act_trig_slot_off: 1.2
       act_screw_front_x: 120.71    # 85.31 c-c (gauge frame 2026-12-14)
-      act_key_x: 44.11             # gauge frame 2026-12-14: key centre 11.21 ahead of the rear bolt
+      act_key_x: 42.9              # short cradle 2026-12-14: key centre 10 ahead of the rear bolt centre (Darren)
       act_key_w: 5
       action_front: 133           # Darren 2026-12-14: bed ended ~4 mm ahead of the receiver's front face (fit cradle)
 
@@ -108,9 +108,9 @@ groups:
 
   - id: cross-key-seat
     kind: keep_out
-    constraint: Cross key seat is open for the 20.0 x 5 key at X 44.11 (gauge frame 2026-12-14; 5.41 from X 45 before), 4 mm below the bed (+0.5); region is common to both
+    constraint: Cross key seat is open for the 20.0 x 5 key at X 42.9 (short cradle 2026-12-14, 10 c-c from the rear bolt; 5.41 from X 45 before), 4 mm below the bed (+0.5); region is common to both
     source: Darren 2026-11-28 (#8); r48 changed from the 34 x 4.5 placeholder
-    region: {box: {x: [45.0, 48.9], y: [-19.4, -15.6], z: [-7.0, 7.0]}}
+    region: {box: {x: [45.0, 47.7], y: [-19.4, -15.6], z: [-7.0, 7.0]}}
 
   - id: locating-pin
     kind: keep_out

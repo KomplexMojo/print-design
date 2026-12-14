@@ -92,7 +92,7 @@ ACTIONS = {
                    "act_screw_front_x": "120.71 mm", "act_pin_x": "131 mm",   # 85.31 c-c (calipers + gauge frame, Darren 2026-12-14)
                    # steel cross key (recoil abutment, #8 / #21): 20.0 across x 5.41 along the bore, rounded ends,
                    # stands 4 mm proud of the bed (seat 0.5 deeper)
-                   "act_key_x": "44.11 mm", "act_key_w": "5 mm",   # gauge frame 2026-12-14: key 5 long (Darren), centre 11.21 ahead of the rear bolt (was 45 / 5.41)
+                   "act_key_x": "42.9 mm", "act_key_w": "5 mm",   # short cradle 2026-12-14 (Darren): key 5 long, centre 10 ahead of the rear bolt centre (front of key 15 from rear edge of bolt hole; gauge 11.21 was 1 mm forward; was 45 / 5.41)
                     "act_key_len": "20 mm", "act_key_d": "4.5 mm",
                    "act_screw_rear_x": "35.4 mm",
                    # trigger pocket 26.2 wide -51..20, 1.2 mm off centre toward the bolt side (scan walls -14.3 / +11.9; Darren 2026-11-27), ledge 44.5 below the bore (29.4 below the bed, 43.5 below the top)

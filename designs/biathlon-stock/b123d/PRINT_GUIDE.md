@@ -139,7 +139,7 @@ Since 2026-12-13 (card A) the ledge's trigger slot is the factory 60 mm (X -46..
 round front end for the housing's lug, and each trigger-pocket side wall has viewing windows with 45 degree peaks
 (three on the far side, one on the safety side, which keeps its backing) so you can see where the trigger group touches.
 `print/fit_cradle_short.3mf` (2026-12-14) is the same cradle cut 8 mm past both bedding bolts (about 25 cm³): a quick
-re-check of the bolts, the recoil bar and the magazine release without reprinting the whole cradle.
+re-check of the bolts, the recoil bar and the magazine release without reprinting the whole cradle. Second print (Darren 2026-12-14): the bar bound and sat ~1 mm forward, so the key centre is now 10 mm ahead of the rear bolt centre and the printed bar is 4.3 long (was 4.8).
 
 | Zone | Where | b1 |
 | --- | --- | --- |
