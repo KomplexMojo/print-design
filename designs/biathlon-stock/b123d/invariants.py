@@ -85,7 +85,7 @@ class Model:
         pj = mdl.export / "params.json"
         if pj.exists():
             mdl.params = json.loads(pj.read_text())["params"]
-        br = mdl.export / "build_report.json"         # build style flags (Option D sample: OPTION_D=1)
+        br = mdl.export / "build_report.json"         # build style flags (Option D, the build style since 2026-12-14)
         if br.exists():
             meta = json.loads(br.read_text())
             meta = meta.get("meta", meta)

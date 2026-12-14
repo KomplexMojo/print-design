@@ -1,6 +1,6 @@
 # Design invariants: b1
 
-**PASS**: 106 of 106 checks pass.
+**PASS**: 111 of 111 checks pass.
 
 ## All checks
 
@@ -57,10 +57,14 @@
 | ok | ibu-depth-140 | IBU depth below the bore ≤ 140 mm from the grip's front to the forend tip (block, guard, forestock and hand stop count; the pistol grip does not, F-09) | clear |
 | ok | ibu-cheek-40-right | Cheek piece ≤ 40 mm thick (right side) | clear |
 | ok | ibu-cheek-40-left | Cheek piece ≤ 40 mm thick (left side) | clear |
-| ok | ibu-marking-right | IBU marking panel (right side), a sticker area - flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger | 100% solid |
-| ok | ibu-marking-right-flat | Nothing stands out of the right sticker area (flat within 0.9 mm) | clear |
-| ok | ibu-marking-left | IBU marking panel (left side), a sticker area - flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger | 100% solid |
-| ok | ibu-marking-left-flat | Nothing stands out of the left sticker area (flat within 0.9 mm) | clear |
+| skip | ibu-marking-right | IBU marking panel (right side), a sticker area - flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger | skipped: not this build style (absent_option option_d) |
+| skip | ibu-marking-right-flat | Nothing stands out of the right sticker area (flat within 0.9 mm) | skipped: not this build style (absent_option option_d) |
+| skip | ibu-marking-left | IBU marking panel (left side), a sticker area - flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger | skipped: not this build style (absent_option option_d) |
+| skip | ibu-marking-left-flat | Nothing stands out of the left sticker area (flat within 0.9 mm) | skipped: not this build style (absent_option option_d) |
+| ok | ibu-marking-face-od | IBU marking panel (face side), flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger | 100% solid |
+| ok | ibu-marking-face-flat-od | Nothing stands out of the face-side sticker area (flat within 0.9 mm) | clear |
+| ok | ibu-marking-mag-floor-od | IBU marking panel (mag side) on the Option D panel floor, flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger | 100% solid |
+| ok | ibu-marking-mag-floor-flat-od | Nothing stands out of the mag-side panel floor under the sticker (flat within 0.9 mm) | clear |
 | ok | ibu-marking-right-no-hardware | No bought part (bolt head, nut) in the outer 2 mm under the right marking surface (F-10) | clear |
 | ok | ibu-marking-left-no-hardware | No bought part (bolt head, nut) in the outer 2 mm under the left marking surface (F-10) | clear |
 | skip | mag-slot-clear-1 | Spare-mag slot 36 x 9.5 x 42 deep from its mouth on the 5 mm pad (r59), 4 mm corners, axis tilted 7° toward the butt, row from mag_holder_start (X 252, Darren 2026-12-08, F-02; was 242) at 44 pitch, mag side (slot 1) | skipped: not this build option (absent_param oc_mag_z0) |
@@ -103,7 +107,8 @@
 | ok | mag-top-pad | Option C mag pad gives the top-loading slots a solid outer wall along the whole row | 100% solid |
 | ok | option-c-backbone | Option C backbone as decided, one cut of a 500 mm V-slot bar at 330, rear joint at X -140, forend tip 495, nominal 20 x 20 profile | 5 values match |
 | ok | spare-round-bores | Six .22 LR bores in one horizontal row in the swept-fork butt's comb, side away from the cheek, 10 pitch from X -202, 10 below the comb top (r63, was 15), leaning 20 deg (going in toward the butt plate), open from 2.5 to 20 mm in (r58) | clear |
-| ok | spare-rounds-main-body-closed | The main body has no spare-round bores any more (r56/r57 side column and the old underside bores are gone) | 99% solid |
+| skip | spare-rounds-main-body-closed | The main body has no spare-round bores any more (r56/r57 side column and the old underside bores are gone) | skipped: not this build style (absent_option option_d) |
+| ok | spare-rounds-main-body-closed-od | The main body has no spare-round bores any more (r56/r57 side column and the old underside bores are gone) | 99% solid |
 | ok | harness-t-slot-open | Harness T-slot track (13.4 wide, 2.5 undercut) and neck are open at the measured harness position | clear |
 | ok | harness-entry-toward-butt | Harness block drops in through the entry window at the butt end of the T-slot | clear |
 | ok | harness-lips | The 5 mm T-slot lips hold the harness block at its measured position | 100% solid |

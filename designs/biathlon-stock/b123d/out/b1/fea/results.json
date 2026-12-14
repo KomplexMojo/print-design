@@ -3,52 +3,6 @@
  "material": "PAHT-CF",
  "sf_min": 2.0,
  "cases": {
-  "butt_hook_proof": {
-   "part": "rear_stock",
-   "why": "250 N proof load up into the lower butt hook (armpit)",
-   "force_N": [
-    0.0,
-    250.0,
-    0.0
-   ],
-   "held_nodes": 5435,
-   "loaded_faces": 4268,
-   "elements": 217256,
-   "design_peak_util": 0.0953,
-   "raw_max_util": 0.1636,
-   "safety_factor": 10.49,
-   "pass": true,
-   "worst_at": [
-    -396.5,
-    -160.3,
-    -3.3
-   ],
-   "max_disp_mm": 1.094,
-   "seconds": 836.6
-  },
-  "recoil": {
-   "part": "main_body",
-   "why": ".22 LR recoil through the action bed (small; checks the bed and the backbone seats)",
-   "force_N": [
-    -50.0,
-    -20.0,
-    0.0
-   ],
-   "held_nodes": 5753,
-   "loaded_faces": 2174,
-   "elements": 102379,
-   "design_peak_util": 0.0017,
-   "raw_max_util": 0.0035,
-   "safety_factor": 589.03,
-   "pass": true,
-   "worst_at": [
-    6.8,
-    -17.1,
-    -20.3
-   ],
-   "max_disp_mm": 0.002,
-   "seconds": 47.5
-  },
   "harness_hang": {
    "part": "forestock",
    "why": "rifle (~4 kg) carried on the back, muzzle up, 5 g ski shock on the harness boss, plus a side pull",
@@ -57,20 +11,20 @@
     0.0,
     100.0
    ],
-   "held_nodes": 6283,
+   "held_nodes": 6293,
    "loaded_faces": 295,
-   "elements": 124113,
-   "design_peak_util": 0.0265,
-   "raw_max_util": 0.0437,
-   "safety_factor": 37.8,
+   "elements": 146509,
+   "design_peak_util": 0.0262,
+   "raw_max_util": 0.0505,
+   "safety_factor": 38.19,
    "pass": true,
    "worst_at": [
-    403.9,
-    -24.8,
+    404.9,
+    -25.1,
     32.1
    ],
    "max_disp_mm": 0.01,
-   "seconds": 58.7
+   "seconds": 97.9
   },
   "sling_prone": {
    "part": "hand_stop",
@@ -80,245 +34,90 @@
     -95.0,
     0.0
    ],
-   "held_nodes": 7788,
+   "held_nodes": 7774,
    "loaded_faces": 1017,
-   "elements": 39529,
-   "design_peak_util": 0.0295,
-   "raw_max_util": 0.0844,
-   "safety_factor": 33.89,
+   "elements": 39301,
+   "design_peak_util": 0.0296,
+   "raw_max_util": 0.0797,
+   "safety_factor": 33.83,
    "pass": true,
    "worst_at": [
     363.0,
     -63.6,
-    20.6
+    -20.6
    ],
    "max_disp_mm": 0.01,
-   "seconds": 17.6
+   "seconds": 21.9
+  },
+  "butt_hook_proof": {
+   "part": "rear_stock",
+   "why": "250 N proof load up into the lower butt hook (armpit)",
+   "force_N": [
+    0.0,
+    250.0,
+    0.0
+   ],
+   "held_nodes": 5434,
+   "loaded_faces": 4268,
+   "elements": 217047,
+   "design_peak_util": 0.0962,
+   "raw_max_util": 0.1639,
+   "safety_factor": 10.39,
+   "pass": true,
+   "worst_at": [
+    -394.6,
+    -160.2,
+    4.0
+   ],
+   "max_disp_mm": 1.094,
+   "seconds": 1146.1
+  },
+  "recoil": {
+   "part": "main_body",
+   "why": ".22 LR recoil through the action bed (small; checks the bed and the backbone seats)",
+   "force_N": [
+    -50.0,
+    -20.0,
+    0.0
+   ],
+   "held_nodes": 5749,
+   "loaded_faces": 2173,
+   "elements": 169200,
+   "design_peak_util": 0.0017,
+   "raw_max_util": 0.004,
+   "safety_factor": 571.59,
+   "pass": true,
+   "worst_at": [
+    6.8,
+    -17.1,
+    -20.3
+   ],
+   "max_disp_mm": 0.002,
+   "seconds": 160.5
   }
  },
  "parts": {
-  "rear_stock": {
-   "volume_cm3": 460.2,
-   "sf": 10.49,
-   "candidate_cm3": 140.5,
-   "groups": [
-    {
-     "cm3": 69.6,
-     "centre": [
-      -286.3,
-      -34.0,
-      0.2
-     ],
-     "min": [
-      -335.0,
-      -82.5,
-      -13.3
-     ],
-     "max": [
-      -211.0,
-      -2.2,
-      14.0
-     ],
-     "lever": {
-      "what": "rear stock teardrop windows",
-      "params": [
-       "fork_drop_r",
-       "fork_drops_r"
-      ],
-      "locked": false
-     }
-    },
-    {
-     "cm3": 38.0,
-     "centre": [
-      -317.9,
-      -71.7,
-      -0.0
-     ],
-     "min": [
-      -335.1,
-      -128.8,
-      -10.6
-     ],
-     "max": [
-      -283.7,
-      -5.2,
-      10.5
-     ],
-     "lever": {
-      "what": "fork lower arm into the hook root",
-      "params": [
-       "fork_arm_t",
-       "fork_arm_r"
-      ],
-      "locked": false
-     }
-    },
-    {
-     "cm3": 32.8,
-     "centre": [
-      -208.6,
-      -23.2,
-      0.2
-     ],
-     "min": [
-      -253.5,
-      -63.0,
-      -19.4
-     ],
-     "max": [
-      -160.1,
-      -4.0,
-      19.3
-     ],
-     "lever": {
-      "what": "rear stock body width",
-      "params": [
-       "butt_w"
-      ],
-      "locked": false
-     }
-    }
-   ],
-   "hot_spots": [
-    {
-     "cm3": 6.5,
-     "centre": [
-      -387.6,
-      -152.4,
-      0.1
-     ],
-     "min": [
-      -429.0,
-      -162.0,
-      -12.9
-     ],
-     "max": [
-      -352.0,
-      -130.0,
-      12.7
-     ],
-     "lever": {
-      "what": "lower butt hook section",
-      "params": [
-       "hook_thickness",
-       "hook_tip_t",
-       "hook_sweep_r"
-      ],
-      "locked": false
-     },
-     "util_max": 0.1365
-    }
-   ],
-   "moves": []
-  },
-  "main_body": {
-   "volume_cm3": 630.2,
-   "sf": 589.03,
-   "candidate_cm3": 81.2,
-   "groups": [
-    {
-     "cm3": 56.8,
-     "centre": [
-      57.9,
-      -30.2,
-      -2.5
-     ],
-     "min": [
-      -39.9,
-      -60.0,
-      -23.1
-     ],
-     "max": [
-      193.1,
-      -3.1,
-      23.0
-     ],
-     "lever": {
-      "what": "action bed",
-      "params": [
-       "act_bed_w"
-      ],
-      "locked": true
-     }
-    },
-    {
-     "cm3": 24.4,
-     "centre": [
-      -81.4,
-      -31.2,
-      -4.9
-     ],
-     "min": [
-      -125.0,
-      -52.5,
-      -23.0
-     ],
-     "max": [
-      -35.6,
-      -3.5,
-      23.0
-     ],
-     "lever": {
-      "what": "wrist behind the action",
-      "params": [
-       "wrist_sweep"
-      ],
-      "locked": false
-     }
-    }
-   ],
-   "hot_spots": [
-    {
-     "cm3": 1.8,
-     "centre": [
-      26.6,
-      -17.2,
-      -16.8
-     ],
-     "min": [
-      -4.3,
-      -54.2,
-      -24.8
-     ],
-     "max": [
-      140.9,
-      -2.0,
-      15.5
-     ],
-     "lever": {
-      "what": "action bed",
-      "params": [
-       "act_bed_w"
-      ],
-      "locked": true
-     },
-     "util_max": 0.0022
-    }
-   ],
-   "moves": []
-  },
   "forestock": {
-   "volume_cm3": 498.0,
-   "sf": 37.8,
-   "candidate_cm3": 170.9,
+   "volume_cm3": 464.6,
+   "sf": 38.19,
+   "candidate_cm3": 132.4,
    "groups": [
     {
-     "cm3": 91.0,
+     "cm3": 66.1,
      "centre": [
-      288.5,
-      -33.5,
+      287.9,
+      -33.4,
       8.9
      ],
      "min": [
       235.0,
-      -59.8,
-      -26.0
+      -59.7,
+      -26.1
      ],
      "max": [
-      373.3,
+      374.3,
       -3.0,
-      25.0
+      23.0
      ],
      "lever": {
       "what": "forend depth / belly",
@@ -330,21 +129,21 @@
      }
     },
     {
-     "cm3": 64.6,
+     "cm3": 51.4,
      "centre": [
-      464.7,
-      -25.9,
-      -1.5
+      464.2,
+      -25.6,
+      -1.4
      ],
      "min": [
       420.0,
-      -47.9,
+      -48.0,
       -23.0
      ],
      "max": [
       491.7,
       -3.0,
-      23.1
+      23.0
      ],
      "lever": {
       "what": "forend nose",
@@ -356,11 +155,11 @@
      }
     },
     {
-     "cm3": 15.3,
+     "cm3": 14.9,
      "centre": [
-      389.9,
-      -29.7,
-      11.5
+      392.9,
+      -28.8,
+      13.1
      ],
      "min": [
       357.4,
@@ -368,9 +167,9 @@
       -13.5
      ],
      "max": [
-      434.2,
-      -3.1,
-      30.4
+      434.3,
+      -3.0,
+      30.5
      ],
      "lever": {
       "what": "harness boss walls and lip",
@@ -387,18 +186,18 @@
     {
      "cm3": 1.8,
      "centre": [
-      403.3,
-      -30.1,
+      403.2,
+      -30.3,
       30.0
      ],
      "min": [
       384.9,
-      -41.1,
-      22.9
+      -40.1,
+      23.2
      ],
      "max": [
       415.8,
-      -17.7,
+      -18.8,
       32.3
      ],
      "lever": {
@@ -410,27 +209,27 @@
       ],
       "locked": false
      },
-     "util_max": 0.0321
+     "util_max": 0.0319
     }
    ],
    "moves": []
   },
   "hand_stop": {
    "volume_cm3": 55.9,
-   "sf": 33.89,
+   "sf": 33.83,
    "candidate_cm3": 0.0,
    "groups": [],
    "hot_spots": [
     {
      "cm3": 0.2,
      "centre": [
-      368.6,
-      -63.7,
-      -0.6
+      368.7,
+      -63.8,
+      -0.3
      ],
      "min": [
       361.2,
-      -68.0,
+      -67.6,
       -21.9
      ],
      "max": [
@@ -446,7 +245,208 @@
       ],
       "locked": false
      },
-     "util_max": 0.0394
+     "util_max": 0.0393
+    }
+   ],
+   "moves": []
+  },
+  "rear_stock": {
+   "volume_cm3": 460.2,
+   "sf": 10.39,
+   "candidate_cm3": 140.4,
+   "groups": [
+    {
+     "cm3": 69.3,
+     "centre": [
+      -286.4,
+      -34.1,
+      0.2
+     ],
+     "min": [
+      -335.1,
+      -82.3,
+      -13.8
+     ],
+     "max": [
+      -211.5,
+      -1.5,
+      14.0
+     ],
+     "lever": {
+      "what": "rear stock teardrop windows",
+      "params": [
+       "fork_drop_r",
+       "fork_drops_r"
+      ],
+      "locked": false
+     }
+    },
+    {
+     "cm3": 38.0,
+     "centre": [
+      -317.8,
+      -72.1,
+      0.0
+     ],
+     "min": [
+      -335.1,
+      -128.2,
+      -10.6
+     ],
+     "max": [
+      -283.5,
+      -6.6,
+      10.5
+     ],
+     "lever": {
+      "what": "fork lower arm into the hook root",
+      "params": [
+       "fork_arm_t",
+       "fork_arm_r"
+      ],
+      "locked": false
+     }
+    },
+    {
+     "cm3": 32.9,
+     "centre": [
+      -209.1,
+      -22.7,
+      0.2
+     ],
+     "min": [
+      -252.9,
+      -63.0,
+      -19.5
+     ],
+     "max": [
+      -160.1,
+      -4.0,
+      19.2
+     ],
+     "lever": {
+      "what": "rear stock body width",
+      "params": [
+       "butt_w"
+      ],
+      "locked": false
+     }
+    }
+   ],
+   "hot_spots": [
+    {
+     "cm3": 6.3,
+     "centre": [
+      -387.3,
+      -152.3,
+      0.2
+     ],
+     "min": [
+      -428.3,
+      -161.9,
+      -12.9
+     ],
+     "max": [
+      -352.2,
+      -130.0,
+      12.7
+     ],
+     "lever": {
+      "what": "lower butt hook section",
+      "params": [
+       "hook_thickness",
+       "hook_tip_t",
+       "hook_sweep_r"
+      ],
+      "locked": false
+     },
+     "util_max": 0.1366
+    }
+   ],
+   "moves": []
+  },
+  "main_body": {
+   "volume_cm3": 603.1,
+   "sf": 571.59,
+   "candidate_cm3": 66.5,
+   "groups": [
+    {
+     "cm3": 42.2,
+     "centre": [
+      56.9,
+      -30.8,
+      -2.6
+     ],
+     "min": [
+      -40.0,
+      -60.1,
+      -23.0
+     ],
+     "max": [
+      167.0,
+      -3.2,
+      23.1
+     ],
+     "lever": {
+      "what": "action bed",
+      "params": [
+       "act_bed_w"
+      ],
+      "locked": true
+     }
+    },
+    {
+     "cm3": 24.3,
+     "centre": [
+      -80.9,
+      -31.4,
+      -4.7
+     ],
+     "min": [
+      -125.0,
+      -52.5,
+      -23.1
+     ],
+     "max": [
+      -35.6,
+      -3.4,
+      23.0
+     ],
+     "lever": {
+      "what": "wrist behind the action",
+      "params": [
+       "wrist_sweep"
+      ],
+      "locked": false
+     }
+    }
+   ],
+   "hot_spots": [
+    {
+     "cm3": 1.8,
+     "centre": [
+      27.4,
+      -17.1,
+      -17.2
+     ],
+     "min": [
+      -4.3,
+      -54.2,
+      -24.8
+     ],
+     "max": [
+      138.7,
+      -2.2,
+      10.6
+     ],
+     "lever": {
+      "what": "action bed",
+      "params": [
+       "act_bed_w"
+      ],
+      "locked": true
+     },
+     "util_max": 0.0025
     }
    ],
    "moves": []

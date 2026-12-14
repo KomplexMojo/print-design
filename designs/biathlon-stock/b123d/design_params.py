@@ -74,15 +74,14 @@ SLING_TYPES = {
 SLING_TYPE = int(os.environ.get("SLING_TYPE", "1"))   # the builder phase will take this from the fit record
 _ST = SLING_TYPES[SLING_TYPE]
 
-# Option D (Darren 2026-12-13, SAMPLE ONLY, off by default): topology-led recessed panels from the BESO proposal
-# (topo_proposal.py, panel variant). OPTION_D=1 builds it; every default build is unchanged. The numbers live here,
-# not as parameter rows, so the serial and every b1 row stay as they are until Darren adopts the style; then they
-# become [demo] rows. Panels are recessed the same way as the rear panel: 45 degree walls, rim and floor blends.
+# Option D (Darren 2026-12-13 sample; 2026-12-14 "Make option D the build style"): topology-led recessed panels from
+# the BESO proposal (topo_proposal.py, panel variant). ON by default; OPTION_D=0 builds the previous style (r66). The
+# numbers live here, not as parameter rows; the style change shows in the serial through the design revision (r67). Panels are recessed the same way as the rear panel: 45 degree walls, rim and floor blends.
 #   fore_side: a long panel on the face (harness) side, between the front joint and the harness boss, where BESO
 #              took the outer layer away. fore_nose: one panel each side of the nose, ahead of the harness boss and
 #              the spare-mag pad. main_mag: the main body's mag side, behind the IBU marking strip. The rear stock
 #              keeps its panel (rear_window_type 2): BESO's rear removal falls inside it.
-OPTION_D = os.environ.get("OPTION_D", "0") == "1"
+OPTION_D = os.environ.get("OPTION_D", "1") != "0"
 OPTION_D_PANELS = {
     # round 2 (Darren 2026-12-13: "deeper", main body too). Depths keep at least 4.5 mm of wall to the barrel channel,
     # the beam channels and the action inlet (measured on b1).

@@ -24,7 +24,7 @@ from kernel import box, cyl_y, cyl_z, face_xy, face_yz_sketch, one, prism_sym, p
 class Flags:
     def __init__(self, zero_support=True, fuse_handstop=False, split_lower=False, as_built=False, option_d=False):
         self.zero_support = zero_support
-        self.option_d = option_d and not as_built   # Darren 2026-12-13: sample style D (design_params.OPTION_D), off by default
+        self.option_d = option_d and not as_built   # Darren 2026-12-14: build style D (design_params.OPTION_D), on by default
         self.fuse_handstop = fuse_handstop
         self.split_lower = split_lower      # Darren 2026-12-11: guard, block and grip print apart (grip_guard + standing_block)
         self.as_built = as_built            # the oc8 reference: every code change since oc8 (PR 60 onward) is off
