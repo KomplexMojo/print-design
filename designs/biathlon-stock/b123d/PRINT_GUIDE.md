@@ -72,6 +72,7 @@ Support marks are fine on hidden faces (internal faces, joints, pockets, faces c
 | Grip guard pocket (6 mm countersink), rear tab slot and front tab slot | X -125 to 55, underside | Support inside the pocket roof and slots (hidden by the grip guard, Darren 2026-12-11 rule). |
 | Plate-edge rounds along the right side | full length, first 3 mm | None: blocker; rounds under 3 mm tall print clean. |
 | Side screw counterbores (vertical in this position) | X 207, -104 | None |
+| Option D mag-side panel (left face, faces up; build style D since 2026-12-14) | X 50 to 201 | None: opens upward, 4 mm deep, steep walls, 1 mm blends. The IBU sticker goes on its flat floor (X 150 to 200). |
 
 ### Forestock (upright)
 
@@ -85,6 +86,7 @@ Support marks are fine on hidden faces (internal faces, joints, pockets, faces c
 | Mag slot ends | 4 slots, 9.5 mm wide | Bridge (9.5 mm). Blocker. |
 | Mag slot retaining nubs | 4 small bumps, 0.8 mm proud | None. |
 | Screw counterbores F1, F3 (horizontal here) | X 228, 300 | Bridge (10 mm). Blocker. Not teardropped: the snap caps need a round seat. |
+| Option D panels (build style D since 2026-12-14): face side X 240 to 360, nose both sides | 10 mm deep | None: floors print as vertical walls, walls lean 45 degrees, 3 mm blends. Overhang gate: 0 new regions. |
 
 ### Rear stock (upright)
 

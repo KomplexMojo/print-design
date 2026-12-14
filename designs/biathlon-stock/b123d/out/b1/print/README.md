@@ -6,16 +6,15 @@ Open each .3mf in Bambu Studio (File > Import, or drag in). It is already in pri
 
 | Part | Orientation | Turned on plate | Size X x Y x Z (mm) | Material | Overhang > 45° (cm²) |
 |---|---|---|---|---|---|
-| main_body | right side down, marking side up | 29.5° | 334.9 x 213.9 x 50.0 | PAHT-CF | 150.7 |
-| forestock | upright on the joint face | 0° | 64.0 x 61.0 x 278.8 | PAHT-CF | 25.0 |
+| main_body | right side down, marking side up | 29.5° | 334.9 x 213.9 x 50.0 | PAHT-CF | 149.6 |
+| forestock | upright on the joint face | 0° | 64.0 x 61.0 x 278.8 | PAHT-CF | 26.8 |
 | rear_stock | upright on the joint face | 0° | 50.0 x 196.7 x 315.1 | PAHT-CF | 39.0 |
 | hand_stop | flat, least overhang | 0° | 45.0 x 29.0 x 80.0 | PAHT-CF | 8.5 |
-| grip_guard | upside down on its stock face | 0° | 173.2 x 36.0 x 106.0 | PAHT-CF | 23.1 |
+| grip_guard | upside down on its stock face | 0° | 173.2 x 36.0 x 106.0 | PAHT-CF | 20.0 |
 | standing_block | on its front face | 0° | 38.8 x 33.8 x 70.0 | PAHT-CF | 2.6 |
 | bungee_clamp | flat, least overhang | 0° | 12.0 x 43.0 x 6.0 | PAHT-CF | 0.0 |
 | bolt_caps | 15 caps flat, 20 mm grid | 0° | 109.9 x 52.9 x 15.3 | ASA | 1.3 |
-| fit_cradle | rim up | 0° | 298.0 x 38.7 x 45.5 | PLA | 12.1 |
-| fit_cradle_short | rim up | 0° | 101.3 x 38.7 x 45.5 | PLA | 4.6 |
+| fit_cradle | rim up | 0° | 302.0 x 38.7 x 45.5 | PLA | 11.3 |
 
 Images: `plates.png` (every part on its plate) and `<part>.png` for each part.
 
@@ -28,4 +27,3 @@ Images: `plates.png` (every part on its plate) and `<part>.png` for each part.
 ![bungee_clamp](bungee_clamp.png)
 ![bolt_caps](bolt_caps.png)
 ![fit_cradle](fit_cradle.png)
-![fit_cradle_short](fit_cradle_short.png)

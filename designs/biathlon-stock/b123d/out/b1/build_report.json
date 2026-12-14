@@ -1,5 +1,5 @@
 {
- "seconds": 154.5,
+ "seconds": 185.2,
  "parts": {
   "rear_stock": {
    "bodies": 1,
@@ -9,12 +9,12 @@
   "main_body": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 625868.3
+   "volume_mm3": 602223.9
   },
   "forestock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 496656.8
+   "volume_mm3": 463218.5
   },
   "bungee_clamp": {
    "bodies": 1,
@@ -34,7 +34,7 @@
   "grip_guard": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 216483.6
+   "volume_mm3": 216955.5
   },
   "standing_block": {
    "bodies": 1,
@@ -49,11 +49,12 @@
  "fuse_handstop": false,
  "split_lower": true,
  "as_built_code": false,
+ "option_d": true,
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-Z1EVTS",
-  "revision": "r66"
+  "serial": "R67-48615D",
+  "revision": "r67"
  },
  "params_source": "oc8/params.json fit inputs + design_params.py",
  "choices": {},
@@ -61,12 +62,7 @@
   "fit_cradle": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 75544.5
-  },
-  "fit_cradle_short": {
-   "bodies": 1,
-   "valid": true,
-   "volume_mm3": 24763.9
+   "volume_mm3": 80831.6
   }
  },
  "rounds_reduced": [
@@ -74,12 +70,16 @@
   "guard_round: 2 edges took 1/2 of r 4",
   "blk_dip_round: 8 edges took 1/2 of r 4",
   "notch_sweep_round: 2 edges took 1/4 of r 6",
+  "option D fore_side (+Z): 34.8 cm2, 10 mm deep",
+  "option D fore_nose (+Z): 10.8 cm2, 10 mm deep",
+  "option D fore_nose (-Z): 10.8 cm2, 10 mm deep",
   "hand stop: removed a 17 mm3 sliver left by the nest cut",
   "hand stop: removed a 16 mm3 sliver left by the nest cut",
   "rear_joint_round: 22 edges graded 6 -> 4, rest of their chains 4",
   "rear_round: 2 edges took 1/2 of r 4",
   "rear_round: 3 edges took 1/4 of r 4",
-  "rear panel 36.1 cm2 per face, 6.25 mm deep each side, web 12.5 mm"
+  "rear panel 36.1 cm2 per face, 6.25 mm deep each side, web 12.5 mm",
+  "option D main_mag (-Z): 67.8 cm2, 4 mm deep"
  ],
  "rounds_left_square": [
   "notch_front_round z=-21.0: left square",

@@ -48,7 +48,10 @@ Design constraints every change and review is checked against: [DESIGN_CONSTRAIN
   seen from the front. The front's print bevel stays (Darren 2026-12-11).
   `heart.build(split=True)` + `parts.lower_joint()` / `standing_block_split()`.
 - **forestock**: front region, belly, barrel channel, mag pad with 4 slots, harness boss and T-slot, beam channel,
-  hand stop nest, IBU marking deboss.
+  hand stop nest, IBU marking deboss, Option D recessed panels (face side + nose).
+- **Build style D** (Darren 2026-12-14, design revision r67): topology-led recessed panels (`design_params.OPTION_D_PANELS`,
+  `parts.option_d_panels`): forestock face side and nose 10 mm deep; main body mag side 4 mm deep, X 50 to 201, with the
+  IBU sticker on its floor. `OPTION_D=0` builds the previous style (r66).
 - **hand_stop**: fused into the forestock (oc8) or printed separately with its key (PR 55 D4).
 - **rear_stock**: blank, hook taper, graded joint round, flange, bungee slot, recessed side panel (teardrop windows with `rear_window_type` 1), spare rounds, strap
   hole, beam channel, R1 to R3 screws.
