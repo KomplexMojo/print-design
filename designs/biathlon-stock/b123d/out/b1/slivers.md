@@ -7,11 +7,9 @@
 | main_body | 31.5 | 0.42 | 115.9..117.4 / -31.1..-14.5 / -4.6..-2.8 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | main_body | 31.9 | 0.44 | 115.9..117.1 / -31.1..-14.5 / 2.8..4.6 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | forestock | 33.1 | 0.5 | 295.0..305.0 / -50.0..-49.2 / -5.0..5.0 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
-| forestock | 5.0 | 0.4 | 301.7..304.7 / -30.9..-28.8 / -31.5..-30.9 | ok: marking lettering (deboss rims, Arachne; Darren 2026-12-12) |
-| forestock | 8.4 | 0.4 | 313.5..315.7 / -31.1..-26.3 / -31.5..-30.9 | ok: marking lettering (deboss rims, Arachne; Darren 2026-12-12) |
-| forestock | 5.2 | 0.4 | 310.1..312.9 / -28.6..-26.8 / -31.5..-30.9 | ok: marking lettering (deboss rims, Arachne; Darren 2026-12-12) |
-| forestock | 5.5 | 0.4 | 317.5..319.8 / -31.7..-27.3 / -31.5..-30.9 | ok: marking lettering (deboss rims, Arachne; Darren 2026-12-12) |
-| forestock | 5.2 | 0.4 | 331.6..334.3 / -28.6..-26.8 / -31.5..-30.9 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
+| forestock | 5.0 | 0.4 | 326.3..330.2 / -31.1..-27.4 / -31.5..-30.9 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
+| forestock | 7.6 | 0.4 | 332.0..334.3 / -31.2..-26.2 / -31.5..-30.9 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
+| forestock | 5.2 | 0.4 | 333.9..336.7 / -28.6..-26.8 / -31.5..-30.9 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | forestock | 19.1 | 0.43 | 363.0..363.1 / -35.7..-20.3 / 30.0..32.5 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | rear_stock | 350.9 | 0.5 | -281.8..-261.0 / -41.7..-40.4 / -12.5..0.0 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | rear_stock | 8.3 | 0.49 | -205.5..-199.8 / -15.0..-9.0 / -12.5..-9.7 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |

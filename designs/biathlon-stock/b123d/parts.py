@@ -87,6 +87,9 @@ def option_d_panels(p, R, f, part):
     for name, spec in D.items():
         if not isinstance(spec, dict) or spec["part"] != part:
             continue
+        if "top" in spec:
+            f = side_panel(p, R, f, name, spec)
+            continue
         q = {k: (p.ev(v) if k not in ("sides", "part") else v) for k, v in spec.items()}
         tq = math.degrees(q["taper"]) if "taper" in q and q["taper"] < 2 else q.get("taper", t)   # per-panel wall lean
         bl = q.get("blend", p.ev(D["blend"]))
@@ -113,6 +116,91 @@ def option_d_panels(p, R, f, part):
                 else:
                     R.square.append(f"option_d_{name}_{sg}: blend left square at z {z:g}")
             R.notes.append(f"option D {name} ({'+' if sg > 0 else '-'}Z): {fx.area / 100:.1f} cm2, {q['depth']:g} mm deep")
+    return f.clean() if hasattr(f, "clean") else f
+
+
+def side_panel(p, R, f, name, q):
+    """Main body side panel (design_params.OPTION_D_PANELS["main_side"], Darren 2026-12-14): an outline from a top and a
+    bottom line, convex corners rounded corner_r and concave ones s_r (each step an S of two rounds); floor depth
+    `depth` from x_flat forward, easing linearly to depth_rear at the rear end; top wall leaning top_wall degrees
+    (the main body prints bottom down, so that wall is an overhang), the other walls square."""
+    top, bot = q["top"], q["bottom"]
+    c, s_r = q["corner_r"], q["s_r"]
+
+    def rounded(pts):
+        fx = face_xy(pts)
+        fx = bd.offset(bd.offset(fx, -c, kind=bd.Kind.ARC).faces()[0], c, kind=bd.Kind.ARC).faces()[0]
+        return bd.offset(bd.offset(fx, s_r, kind=bd.Kind.ARC).faces()[0], -s_r, kind=bd.Kind.ARC).faces()[0]
+
+    fx = rounded(top + bot)
+    for (a, b, lo, hi), r in q.get("small_corners", []):      # a tighter round on one corner: a rounded patch over it
+        patch = face_xy([(a, lo), (b, lo), (b, hi), (a, hi)])
+        patch = bd.offset(bd.offset(patch, -r, kind=bd.Kind.ARC).faces()[0], r, kind=bd.Kind.ARC).faces()[0]
+        with bd.BuildSketch() as sk:
+            bd.add(fx)
+            bd.add(patch)
+        fx = sk.sketch.faces()[0]
+    # the same top line run on past both ends and closed far below: tapered, it gives the leaning top wall only
+    (xf, yf), (xr, yr) = top[0], top[-1]
+    fxt = rounded([(xf + 40, yf)] + top + [(xr - 40, yr), (xr - 40, -150), (xf + 40, -150)])
+    d, dr, xs = q["depth"], q["depth_rear"], q["x_flat"]
+    xr0 = min(x for x, _ in top + bot)
+    zd = lambda x: d if x >= xs else dr + (d - dr) * (x - xr0) / (xs - xr0)
+    hw = p.body_width / 2
+    lo_y = min(y for _, y in bot) - 5
+    hi_y = max(y for _, y in top) + 5
+    for sg in (1, -1):
+        zf = sg * hw
+        dep = d + 1
+        straight = one(K.fuse(bd.extrude(Pos(0, 0, zf) * fx, amount=dep, dir=(0, 0, -sg)),
+                          bd.extrude(Pos(0, 0, zf) * fx, amount=10, dir=(0, 0, sg))))
+        lean = one(K.fuse(bd.extrude(Pos(0, 0, zf) * fxt, amount=dep, dir=(0, 0, -sg), taper=q["top_wall"]),
+                      bd.extrude(Pos(0, 0, zf) * fxt, amount=10, dir=(0, 0, sg))))
+        xa, xb = xf + 60, xr0 - 60
+        floor = Q.slab_y([(xa, sg * (hw - zd(xa))), (xs, sg * (hw - d)), (xb, sg * (hw - zd(xb))),
+                          (xb, sg * (hw + 20)), (xa, sg * (hw + 20))], lo_y - 20, hi_y + 20)
+        cut = one(one(straight.intersect(lean)).intersect(floor))
+        f = K.cut(f, cut)
+        x0, x1 = xr0 - 1, xf + 1
+        inbox = lambda e: (x0 < K.mid(e).X < x1 and lo_y < K.mid(e).Y < hi_y
+                           and fx.distance_to(Vector(K.mid(e).X, K.mid(e).Y, 0)) < 0.5)   # on the panel only
+        faces = f.faces()
+
+        def on_lean(e):
+            # OCCT can't blend the tapered top wall's edges; that wall meets the face and floor at 135 degrees, soft
+            # enough to stay as is (2026-12-14)
+            mid = K.mid(e)
+            for fc in faces:
+                if any(x.is_same(e) for x in fc.edges()):
+                    try:
+                        n = fc.normal_at(mid)
+                    except Exception:
+                        continue
+                    if 0.3 < abs(n.Y) < 0.95:
+                        return True
+            return False
+
+        rim = [e for e in f.edges() if inbox(e) and all(abs(v.Z - zf) < 1e-3 for v in Q.ends(e)) and K.sharp(e, f)]
+        rim = [e for e in rim if not on_lean(e)]
+        for rr in (q["rim_blend"], q["rim_blend"] / 2):
+            t = R._try(f, rim, rr)
+            if t is not None:
+                f = t
+                break
+        else:
+            R.square.append(f"option_d_{name}_{sg}: rim blend left square")
+        inner = [e for e in f.edges() if inbox(e) and all(hw - d - 0.05 < abs(v.Z) < hw - dr + 0.05 for v in Q.ends(e))
+                 and abs(abs(K.mid(e).Z) - hw) > 0.3 and K.sharp(e, f)]
+        faces = f.faces()
+        inner = [e for e in inner if not on_lean(e)]
+        for rr in (q["floor_blend"], q["floor_blend"] / 2):
+            t = R._try(f, inner, rr)
+            if t is not None:
+                f = t
+                break
+        else:
+            R.square.append(f"option_d_{name}_{sg}: floor blend left square")
+        R.notes.append(f"option D {name} ({'+' if sg > 0 else '-'}Z): {fx.area / 100:.1f} cm2, {dr:g} to {d:g} mm deep")
     return f.clean() if hasattr(f, "clean") else f
 
 

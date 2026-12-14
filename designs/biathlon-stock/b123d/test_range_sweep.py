@@ -59,7 +59,7 @@ def test_high_comb_keeps_butt_and_45_degree_ramp(tmp_path):
 
 def test_right_hand_main_body_prints_mirrored():
     T, how = PE.orientation("main_body", None, -1)
-    assert how.startswith("left side down")
+    assert how == "bottom down"                                         # bottom down either hand (2026-12-14)
     L, _ = PE.orientation("main_body", None, 1)
     mirror = np.diag([1, 1, -1, 1])
     flip = np.diag([1, -1, 1, 1])                                       # mirror in the print frame: Z stays up

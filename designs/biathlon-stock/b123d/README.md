@@ -50,8 +50,8 @@ Design constraints every change and review is checked against: [DESIGN_CONSTRAIN
 - **forestock**: front region, belly, barrel channel, mag pad with 4 slots, harness boss and T-slot, beam channel,
   hand stop nest, IBU marking deboss, Option D recessed panels (face side + nose).
 - **Build style D** (Darren 2026-12-14, design revision r67): topology-led recessed panels (`design_params.OPTION_D_PANELS`,
-  `parts.option_d_panels`): forestock face side and nose 10 mm deep; main body mag side 4 mm deep, X 50 to 201, with the
-  IBU sticker on its floor. `OPTION_D=0` builds the previous style (r66).
+  `parts.option_d_panels`): forestock face side and nose 10 mm deep; main body both sides (2026-12-14, r68) from X 201 back to X -88, 4 mm deep
+  from X 50 forward (the IBU sticker sits on that flat floor) easing to 1.5 mm at the rear end, 45 degree top wall. `OPTION_D=0` builds the previous style (r66).
 - **hand_stop**: fused into the forestock (oc8) or printed separately with its key (PR 55 D4).
 - **rear_stock**: blank, hook taper, graded joint round, flange, bungee slot, recessed side panel (teardrop windows with `rear_window_type` 1), spare rounds, strap
   hole, beam channel, R1 to R3 screws.
@@ -175,11 +175,11 @@ python3 stock.py --out out/b1          # build (skip if out/b1 is current)
 python3 print_export.py out/b1         # -> out/b1/print/<part>.3mf (+ .stl), print/README.md
 ```
 
-Each part is turned into its print orientation (Option C print guide: main body right side down; forestock and rear
+Each part is turned into its print orientation (Option C print guide: main body bottom down, Darren 2026-12-14; forestock and rear
 stock upright on the joint face; grip guard upside down on its stock face; standing block on its front face; small parts flat, least overhang), centred on the H2S plate with z = 0 at the
 bottom. Open the .3mf files in Bambu Studio and **do not auto-orient**. `print/README.md` lists orientation, size,
 material and overhang area per part. Presets: `printer/profiles/` (printloop) and the stock presets from PR 5;
-supports only where the print guide says (main body: mag well, trigger pocket, barrel lip, grip guard pocket; grip guard: inside the trigger opening). Support marks are fine on hidden faces; visible faces must print clean (Darren 2026-12-11).
+supports only where the print guide says (main body: under the wrist and on the bottom edge rounds, plus hidden support in the sockets, inlet and grip guard pocket; grip guard: inside the trigger opening). Support marks are fine on hidden faces; visible faces must print clean (Darren 2026-12-11).
 
 Printability gate: `python3 overhang_check.py out/b1 --report out/b1/overhangs.md` finds every down-facing region
 flatter than 45 deg in each part's print orientation and fails on any region not in `overhang_baseline.json`
