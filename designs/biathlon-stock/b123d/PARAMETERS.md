@@ -126,7 +126,7 @@ One parameter per numeric value in the JSON. S and T (sides) are not parameters;
 | Parameter | JSON `cad_parameters` key | Unit | Expression | Sample | Status | IBU | Note |
 |---|---|---|---|---|---|---|---|
 | `action_rear` |  | mm | `-105 mm` | -105 | action |  |  |
-| `action_front` |  | mm | `137 mm` | 137 | action |  |  |
+| `action_front` |  | mm | `133 mm` | 133 | action |  |  |
 | `action_width` |  | mm | `32 mm` | 32 | action |  |  |
 | `bore_above_inlet_floor` |  | mm | `20 mm` | 20 | fixed |  |  |
 | `sight_line_above_bore` |  | mm | `37 mm` | 37 | fixed |  | diopter + front globe |

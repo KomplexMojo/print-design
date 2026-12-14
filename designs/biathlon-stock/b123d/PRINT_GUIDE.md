@@ -136,6 +136,8 @@ holes and a printed bar (the steel cross key's size, 4 mm proud) seats in the ac
 Since 2026-12-13 (card A) the ledge's trigger slot is the factory 60 mm (X -46..14), 23 mm wide on the pocket, with a
 round front end for the housing's lug, and each trigger-pocket side wall has viewing windows with 45 degree peaks
 (three on the far side, one on the safety side, which keeps its backing) so you can see where the trigger group touches.
+`print/fit_cradle_short.3mf` (2026-12-14) is the same cradle cut 8 mm past both bedding bolts (about 25 cm³): a quick
+re-check of the bolts, the recoil bar and the magazine release without reprinting the whole cradle.
 
 | Zone | Where | b1 |
 | --- | --- | --- |

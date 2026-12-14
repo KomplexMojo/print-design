@@ -27,9 +27,7 @@ groups:
     source: scan 2026-11-27, Darren's calipers, parts list 2026-11-28
     values:
       act_bed_w: 30.19
-      action_front: 137
       action_rear: -105
-      act_screw_front_x: 120.5     # r48: pair 2 mm back (#12, #26)
       act_screw_rear_x: 35.4      # r48: pair 2 mm back (#12, #26)
       act_screw_hole_d: 6.92
       act_trig_x0: -51
@@ -48,8 +46,6 @@ groups:
       barrel_d: 22
       barrel_float: 3            # r48: channel dia 28 (#22)
       stock_top_y: -0.995
-      act_key_x: 45
-      act_key_w: 5.41            # r48: measured key (#8, #21)
       act_key_len: 20
       act_pin_x: 131
 
@@ -62,6 +58,10 @@ groups:
       trigger_slot_x0: -46
       trigger_slot_width: 23        # card A: factory 1.6 mm ledges, centred on the off-centre pocket
       act_trig_slot_off: 1.2
+      act_screw_front_x: 120.71    # 85.31 c-c (gauge frame 2026-12-14)
+      act_key_x: 44.11             # gauge frame 2026-12-14: key centre 11.21 ahead of the rear bolt
+      act_key_w: 5
+      action_front: 133           # Darren 2026-12-14: bed ended ~4 mm ahead of the receiver's front face (fit cradle)
 
   - id: measured-params
     kind: params
@@ -74,9 +74,9 @@ groups:
 
   - id: bed-receiver-clear
     kind: keep_out
-    constraint: Receiver bed Ø30.19 is clear along the action (X -105 to 137)
+    constraint: Receiver bed Ø30.19 is clear along the action (X -105 to 133; 137 until 2026-12-14)
     source: scan, bed Ø30.0; act_bed_w 30.19 from Darren's stock
-    region: {cyl: {axis: x, at: [0, 0], r: 14.9, span: [-104.5, 136.5]}}
+    region: {cyl: {axis: x, at: [0, 0], r: 14.9, span: [-104.5, 132.5]}}
 
   - id: nothing-above-stock-top
     kind: keep_out
@@ -108,9 +108,9 @@ groups:
 
   - id: cross-key-seat
     kind: keep_out
-    constraint: Cross key seat is open for the 20.0 x 5.41 key from X 45, 4 mm below the bed (+0.5)
+    constraint: Cross key seat is open for the 20.0 x 5 key at X 44.11 (gauge frame 2026-12-14; 5.41 from X 45 before), 4 mm below the bed (+0.5); region is common to both
     source: Darren 2026-11-28 (#8); r48 changed from the 34 x 4.5 placeholder
-    region: {box: {x: [45.0, 50.2], y: [-19.4, -15.6], z: [-7.0, 7.0]}}
+    region: {box: {x: [45.0, 48.9], y: [-19.4, -15.6], z: [-7.0, 7.0]}}
 
   - id: locating-pin
     kind: keep_out
@@ -143,14 +143,14 @@ groups:
     region: {cyl: {axis: y, at: [35.4, 0], r: 6.0, r_in: 5.4, span: [-30, -20]}}
   - id: front-bolt-bore
     kind: keep_out
-    constraint: Front action bolt pillar bore (10.2) is at X 120.5 on the centreline, from the bed down
+    constraint: Front action bolt pillar bore (10.2) is at X 120.71 on the centreline (120.5 before 2026-12-14; regions centred between), from the bed down
     source: Darren's calipers 2026-11-27 (85.1 c-c); r48 pair 2 mm back (#12, #26); front pillar Darren 2026-11-30
-    region: {cyl: {axis: y, at: [120.5, 0], r: 4.95, span: [-62.5, -1]}}
+    region: {cyl: {axis: y, at: [120.6, 0], r: 4.95, span: [-62.5, -1]}}
   - id: front-bolt-position
     kind: filled
     constraint: Stock surrounds the front pillar bore (bore not moved or enlarged; the mag well opens its rear quarter)
     min_fill: 0.6
-    region: {cyl: {axis: y, at: [120.5, 0], r: 6.0, r_in: 5.4, span: [-30, -16.5]}}
+    region: {cyl: {axis: y, at: [120.6, 0], r: 6.0, r_in: 5.4, span: [-30, -16.5]}}
   - id: rear-bolt-counterbore
     kind: keep_out
     constraint: Rear bolt head recess dia 11 from the underside up to Y -32.1 (DIN 7984 M6 x 25 reaches the action)
@@ -190,7 +190,7 @@ groups:
     kind: keep_out
     constraint: Front bolt head recess dia 11 from the underside up to Y -32.1
     source: #7, #12
-    region: {cyl: {axis: y, at: [120.5, 0], r: 5.3, span: [-62.5, -32.4]}}
+    region: {cyl: {axis: y, at: [120.6, 0], r: 5.3, span: [-62.5, -32.4]}}
   - id: rear-bolt-washer-shoulder
     kind: filled
     constraint: Rear bolt washer shoulder at Y -31.1, printed ring round the pillar that the 16 mm washer bears on, so the stock cannot pull off the action (Darren 2026-12-10, no epoxy)
@@ -200,7 +200,7 @@ groups:
     kind: filled
     constraint: Front bolt washer shoulder at Y -31.1 (as the rear; open to the mag well at the back)
     min_fill: 0.6
-    region: {cyl: {axis: y, at: [120.5, 0], r: 7.8, r_in: 5.4, span: [-30.9, -30.1]}}
+    region: {cyl: {axis: y, at: [120.6, 0], r: 7.8, r_in: 5.4, span: [-30.9, -30.1]}}
   - id: bolt-washer-clear
     kind: keep_out
     constraint: Both washer and head counterbores (16.5) are open from the underside up to the shoulder
@@ -208,7 +208,7 @@ groups:
     parts: [main_body]    # card 2026-12-11: the rear one is filled by a push-in plug after the bolt
     region: {union: [
       {cyl: {axis: y, at: [35.4, 0], r: 8.0, span: [-54.5, -31.4]}},     # 2026-12-11: from the wrist underside (leg below)
-      {cyl: {axis: y, at: [120.5, 0], r: 8.0, span: [-61.5, -31.4]}}]}
+      {cyl: {axis: y, at: [120.6, 0], r: 8.0, span: [-61.5, -31.4]}}]}
 
 - name: trigger
   checks:
@@ -348,7 +348,7 @@ groups:
     kind: keep_out
     constraint: Barrel channel dia 28 from the action front to the forend tip (collar dia 24.2, barrel 18.05)
     source: Darren 2026-11-28 (#9, #22)
-    region: {cyl: {axis: x, at: [0, 0], r: 13.8, span: [137.5, 455]}}
+    region: {cyl: {axis: x, at: [0, 0], r: 13.8, span: [133.5, 455]}}
 
 - name: IBU
   checks:

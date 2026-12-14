@@ -94,7 +94,11 @@ def build(p, F, mark_lines):
         out["grip_guard"] = lower
         out["standing_block"] = block
     # quick-print fit cradle from the action template (Darren 2026-12-12); a test print, not part of the stock
-    fit = None if F.as_built else {"fit_cradle": AT.template_for(p).fit_cradle(R)}
+    fit = None
+    if not F.as_built:
+        t = AT.template_for(p)
+        full = t.fit_cradle(R)
+        fit = {"fit_cradle": full, "fit_cradle_short": t.fit_cradle_short(full)}
     return out, kit, R, time.time() - t0, fit
 
 

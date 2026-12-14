@@ -19,6 +19,8 @@ KNOWN = {"act_rel_depth", "block_ramp", "rel_scoop_r", "grip_sc_x0",       # PR 
          "blk_heel_x", "chk_trig_front", "finger_hole_x1", "guard_front_x", "guard_rake", "rel_front_x",
          "sweep_len",                                                          # factory opening X 27, 2026-12-11
          "trigger_slot_width", "chk_trig_rear", "chk_trig_pocket",            # trigger slot card A, 2026-12-13
+         "action_front", "chk_pillar_front", "chk_oc_fb_action",   # action front 133, 2026-12-14
+         "act_key_w", "act_key_x", "act_screw_front_x", "chk_key_pillar", "chk_mag_key",   # gauge frame, 2026-12-14
          "chk_butt_windows", "chk_fork_post", "chk_round_window", "chk_fork_drop_comb",  # range sweep: gated to the butt they belong to
          }
 LEGACY = ("oc_pin_", "oc_pf_x", "oc_pr", "oc_nut_", "chk_oc_pin", "chk_oc_pr", "chk_oc_pf")

@@ -6,22 +6,22 @@
 
 | | Check | Constraint | Result |
 |---|---|---|---|
-| ok | locked-action-params | Fixed 1827F action interface values are unchanged | 26 values match |
-| ok | locked-trigger-slot | Trigger slot rear end at X -46, the factory 60 mm slot (1827F; -26 from PR 60 to card A, -44 before PR 60) | 3 values match |
+| ok | locked-action-params | Fixed 1827F action interface values are unchanged | 22 values match |
+| ok | locked-trigger-slot | Trigger slot rear end at X -46, the factory 60 mm slot (1827F; -26 from PR 60 to card A, -44 before PR 60) | 7 values match |
 | ok | measured-params | Measured and decided values the build must not drift from (review F-08, F-09) | 3 values match |
-| ok | bed-receiver-clear | Receiver bed Ø30.19 is clear along the action (X -105 to 137) | clear |
+| ok | bed-receiver-clear | Receiver bed Ø30.19 is clear along the action (X -105 to 133; 137 until 2026-12-14) | clear |
 | ok | nothing-above-stock-top | Stock top beside the action and barrel stays at Y -1.0 (nothing reaches the bore line) | clear |
 | ok | bed-floor-rear | Receiver sits on the bed floor between trigger pocket and rear bolt | 100% solid |
 | ok | bed-floor-front | Receiver sits on the bed floor ahead of the locating pin | 100% solid |
 | ok | bed-width-right | Bed wall on the right is at Z +15.1 (bed width 30.19) | 100% solid |
 | ok | bed-width-left | Bed wall on the left is at Z -15.1 (bed width 30.19) | 100% solid |
-| ok | cross-key-seat | Cross key seat is open for the 20.0 x 5.41 key from X 45, 4 mm below the bed (+0.5) | clear |
+| ok | cross-key-seat | Cross key seat is open for the 20.0 x 5 key at X 44.11 (gauge frame 2026-12-14; 5.41 from X 45 before), 4 mm below the bed (+0.5); region is common to both | clear |
 | ok | locating-pin | Locating pin hole Ø4 at X 131 is open | clear |
 | ok | rear-bolt-bore | Rear action bolt / pillar bore is at X 35.4 on the centreline | clear |
 | ok | rear-bolt-bore-cradle | Rear bedding pillar bore runs up through the cradle to the bed (the action bears on the pillar) | clear |
 | ok | rear-bolt-cradle-pillar | Cradle hole at the rear bolt is pillar size (10.2), not larger | 100% solid |
 | ok | rear-bolt-position | Stock surrounds the rear bolt bore above the head seat (bore not moved or enlarged) | 100% solid |
-| ok | front-bolt-bore | Front action bolt pillar bore (10.2) is at X 120.5 on the centreline, from the bed down | clear |
+| ok | front-bolt-bore | Front action bolt pillar bore (10.2) is at X 120.71 on the centreline (120.5 before 2026-12-14; regions centred between), from the bed down | clear |
 | ok | front-bolt-position | Stock surrounds the front pillar bore (bore not moved or enlarged; the mag well opens its rear quarter) | 78% solid |
 | ok | rear-bolt-counterbore | Rear bolt head recess dia 11 from the underside up to Y -32.1 (DIN 7984 M6 x 25 reaches the action) | clear |
 | ok | grip-guard-tab-slot | Slot in the main body takes the grip guard's hooked front tab | clear |
@@ -29,7 +29,7 @@
 | skip | grip-front-nut-floor | The grip guard's two front M4 nuts lie on solid main body floor (they cannot pull through to the underside) | skipped: not this build option (absent_param lu_tab_len) |
 | ok | front-bolt-counterbore | Front bolt head recess dia 11 from the underside up to Y -32.1 | clear |
 | ok | rear-bolt-washer-shoulder | Rear bolt washer shoulder at Y -31.1, printed ring round the pillar that the 16 mm washer bears on, so the stock cannot pull off the action (Darren 2026-12-10, no epoxy) | 100% solid |
-| ok | front-bolt-washer-shoulder | Front bolt washer shoulder at Y -31.1 (as the rear; open to the mag well at the back) | 75% solid |
+| ok | front-bolt-washer-shoulder | Front bolt washer shoulder at Y -31.1 (as the rear; open to the mag well at the back) | 76% solid |
 | ok | bolt-washer-clear | Both washer and head counterbores (16.5) are open from the underside up to the shoulder | clear |
 | ok | trigger-pocket-clear | Trigger pocket X -51 to 20, 26.2 wide, 1.2 mm toward the bolt side, floor 44.5 below the bore | clear |
 | ok | trigger-pocket-wall-bolt-side | Trigger pocket wall on the bolt side is at Z -14.3 | 100% solid |

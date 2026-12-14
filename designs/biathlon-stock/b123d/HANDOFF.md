@@ -341,6 +341,12 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
   the main body floor and the grip's plug top. Grip, guard opening and standing block do not move; IBU depth is
   unchanged. The fit cradle got viewing windows in the pocket walls (`fitc_win_*`). Lug radius and hang are photo
   estimates: Darren's next cradle print confirms them.
+- Action measurements, 2026-12-14 (Darren: fit cradle photo, calipers and the printed gauge frame in project files
+  design/trigger-pocket-fit/gauge-frame/): the receiver bed ends at X 133 (`action_front`, was 137; the bed ran ~4 mm
+  past the front face; the front beam and spare-mag anchors absorb it so they do not move), bedding bolts 85.31 c-c
+  (`act_screw_front_x` 120.71), recoil key 5.0 long, centre 11.21 ahead of the rear bolt (`act_key_x` 44.11,
+  `act_key_w` 5; was 45 / 5.41, the printed bar was crushed). Printed bar 4.8 (`fitc_bar_gap` 0.1).
+  `fit_cradle_short` (fit/ and print/) is the cradle cut `fitc_short_margin` past both bedding bolts.
 - Fit range and range sweep (Darren card 2026-12-12: stated fit range now): the locked
   layout takes a STATED fit range and the builder refuses the rest in plain words (`fit_range.py`); stretching the
   design to the fit app's full range is queued. A shorter cheek-to-eye raises only the comb, a taller riser over the

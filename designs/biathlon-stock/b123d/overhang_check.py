@@ -136,7 +136,7 @@ def check(build: Path, baseline: dict):
     res = {}
     fitted = FO.values(build)
     meshes = {n: trimesh.load(build / f"{n}.stl") for n in PE.MATERIAL if n != "bolt_caps" and (build / f"{n}.stl").exists()}
-    others = lambda name: [] if name == "fit_cradle" else [v for k, v in meshes.items() if k != name]   # the cradle prints alone
+    others = lambda name: [] if name.startswith("fit_cradle") else [v for k, v in meshes.items() if k != name]   # the cradle prints alone
     for name in PE.MATERIAL:
         if name == "bolt_caps":
             continue

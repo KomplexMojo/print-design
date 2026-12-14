@@ -147,7 +147,7 @@
   {
    "box": [
     [
-     137.0,
+     133.0,
      -9.8,
      -14.0
     ],
@@ -157,8 +157,8 @@
      -10.0
     ]
    ],
-   "area_cm2": 7.64,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+   "area_cm2": 7.75,
+   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE; 2026-12-14: starts at 133 with the action front (barrel channel, hidden under the barrel)"
   },
   {
    "box": [

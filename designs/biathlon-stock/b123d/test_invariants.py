@@ -115,7 +115,7 @@ def test_mag_side_flip_without_geometry_is_caught(base):
 
 def test_locked_param_edit_is_caught(base):
     m = mutate(base)
-    m.params["act_screw_front_x"]["value_mm"] = 123.0
+    m.params["act_screw_rear_x"]["value_mm"] = 38.0     # front bolt moved to the card-A check (2026-12-14)
     assert "locked-action-params" in failing(m)
 
 

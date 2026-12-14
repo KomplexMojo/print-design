@@ -84,14 +84,16 @@ ACTIONS = {
                    # magazine well: one slot 60 x 15 mm; its rear 19 mm (over the factory guard pad) holds the release lever
                    "mag_well_width": "15 mm", "mag_well_x0": "56 mm", "mag_well_x1": "116 mm", "act_rel_zone": "19 mm",
                    # receiver bed (dia 30.0 in the scan) ends at the front step, then the dia 28 barrel channel
-                   "action_rear": "-105 mm", "action_front": "137 mm", "action_width": "32 mm",
+                   "action_rear": "-105 mm", "action_front": "133 mm", "action_width": "32 mm",
+                   # action_front 137 -> 133 (Darren 2026-12-14, PLA fit cradle photo): the bed ran ~4 mm past the receiver's front face
                    # mounting bolts: 85.1 mm centre to centre (Darren's calipers 2026-11-27: far edges 92, holes 6.92).
                    # r48 (PLA cradle test, #12 / #26): the pair moves 2 mm back so each hole centres on its thread
                    # (front 122.5 -> 120.5, rear 37.4 -> 35.4); the pocket and magazine well stay where they are
-                   "act_screw_front_x": "120.5 mm", "act_pin_x": "131 mm",
+                   "act_screw_front_x": "120.71 mm", "act_pin_x": "131 mm",   # 85.31 c-c (calipers + gauge frame, Darren 2026-12-14)
                    # steel cross key (recoil abutment, #8 / #21): 20.0 across x 5.41 along the bore, rounded ends,
                    # stands 4 mm proud of the bed (seat 0.5 deeper)
-                   "act_key_x": "45 mm", "act_key_w": "5.41 mm", "act_key_len": "20 mm", "act_key_d": "4.5 mm",
+                   "act_key_x": "44.11 mm", "act_key_w": "5 mm",   # gauge frame 2026-12-14: key 5 long (Darren), centre 11.21 ahead of the rear bolt (was 45 / 5.41)
+                    "act_key_len": "20 mm", "act_key_d": "4.5 mm",
                    "act_screw_rear_x": "35.4 mm",
                    # trigger pocket 26.2 wide -51..20, 1.2 mm off centre toward the bolt side (scan walls -14.3 / +11.9; Darren 2026-11-27), ledge 44.5 below the bore (29.4 below the bed, 43.5 below the top)
                    "act_trig_x0": "-51 mm", "act_trig_x1": "20 mm", "act_trig_off": "1.2 mm", "act_wall_h": "14.1 mm", "act_trig_drop": "29.4 mm",
@@ -119,7 +121,7 @@ ACTIONS = {
             "anc_trig_open_front_x": ("27 mm", "front of the factory trigger-guard opening (scan -31..27): the guard's front leg starts here"),
             "anc_mag_release_x": ("mag_well_x0 + act_rel_zone / 2", "centre of the magazine release lever: the block's finger dip sits under it"),
             "anc_mag_drop_x": ("mag_well_x0 + act_rel_zone", "rear of the magazine itself (ahead of the release zone): nothing hangs under the well ahead of here, so the magazine drops free"),
-            "anc_spare_mags_x": ("action_front + 115 mm", "rear end of the spare-magazine row on the forestock (115 mm ahead of the action's front step)"),
+            "anc_spare_mags_x": ("action_front + 119 mm", "rear end of the spare-magazine row on the forestock (X 252, locked; 119 mm ahead of the action's front step since it moved back 4 mm, 2026-12-14)"),
             # template phase 3 (2026-12-12): the measured barrel profile and its free-float gap (#9, calipers
             # 2026-11-27). The channel is one radius: the largest station plus the gap (Ø28, as since r48, #22)
             "brl_collar_d": ("24.2 mm", "receiver front collar OD (part of the action; the barrel screws into it)"),

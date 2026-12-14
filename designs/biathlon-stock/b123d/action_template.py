@@ -471,6 +471,15 @@ class Anschutz1827F:
         return e.clean()
 
 
+    def fit_cradle_short(self, full):
+        """Short fit cradle (Darren 2026-12-14): the fit cradle from fitc_short_margin behind the rear bedding bolt to
+        fitc_short_margin ahead of the front one: both bolt pins, the recoil bar and the magazine well with its release."""
+        p = self.p
+        x0, x1 = p.act_screw_rear_x - p.fitc_short_margin, p.act_screw_front_x + p.fitc_short_margin
+        bb = full.bounding_box()
+        return one(full & box(x0, x1, bb.min.Y - 1, bb.max.Y + 1, bb.min.Z - 1, bb.max.Z + 1)).clean()
+
+
 TEMPLATES = {1: Anschutz1827F}
 
 
