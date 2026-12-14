@@ -61,8 +61,8 @@
 | skip | ibu-marking-right-flat | Nothing stands out of the right sticker area (flat within 0.9 mm) | skipped: not this build style (absent_option option_d) |
 | skip | ibu-marking-left | IBU marking panel (left side), a sticker area - flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger | skipped: not this build style (absent_option option_d) |
 | skip | ibu-marking-left-flat | Nothing stands out of the left sticker area (flat within 0.9 mm) | skipped: not this build style (absent_option option_d) |
-| ok | ibu-marking-face-od | IBU marking panel (face side), flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger | 100% solid |
-| ok | ibu-marking-face-flat-od | Nothing stands out of the face-side sticker area (flat within 0.9 mm) | clear |
+| ok | ibu-marking-face-floor-od | IBU marking panel (face side) on the Option D panel floor, flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger | 100% solid |
+| ok | ibu-marking-face-floor-flat-od | Nothing stands out of the face-side panel floor under the sticker (flat within 0.9 mm) | clear |
 | ok | ibu-marking-mag-floor-od | IBU marking panel (mag side) on the Option D panel floor, flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger | 100% solid |
 | ok | ibu-marking-mag-floor-flat-od | Nothing stands out of the mag-side panel floor under the sticker (flat within 0.9 mm) | clear |
 | ok | ibu-marking-right-no-hardware | No bought part (bolt head, nut) in the outer 2 mm under the right marking surface (F-10) | clear |

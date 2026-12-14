@@ -39,7 +39,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 ATHLETES = HERE / "out" / "athletes"
-REVISION = "r67" if __import__("design_params").OPTION_D else "r66"         # design revision written into the serial (stock.py --revision)
+REVISION = "r68" if __import__("design_params").OPTION_D else "r66"         # design revision written into the serial (stock.py --revision)
 PY = sys.executable
 STEPS = ("build", "invariants", "print_export", "weight", "overhangs", "slivers", "clashes", "thin_spots")
 WEIGHT = {"build": 50, "invariants": 5, "print_export": 8, "weight": 1, "overhangs": 7, "slivers": 12, "clashes": 8, "thin_spots": 10}

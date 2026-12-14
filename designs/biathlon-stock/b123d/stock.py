@@ -177,7 +177,7 @@ def main(argv=None):
     ap.add_argument("--fit", help="fit record JSON from the fit app: build that athlete (measurements, block, butt, "
                     "sling, mag side, name and club from the record)")
     ap.add_argument("--as-built", action="store_true", help="rebuild that export exactly (oc8 reference)")
-    ap.add_argument("--revision", default="r67" if DP.OPTION_D else "r66", help="design revision for the serial (current builds)")
+    ap.add_argument("--revision", default="r68" if DP.OPTION_D else "r66", help="design revision for the serial (current builds)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     if a.fit and a.as_built:
