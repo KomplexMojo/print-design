@@ -17,6 +17,8 @@ The service only shows builds; it never writes to the print-export drive (that i
     view.py --build b1         # run stock.py --out out/b1 (~5 min), then show it
     view.py --fea              # FEA stress bands (fea_check.py) in place of the parts it checked: blue idle, teal
                                # low, green mid, amber high, red at or above the part's design peak
+    view.py --topo             # topology proposals (topo_proposal.py) above the stock: windows (green, 260 mm up)
+                               # and recessed panel (teal, 520 mm up); the current parts stay in place
     view.py --status           # what the service is showing, from its log
     view.py --pin DIR          # service: show this build (an athlete build) instead of the committed one, on every
                                # page load, until a newer committed build or --unpin (build_athlete.py does this)
@@ -113,6 +115,30 @@ def with_fea(nodes, folder: Path):
             out.append((f"fea_{part}_{band}", bd.import_stl(str(f)), FEA_COLOURS.get(band, (0.7, 0.7, 0.7))))
         except Exception as e:  # a bad layer must never stop the viewer
             print(f"FEA layer {f.name} not shown: {e}", flush=True)
+    return out
+
+
+TOPO_VARIANTS = {"windows": ((0.26, 0.63, 0.28), 260.0), "panel": ((0.16, 0.55, 0.62), 520.0)}
+
+
+def with_topo(nodes, folder: Path):
+    """Add the topology proposals (topo_proposal.py writes out/<build>/fea/topo/<part>__<variant>.stl) ABOVE the
+    stock, beside the current parts: windows 260 mm up (green), recessed panel 520 mm up (teal). Advisory: the
+    current parts stay as they are (Darren 2026-12-13)."""
+    files = sorted(folder.glob("*__*.stl")) if folder.is_dir() else []
+    files = [f for f in files if f.stem.split("__")[1] in TOPO_VARIANTS]
+    if not files:
+        print(f"no topology proposals in {folder}: run topo_proposal.py on this build first", flush=True)
+        return nodes
+    import build123d as bd
+    out = list(nodes)
+    for f in files:
+        part, variant = f.stem.split("__")
+        colour, dy = TOPO_VARIANTS[variant]
+        try:
+            out.append((f"topo_{part}_{variant}", bd.import_stl(str(f)).moved(bd.Location((0, dy, 0))), colour))
+        except Exception as e:  # a bad proposal must never stop the viewer
+            print(f"topology proposal {f.name} not shown: {e}", flush=True)
     return out
 
 
@@ -374,6 +400,8 @@ def main(argv=None):
     ap.add_argument("--build", dest="rebuild", metavar="NAME", help="run stock.py --out out/NAME first (~5 min)")
     ap.add_argument("--no-hardware", action="store_true", help="printed parts only")
     ap.add_argument("--fea", action="store_true", help="show the FEA stress bands (fea_check.py) on the parts it checked")
+    ap.add_argument("--topo", action="store_true",
+                    help="show the topology proposals (topo_proposal.py) above the stock: windows, then recessed panel")
     ap.add_argument("--port", type=int, default=PORT)
     ap.add_argument("--install-service", action="store_true")
     ap.add_argument("--uninstall-service", action="store_true")
@@ -421,6 +449,8 @@ def main(argv=None):
     nodes = with_thin_spots(load(step), build / "review" / "thin_spots.step")
     if a.fea:
         nodes = with_fea(nodes, build / "fea" / "view")
+    if a.topo:
+        nodes = with_topo(nodes, build / "fea" / "topo")
     if a.no_hardware:
         nodes = [n for n in nodes if n[0] not in HARDWARE]
     focus = None

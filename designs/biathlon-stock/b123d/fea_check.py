@@ -109,20 +109,20 @@ def utilisation(S: np.ndarray, n: np.ndarray, mat) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------------------------------- mesh
-def mesh_part(step: Path, size: float, size_min: float):
+def mesh_part(step: Path, size: float, size_min: float, curvature: int = 12):
     """Tet10 mesh of a part. Returns nodes (N,3), tets (E,10) as 0-based node rows in CalculiX order, and the
     surface triangles (F,6: 3 corners then 3 mid-edge nodes). Meshes the STEP; if Gmsh can't (it fails on some
     periodic faces, e.g. the hand stop), it remeshes the STL's surface instead."""
     import gmsh
     try:
-        return _gmsh_mesh(step, size, size_min, from_stl=False)
+        return _gmsh_mesh(step, size, size_min, from_stl=False, curvature=curvature)
     except Exception as e:                                   # noqa: BLE001 (gmsh raises plain Exception)
         stl = step.with_suffix(".stl")
         print(f"  mesh: STEP failed ({e}); meshing {stl.name}")
         return _gmsh_mesh(stl, size, size_min, from_stl=True)
 
 
-def _gmsh_mesh(path: Path, size, size_min, from_stl):
+def _gmsh_mesh(path: Path, size, size_min, from_stl, curvature=12):
     import gmsh
     gmsh.initialize(["", "-v", "1"])
     try:
@@ -137,7 +137,7 @@ def _gmsh_mesh(path: Path, size, size_min, from_stl):
         else:
             gmsh.model.occ.importShapes(str(path))
             gmsh.model.occ.synchronize()
-            gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 12)
+            gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", curvature)   # elements per 2 pi; 0 = off
         gmsh.option.setNumber("Mesh.MeshSizeMax", size)
         gmsh.option.setNumber("Mesh.MeshSizeMin", size_min)
         gmsh.option.setNumber("Mesh.Algorithm3D", 10)       # HXT, parallel

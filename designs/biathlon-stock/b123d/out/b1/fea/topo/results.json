@@ -1,0 +1,268 @@
+{
+ "build": "b1",
+ "material": "PAHT-CF",
+ "print_set": "final",
+ "sf_min": 2.0,
+ "skin_locked": false,
+ "panel_web": 0.5,
+ "parts": {
+  "main_body": {
+   "levels": [
+    {
+     "variant": "current",
+     "goal": 1.0,
+     "iteration": 0,
+     "volume_cm3": 630.6,
+     "mass_g": 577,
+     "sf": {
+      "recoil": 526.95,
+      "grip_torque": 100.76
+     },
+     "pass": true
+    },
+    {
+     "variant": "windows",
+     "goal": 0.25,
+     "iteration": 55,
+     "volume_cm3": 523.8,
+     "mass_g": 517,
+     "sf": {
+      "recoil": 507.93,
+      "grip_torque": 99.18
+     },
+     "pass": true
+    },
+    {
+     "variant": "panel",
+     "goal": 0.25,
+     "iteration": 55,
+     "volume_cm3": 531.5,
+     "mass_g": 523,
+     "sf": {
+      "recoil": 518.31,
+      "grip_torque": 99.3
+     },
+     "pass": true
+    }
+   ],
+   "proposals": {
+    "windows": {
+     "variant": "windows",
+     "goal": 0.25,
+     "iteration": 55,
+     "volume_cm3": 523.8,
+     "mass_g": 517,
+     "sf": {
+      "recoil": 507.93,
+      "grip_torque": 99.18
+     },
+     "pass": true,
+     "saved_g": 60,
+     "saved_pct": 10.4,
+     "summary": "577 g -> 517 g printed in PAHT-CF (-60 g, 10%), min SF 99.2"
+    },
+    "panel": {
+     "variant": "panel",
+     "goal": 0.25,
+     "iteration": 55,
+     "volume_cm3": 531.5,
+     "mass_g": 523,
+     "sf": {
+      "recoil": 518.31,
+      "grip_torque": 99.3
+     },
+     "pass": true,
+     "saved_g": 54,
+     "saved_pct": 9.4,
+     "summary": "577 g -> 523 g printed in PAHT-CF (-54 g, 9%), min SF 99.3"
+    }
+   },
+   "print": {
+    "walls_mm": 5.0,
+    "infill": 0.5,
+    "pattern": "gyroid"
+   },
+   "cases": {
+    "recoil": ".22 LR recoil through the action bed (small; checks the bed and the backbone seats)",
+    "grip_torque": "trigger hand twists and pulls the grip (carried by the grip guard into the main body underside)"
+   },
+   "seconds": 1965
+  },
+  "forestock": {
+   "levels": [
+    {
+     "variant": "current",
+     "goal": 1.0,
+     "iteration": 0,
+     "volume_cm3": 498.7,
+     "mass_g": 429,
+     "sf": {
+      "harness_hang": 32.35,
+      "forend_hand_prone": 254.57,
+      "forend_side_knock": 84.97
+     },
+     "pass": true
+    },
+    {
+     "variant": "windows",
+     "goal": 0.25,
+     "iteration": 55,
+     "volume_cm3": 326.6,
+     "mass_g": 315,
+     "sf": {
+      "harness_hang": 31.06,
+      "forend_hand_prone": 250.53,
+      "forend_side_knock": 69.93
+     },
+     "pass": true
+    },
+    {
+     "variant": "panel",
+     "goal": 0.25,
+     "iteration": 55,
+     "volume_cm3": 365.8,
+     "mass_g": 347,
+     "sf": {
+      "harness_hang": 31.14,
+      "forend_hand_prone": 251.53,
+      "forend_side_knock": 71.75
+     },
+     "pass": true
+    }
+   ],
+   "proposals": {
+    "windows": {
+     "variant": "windows",
+     "goal": 0.25,
+     "iteration": 55,
+     "volume_cm3": 326.6,
+     "mass_g": 315,
+     "sf": {
+      "harness_hang": 31.06,
+      "forend_hand_prone": 250.53,
+      "forend_side_knock": 69.93
+     },
+     "pass": true,
+     "saved_g": 114,
+     "saved_pct": 26.6,
+     "summary": "429 g -> 315 g printed in PAHT-CF (-114 g, 27%), min SF 31.1"
+    },
+    "panel": {
+     "variant": "panel",
+     "goal": 0.25,
+     "iteration": 55,
+     "volume_cm3": 365.8,
+     "mass_g": 347,
+     "sf": {
+      "harness_hang": 31.14,
+      "forend_hand_prone": 251.53,
+      "forend_side_knock": 71.75
+     },
+     "pass": true,
+     "saved_g": 82,
+     "saved_pct": 19.1,
+     "summary": "429 g -> 347 g printed in PAHT-CF (-82 g, 19%), min SF 31.1"
+    }
+   },
+   "print": {
+    "walls_mm": 3.7,
+    "infill": 0.4,
+    "pattern": "gyroid"
+   },
+   "cases": {
+    "harness_hang": "rifle (~4 kg) carried on the back, muzzle up, 5 g ski shock on the harness boss, plus a side pull",
+    "forend_hand_prone": "prone, the support hand presses up under the forend behind the hand stop (rifle weight + sling tension)",
+    "forend_side_knock": "rifle knocked sideways at the nose (range rack, fall on the snow)"
+   },
+   "seconds": 1356
+  },
+  "rear_stock": {
+   "levels": [
+    {
+     "variant": "current",
+     "goal": 1.0,
+     "iteration": 0,
+     "volume_cm3": 459.3,
+     "mass_g": 371,
+     "sf": {
+      "butt_hook_proof": 8.89,
+      "shoulder_push": 14.46,
+      "cheek_press": 74.7
+     },
+     "pass": true
+    },
+    {
+     "variant": "windows",
+     "goal": 0.25,
+     "iteration": 55,
+     "volume_cm3": 348.1,
+     "mass_g": 308,
+     "sf": {
+      "butt_hook_proof": 9.15,
+      "shoulder_push": 13.87,
+      "cheek_press": 51.63
+     },
+     "pass": true
+    },
+    {
+     "variant": "panel",
+     "goal": 0.25,
+     "iteration": 55,
+     "volume_cm3": 387.5,
+     "mass_g": 341,
+     "sf": {
+      "butt_hook_proof": 9.16,
+      "shoulder_push": 13.63,
+      "cheek_press": 71.12
+     },
+     "pass": true
+    }
+   ],
+   "proposals": {
+    "windows": {
+     "variant": "windows",
+     "goal": 0.25,
+     "iteration": 55,
+     "volume_cm3": 348.1,
+     "mass_g": 308,
+     "sf": {
+      "butt_hook_proof": 9.15,
+      "shoulder_push": 13.87,
+      "cheek_press": 51.63
+     },
+     "pass": true,
+     "saved_g": 63,
+     "saved_pct": 17.0,
+     "summary": "371 g -> 308 g printed in PAHT-CF (-63 g, 17%), min SF 9.2"
+    },
+    "panel": {
+     "variant": "panel",
+     "goal": 0.25,
+     "iteration": 55,
+     "volume_cm3": 387.5,
+     "mass_g": 341,
+     "sf": {
+      "butt_hook_proof": 9.16,
+      "shoulder_push": 13.63,
+      "cheek_press": 71.12
+     },
+     "pass": true,
+     "saved_g": 30,
+     "saved_pct": 8.1,
+     "summary": "371 g -> 341 g printed in PAHT-CF (-30 g, 8%), min SF 9.2"
+    }
+   },
+   "print": {
+    "walls_mm": 3.7,
+    "infill": 0.35,
+    "pattern": "gyroid"
+   },
+   "cases": {
+    "butt_hook_proof": "250 N proof load up into the lower butt hook (armpit)",
+    "shoulder_push": "butt plate pushed into the shoulder (recoil + hold, standing and prone)",
+    "cheek_press": "cheek weld on the comb, down and toward the face side"
+   },
+   "seconds": 579
+  }
+ }
+}
