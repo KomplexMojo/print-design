@@ -1,15 +1,15 @@
 [
  {
   "part": "main_body",
-  "orientation": "right side down, marking side up",
-  "turned_deg": 29.5,
+  "orientation": "bottom down",
+  "turned_deg": 28.5,
   "size_mm": [
-   334.9,
-   213.9,
-   50.0
+   335.8,
+   213.3,
+   61.0
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 150.7,
+  "overhang_cm2": 160.5,
   "watertight": true
  },
  {
@@ -61,7 +61,7 @@
    106.0
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 23.1,
+  "overhang_cm2": 20.0,
   "watertight": true
  },
  {
@@ -108,25 +108,12 @@
   "orientation": "rim up",
   "turned_deg": 0.0,
   "size_mm": [
-   298.0,
+   302.0,
    38.7,
    45.5
   ],
   "material": "PLA",
-  "overhang_cm2": 11.8,
-  "watertight": true
- },
- {
-  "part": "fit_cradle_short",
-  "orientation": "rim up",
-  "turned_deg": 0.0,
-  "size_mm": [
-   101.3,
-   38.7,
-   45.5
-  ],
-  "material": "PLA",
-  "overhang_cm2": 4.4,
+  "overhang_cm2": 11.3,
   "watertight": true
  }
 ]

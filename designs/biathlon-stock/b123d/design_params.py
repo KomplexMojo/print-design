@@ -79,8 +79,8 @@ _ST = SLING_TYPES[SLING_TYPE]
 # numbers live here, not as parameter rows; the style change shows in the serial through the design revision (r67). Panels are recessed the same way as the rear panel: 45 degree walls, rim and floor blends.
 #   fore_side: a long panel on the face (harness) side, between the front joint and the harness boss, where BESO
 #              took the outer layer away. fore_nose: one panel each side of the nose, ahead of the harness boss and
-#              the spare-mag pad. main_mag: the main body's mag side, behind the IBU marking strip. The rear stock
-#              keeps its panel (rear_window_type 2): BESO's rear removal falls inside it.
+#              the spare-mag pad. main_side: the main body's two sides, nearly full
+#              length (2026-12-14). The rear stock keeps its panel (rear_window_type 2): BESO's rear removal falls inside it.
 OPTION_D = os.environ.get("OPTION_D", "1") != "0"
 OPTION_D_PANELS = {
     # round 2 (Darren 2026-12-13: "deeper", main body too). Depths keep at least 4.5 mm of wall to the barrel channel,
@@ -89,14 +89,21 @@ OPTION_D_PANELS = {
                   "y0": "-42 mm", "y1": "-12 mm", "depth": "10 mm", "corner_r": "12 mm", "sides": "face"},
     "fore_nose": {"part": "forestock", "x0": "harness_front_position + 32 mm", "x1": "forend_tip - 20 mm",
                   "y0": "-40 mm", "y1": "-12 mm", "depth": "10 mm", "corner_r": "12 mm", "sides": "both"},
-    # main body: the mag side only. It prints face side down, so a face-side panel floor would hang over support on a
-    # visible surface. Darren 2026-12-13 (card "Build it as drawn"): one panel from X 50 that takes in the IBU sticker
-    # area (X 150-200), the sticker sits on its flat floor (>= 40 mm tall). Steep walls (taper 0, the floor faces up in
-    # print) and a 1 mm blend so the flat floor stays >= 40 x 50; the face side keeps its plain outer sticker strip.
-    # 4 mm deep: the action's bed wall (keep-solid to z = cradle_w / 2 = 21 beside the receiver) stays whole.
-    "main_mag": {"part": "main_body", "x0": "50 mm", "x1": "201 mm",
-                 "y0": "-52 mm", "y1": "-7 mm", "depth": "4 mm", "corner_r": "4 mm", "sides": "mag",
-                 "taper": "0 deg", "blend": "1 mm"},
+    # main body (Darren 2026-12-14, screenshot + card "Build as drawn"; supersedes main_mag, r67): the main body prints
+    # bottom down, so both sides are walls and take the same panel. It runs from just behind the front beam screw
+    # (X 201) to just ahead of the rear beam screw (X -88): 4 mm deep at X 50 and forward (the IBU sticker sits on that
+    # flat floor, >= 40 x 50), easing to 1.5 mm at the rear end. Behind X 26 it steps down to Y -23 (an S of two
+    # rounds) to clear the thin wall under the bolt notch, and its bottom rises to Y -47 to clear the grip guard
+    # pocket: >= 4.5 mm of wall everywhere (measured on b1). The top wall leans 45 degrees (an overhang in print); the
+    # bottom and end walls stand square (they face up or sideways in print). Outline corners rounded corner_r, the
+    # S-steps s_r (Darren: "rounded consistent with the other panels").
+    "main_side": {"part": "main_body", "sides": "both",
+                  "top": [(201, -7), (50, -7), (32, -21), (26, -23), (-88, -23)],
+                  "bottom": [(-88, -47), (44, -47), (60, -53), (201, -53)],
+                  "corner_r": 8, "s_r": 12,
+                  # front bottom corner r 3, so the sticker floor X 150-200 stays a full 40 x 50
+                  "small_corners": [((189, 201, -53, -37), 3)], "depth": 4, "depth_rear": 1.5, "x_flat": 50,
+                  "top_wall": 45, "rim_blend": 1, "floor_blend": 1},   # 1 mm blends keep the sticker floor >= 40 tall
     "wall_ang": "45 deg", "blend": "3 mm",
 }
 

@@ -3,434 +3,354 @@
   {
    "box": [
     [
-     -87.9,
-     -154.0,
-     13.3
-    ],
-    [
-     -35.7,
+     -140.0,
      -55.0,
-     18.0
-    ]
-   ],
-   "area_cm2": 36.78,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     57.2,
-     -62.0,
-     -11.8
+     -23.2
     ],
     [
-     126.4,
-     -13.0,
-     -5.7
-    ]
-   ],
-   "area_cm2": 32.96,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     -38.4,
-     -119.0,
-     6.0
-    ],
-    [
-     71.1,
-     -55.0,
-     19.4
-    ]
-   ],
-   "area_cm2": 27.71,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     -48.6,
-     -44.5,
-     -14.9
-    ],
-    [
-     17.7,
-     -17.6,
-     -11.9
-    ]
-   ],
-   "area_cm2": 17.37,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     139.5,
-     -39.1,
-     -10.3
-    ],
-    [
-     215.0,
-     -18.9,
-     -10.3
-    ]
-   ],
-   "area_cm2": 15.01,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     -140.0,
-     -46.1,
-     -10.3
-    ],
-    [
-     -67.5,
-     -25.9,
-     -10.3
-    ]
-   ],
-   "area_cm2": 14.41,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     18.1,
-     -10.9,
-     -15.1
-    ],
-    [
-     137.0,
-     -1.0,
-     -10.5
-    ]
-   ],
-   "area_cm2": 12.74,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     -140.0,
-     -21.6,
+     43.6,
+     -50.5,
      23.2
-    ],
-    [
-     215.0,
-     -2.7,
-     24.8
     ]
    ],
-   "area_cm2": 11.49,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+   "area_cm2": 43.68,
+   "why": "bottom down (Darren card 2026-12-14, \"as is\"): wrist underside behind the grip sits 7-11 mm above the plate, printed on support (accepted)"
   },
   {
    "box": [
     [
-     -140.0,
-     -57.5,
-     23.2
+     -119.4,
+     -48.8,
+     -18.2
     ],
     [
-     215.0,
-     -47.7,
-     24.9
+     -30.8,
+     -48.8,
+     18.2
     ]
    ],
-   "area_cm2": 11.15,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+   "area_cm2": 27.63,
+   "why": "grip guard pocket roof (hidden by the grip guard), support OK"
   },
   {
    "box": [
     [
-     133.0,
-     -9.8,
-     -14.0
-    ],
-    [
-     215.0,
-     -1.0,
-     -10.0
-    ]
-   ],
-   "area_cm2": 7.75,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE; 2026-12-14: starts at 133 with the action front (barrel channel, hidden under the barrel)"
-  },
-  {
-   "box": [
-    [
-     29.4,
-     -118.2,
-     -8.2
-    ],
-    [
-     41.2,
-     -80.7,
-     -5.7
-    ]
-   ],
-   "area_cm2": 4.19,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     -24.5,
-     -56.0,
-     -10.0
-    ],
-    [
-     12.5,
-     -44.5,
-     -8.5
-    ]
-   ],
-   "area_cm2": 4.02,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     29.6,
+     45.5,
      -62.0,
-     -8.2
-    ],
-    [
-     41.2,
-     -31.1,
-     -5.9
-    ]
-   ],
-   "area_cm2": 3.94,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     -3.4,
-     -21.1,
-     -19.9
-    ],
-    [
-     25.4,
-     -1.0,
-     -19.0
-    ]
-   ],
-   "area_cm2": 2.94,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     139.5,
-     -39.1,
-     3.0
+     13.1
     ],
     [
      215.0,
-     -37.6,
-     4.5
+     -57.4,
+     23.3
     ]
    ],
-   "area_cm2": 1.6,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+   "area_cm2": 15.64,
+   "why": "bottom down (Darren card 2026-12-14, \"as is\"): lower part of the bottom edge rounds ahead of the grip, support or slight droop accepted"
+  },
+  {
+   "box": [
+    [
+     45.5,
+     -62.0,
+     -23.3
+    ],
+    [
+     215.0,
+     -57.4,
+     -13.1
+    ]
+   ],
+   "area_cm2": 15.61,
+   "why": "bottom down (Darren card 2026-12-14, \"as is\"): lower part of the bottom edge rounds ahead of the grip, support or slight droop accepted"
+  },
+  {
+   "box": [
+    [
+     20.6,
+     -48.8,
+     -16.2
+    ],
+    [
+     54.2,
+     -48.8,
+     16.2
+    ]
+   ],
+   "area_cm2": 7.93,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
   },
   {
    "box": [
     [
      139.5,
      -20.4,
+     -3.0
+    ],
+    [
+     215.0,
+     -20.4,
      3.0
+    ]
+   ],
+   "area_cm2": 4.53,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
+  },
+  {
+   "box": [
+    [
+     139.5,
+     -18.9,
+     -10.3
     ],
     [
      215.0,
      -18.9,
-     4.5
+     -4.5
     ]
    ],
-   "area_cm2": 1.6,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+   "area_cm2": 4.38,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
   },
   {
    "box": [
     [
      -140.0,
      -27.4,
-     3.0
+     -3.0
     ],
     [
      -67.5,
-     -25.9,
-     4.5
+     -27.4,
+     3.0
     ]
    ],
-   "area_cm2": 1.54,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+   "area_cm2": 4.35,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
+  },
+  {
+   "box": [
+    [
+     139.5,
+     -18.9,
+     4.5
+    ],
+    [
+     215.0,
+     -18.9,
+     10.1
+    ]
+   ],
+   "area_cm2": 4.23,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
   },
   {
    "box": [
     [
      -140.0,
-     -46.1,
-     3.0
+     -25.9,
+     -10.3
     ],
     [
      -67.5,
-     -44.6,
+     -25.9,
+     -4.5
+    ]
+   ],
+   "area_cm2": 4.21,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
+  },
+  {
+   "box": [
+    [
+     -140.0,
+     -25.9,
      4.5
-    ]
-   ],
-   "area_cm2": 1.54,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     -61.5,
-     -30.0,
-     -9.4
     ],
     [
-     -50.6,
-     -17.6,
-     -6.5
+     -67.5,
+     -25.9,
+     10.1
     ]
    ],
-   "area_cm2": 1.45,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+   "area_cm2": 4.06,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
   },
   {
    "box": [
     [
-     116.9,
+     27.1,
      -31.1,
-     -5.1
+     -8.2
     ],
     [
-     124.2,
-     -14.2,
-     -3.5
-    ]
-   ],
-   "area_cm2": 1.34,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     31.8,
+     43.7,
      -31.1,
-     -5.1
-    ],
-    [
-     39.1,
-     -14.2,
-     -3.6
+     8.2
     ]
    ],
-   "area_cm2": 1.34,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+   "area_cm2": 1.32,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
   },
   {
    "box": [
     [
-     -105.0,
-     -17.4,
-     21.0
+     115.0,
+     -31.1,
+     -8.2
     ],
     [
-     137.0,
-     -1.0,
-     21.0
+     128.7,
+     -31.1,
+     8.2
     ]
    ],
-   "area_cm2": 0.95,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+   "area_cm2": 0.99,
+   "why": "bottom down (Darren card 2026-12-14, \"as is\"): roof inside the action inlet, under the action (hidden), accepted"
   },
   {
    "box": [
     [
-     148.1,
+     145.3,
      -54.0,
-     -2.7
-    ],
-    [
-     151.9,
-     -37.6,
-     -2.0
-    ]
-   ],
-   "area_cm2": 0.7,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     202.2,
-     -33.7,
-     17.0
-    ],
-    [
-     211.8,
-     -24.3,
-     17.0
-    ]
-   ],
-   "area_cm2": 0.47,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     -108.8,
-     -40.7,
-     17.0
-    ],
-    [
-     -99.2,
-     -31.3,
-     17.0
-    ]
-   ],
-   "area_cm2": 0.47,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     45.6,
-     -19.6,
-     -10.2
-    ],
-    [
-     49.8,
-     -11.1,
-     -9.4
-    ]
-   ],
-   "area_cm2": 0.39,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
-  },
-  {
-   "box": [
-    [
-     146.7,
-     -58.4,
      -4.7
     ],
     [
-     153.3,
+     154.8,
      -54.0,
-     -3.4
+     4.7
+    ]
+   ],
+   "area_cm2": 0.47,
+   "why": "short bridge, 9.5 mm wall to wall (<= 10)"
+  },
+  {
+   "box": [
+    [
+     -106.0,
+     -34.1,
+     8.6
+    ],
+    [
+     -102.0,
+     -33.3,
+     17.0
+    ]
+   ],
+   "area_cm2": 0.38,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
+  },
+  {
+   "box": [
+    [
+     205.0,
+     -27.1,
+     8.6
+    ],
+    [
+     209.0,
+     -26.3,
+     17.0
+    ]
+   ],
+   "area_cm2": 0.38,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
+  },
+  {
+   "box": [
+    [
+     -107.2,
+     -32.7,
+     17.0
+    ],
+    [
+     -100.6,
+     -31.3,
+     21.4
     ]
    ],
    "area_cm2": 0.32,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
+  },
+  {
+   "box": [
+    [
+     -107.2,
+     -32.7,
+     -21.4
+    ],
+    [
+     -100.6,
+     -31.3,
+     -17.0
+    ]
+   ],
+   "area_cm2": 0.32,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
+  },
+  {
+   "box": [
+    [
+     203.8,
+     -25.7,
+     17.0
+    ],
+    [
+     210.4,
+     -24.3,
+     21.4
+    ]
+   ],
+   "area_cm2": 0.32,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
+  },
+  {
+   "box": [
+    [
+     203.8,
+     -25.7,
+     -21.4
+    ],
+    [
+     210.4,
+     -24.3,
+     -17.0
+    ]
+   ],
+   "area_cm2": 0.32,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
+  },
+  {
+   "box": [
+    [
+     -106.0,
+     -34.1,
+     -17.0
+    ],
+    [
+     -102.0,
+     -33.3,
+     -10.3
+    ]
+   ],
+   "area_cm2": 0.3,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
+  },
+  {
+   "box": [
+    [
+     205.0,
+     -27.1,
+     -17.0
+    ],
+    [
+     209.0,
+     -26.3,
+     -10.3
+    ]
+   ],
+   "area_cm2": 0.3,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
   }
  ],
  "forestock": [
@@ -1351,7 +1271,6 @@
    "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
   }
  ],
- "bungee_clamp": [],
  "grip_guard": [
   {
    "box": [
@@ -1369,5 +1288,57 @@
    "area_cm2": 16.67,
    "why": "trigger opening floor, inside the guard (printed upside down it is a roof): support accepted, Darren 2026-12-11 (support marks fine on less visible faces; the 45 degree V floor was rejected) (one region since the rail taper moved before the rounds)"
   }
- ]
+ ],
+ "standing_block": [
+  {
+   "box": [
+    [
+     17.2,
+     -109.3,
+     -2.0
+    ],
+    [
+     18.1,
+     -94.0,
+     2.0
+    ]
+   ],
+   "area_cm2": 0.67,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
+  },
+  {
+   "box": [
+    [
+     15.2,
+     -119.8,
+     -3.4
+    ],
+    [
+     16.7,
+     -114.6,
+     3.4
+    ]
+   ],
+   "area_cm2": 0.38,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
+  },
+  {
+   "box": [
+    [
+     15.2,
+     -113.8,
+     -3.4
+    ],
+    [
+     16.7,
+     -109.3,
+     3.4
+    ]
+   ],
+   "area_cm2": 0.33,
+   "why": "hidden face (internal or facing other material within 40 mm): support OK"
+  }
+ ],
+ "bungee_clamp": [],
+ "fit_cradle": []
 }

@@ -393,32 +393,32 @@ groups:
     kind: keep_out
     constraint: Nothing stands out of the left sticker area (flat within 0.9 mm)
     region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-45, -5], z: [-60, -25.2]}}
-  # Option D (Darren 2026-12-13, card "Build it as drawn"): the mag side's sticker area is the floor of the main body
-  # panel, 4 mm in (flat, >= 40 x 50); the face side keeps the plain outer strip. Sides follow face_side / mag_side.
-  - id: ibu-marking-face-od
+  # Option D (Darren 2026-12-13, card "Build it as drawn"; 2026-12-14 full-length panel on both sides): each side's
+  # sticker area is the floor of the main body panel, 4 mm in (flat, >= 40 x 50). Sides follow face_side / mag_side.
+  - id: ibu-marking-face-floor-od
     kind: filled
     needs_option: option_d
-    constraint: IBU marking panel (face side), flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger
-    source: IBU catalogue; Darren 2026-12-10
+    constraint: IBU marking panel (face side) on the Option D panel floor, flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger
+    source: IBU catalogue; Darren 2026-12-14 (full-length panel, both sides)
     min_fill: 0.999
-    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-47, -7], z: [{param: face_side, times: 24.3}, {param: face_side, times: 24.8}]}}
-  - id: ibu-marking-face-flat-od
+    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-51.8, -11.8], z: [{param: face_side, times: 20.3}, {param: face_side, times: 20.8}]}}
+  - id: ibu-marking-face-floor-flat-od
     kind: keep_out
     needs_option: option_d
-    constraint: Nothing stands out of the face-side sticker area (flat within 0.9 mm)
-    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-45, -5], z: [{param: face_side, times: 25.2}, {param: face_side, times: 60}]}}
+    constraint: Nothing stands out of the face-side panel floor under the sticker (flat within 0.9 mm)
+    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-51.8, -11.8], z: [{param: face_side, times: 21.4}, {param: face_side, times: 60}]}}
   - id: ibu-marking-mag-floor-od
     kind: filled
     needs_option: option_d
     constraint: IBU marking panel (mag side) on the Option D panel floor, flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger
     source: IBU catalogue; Darren 2026-12-13 (sticker sits on the panel floor)
     min_fill: 0.999
-    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-49.5, -9.5], z: [{param: mag_side, times: 20.3}, {param: mag_side, times: 20.8}]}}
+    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-51.8, -11.8], z: [{param: mag_side, times: 20.3}, {param: mag_side, times: 20.8}]}}
   - id: ibu-marking-mag-floor-flat-od
     kind: keep_out
     needs_option: option_d
     constraint: Nothing stands out of the mag-side panel floor under the sticker (flat within 0.9 mm)
-    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-49.5, -9.5], z: [{param: mag_side, times: 21.4}, {param: mag_side, times: 60}]}}
+    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-51.8, -11.8], z: [{param: mag_side, times: 21.4}, {param: mag_side, times: 60}]}}
   - id: ibu-marking-right-no-hardware
     kind: hardware_keep_out
     constraint: No bought part (bolt head, nut) in the outer 2 mm under the right marking surface (F-10)

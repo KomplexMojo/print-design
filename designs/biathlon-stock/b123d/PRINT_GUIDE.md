@@ -6,7 +6,7 @@
 
 > **Academic use only. Any real use is at your own risk.** This stock design has not been tested, certified or approved for use on a real rifle. A printed stock can crack, break or come loose, which could injure people and damage an action and barrel worth around US$6,000. No warranty of any kind, no liability, not legal advice. Read [DISCLAIMER.md](../../../DISCLAIMER.md) before printing, fitting or shooting.
 
-Dec 12, 2026 · @Darren
+Dec 14, 2026 · @Darren
 
 ## Summary
 
@@ -36,7 +36,7 @@ Pictures of each part on its plate, in print orientation: `out/b1/print/plates.p
 
 | Plate | Part | Position | Turn on the plate | Size on the plate (mm) | Overhang area |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Main body (heart) | On its side, right side down, marking side up (a right-handed stock: left side down, the mirror image) | 29.5 degrees | 334.9 x 213.9, 50 tall | 149 cm² |
+| 1 | Main body (heart) | Bottom down, the underside ahead of the grip on the plate (the same for either hand; Darren 2026-12-14) | 28.5 degrees | 335.8 x 213.3, 61 tall | 160 cm² (about 75 cm² of it on visible faces, accepted: see below) |
 | 2 | Forestock | Upright on its joint face, beam channel open at the bottom | none | 64 x 61, 279 tall | 25 cm² |
 | 3 | Rear stock | Upright on its joint face, butt at the top | none | 50 x 197, 315 tall | 46 cm² |
 | 4 | Hand stop | Upright, stop face on the plate (least overhang) | none | 45 x 29, 80 tall | 8.5 cm² |
@@ -45,11 +45,11 @@ Pictures of each part on its plate, in print orientation: `out/b1/print/plates.p
 | 4 | Bungee clamp bar | Flat | none | 12 x 43, 6 tall | 0 |
 | 5 | 15 bolt caps and the bedding-bolt bore plug (ASA) | Flat, outer face down, 20 mm grid | none | 110 x 53, 15 tall (the plug; caps 2 tall) | 1.3 cm² |
 
-The main body at 29.5 degrees leaves only about 2.5 mm a side along the plate's X edge (335 of 340 mm). Use no brim, or a brim of 2 mm at most, and add mouse ears (brim ears) at the corners if the first layer lifts. The caps are ASA, so they run on their own plate or with other ASA parts.
+The main body at 28.5 degrees leaves only about 2 mm a side along the plate's X edge (336 of 340 mm). Only a 34 cm² strip of its underside (X 50 to 212) touches the plate and the wrist behind the grip stands on support, so watch the first layers: use no brim or 2 mm at most, add mouse ears (brim ears) at both ends, glue the plate and soak the chamber the full 15 min. The caps are ASA, so they run on their own plate or with other ASA parts.
 
 Why these positions:
 
-- **Main body on its side.** Layers lie in the side plane, so wrist bending runs along the layers (PAHT-CF 88 MPa along layers against 64 MPa across). Upright would not fit, and upside down needs about 30 % more support.
+- **Main body bottom down** (Darren card 2026-12-14, "bottom down as is"; was right side down). Both sides print as walls with the same layer look, and the bed texture only marks the underside ahead of the grip, not the whole cheek side. Layers stack up the part: vertical bending still runs along them; side knocks now run along them too, while the bedding bolts' pull runs across them (the aluminium pillars carry that clamp). The backbone carries the harness and sling loads (main body recoil SF 572). The cost, accepted: about 44 cm² of support under the wrist behind the grip (it sits 7 to 11 mm above the front underside), the lower lips of the bottom edge rounds ahead of the grip (about 31 cm², support or a slight droop), and a fifth of the old plate contact. It also lets both sides take the Option D panel (its top wall leans 45 degrees).
 - **Forestock upright.** No outside face touches the plate or a support. Layers run across the bore, which is fine here because the front beam carries the bending. Harness loads run along the layers.
 - **Rear stock upright.** Its sides are rounded, so on its side a large show face would sit on supports. Upright needs none. The trade-off is strength: see D5 and the proof load below.
 - **Grip guard upside down on its stock face** (Darren 2026-12-11, replaces upright on the grip's base). The stock face, mount plate and dovetail sit flat on the plate. The trigger opening keeps its normal rounded shape; its floor is a roof in this position and takes support inside the opening (Darren 2026-12-11: support marks are fine on internal or less visible faces, so the earlier 45 degree V floor is gone). Layers cross the grip; it is short and stout (36 x 40 mm).
@@ -60,19 +60,17 @@ Why these positions:
 
 Support marks are fine on hidden faces (internal faces, joints, pockets, faces covered by another part); only visible faces must print clean. Use **Tree (manual)** supports everywhere: nothing is supported unless painted. Then paint a **support blocker** over every zone marked "bridge" or "none", and an **enforcer** only where the table says "support".
 
-### Main body (right side down)
+### Main body (bottom down)
 
 | Zone | Where (stock frame) | b1 |
 | --- | --- | --- |
-| Front and rear beam socket roofs | X 145 to 213 and -134 to -73, left face | Bridge (20.2 mm) with 0.2 mm roof clearance for sag. Blocker. |
-| Mag well left wall | X 57 to 115 | Support, reached from both open ends. Locked geometry (mag must drop free). |
-| Trigger pocket left wall | X -49 to 18 | Support, reached from both open ends. Locked (26.2 mm pocket). |
-| Action inlet left rim round | X 20 to 132 | None: a narrow band that prints as a small overhang. Blocker. |
-| Barrel channel left lip | X 144 to 208 | Support. Hidden under the barrel; the barrel interface is locked (D7 rejected). |
-| Grip guard pocket (6 mm countersink), rear tab slot and front tab slot | X -125 to 55, underside | Support inside the pocket roof and slots (hidden by the grip guard, Darren 2026-12-11 rule). |
-| Plate-edge rounds along the right side | full length, first 3 mm | None: blocker; rounds under 3 mm tall print clean. |
-| Side screw counterbores (vertical in this position) | X 207, -104 | None |
-| Option D mag-side panel (left face, faces up; build style D since 2026-12-14) | X 50 to 201 | None: opens upward, 4 mm deep, steep walls, 1 mm blends. The IBU sticker goes on its flat floor (X 150 to 200). |
+| Wrist underside behind the grip | X -140 to 44, Y -55 to -50 | Support (enforcer). It stands 7 to 11 mm above the plate. Visible from below; accepted by Darren 2026-12-14. |
+| Lower part of the bottom edge rounds ahead of the grip | X 46 to 215, both sides, first 5 mm | Support or let it droop slightly; accepted by Darren 2026-12-14. |
+| Grip guard pocket roof, rear tab slot and front tab slot | X -119 to 54, Y -49 | Support (hidden by the grip guard). |
+| Front and rear beam socket roofs | X 140 to 215 and -140 to -68 | Support inside the socket (hidden by the beam). |
+| Action inlet and mag well roofs | X 27 to 129, Y -31 | Support, hidden under the action. |
+| Side screw counterbores (horizontal in this position) | X 207, -104 | Support inside (hidden by the caps). |
+| Option D side panels, both sides (Darren 2026-12-14) | X 201 back to X -88 | None: the floor is a wall, the top wall leans 45 degrees, the bottom and end walls stand square. 4 mm deep from X 50 forward (the IBU sticker goes on that flat floor, X 150 to 200), easing to 1.5 mm at the rear end. |
 
 ### Forestock (upright)
 
@@ -162,7 +160,7 @@ Final parts run a 0.6 mm hardened nozzle at 0.24 mm layers; prototypes run a 0.4
 
 | Part | Final material | Walls | Infill | Top / bottom layers | Brim |
 | --- | --- | --- | --- | --- | --- |
-| Main body | PAHT-CF | 8 (about 5 mm) | 50 % gyroid | 7 / 6 | none or 2 mm max, mouse ears at the corners (2.5 mm to the plate edge) |
+| Main body | PAHT-CF | 8 (about 5 mm) | 50 % gyroid | 7 / 6 | none or 2 mm max, mouse ears at both ends (2 mm to the plate edge) |
 | Forestock | PAHT-CF, or ASA (its loads land on the beam) | 6 | 40 % gyroid | 7 / 6 | 8 mm, outer only |
 | Rear stock | PAHT-CF | 6 | 40 % gyroid, 100 % in a modifier from X -240 to the butt | 7 / 6 | 12 mm, outer only |
 | Hand stop | PAHT-CF | 6 | 100 % | 7 / 6 | 5 mm, outer only |
@@ -216,7 +214,7 @@ Paint every seam onto a hidden line so the show faces stay clean; use seam posit
 
 | Part | Seam line | Keep clear |
 | --- | --- | --- |
-| Main body | Top edge along the inlet rim (under the action) and the underside centre line | Both flanks, the IBU flat X 150 to 200 |
+| Main body | Top edge along the inlet rim (under the action) and the underside centre line | Both flanks and panel floors, the IBU flat X 150 to 200 |
 | Forestock | Underside centre line, inside the hand stop key pocket | Mag pad face (name, club and serial), harness boss faces |
 | Rear stock | Rear (shoulder) face of the butt arc, where the butt meets the shoulder | Cheek face, both sides of the struts |
 | Hand stop | Key face (hidden against the forestock) | Stop face and sides |
@@ -227,12 +225,12 @@ Finish and look:
 
 - One colour for all rigid parts. Textured PEI gives the caps a matching texture.
 - No ironing or fuzzy skin on the marking face or the IBU flat.
-- Layer lines on the upright parts run round the stock, like rings; on the main body they run along it. Same colour and 0.24 mm layers keep them reading as one stock.
+- Layer lines on the upright parts run round the stock, like rings; on the main body (bottom down) they run along it, the same on both sides. Same colour and 0.24 mm layers keep them reading as one stock.
 
 After printing (PAHT-CF):
 
 1. Let the part cool in the closed chamber to below 40 °C.
-2. Remove brim and the few remaining supports (main body, inside the grip guard's trigger opening). Support for PA/PET peels off by hand; do not pry inside channels.
+2. Remove brim and supports (main body: under the wrist, the bottom edge rounds and inside the sockets and pockets; inside the grip guard's trigger opening). Support for PA/PET peels off by hand; do not pry inside channels.
 3. Anneal at 100 °C for 8 h, part lying on its side on a flat tray, slow ramp both ways.
 4. Check each beam slides in by hand, the hand stop key seats, the grip guard's top plugs into its pocket in the main body and its front tab hooks into its slot and the standing block slides onto its dovetail. If a roof bridge sagged, report the spot and the amount (no sanding: the fix goes into the CAD).
 5. Fit T-nuts (one more in the rear beam's bottom slot for the grip guard), beams, the action and both bedding bolts, then: push the printed bore plug up into the rear bolt's washer hole; slide the square nut into the mount's slot from its rear face, slide the block onto the guard from the front and fit the M5 x 20 up from the block's underside, then its cap; hook the guard's front tab into its slot by the magazine well, swing the grip up into its pocket and fit the M5 x 12 up through the rear tab, then its cap. Then the snap caps. Take the grip guard off before pulling the action.
@@ -254,7 +252,7 @@ D1 to D4 and D6 are built in b1 ([PR 57](https://github.com/KomplexMojo/print-de
 | D8 | Grip, trigger guard and standing block as one lower assembly printed in two parts (Darren 2026-12-11, cards E + markup): original grip with a small sweep into a rear tab (Darren 22:22), top countersunk 6 mm into the main body (seam hidden), hooked front tab in a slot by the magazine well, one capped DIN 7984 M5 x 12 up through the rear tab into a rear-beam T-nut; block on a 45 degree dovetail locked by an M5 x 20 up into a nut in the mount; round finger dish in the block top; printed plug fills the rear bedding bolt's washer hole. Grip guard printed upside down on its flat top, trigger opening normal (support inside). | The main body's grip and block flank supports | Rear screw into the rear beam; front tab carries the front | Pocket mouth along the main body's underside; block flare line | Built in b1 (draft PR 63) |
 | D7 | Barrel channel left lip as a 45-degree flat | One hidden support strip | None | Hidden | Rejected: barrel interface is locked |
 
-Result in b1: forestock, rear stock, hand stop, clamp bar and caps print with **zero supports** (watch the 1 cm² rear hook tip); the main body keeps supports only inside the mag well and trigger pocket and under the barrel lip, plus hidden support in the grip guard pocket; the grip guard needs support only inside the trigger opening (a less visible face, accepted by Darren 2026-12-11), and the standing block almost none.
+Result in b1: forestock, rear stock, hand stop, clamp bar and caps print with **zero supports** (watch the 1 cm² rear hook tip); the main body prints bottom down (2026-12-14) with support under the wrist and on the bottom edge rounds (visible, accepted) plus hidden support in the sockets, inlet and grip guard pocket; the grip guard needs support only inside the trigger opening (a less visible face, accepted by Darren 2026-12-11), and the standing block almost none.
 
 ### Rear stock proof load (D5)
 

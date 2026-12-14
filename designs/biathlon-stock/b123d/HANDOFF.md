@@ -313,6 +313,15 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
   keep-solid), steep walls: the IBU sticker sits on its flat floor (invariants `ibu-marking-*-od`, chosen by
   `needs_option`/`absent_option` from build_report `option_d`). The mag pad has no panel (slots fill it). `OPTION_D=0`
   builds r66. Checked against the final print profile (walls + infill): min SF ~34 on the forestock.
+- Main body bottom down + full-length side panels (Darren 2026-12-14 cards "Bottom down as is" and "Build as drawn";
+  design revision r68): print_export turns the main body underside-down (same for either hand). The mag-side panel
+  becomes `main_side` on BOTH sides (`parts.side_panel`): X 201 back to X -88 (clear of both beam screw caps), top
+  Y -7 with an S down to -23 behind X 26 (bolt-notch wall), bottom -53 with an S up to -47 behind X 60 (grip guard
+  pocket); 4 mm deep from X 50 forward (IBU sticker floor >= 40 x 50 on each side), easing to 1.5 mm at the rear;
+  top wall 45 deg (overhang in print), other walls square; corners r 8, S-steps r 12, front-bottom r 3 (keeps the
+  sticker floor whole). OCCT can't blend the tapered top wall's edges, so those stay 135 deg corners. >= 4.5 mm wall
+  everywhere; main body -44 cm3. Overhang baseline rewritten for the new orientation (wrist underside and bottom edge
+  round supports accepted by Darren).
 - Sling-cable tie-off (Darren 2026-12-10, zero-support builds): 3.5 mm teardrop-section hole from the underside of
   the toe, leaning 45 deg out to the right side (`tie_*`), replacing the side-to-side strap hole. Rear stock stays upright (D5): 100 % infill behind the beam and a
   250 N hook proof load on a PETG print before PAHT-CF. The main body keeps supports only in the mag well, trigger

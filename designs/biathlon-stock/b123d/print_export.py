@@ -6,8 +6,7 @@
 Each part also gets print/<part>.png, an image of it on the H2S plate in print orientation (Darren 2026-12-10), and
 print/plates.png puts all of them on one sheet.
 
-Orientations follow the Option C print guide (Bambu H2S): main body right side down (marking side up), turned on the
-plate to fit; forestock and rear stock upright on their joint face (beam opening down); the small parts (hand stop,
+Orientations follow the Option C print guide (Bambu H2S): main body bottom down, turned on the plate to fit; forestock and rear stock upright on their joint face (beam opening down); the small parts (hand stop,
 bungee clamp, bolt caps) on whichever flat face leaves the least overhang. Every file is in mm with its lowest point
 on z = 0 and centred on the 340 x 320 plate, so Bambu Studio opens it ready to slice (no auto-orient).
 """
@@ -55,13 +54,11 @@ HOW = {"forestock": "upright on the joint face", "rear_stock": "upright on the j
 
 def orientation(name, m, face_side=1):
     """(rotation, description) of a part's print orientation; fixed per part so the overhang gate compares like
-    with like from build to build. face_side -1 (a right-handed stock, the mirror image) mirrors the main body's
-    orientation too: it prints on its LEFT side, marking side up (range sweep 2026-12-12; the other parts print on
-    their joint or stock faces, the same either hand)."""
+    with like from build to build. The main body prints bottom down (Darren card 2026-12-14), so both sides are
+    walls with the same layer look and the bed texture only marks the underside; that is the same for either hand
+    (face_side is kept for callers)."""
     if name == "main_body":
-        if face_side < 0:
-            return np.eye(4), "left side down, marking side up"
-        return _main_body(), "right side down, marking side up"
+        return _main_body(), "bottom down"
     if name in FIXED:
         return FIXED[name], HOW[name]
     return best_flat(m), "flat, least overhang"
@@ -76,8 +73,9 @@ def face_side(build):
 
 
 def _main_body():
-    # right side (+Z) on the plate, marking side up: turn 180 deg about X (Y up -> Y down, Z right -> Z down)
-    return rot([1, 0, 0], 180)
+    # underside on the plate (Darren card 2026-12-14, "bottom down as is"): turn 90 deg about X (Y up -> Z up).
+    # Was right side down, marking side up; that put bed texture on the whole cheek side.
+    return rot([1, 0, 0], 90)
 
 
 def write_3mf(m, path, name):
