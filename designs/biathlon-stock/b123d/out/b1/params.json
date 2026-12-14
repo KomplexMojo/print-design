@@ -1,5 +1,5 @@
 {
- "document": "build123d b1w",
+ "document": "build123d b1",
  "components": [
   "rear_stock",
   "main_body",
@@ -2637,9 +2637,9 @@
    "value_mm": 6.6
   },
   "act_pillar_id": {
-   "expression": "7 mm",
+   "expression": "8 mm",
    "unit": "mm",
-   "value_mm": 7.0
+   "value_mm": 8.0
   },
   "act_pillar_bore_d": {
    "expression": "act_pillar_d + 2 * fit_press",
@@ -2659,7 +2659,7 @@
   "chk_pillar_bolt": {
    "expression": "act_pillar_id - act_screw_d - 0.5 mm",
    "unit": "mm",
-   "value_mm": 0.5
+   "value_mm": 1.5
   },
   "chk_bolt_clamp": {
    "expression": "forend_depth - act_cbore - act_bed_r - 15 mm",
@@ -4075,7 +4075,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R66-AW2MFF",
-  "revision": "r66"
+  "serial": "R67-48615D",
+  "revision": "r67"
  }
 }

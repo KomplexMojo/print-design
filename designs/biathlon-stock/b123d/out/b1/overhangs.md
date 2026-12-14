@@ -22,8 +22,8 @@
 | main_body | right side down, marking side up | 1.27 | 117..124 / -31.1..-14.2 / -5.1..-3.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | main_body | right side down, marking side up | 0.95 | -105..137 / -17.4..-1 / 21..21 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | main_body | right side down, marking side up | 0.74 | 148..152 / -54..-37.6 / -2.7..-1.9 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
-| main_body | right side down, marking side up | 0.47 | 202.3..211.8 / -33.7..-24.3 / 17..17 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | main_body | right side down, marking side up | 0.47 | -108.7..-99.2 / -40.7..-31.3 / 17..17 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| main_body | right side down, marking side up | 0.47 | 202.3..211.8 / -33.7..-24.3 / 17..17 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | main_body | right side down, marking side up | 0.38 | 45.5..49.9 / -19.6..-11.1 / -10.2..-9.3 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | main_body | right side down, marking side up | 0.32 | 146.8..153.4 / -58.4..-54 / -4.7..-3.3 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | forestock | upright on the joint face | 3.36 | 281.6..288.4 / -44.9..-1.4 / -25.8..-18.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |

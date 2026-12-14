@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import action_template as AT  # noqa: E402
+import design_params as DP  # noqa: E402
 import heart as H  # noqa: E402
 import kernel as K  # noqa: E402
 import parts as PA  # noqa: E402
@@ -84,6 +85,8 @@ def build(p, F, mark_lines):
     if lower is not None:
         heart, lower, block = PA.lower_joint(p, kit, heart, lower, RH)
     PA.hardware_bought(p, kit, F)
+    if F.option_d:
+        heart = PA.option_d_panels(p, R, heart, "main_body")
     out = {"rear_stock": rear, "main_body": heart, "forestock": fore, "bungee_clamp": PA.bungee_clamp(p),
            "bolt_caps": bd.Compound(kit.caps)}
     if hs is not None:
@@ -172,7 +175,7 @@ def main(argv=None):
     ap.add_argument("--fit", help="fit record JSON from the fit app: build that athlete (measurements, block, butt, "
                     "sling, mag side, name and club from the record)")
     ap.add_argument("--as-built", action="store_true", help="rebuild that export exactly (oc8 reference)")
-    ap.add_argument("--revision", default="r66", help="design revision for the serial (current builds)")
+    ap.add_argument("--revision", default="r67" if DP.OPTION_D else "r66", help="design revision for the serial (current builds)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     if a.fit and a.as_built:
@@ -193,13 +196,14 @@ def main(argv=None):
         mk = dict(pj.get("marking", {}))
         rev, ser = mk.get("revision", "r65"), mk.get("serial", "")
     else:
-        F = PA.Flags(zero_support=True, fuse_handstop=False, split_lower=True)
+        F = PA.Flags(zero_support=True, fuse_handstop=False, split_lower=True, option_d=DP.OPTION_D)
         rev = a.revision
         ser = serial(p, name, club, rev)
     lines = [name.upper(), "  ·  ".join(t for t in (club.upper(), ser) if t)]
     parts, kit, R, dt, fit = build(p, F, lines)
     meta = {"tag": Path(a.out).name, "as_built": a.as_built, "pinned_params": pinned,
             "zero_support": F.zero_support, "fuse_handstop": F.fuse_handstop, "split_lower": F.split_lower, "as_built_code": F.as_built,
+            "option_d": F.option_d,
             "marking": {"athlete_name": name, "athlete_club": club, "serial": ser, "revision": rev},
             "params_source": str(Path(a.fit).resolve()) if a.fit else f"{export_dir.name}/params.json fit inputs + design_params.py",
             "choices": choices}

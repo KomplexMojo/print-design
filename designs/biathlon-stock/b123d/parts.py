@@ -14,6 +14,7 @@ import build123d as bd
 from build123d import Pos, Vector
 
 import action_template as AT
+import design_params as DP
 import kernel as K
 import ops as Q
 from heart import O, OC
@@ -21,8 +22,9 @@ from kernel import box, cyl_y, cyl_z, face_xy, face_yz_sketch, one, prism_sym, p
 
 
 class Flags:
-    def __init__(self, zero_support=True, fuse_handstop=False, split_lower=False, as_built=False):
+    def __init__(self, zero_support=True, fuse_handstop=False, split_lower=False, as_built=False, option_d=False):
         self.zero_support = zero_support
+        self.option_d = option_d and not as_built   # Darren 2026-12-14: build style D (design_params.OPTION_D), on by default
         self.fuse_handstop = fuse_handstop
         self.split_lower = split_lower      # Darren 2026-12-11: guard, block and grip print apart (grip_guard + standing_block)
         self.as_built = as_built            # the oc8 reference: every code change since oc8 (PR 60 onward) is off
@@ -56,6 +58,8 @@ def forestock(p, R, F, mark_lines=None):
     f = AT.template_for(p).cut_barrel(f)      # barrel channel: the action template's (action_template.py)
 
     f = mags_top(p, R, F, f)
+    if F.option_d:
+        f = option_d_panels(p, R, f, "forestock")
     pre = f
     n0 = len(R.notes)
     f = harness(p, R, F, f)
@@ -70,6 +74,46 @@ def forestock(p, R, F, mark_lines=None):
         # cut it first, then add the harness. Same shape, other order.
         R.notes.append(f"name marked before the harness boss ({e})")
         return harness(p, R, F, marking(p, pre, mark_lines))
+
+
+def option_d_panels(p, R, f, part):
+    """Option D sample (Darren 2026-12-13): recessed panels where the BESO panel proposal pressed the faces in
+    (design_params.OPTION_D_PANELS, the entries for `part`). Same construction as the rear panel: an outline on the
+    side plane, cut `depth` in with walls leaning wall_ang, rim and floor blended. The forestock prints upright (+X up):
+    walls facing the joint are 45 degree overhangs, floors vertical. The main body prints face side down, so its
+    panel is on the mag side (up): its floor faces up and its walls lean 45 degrees."""
+    D = DP.OPTION_D_PANELS
+    t = math.degrees(p.ev(D["wall_ang"])) if p.ev(D["wall_ang"]) < 2 else p.ev(D["wall_ang"])
+    for name, spec in D.items():
+        if not isinstance(spec, dict) or spec["part"] != part:
+            continue
+        q = {k: (p.ev(v) if k not in ("sides", "part") else v) for k, v in spec.items()}
+        tq = math.degrees(q["taper"]) if "taper" in q and q["taper"] < 2 else q.get("taper", t)   # per-panel wall lean
+        bl = q.get("blend", p.ev(D["blend"]))
+        c = q["corner_r"]
+        fx = face_xy([(q["x0"], q["y0"]), (q["x1"], q["y0"]), (q["x1"], q["y1"]), (q["x0"], q["y1"])])
+        fx = bd.offset(bd.offset(fx, -c, kind=bd.Kind.ARC).faces()[0], c, kind=bd.Kind.ARC).faces()[0]
+        sides = {"face": (p.face_side,), "mag": (p.mag_side,)}.get(q["sides"], (1, -1))
+        for sg in sides:
+            sg = 1 if sg > 0 else -1
+            zf = sg * p.body_width / 2
+            top = Pos(0, 0, zf) * fx
+            cut = bd.extrude(top, amount=q["depth"], dir=(0, 0, -sg), taper=tq)
+            cap = bd.extrude(top, amount=10, dir=(0, 0, sg))
+            f = K.cut(f, K.fuse(cut, cap))
+            x0, x1, y0, y1 = q["x0"] - 1, q["x1"] + 1, q["y0"] - 1, q["y1"] + 1
+            for z in (zf - sg * q["depth"], zf):
+                es = [e for e in f.edges() if all(abs(v.Z - z) < 1e-3 for v in Q.ends(e)) and x0 < K.mid(e).X < x1
+                      and y0 < K.mid(e).Y < y1 and K.sharp(e, f)]
+                for rr in (bl, bl / 2):
+                    s = R._try(f, es, rr)
+                    if s is not None:
+                        f = s
+                        break
+                else:
+                    R.square.append(f"option_d_{name}_{sg}: blend left square at z {z:g}")
+            R.notes.append(f"option D {name} ({'+' if sg > 0 else '-'}Z): {fx.area / 100:.1f} cm2, {q['depth']:g} mm deep")
+    return f.clean() if hasattr(f, "clean") else f
 
 
 def mags_top(p, R, F, f):

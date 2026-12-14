@@ -74,6 +74,32 @@ SLING_TYPES = {
 SLING_TYPE = int(os.environ.get("SLING_TYPE", "1"))   # the builder phase will take this from the fit record
 _ST = SLING_TYPES[SLING_TYPE]
 
+# Option D (Darren 2026-12-13 sample; 2026-12-14 "Make option D the build style"): topology-led recessed panels from
+# the BESO proposal (topo_proposal.py, panel variant). ON by default; OPTION_D=0 builds the previous style (r66). The
+# numbers live here, not as parameter rows; the style change shows in the serial through the design revision (r67). Panels are recessed the same way as the rear panel: 45 degree walls, rim and floor blends.
+#   fore_side: a long panel on the face (harness) side, between the front joint and the harness boss, where BESO
+#              took the outer layer away. fore_nose: one panel each side of the nose, ahead of the harness boss and
+#              the spare-mag pad. main_mag: the main body's mag side, behind the IBU marking strip. The rear stock
+#              keeps its panel (rear_window_type 2): BESO's rear removal falls inside it.
+OPTION_D = os.environ.get("OPTION_D", "1") != "0"
+OPTION_D_PANELS = {
+    # round 2 (Darren 2026-12-13: "deeper", main body too). Depths keep at least 4.5 mm of wall to the barrel channel,
+    # the beam channels and the action inlet (measured on b1).
+    "fore_side": {"part": "forestock", "x0": "front_split + 25 mm", "x1": "harness_front_position - 40 mm",
+                  "y0": "-42 mm", "y1": "-12 mm", "depth": "10 mm", "corner_r": "12 mm", "sides": "face"},
+    "fore_nose": {"part": "forestock", "x0": "harness_front_position + 32 mm", "x1": "forend_tip - 20 mm",
+                  "y0": "-40 mm", "y1": "-12 mm", "depth": "10 mm", "corner_r": "12 mm", "sides": "both"},
+    # main body: the mag side only. It prints face side down, so a face-side panel floor would hang over support on a
+    # visible surface. Darren 2026-12-13 (card "Build it as drawn"): one panel from X 50 that takes in the IBU sticker
+    # area (X 150-200), the sticker sits on its flat floor (>= 40 mm tall). Steep walls (taper 0, the floor faces up in
+    # print) and a 1 mm blend so the flat floor stays >= 40 x 50; the face side keeps its plain outer sticker strip.
+    # 4 mm deep: the action's bed wall (keep-solid to z = cradle_w / 2 = 21 beside the receiver) stays whole.
+    "main_mag": {"part": "main_body", "x0": "50 mm", "x1": "201 mm",
+                 "y0": "-52 mm", "y1": "-7 mm", "depth": "4 mm", "corner_r": "4 mm", "sides": "mag",
+                 "taper": "0 deg", "blend": "1 mm"},
+    "wall_ang": "45 deg", "blend": "3 mm",
+}
+
 # r2 values (PR 3) that differ from the r1 registry defaults: written as [manual] so the
 # loader leaves them alone on the next run. New demo-only shape parameters are [demo].
 # What an athlete's fit record may change (Darren 2026-11-24): stock length (lop), cheek height (cheek_to_eye),

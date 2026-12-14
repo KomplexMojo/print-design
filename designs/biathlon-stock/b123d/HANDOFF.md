@@ -306,6 +306,13 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
   Corners `rp_corner_r` 10 (>= depth + blend, so the floor corners stay round); this also ends the panel where the
   toe arm narrows below about 20 mm (Y -103), since a narrower panel would leave a sliver floor. Walls 45 deg
   (`rp_wall_ang`), rim and floor blends `rp_blend` 3. Upright print: no support, overhang gate 0 new.
+- Build style D (Darren 2026-12-14 "Make option D the build style", PR 88; design revision r67): recessed panels from the
+  BESO panel proposal, numbers in `design_params.OPTION_D_PANELS`, cut by `parts.option_d_panels` (forestock, and main
+  body in stock.py). Forestock face side between the joint and the harness boss and the nose (both sides), 10 mm deep,
+  45 deg walls. Main body mag side only (it prints face side down), X 50-201, 4 mm deep (6 cut the action bed-wall
+  keep-solid), steep walls: the IBU sticker sits on its flat floor (invariants `ibu-marking-*-od`, chosen by
+  `needs_option`/`absent_option` from build_report `option_d`). The mag pad has no panel (slots fill it). `OPTION_D=0`
+  builds r66. Checked against the final print profile (walls + infill): min SF ~34 on the forestock.
 - Sling-cable tie-off (Darren 2026-12-10, zero-support builds): 3.5 mm teardrop-section hole from the underside of
   the toe, leaning 45 deg out to the right side (`tie_*`), replacing the side-to-side strap hole. Rear stock stays upright (D5): 100 % infill behind the beam and a
   250 N hook proof load on a PETG print before PAHT-CF. The main body keeps supports only in the mag well, trigger
