@@ -68,6 +68,7 @@ class Model:
     meshes: dict = field(default_factory=dict)       # name -> trimesh
     hardware: dict = field(default_factory=dict)
     params: dict = field(default_factory=dict)
+    options: set = field(default_factory=set)
 
     @classmethod
     def load(cls, export: Path, spec: dict) -> "Model":
@@ -84,6 +85,11 @@ class Model:
         pj = mdl.export / "params.json"
         if pj.exists():
             mdl.params = json.loads(pj.read_text())["params"]
+        br = mdl.export / "build_report.json"         # build style flags (Option D sample: OPTION_D=1)
+        if br.exists():
+            meta = json.loads(br.read_text())
+            meta = meta.get("meta", meta)
+            mdl.options = {k for k in ("option_d",) if meta.get(k)}
         if not mdl.parts:
             raise FileNotFoundError(f"no part STLs in {mdl.export}")
         return mdl
@@ -360,6 +366,10 @@ def run_check(mdl: Model, group: dict, chk: dict) -> Result:
         name = chk.get(key)
         if name and (name in (mdl.params or {})) != want:
             return Result(ok=True, skipped=True, detail=f"skipped: not this build option ({key} {name})", **base)
+    for key, want in (("needs_option", True), ("absent_option", False)):
+        name = chk.get(key)
+        if name and (name in mdl.options) != want:
+            return Result(ok=True, skipped=True, detail=f"skipped: not this build style ({key} {name})", **base)
     if missing and chk.get("needs_parts"):
         return Result(ok=True, skipped=True, detail=f"skipped: {', '.join(missing)} not in this export", **base)
     ok, detail = KINDS[chk["kind"]](mdl, chk)

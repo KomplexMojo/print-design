@@ -88,6 +88,8 @@ def option_d_panels(p, R, f, part):
         if not isinstance(spec, dict) or spec["part"] != part:
             continue
         q = {k: (p.ev(v) if k not in ("sides", "part") else v) for k, v in spec.items()}
+        tq = math.degrees(q["taper"]) if "taper" in q and q["taper"] < 2 else q.get("taper", t)   # per-panel wall lean
+        bl = q.get("blend", p.ev(D["blend"]))
         c = q["corner_r"]
         fx = face_xy([(q["x0"], q["y0"]), (q["x1"], q["y0"]), (q["x1"], q["y1"]), (q["x0"], q["y1"])])
         fx = bd.offset(bd.offset(fx, -c, kind=bd.Kind.ARC).faces()[0], c, kind=bd.Kind.ARC).faces()[0]
@@ -96,14 +98,14 @@ def option_d_panels(p, R, f, part):
             sg = 1 if sg > 0 else -1
             zf = sg * p.body_width / 2
             top = Pos(0, 0, zf) * fx
-            cut = bd.extrude(top, amount=q["depth"], dir=(0, 0, -sg), taper=t)
+            cut = bd.extrude(top, amount=q["depth"], dir=(0, 0, -sg), taper=tq)
             cap = bd.extrude(top, amount=10, dir=(0, 0, sg))
             f = K.cut(f, K.fuse(cut, cap))
             x0, x1, y0, y1 = q["x0"] - 1, q["x1"] + 1, q["y0"] - 1, q["y1"] + 1
             for z in (zf - sg * q["depth"], zf):
                 es = [e for e in f.edges() if all(abs(v.Z - z) < 1e-3 for v in Q.ends(e)) and x0 < K.mid(e).X < x1
                       and y0 < K.mid(e).Y < y1 and K.sharp(e, f)]
-                for rr in (p.ev(D["blend"]), p.ev(D["blend"]) / 2):
+                for rr in (bl, bl / 2):
                     s = R._try(f, es, rr)
                     if s is not None:
                         f = s

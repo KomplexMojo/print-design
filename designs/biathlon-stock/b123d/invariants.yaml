@@ -364,6 +364,7 @@ groups:
     source: IBU catalogue
     region: {box: {x: [-400, -180], y: [-20, 80], z: [-80, -20.1]}}
   - id: ibu-marking-right
+    absent_option: option_d     # Option D: see the face/mag pair below
     kind: filled
     constraint: IBU marking panel (right side), a sticker area - flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger
     source: IBU catalogue; Darren 2026-12-10 (the panel only takes a sticker, so it needs a flat, uninterrupted surface and nothing else)
@@ -371,10 +372,12 @@ groups:
                          # 40 mm flat between the top edge round and the underside round
     region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-47, -7], z: [24.3, 24.8]}}
   - id: ibu-marking-right-flat
+    absent_option: option_d     # Option D: see the face/mag pair below
     kind: keep_out
     constraint: Nothing stands out of the right sticker area (flat within 0.9 mm)
     region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-45, -5], z: [25.2, 60]}}
   - id: ibu-marking-left
+    absent_option: option_d     # Option D: see the face/mag pair below
     kind: filled
     constraint: IBU marking panel (left side), a sticker area - flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger
     source: IBU catalogue; Darren 2026-12-10 (the panel only takes a sticker, so it needs a flat, uninterrupted surface and nothing else)
@@ -382,9 +385,36 @@ groups:
                          # 40 mm flat between the top edge round and the underside round
     region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-47, -7], z: [-24.8, -24.3]}}
   - id: ibu-marking-left-flat
+    absent_option: option_d     # Option D: see the face/mag pair below
     kind: keep_out
     constraint: Nothing stands out of the left sticker area (flat within 0.9 mm)
     region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-45, -5], z: [-60, -25.2]}}
+  # Option D (Darren 2026-12-13, card "Build it as drawn"): the mag side's sticker area is the floor of the main body
+  # panel, 4 mm in (flat, >= 40 x 50); the face side keeps the plain outer strip. Sides follow face_side / mag_side.
+  - id: ibu-marking-face-od
+    kind: filled
+    needs_option: option_d
+    constraint: IBU marking panel (face side), flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger
+    source: IBU catalogue; Darren 2026-12-10
+    min_fill: 0.999
+    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-47, -7], z: [{param: face_side, times: 24.3}, {param: face_side, times: 24.8}]}}
+  - id: ibu-marking-face-flat-od
+    kind: keep_out
+    needs_option: option_d
+    constraint: Nothing stands out of the face-side sticker area (flat within 0.9 mm)
+    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-45, -5], z: [{param: face_side, times: 25.2}, {param: face_side, times: 60}]}}
+  - id: ibu-marking-mag-floor-od
+    kind: filled
+    needs_option: option_d
+    constraint: IBU marking panel (mag side) on the Option D panel floor, flat and unbroken, ≥ 40 mm high, 50 long, from 150 mm ahead of the trigger
+    source: IBU catalogue; Darren 2026-12-13 (sticker sits on the panel floor)
+    min_fill: 0.999
+    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-49.5, -9.5], z: [{param: mag_side, times: 20.3}, {param: mag_side, times: 20.8}]}}
+  - id: ibu-marking-mag-floor-flat-od
+    kind: keep_out
+    needs_option: option_d
+    constraint: Nothing stands out of the mag-side panel floor under the sticker (flat within 0.9 mm)
+    region: {box: {x: [{param: marking_start}, {param: marking_start, plus: 50}], y: [-49.5, -9.5], z: [{param: mag_side, times: 21.4}, {param: mag_side, times: 60}]}}
   - id: ibu-marking-right-no-hardware
     kind: hardware_keep_out
     constraint: No bought part (bolt head, nut) in the outer 2 mm under the right marking surface (F-10)
@@ -518,6 +548,7 @@ groups:
       {bore: {from: [{param: round_x0, plus: -50.855}, {param: round_y0}, {param: cast_z, plus: -10.151}], dir: [-0.34202, 0, 0.93969], r: 2.9, len: 17.5}}]}
   - id: spare-rounds-main-body-closed
     kind: filled
+    absent_option: option_d     # Option D: twin below, side box starts under the panel floor
     constraint: The main body has no spare-round bores any more (r56/r57 side column and the old underside bores are gone)
     source: "Darren 2026-12-04 (r58: rounds move to the butt comb, the main body is solid again)"
     mirror_if: {param: mag_side, equals: 1}
@@ -525,6 +556,17 @@ groups:
     parts: [main_body]
     region: {union: [
       {box: {x: [141, 149], y: [-45, -16], z: [-22, -12]}},
+      {box: {x: [134, 147], y: [-60, -42], z: [-3, 10]}}]}
+  - id: spare-rounds-main-body-closed-od
+    kind: filled
+    needs_option: option_d
+    constraint: The main body has no spare-round bores any more (r56/r57 side column and the old underside bores are gone)
+    source: "Darren 2026-12-04 (r58: rounds move to the butt comb, the main body is solid again)"
+    mirror_if: {param: mag_side, equals: 1}
+    min_fill: 0.98
+    parts: [main_body]
+    region: {union: [
+      {box: {x: [141, 149], y: [-45, -16], z: [-20.5, -12]}},
       {box: {x: [134, 147], y: [-60, -42], z: [-3, 10]}}]}
 
 - name: harness

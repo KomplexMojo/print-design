@@ -91,9 +91,13 @@ OPTION_D_PANELS = {
     "fore_nose": {"part": "forestock", "x0": "harness_front_position + 32 mm", "x1": "forend_tip - 20 mm",
                   "y0": "-40 mm", "y1": "-12 mm", "depth": "10 mm", "corner_r": "12 mm", "sides": "both"},
     # main body: the mag side only. It prints face side down, so a face-side panel floor would hang over support on a
-    # visible surface. Stops 10 mm short of the IBU marking strip (marking_start, 40 mm high, both sides).
-    "main_mag": {"part": "main_body", "x0": "30 mm", "x1": "marking_start - 10 mm",
-                 "y0": "-46 mm", "y1": "-12 mm", "depth": "6 mm", "corner_r": "12 mm", "sides": "mag"},
+    # visible surface. Darren 2026-12-13 (card "Build it as drawn"): one panel from X 50 that takes in the IBU sticker
+    # area (X 150-200), the sticker sits on its flat floor (>= 40 mm tall). Steep walls (taper 0, the floor faces up in
+    # print) and a 1 mm blend so the flat floor stays >= 40 x 50; the face side keeps its plain outer sticker strip.
+    # 4 mm deep: the action's bed wall (keep-solid to z = cradle_w / 2 = 21 beside the receiver) stays whole.
+    "main_mag": {"part": "main_body", "x0": "50 mm", "x1": "201 mm",
+                 "y0": "-52 mm", "y1": "-7 mm", "depth": "4 mm", "corner_r": "4 mm", "sides": "mag",
+                 "taper": "0 deg", "blend": "1 mm"},
     "wall_ang": "45 deg", "blend": "3 mm",
 }
 
