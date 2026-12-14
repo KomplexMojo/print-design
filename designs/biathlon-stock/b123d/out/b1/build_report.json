@@ -1,5 +1,5 @@
 {
- "seconds": 185.2,
+ "seconds": 146.8,
  "parts": {
   "rear_stock": {
    "bodies": 1,
@@ -9,12 +9,12 @@
   "main_body": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 602223.9
+   "volume_mm3": 558097.8
   },
   "forestock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 463218.5
+   "volume_mm3": 463210.6
   },
   "bungee_clamp": {
    "bodies": 1,
@@ -53,8 +53,8 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R67-48615D",
-  "revision": "r67"
+  "serial": "R68-EH7BCP",
+  "revision": "r68"
  },
  "params_source": "oc8/params.json fit inputs + design_params.py",
  "choices": {},
@@ -79,7 +79,8 @@
   "rear_round: 2 edges took 1/2 of r 4",
   "rear_round: 3 edges took 1/4 of r 4",
   "rear panel 36.1 cm2 per face, 6.25 mm deep each side, web 12.5 mm",
-  "option D main_mag (-Z): 67.8 cm2, 4 mm deep"
+  "option D main_side (+Z): 103.7 cm2, 1.5 to 4 mm deep",
+  "option D main_side (-Z): 103.7 cm2, 1.5 to 4 mm deep"
  ],
  "rounds_left_square": [
   "notch_front_round z=-21.0: left square",
