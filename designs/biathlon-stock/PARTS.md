@@ -114,3 +114,9 @@ No TPU parts (Darren 2026-11-28, built in r48). Grip and prone-hand texture: fuz
 | M5 nut slot | 8.3 mm across flats, 5.0 mm thick | ISO 4032 M5 nut plus fit |
 | Spare-round bore (r58: six in a row in the butt comb, 10 mm pitch) | 6.1 mm, 21 deep along a 20° slant, 5.55 mm lip at the mouth | .22 LR case 5.7 mm |
 | Bungee holes | 9.5 mm, rounded mouths | 8 mm cord |
+
+## Test prints (Darren 2026-12-14)
+
+The harness and bungee test prints (`b123d/out/b1/print/test_harness.3mf`, `test_bungee.3mf`) use the parts above,
+no new ones: harness test, one 20 x 20 bar offcut about 70 mm, one M5 T-nut and the F4 DIN 7984 M5 x 16 (item 20);
+bungee test, the printed clamp bar, 2 x DIN 7984 M5 x 20 and 2 x ISO 4032 M5 nuts (items 8 and 9), and the two 8 mm cords.

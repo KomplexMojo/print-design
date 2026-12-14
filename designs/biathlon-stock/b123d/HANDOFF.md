@@ -290,8 +290,8 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
 
 - Zero supports (Darren 2026-12-10, print guide "Option C print guide (Bambu H2S)", DESIGN_HISTORY §22): goal is a design that
   prints with no support. D1 45 degree roofs past both channel ends (`oc_end_roof_f`, `oc_end_roof_r`); D2 +0.2 mm on the
-  heart sockets' up face (`oc_roof_gap`, bridged roof); D3 45 degree wedge on the harness boss's rear face, and a 45 degree
-  chamfer cut into the mag pad's rear end (build123d; Darren 2026-12-10: the added wedge there read as a separate block) (Darren 2026-12-10: NO lip chamfer; it thinned the T-slot lips under the block and failed
+  heart sockets' up face (`oc_roof_gap`, bridged roof); D3 45 degree chamfer cut into the harness boss's rear end (Darren card 2026-12-14, `mini_rear_wall`: the added wedge
+  there read as a block too) and into the mag pad's rear end (build123d; Darren 2026-12-10: the added wedge there read as a separate block) (Darren 2026-12-10: NO lip chamfer; it thinned the T-slot lips under the block and failed
   `harness-lips`; the lip end prints as a 1.6 mm bridge); D4 hand stop printed apart (supersedes r55 for C): held by the sling bolt, located by a key in a forestock pocket (`hs_key_*`), no new screws; D6 top hook falls to the comb at 45 degrees (`top_hook_fall`). Fork windows (Darren 2026-12-10, supersede the D6
   diamond and the echo window, whose rear edge was a ceiling): one large teardrop near the main stock (`fork_drop_*`)
   and three small drops on an arc concentric with the butt plate (`fork_drops_*`), all pointing at the butt with 45
@@ -338,6 +338,10 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
 - Fit cradle (Darren 2026-12-12): `Template.fit_cradle()` builds the quick-print test cradle from the same cutters,
   exported to `out/<build>/fit/` (kept out of the part list and the assembly) and `print/fit_cradle.3mf`. Pins in the
   bedding bolt holes, a printed bar for the recoil key. `fitc_*` rows shape only the cradle and stay out of the serial.
+- Harness and bungee test prints (Darren 2026-12-14): `parts.test_prints` slices the finished forestock and rear stock
+  at `tp_*` into `fit/test_harness` and `fit/test_bungee` (print orientation of the parent, `print_export.PARENT`; the
+  overhang and sliver gates check them against the parent's baseline). Cut planes keep clear of thin walls (sliver gate).
+  `tp_*` rows stay out of the serial.
 - Fit range and range sweep (Darren card 2026-12-12: stated fit range now): the locked
   layout takes a STATED fit range and the builder refuses the rest in plain words (`fit_range.py`); stretching the
   design to the fit app's full range is queued. A shorter cheek-to-eye raises only the comb, a taller riser over the

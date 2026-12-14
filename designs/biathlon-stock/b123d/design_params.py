@@ -598,6 +598,7 @@ DEMO_PARAMS = [
     ("chk_mini_undercut", "mm", "mini_track_h - 2.5 mm", "[demo] #13: undercut under the 5 mm lip >= 2.5 for the 2 mm flange"),
     ("mini_entry_len", "mm", "mini_block_len + 3 mm", "[demo] derived: the open mouth ahead of the lips, where the block drops in"),
     ("mini_wall", "mm", "7 mm", "[demo] wall of the boss round the T-slot"),
+    ("mini_rear_wall", "mm", "3 mm", "[demo] Darren card 2026-12-14: the boss's rear end is a 45 degree chamfer cut into the boss (replaces the D3 wedge); this much wall is left at the top in front of the T-slot entry, growing 1 mm per mm down"),
     ("mini_boss_h", "mm", "mini_lip_t + mini_track_h", "[demo] derived: the boss stands this far off the side of the forestock; the T-slot's floor is the side's own surface"),
     ("mini_boss_round", "mm", "3 mm", "[demo] no-snag: round on the boss's outer edges"),
     ("mini_boss_corner", "mm", "5 mm", "[demo] no-snag: round on the boss's four corners"),
@@ -646,6 +647,12 @@ DEMO_PARAMS = [
     ("fitc_pin_tip", "mm", "0.8 mm", "[demo] fit cradle: 45 degree lead-in on each pin's tip"),
     ("fitc_key_proud", "mm", "4 mm", "[demo] fit cradle: printed recoil bar height above the bed, as the steel cross key stands (act_key_d note: 4 mm proud)"),
     ("fitc_bar_gap", "mm", "0.1 mm", "[demo] fit cradle: the printed recoil bar is the steel key's size less this a side"),
+    # harness and bungee test prints (Darren 2026-12-14): slices of the built forestock and rear stock, cut square
+    # across the bore so each prints upright like its part. tp_* rows shape only the test prints, not the stock's serial
+    ("tp_harness_x0", "mm", "harness_front_position - mini_block_len / 2 - mini_entry_len - mini_rear_wall - mini_boss_h - 10 mm", "[demo] harness test print: rear cut, 10 mm behind the boss's 45 degree rear end (on the plate)"),
+    ("tp_harness_x1", "mm", "harness_front_position + mini_block_len / 2 + 0.5 mm + mini_wall + 9 mm", "[demo] harness test print: front cut, 9 mm ahead of the boss's stop end (top of the print)"),
+    ("tp_bungee_x0", "mm", "bungee_x_fork - bcp_reach - 5 mm", "[demo] bungee test print: butt-end cut, 5 mm behind the cord grooves' ends (top of the print)"),
+    ("tp_bungee_x1", "mm", "oc_rb_x0 - oc_end_gap - 6 mm", "[demo] bungee test print: front cut, 6 mm short of the rear beam's channel (on the plate; 2 to 5 mm left 0.4 mm blades at the channel end and a spare-round hole)"),
     ("bungee_d", "mm", "8 mm", "[manual] measured (#17): harness bungee cord (review F-08: [manual] so the build owns the row again; a stale 9 mm was left in Fusion)"),
     ("bungee_hole_d", "mm", "9.5 mm", "[demo] #17: holes for the 8 mm cords"),
     ("bungee_pitch", "mm", "28 mm", "[demo] measured (#17): hole centres, one above the other (factory)"),

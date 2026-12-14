@@ -1,5 +1,5 @@
 {
- "seconds": 185.2,
+ "seconds": 159.5,
  "parts": {
   "rear_stock": {
    "bodies": 1,
@@ -14,7 +14,7 @@
   "forestock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 463218.5
+   "volume_mm3": 462813.7
   },
   "bungee_clamp": {
    "bodies": 1,
@@ -53,7 +53,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R67-48615D",
+  "serial": "R67-CADHAG",
   "revision": "r67"
  },
  "params_source": "oc8/params.json fit inputs + design_params.py",
@@ -63,6 +63,16 @@
    "bodies": 1,
    "valid": true,
    "volume_mm3": 80831.6
+  },
+  "test_harness": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 133269.1
+  },
+  "test_bungee": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 71457.7
   }
  },
  "rounds_reduced": [

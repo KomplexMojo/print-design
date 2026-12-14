@@ -22,7 +22,7 @@
    278.8
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 26.8,
+  "overhang_cm2": 27.7,
   "watertight": true
  },
  {
@@ -114,6 +114,32 @@
   ],
   "material": "PLA",
   "overhang_cm2": 11.3,
+  "watertight": true
+ },
+ {
+  "part": "test_harness",
+  "orientation": "upright, muzzle end up (as the forestock)",
+  "turned_deg": 0.0,
+  "size_mm": [
+   64.0,
+   49.0,
+   76.0
+  ],
+  "material": "PETG",
+  "overhang_cm2": 13.3,
+  "watertight": true
+ },
+ {
+  "part": "test_bungee",
+  "orientation": "upright, butt end up (as the rear stock)",
+  "turned_deg": 0.0,
+  "size_mm": [
+   25.0,
+   86.8,
+   47.2
+  ],
+  "material": "PETG",
+  "overhang_cm2": 11.1,
   "watertight": true
  }
 ]

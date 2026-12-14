@@ -24,10 +24,12 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import follow as FO  # noqa: E402
+import print_export as PE  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 BASELINE = HERE / "sliver_baseline.json"
-PARTS = ["main_body", "forestock", "rear_stock", "grip_guard", "standing_block", "hand_stop", "bungee_clamp", "fit_cradle"]
+PARTS = ["main_body", "forestock", "rear_stock", "grip_guard", "standing_block", "hand_stop", "bungee_clamp", "fit_cradle",
+         "test_harness", "test_bungee"]          # test prints (fit/): checked against their parent part (print_export.PARENT)
 THIN_MM = 0.8      # thinner than two 0.4 mm perimeters
 MIN_MM2 = 4.0      # smaller regions are the last fraction of a mm at an ordinary acute edge
 BAND_MM = 1.2      # narrower (area / length) is the thin rim along an ordinary edge of 35 degrees or more (0.8 / tan 35), not a blade
@@ -101,17 +103,18 @@ def check(build: Path, baseline: dict):
     band = lettering(build)
     fitted = FO.values(build)
     for name in PARTS:
-        f = build / f"{name}.stl" if name != "fit_cradle" else build / "fit" / f"{name}.stl"
+        f = build / f"{name}.stl" if (build / f"{name}.stl").exists() else build / "fit" / f"{name}.stl"
+        base = PE.PARENT.get(name, name)
         if not f.exists():
             continue
         for r in regions(trimesh.load(f)):
             hit = None
-            for mv in FO.moves(fitted, name):                # the identity first; then the fit's displacements
-                b = next((b for b in baseline.get(name, []) if inside(r, dict(b, box=FO.moved(b["box"], *mv)))), None)
+            for mv in FO.moves(fitted, base):                # the identity first; then the fit's displacements
+                b = next((b for b in baseline.get(base, []) if inside(r, dict(b, box=FO.moved(b["box"], *mv)))), None)
                 if b is not None:
                     hit = {"why": FO.note(b["why"], *mv)}
                     break
-            if hit is None and name == "forestock" and is_lettering(r, band):
+            if hit is None and base == "forestock" and is_lettering(r, band):
                 hit = {"why": "marking lettering (deboss rims, Arachne; Darren 2026-12-12)"}
             rows.append(dict(r, part=name, ok=hit is not None, why=hit["why"] if hit else "NEW: not in the baseline"))
             ok &= hit is not None

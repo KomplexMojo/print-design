@@ -30,7 +30,6 @@
 | forestock | upright on the joint face | 3.36 | 325.6..332.4 / -44.9..-1.4 / -25.8..-18.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | forestock | upright on the joint face | 3.36 | 369.6..376.4 / -44.9..-1.4 / -25.8..-18.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | forestock | upright on the joint face | 3.36 | 413.6..420.4 / -44.9..-1.4 / -25.8..-18.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
-| forestock | upright on the joint face | 0.74 | 363..364.6 / -39.2..-16.8 / 25..31.6 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | forestock | upright on the joint face | 0.65 | 229.9..230.8 / -54..-39.2 / -2..2 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | forestock | upright on the joint face | 0.47 | 386.1..386.6 / -50..-45.8 / -5.6..5.6 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | forestock | upright on the joint face | 0.47 | 401.9..402.8 / -31..-27 / 10.2..21 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
@@ -80,3 +79,23 @@
 | standing_block | on its front face | 0.67 | 17.2..18.1 / -109.3..-94 / -2..2 | ok: hidden face (internal or facing other material within 40 mm): support OK |
 | standing_block | on its front face | 0.38 | 15.2..16.7 / -119.8..-114.6 / -3.4..3.4 | ok: hidden face (internal or facing other material within 40 mm): support OK |
 | standing_block | on its front face | 0.33 | 15.2..16.7 / -113.8..-109.3 / -3.4..3.4 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| test_harness | upright, muzzle end up (as the forestock) | 3.36 | 369.6..376.4 / -44.9..-1.4 / -25.8..-18.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_harness | upright, muzzle end up (as the forestock) | 3.36 | 413.6..420.4 / -44.9..-1.4 / -25.8..-18.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_harness | upright, muzzle end up (as the forestock) | 0.47 | 386.1..386.6 / -50..-45.8 / -5.6..5.6 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_harness | upright, muzzle end up (as the forestock) | 0.47 | 401.9..402.8 / -31..-27 / 10.2..21 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_harness | upright, muzzle end up (as the forestock) | 0.43 | 403.7..405 / -32.9..-25.1 / 27.5..32.5 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_harness | upright, muzzle end up (as the forestock) | 0.38 | 359.8..361.6 / -25.4..-10.7 / -17.5..-14.9 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_harness | upright, muzzle end up (as the forestock) | 0.38 | 403.8..405.6 / -25.4..-10.7 / -17.5..-14.9 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_harness | upright, muzzle end up (as the forestock) | 0.34 | 409.5..409.5 / -35.7..-22.3 / 25..27.5 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_harness | upright, muzzle end up (as the forestock) | 0.3 | 403.3..404.8 / -32.4..-25.6 / 21..25 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_bungee | upright, butt end up (as the rear stock) | 4.52 | -258.4..-255.8 / -58.9..-23.1 / -1.2..11.6 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_bungee | upright, butt end up (as the rear stock) | 0.92 | -284.7..-283.4 / -39.3..-32.7 / -12.5..0 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_bungee | upright, butt end up (as the rear stock) | 0.92 | -284.7..-283.4 / -49.3..-42.7 / -12.5..0 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_bungee | upright, butt end up (as the rear stock) | 0.83 | -252..-244.8 / -14..-10 / -11.7..6.4 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_bungee | upright, butt end up (as the rear stock) | 0.81 | -262..-254.8 / -14..-10 / -11.7..6.4 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_bungee | upright, butt end up (as the rear stock) | 0.64 | -276.2..-274.4 / -31.2..-21 / -12.5..-6.5 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_bungee | upright, butt end up (as the rear stock) | 0.64 | -276.2..-274.4 / -61..-50.8 / -12.5..-6.5 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_bungee | upright, butt end up (as the rear stock) | 0.53 | -272.8..-271.9 / -27.5..-23.5 / -6.5..5.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_bungee | upright, butt end up (as the rear stock) | 0.53 | -272.8..-271.9 / -58.5..-54.5 / -6.5..5.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_bungee | upright, butt end up (as the rear stock) | 0.33 | -274.1..-274.1 / -27.9..-23.1 / 5.7..12.5 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| test_bungee | upright, butt end up (as the rear stock) | 0.33 | -274.1..-274.1 / -58.9..-54.1 / 5.7..12.5 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |

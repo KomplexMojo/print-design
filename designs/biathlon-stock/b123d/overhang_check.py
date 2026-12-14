@@ -136,7 +136,8 @@ def check(build: Path, baseline: dict):
     res = {}
     fitted = FO.values(build)
     meshes = {n: trimesh.load(build / f"{n}.stl") for n in PE.MATERIAL if n != "bolt_caps" and (build / f"{n}.stl").exists()}
-    others = lambda name: [] if name == "fit_cradle" else [v for k, v in meshes.items() if k != name]   # the cradle prints alone
+    # the cradle prints alone; a test print's faces are hidden or not as on its parent part (print_export.PARENT)
+    others = lambda name: [] if name == "fit_cradle" else [v for k, v in meshes.items() if k != PE.PARENT.get(name, name)]
     for name in PE.MATERIAL:
         if name == "bolt_caps":
             continue
@@ -145,11 +146,12 @@ def check(build: Path, baseline: dict):
             continue
         m = trimesh.load(src)
         T, how = PE.orientation(name, m, PE.face_side(build))
-        known = baseline.get(name, [])
+        base = PE.PARENT.get(name, name)                    # a test print is checked against its parent's baseline
+        known = baseline.get(base, [])
         rows = []
         for r in regions(m, T):
             hit = None
-            for mv in FO.moves(fitted, name):                # the identity first; then the fit's displacements
+            for mv in FO.moves(fitted, base):                # the identity first; then the fit's displacements
                 b = next((b for b in known if inside(r, dict(b, box=FO.moved(b["box"], *mv)))
                           and r["area_cm2"] <= b["area_cm2"] * 1.1 + 0.5), None)
                 if b is not None:
