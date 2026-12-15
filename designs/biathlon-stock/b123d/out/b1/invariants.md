@@ -15,7 +15,7 @@
 | ok | bed-floor-front | Receiver sits on the bed floor ahead of the locating pin | 100% solid |
 | ok | bed-width-right | Bed wall on the right is at Z +15.1 (bed width 30.19) | 100% solid |
 | ok | bed-width-left | Bed wall on the left is at Z -15.1 (bed width 30.19) | 100% solid |
-| ok | cross-key-seat | Cross key seat is open for the 20.0 x 5 key at X 44.11 (gauge frame 2026-12-14; 5.41 from X 45 before), 4 mm below the bed (+0.5); region is common to both | clear |
+| ok | cross-key-seat | Cross key seat is open for the 20.0 x 5 key at X 42.9 (short cradle 2026-12-14, 10 c-c from the rear bolt; 5.41 from X 45 before), 4 mm below the bed (+0.5); region is common to both | clear |
 | ok | locating-pin | Locating pin hole Ø4 at X 131 is open | clear |
 | ok | rear-bolt-bore | Rear action bolt / pillar bore is at X 35.4 on the centreline | clear |
 | ok | rear-bolt-bore-cradle | Rear bedding pillar bore runs up through the cradle to the bed (the action bears on the pillar) | clear |
@@ -92,19 +92,19 @@
 | skip | mag-nub-3 | Each slot has the 1.8 mm nub standing 0.8 proud, about 14 mm in from the mouth (#10, (slot 3) | skipped: not this build option (absent_param oc_mag_z0) |
 | skip | mag-nub-4 | Each slot has the 1.8 mm nub standing 0.8 proud, about 14 mm in from the mouth (#10, (slot 4) | skipped: not this build option (absent_param oc_mag_z0) |
 | skip | mag-pad | A 5 mm raised pad runs round the whole row of spare-mag slots, so the mags reach 5 mm less deep into the forestock (r59, Darren 2026-12-07) | skipped: not this build option (absent_param oc_mag_z0) |
-| ok | mag-top-slot-clear-1 | Option C top-loading spare-mag slot 36 x 9.5 x 42 deep from the stock top, beside the front beam (inner wall 17.5 from the centre plane), axis leaning 7° toward the butt going in, row from mag_holder_start at 44 pitch, mag side (slot 1) | clear |
-| ok | mag-top-slot-clear-2 | Option C top-loading spare-mag slot 36 x 9.5 x 42 deep from the stock top, beside the front beam (inner wall 17.5 from the centre plane), axis leaning 7° toward the butt going in, row from mag_holder_start at 44 pitch, mag side (slot 2) | clear |
-| ok | mag-top-slot-clear-3 | Option C top-loading spare-mag slot 36 x 9.5 x 42 deep from the stock top, beside the front beam (inner wall 17.5 from the centre plane), axis leaning 7° toward the butt going in, row from mag_holder_start at 44 pitch, mag side (slot 3) | clear |
-| ok | mag-top-slot-clear-4 | Option C top-loading spare-mag slot 36 x 9.5 x 42 deep from the stock top, beside the front beam (inner wall 17.5 from the centre plane), axis leaning 7° toward the butt going in, row from mag_holder_start at 44 pitch, mag side (slot 4) | clear |
+| ok | mag-top-slot-clear-1 | Option C top-loading spare-mag slot 30.76 x 9.68 x 42 deep (mag body 30.26 x 9.18 + 0.25 slide fit, Darren caliper 2026-12-15), 1 mm corners, 0.5 mm mouth round from the stock top, beside the front beam (inner wall 17.5 from the centre plane), axis leaning 7° toward the butt going in, row from mag_holder_start at 38.76 pitch, mag side (slot 1) | clear |
+| ok | mag-top-slot-clear-2 | Option C top-loading spare-mag slot 30.76 x 9.68 x 42 deep (mag body 30.26 x 9.18 + 0.25 slide fit, Darren caliper 2026-12-15), 1 mm corners, 0.5 mm mouth round from the stock top, beside the front beam (inner wall 17.5 from the centre plane), axis leaning 7° toward the butt going in, row from mag_holder_start at 38.76 pitch, mag side (slot 2) | clear |
+| ok | mag-top-slot-clear-3 | Option C top-loading spare-mag slot 30.76 x 9.68 x 42 deep (mag body 30.26 x 9.18 + 0.25 slide fit, Darren caliper 2026-12-15), 1 mm corners, 0.5 mm mouth round from the stock top, beside the front beam (inner wall 17.5 from the centre plane), axis leaning 7° toward the butt going in, row from mag_holder_start at 38.76 pitch, mag side (slot 3) | clear |
+| ok | mag-top-slot-clear-4 | Option C top-loading spare-mag slot 30.76 x 9.68 x 42 deep (mag body 30.26 x 9.18 + 0.25 slide fit, Darren caliper 2026-12-15), 1 mm corners, 0.5 mm mouth round from the stock top, beside the front beam (inner wall 17.5 from the centre plane), axis leaning 7° toward the butt going in, row from mag_holder_start at 38.76 pitch, mag side (slot 4) | clear |
 | ok | mag-top-slot-depth-1 | Option C spare-mag slot bottom is 42 deep along its leaning axis (slot 1) | 100% solid |
 | ok | mag-top-slot-depth-2 | Option C spare-mag slot bottom is 42 deep along its leaning axis (slot 2) | 100% solid |
 | ok | mag-top-slot-depth-3 | Option C spare-mag slot bottom is 42 deep along its leaning axis (slot 3) | 100% solid |
 | ok | mag-top-slot-depth-4 | Option C spare-mag slot bottom is 42 deep along its leaning axis (slot 4) | 100% solid |
-| ok | mag-top-slot-width-1 | Option C spare-mag slot is 9.5 wide (inner wall at 17.5, outer wall at 27 from the centre plane) (slot 1) | 100% solid |
-| ok | mag-top-slot-width-2 | Option C spare-mag slot is 9.5 wide (inner wall at 17.5, outer wall at 27 from the centre plane) (slot 2) | 100% solid |
-| ok | mag-top-slot-width-3 | Option C spare-mag slot is 9.5 wide (inner wall at 17.5, outer wall at 27 from the centre plane) (slot 3) | 100% solid |
-| ok | mag-top-slot-width-4 | Option C spare-mag slot is 9.5 wide (inner wall at 17.5, outer wall at 27 from the centre plane) (slot 4) | 100% solid |
-| ok | mag-top-pad | Option C mag pad gives the top-loading slots a solid outer wall along the whole row | 100% solid |
+| ok | mag-top-slot-width-1 | Option C spare-mag slot is 9.68 wide (inner wall at 17.5, outer wall at 27.18 from the centre plane) (slot 1) | 100% solid |
+| ok | mag-top-slot-width-2 | Option C spare-mag slot is 9.68 wide (inner wall at 17.5, outer wall at 27.18 from the centre plane) (slot 2) | 100% solid |
+| ok | mag-top-slot-width-3 | Option C spare-mag slot is 9.68 wide (inner wall at 17.5, outer wall at 27.18 from the centre plane) (slot 3) | 100% solid |
+| ok | mag-top-slot-width-4 | Option C spare-mag slot is 9.68 wide (inner wall at 17.5, outer wall at 27.18 from the centre plane) (slot 4) | 100% solid |
+| ok | mag-top-pad | Option C mag pad gives the top-loading slots a solid outer wall along the whole row | 96% solid |
 | ok | option-c-backbone | Option C backbone as decided, one cut of a 500 mm V-slot bar at 330, rear joint at X -140, forend tip 495, nominal 20 x 20 profile | 5 values match |
 | ok | spare-round-bores | Six .22 LR bores in one horizontal row in the swept-fork butt's comb, side away from the cheek, 10 pitch from X -202, 10 below the comb top (r63, was 15), leaning 20 deg (going in toward the butt plate), open from 2.5 to 20 mm in (r58) | clear |
 | skip | spare-rounds-main-body-closed | The main body has no spare-round bores any more (r56/r57 side column and the old underside bores are gone) | skipped: not this build style (absent_option option_d) |

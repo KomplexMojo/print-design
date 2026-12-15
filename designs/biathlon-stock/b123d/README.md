@@ -63,6 +63,9 @@ Design constraints every change and review is checked against: [DESIGN_CONSTRAIN
 - **fit/fit_cradle** (test print, not part of the stock or its assembly): the quick-print fit cradle from the
   template, with printed pins for the bedding bolt holes and a printed recoil bar. Printed in PLA, rim up.
   Viewing windows in the trigger pocket's walls (2026-12-13) show where the trigger group touches.
+- **fit/test_harness, fit/test_bungee** (test prints, Darren 2026-12-14): slices of the finished forestock (harness
+  boss) and rear stock (bungee clamp) at `tp_*`, cut square across the bore so they print upright like their parts
+  (`parts.test_prints`; PRINT_GUIDE "Harness and bungee test prints").
 
 Parameters: `stock_params_eval.py` evaluates the `stock_params.py` registry with the `design_params.py` rows laid
 over it. Edit design dimensions in `design_params.py`.

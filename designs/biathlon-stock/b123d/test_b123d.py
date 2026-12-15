@@ -22,6 +22,8 @@ KNOWN = {"act_rel_depth", "block_ramp", "rel_scoop_r", "grip_sc_x0",       # PR 
          "action_front", "chk_pillar_front", "chk_oc_fb_action",   # action front 133, 2026-12-14
          "act_key_w", "act_key_x", "act_screw_front_x", "chk_key_pillar", "chk_mag_key",   # gauge frame, 2026-12-14
          "chk_butt_windows", "chk_fork_post", "chk_round_window", "chk_fork_drop_comb",  # range sweep: gated to the butt they belong to
+         "mag_slot_r", "oc_mag_lead", "chk_grip_sc_flute", "mnub_proud", "chk_mark_wall",  # mag slots to caliper size, 2026-12-15
+         "mag_slot_len", "mag_slot_h", "chk_oc_mag_floor", "chk_oc_mag_outer", "chk_slots_handstop", "mark_x1",
          }
 LEGACY = ("oc_pin_", "oc_pf_x", "oc_pr", "oc_nut_", "chk_oc_pin", "chk_oc_pr", "chk_oc_pf")
 

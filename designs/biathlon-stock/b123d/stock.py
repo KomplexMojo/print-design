@@ -102,6 +102,8 @@ def build(p, F, mark_lines):
         t = AT.template_for(p)
         full = t.fit_cradle(R)
         fit = {"fit_cradle": full, "fit_cradle_short": t.fit_cradle_short(full)}
+    if fit is not None:     # harness and bungee test prints (Darren 2026-12-14): slices of the finished parts
+        fit.update(PA.test_prints(p, out))
     return out, kit, R, time.time() - t0, fit
 
 

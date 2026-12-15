@@ -494,28 +494,28 @@ groups:
   - id: mag-top-slot-clear
     kind: keep_out
     needs_param: oc_mag_z0
-    constraint: Option C top-loading spare-mag slot 36 x 9.5 x 42 deep from the stock top, beside the front beam (inner wall 17.5 from the centre plane), axis leaning 7° toward the butt going in, row from mag_holder_start at 44 pitch, mag side
+    constraint: Option C top-loading spare-mag slot 30.76 x 9.68 x 42 deep (mag body 30.26 x 9.18 + 0.25 slide fit, Darren caliper 2026-12-15), 1 mm corners, 0.5 mm mouth round from the stock top, beside the front beam (inner wall 17.5 from the centre plane), axis leaning 7° toward the butt going in, row from mag_holder_start at 38.76 pitch, mag side
     source: Darren 2026-12-08 (option C; mags may load from the top so the beam can run through the forestock)
-    pattern: {dx: 44, count: 4}
+    pattern: {dx: 38.76, count: 4}
     mirror_if: {param: mag_side, equals: 1}
     parts: [forestock]
-    region: {box: {x: [{param: mag_holder_start, plus: 7}, {param: mag_holder_start, plus: 27}], y: [-36, -6], z: [-26.8, -19]}}
+    region: {box: {x: [{param: mag_holder_start, plus: 5}, {param: mag_holder_start, plus: 22}], y: [-36, -6], z: [-26.8, -19]}}
   - id: mag-top-slot-depth
     kind: filled
     needs_param: oc_mag_z0
     constraint: Option C spare-mag slot bottom is 42 deep along its leaning axis
-    pattern: {dx: 44, count: 4}
+    pattern: {dx: 38.76, count: 4}
     mirror_if: {param: mag_side, equals: 1}
     region: {box: {x: [{param: mag_holder_start, plus: 11}, {param: mag_holder_start, plus: 14.5}], y: [-43.6, -43.3], z: [-25, -20]}}
   - id: mag-top-slot-width
     kind: filled
     needs_param: oc_mag_z0
-    constraint: Option C spare-mag slot is 9.5 wide (inner wall at 17.5, outer wall at 27 from the centre plane)
-    pattern: {dx: 44, count: 4}
+    constraint: Option C spare-mag slot is 9.68 wide (inner wall at 17.5, outer wall at 27.18 from the centre plane)
+    pattern: {dx: 38.76, count: 4}
     mirror_if: {param: mag_side, equals: 1}
     region: {union: [
       {box: {x: [{param: mag_holder_start, plus: 26.5}, {param: mag_holder_start, plus: 28.5}], y: [-24, -21], z: [-17.3, -16.9]}},
-      {box: {x: [{param: mag_holder_start, plus: 26.5}, {param: mag_holder_start, plus: 28.5}], y: [-24, -21], z: [-27.5, -27.1]}}]}
+      {box: {x: [{param: mag_holder_start, plus: 26.5}, {param: mag_holder_start, plus: 28.5}], y: [-24, -21], z: [-27.7, -27.35]}}]}
   - id: mag-top-pad
     kind: filled
     needs_param: oc_mag_z0

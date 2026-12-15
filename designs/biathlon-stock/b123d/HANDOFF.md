@@ -255,11 +255,14 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
   tapering to 10 mm wide below the toe; top hook reach 36 (2026-11-29: shortened from 82 / 44 so the rear stock fits
   the H2S lying on its side).
 - Length of pull (`lop`, 355) runs to the butt-plate centre; `lop_heel` places the concave plate's heel and toe.
-- Spare-mag slots (r59: mouths on a 5 mm raised pad round the whole row, Darren 2026-12-07): 36 x 9.5 x 42 mm deep from the mouth, row from X 242 (r59, 20 mm forward of the seam), 4 mm corners, rounded mouths, axis tilted 7° toward the butt (base plate
-  flush), a printed flex tab with a nub in each; on the side away from the face. No indents opposite.
+- Spare-mag slots (r59: mouths on a 5 mm raised pad round the whole row, Darren 2026-12-07): 30.76 x 9.68 x 42 mm deep from the mouth (2026-12-15, Darren's caliper: mag body 30.26 x 9.18 + 0.25 slide fit per side; the old 36 x 9.5 was the base plate and read too loose), row from X 252 at 38.76 pitch, 1 mm corners, 0.5 mm mouth round (was 4 mm corners and a 1.5 mm round that made the mouth read 3 mm too wide), axis tilted 7° toward the butt (base plate
+  flush), a printed flex tab with a nub in each plus a fixed nub on the outer wall (2026-12-15: the mag has a 2 x 1 mm
+  indent on both faces; both nubs 0.6 proud); on the side away from the face.
 - Rear harness = the two 8 mm bungees only, through 9.5 holes 28 c-c. r62 (Darren 2026-12-07, from his factory stock):
   simple pass-through, cords run down the back face in grooves under a printed clamp bar held by two DIN 7984 M5 x 20
-  into captive M5 nuts (`bcp_*`). The r60/r61 cleat and clip-in cover are gone; ignore the r60/r61 notes below. r60 (Darren 2026-12-07): both cleats point toward the butt plate (down when carried muzzle up),
+  into captive M5 nuts (`bcp_*`). Test print 2026-12-15 (Darren card): the cords would not pass the angled grooves (slanted cuts, 7.4 mm
+  across an 8 mm cord); now one channel `bcp_groove_w` 10 mm square to each cord's path, round ends, inside corners
+  `bcp_groove_r` 3, both cords side by side under the bar. The r60/r61 cleat and clip-in cover are gone; ignore the r60/r61 notes below. r60 (Darren 2026-12-07): both cleats point toward the butt plate (down when carried muzzle up),
   never sideways; the cover hooks in at the butt end and latches at the front (`clip_*`). r61: the tails leave
   through open grooves past the cover's butt end (`bcl_exit`), so the cover closes over the cords. DESIGN_HISTORY §19.
 - Hand stop is its own component, joined to the forestock for printing (r55). No screws, no tenon.
@@ -290,8 +293,8 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
 
 - Zero supports (Darren 2026-12-10, print guide "Option C print guide (Bambu H2S)", DESIGN_HISTORY §22): goal is a design that
   prints with no support. D1 45 degree roofs past both channel ends (`oc_end_roof_f`, `oc_end_roof_r`); D2 +0.2 mm on the
-  heart sockets' up face (`oc_roof_gap`, bridged roof); D3 45 degree wedge on the harness boss's rear face, and a 45 degree
-  chamfer cut into the mag pad's rear end (build123d; Darren 2026-12-10: the added wedge there read as a separate block) (Darren 2026-12-10: NO lip chamfer; it thinned the T-slot lips under the block and failed
+  heart sockets' up face (`oc_roof_gap`, bridged roof); D3 45 degree chamfer cut into the harness boss's rear end (Darren card 2026-12-14, `mini_rear_wall`: the added wedge
+  there read as a block too) and into the mag pad's rear end (build123d; Darren 2026-12-10: the added wedge there read as a separate block) (Darren 2026-12-10: NO lip chamfer; it thinned the T-slot lips under the block and failed
   `harness-lips`; the lip end prints as a 1.6 mm bridge); D4 hand stop printed apart (supersedes r55 for C): held by the sling bolt, located by a key in a forestock pocket (`hs_key_*`), no new screws; D6 top hook falls to the comb at 45 degrees (`top_hook_fall`). Fork windows (Darren 2026-12-10, supersede the D6
   diamond and the echo window, whose rear edge was a ceiling): one large teardrop near the main stock (`fork_drop_*`)
   and three small drops on an arc concentric with the butt plate (`fork_drops_*`), all pointing at the butt with 45
@@ -363,6 +366,12 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
   (`act_screw_front_x` 120.71), recoil key 5.0 long, centre 10 ahead of the rear bolt centre (`act_key_x` 42.9; Darren on the short cradle: front of key 15 from the hole's rear edge, gauge 11.21 was ~1 mm forward;
   `act_key_w` 5; was 45 / 5.41, the printed bar was crushed). Printed bar 4.3 (`fitc_bar_gap` 0.35; 4.8 bound), 3.3 tall above the bed bottom (`fitc_key_proud`, Darren 2026-12-15; flat top, 20 mm ends run into the bed curve).
   `fit_cradle_short` (fit/ and print/) is the cradle cut `fitc_short_margin` past both bedding bolts.
+- Harness T-slot neck (Darren card 2026-12-15, test print): the opening in the lips ends square at the stop with
+  `mini_neck_r` 1 mm corners, so the connector's near-square collar seats fully forward (was a full round).
+- Harness and bungee test prints (Darren 2026-12-14): `parts.test_prints` slices the finished forestock and rear stock
+  at `tp_*` into `fit/test_harness` and `fit/test_bungee` (print orientation of the parent, `print_export.PARENT`; the
+  overhang and sliver gates check them against the parent's baseline). Cut planes keep clear of thin walls (sliver gate).
+  `tp_*` rows stay out of the serial.
 - Fit range and range sweep (Darren card 2026-12-12: stated fit range now): the locked
   layout takes a STATED fit range and the builder refuses the rest in plain words (`fit_range.py`); stretching the
   design to the fit app's full range is queued. A shorter cheek-to-eye raises only the comb, a taller riser over the
