@@ -361,7 +361,7 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
   design/trigger-pocket-fit/gauge-frame/): the receiver bed ends at X 133 (`action_front`, was 137; the bed ran ~4 mm
   past the front face; the front beam and spare-mag anchors absorb it so they do not move), bedding bolts 85.31 c-c
   (`act_screw_front_x` 120.71), recoil key 5.0 long, centre 10 ahead of the rear bolt centre (`act_key_x` 42.9; Darren on the short cradle: front of key 15 from the hole's rear edge, gauge 11.21 was ~1 mm forward;
-  `act_key_w` 5; was 45 / 5.41, the printed bar was crushed). Printed bar 4.3 (`fitc_bar_gap` 0.35; 4.8 bound).
+  `act_key_w` 5; was 45 / 5.41, the printed bar was crushed). Printed bar 4.3 (`fitc_bar_gap` 0.35; 4.8 bound), 3.3 tall above the bed bottom (`fitc_key_proud`, Darren 2026-12-15; flat top, 20 mm ends run into the bed curve).
   `fit_cradle_short` (fit/ and print/) is the cradle cut `fitc_short_margin` past both bedding bolts.
 - Fit range and range sweep (Darren card 2026-12-12: stated fit range now): the locked
   layout takes a STATED fit range and the builder refuses the rest in plain words (`fit_range.py`); stretching the

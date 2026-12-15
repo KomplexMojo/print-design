@@ -655,7 +655,7 @@ DEMO_PARAMS = [
     ("fitc_pin_d", "mm", "4.6 mm", "[demo] fit cradle: printed pin that seats in each bedding bolt's threaded hole (M6 minor 4.92, PLA prints fat)"),
     ("fitc_pin_h", "mm", "4 mm", "[demo] fit cradle: pin height above the bed"),
     ("fitc_pin_tip", "mm", "0.8 mm", "[demo] fit cradle: 45 degree lead-in on each pin's tip"),
-    ("fitc_key_proud", "mm", "4 mm", "[demo] fit cradle: printed recoil bar height above the bed, as the steel cross key stands (act_key_d note: 4 mm proud)"),
+    ("fitc_key_proud", "mm", "3.3 mm", "[demo] fit cradle: printed recoil bar height above the bed, as the steel cross key stands (Darren 2026-12-15: abutment 3.3 from its top to the bottom of the bed curve; was 4)"),
     ("fitc_bar_gap", "mm", "0.35 mm", "[demo] fit cradle: the printed recoil bar is the steel key's size less this a side (5.0 key -> 4.3 bar, Darren 2026-12-14: 4.8 bound, 0.5 narrower)"),
     ("fitc_win_n", "", "3", "[demo] fit cradle (Darren 2026-12-13): viewing windows along each trigger-pocket side wall, so he can see where the trigger group touches"),
     ("fitc_win_post", "mm", "3 mm", "[demo] fit cradle: wall left between and round the viewing windows"),

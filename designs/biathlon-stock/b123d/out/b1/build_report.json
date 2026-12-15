@@ -1,5 +1,5 @@
 {
- "seconds": 183.1,
+ "seconds": 157.4,
  "parts": {
   "rear_stock": {
    "bodies": 1,
@@ -62,12 +62,12 @@
   "fit_cradle": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 75510.7
+   "volume_mm3": 75455.3
   },
   "fit_cradle_short": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 24730.1
+   "volume_mm3": 24674.7
   }
  },
  "rounds_reduced": [
