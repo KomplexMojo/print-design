@@ -7,7 +7,7 @@ Open each .3mf in Bambu Studio (File > Import, or drag in). It is already in pri
 | Part | Orientation | Turned on plate | Size X x Y x Z (mm) | Material | Overhang > 45° (cm²) |
 |---|---|---|---|---|---|
 | main_body | bottom down | 28.5° | 335.8 x 213.3 x 61.0 | PAHT-CF | 160.5 |
-| forestock | upright on the joint face | 0° | 64.0 x 61.0 x 278.8 | PAHT-CF | 26.8 |
+| forestock | upright on the joint face | 0° | 64.0 x 61.0 x 278.8 | PAHT-CF | 29.1 |
 | rear_stock | upright on the joint face | 0° | 50.0 x 196.7 x 315.1 | PAHT-CF | 39.0 |
 | hand_stop | flat, least overhang | 0° | 45.0 x 29.0 x 80.0 | PAHT-CF | 8.5 |
 | grip_guard | upside down on its stock face | 0° | 173.2 x 36.0 x 106.0 | PAHT-CF | 20.0 |

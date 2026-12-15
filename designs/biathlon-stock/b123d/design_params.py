@@ -354,7 +354,7 @@ DEMO_PARAMS = [
     # ---- spare-mag slots
     ("mag_slot_len", "mm", "36 mm", "[demo] spare-mag holder slot length along the forestock (Darren, measured 2026-11-24)"),
     ("mag_slot_h", "mm", "9.5 mm", "[demo] spare-mag holder slot height (Darren, measured 2026-11-24)"),
-    ("mag_slot_r", "mm", "4 mm", "[demo] decided (Darren 2026-11-28, #18): corner radius of the spare-mag slots, from the factory slot"),
+    ("mag_slot_r", "mm", "1 mm", "[demo] decided (Darren 2026-12-15, mag-holder test print): corner radius of the spare-mag slots, matched to the near-square mag body (was 4 mm, #18, which read as half-round ends)"),
     ("chk_slots_handstop", "mm", "forend_tip - tip_rake - 8 mm - (mag_holder_start + mag_holder_count * mag_slot_len + (mag_holder_count - 1) * mag_holder_wall)", "[demo] the row of slots ends before the forend nose"),
     ("mag_slot_depth", "mm", "42 mm", "[demo] spare-mag holder slot depth from its mouth (Darren, measured 2026-11-24); r59: the mouth is on the raised pad, so it reaches mag_pad_h less deep into the forestock"),
     ("mag_pad_h", "mm", "5 mm", "[demo] r59 (Darren 2026-12-07): raised pad round the whole row of spare-mag slots, this proud of the forestock side"),
@@ -880,7 +880,7 @@ OPTION_C_TAIL = [
     ("oc_pad_round", "mm", "2 mm", "[demo] option C: round on the thicker core's outer edges"),
     # forestock: top-loading spare-mag slots beside the beam (Darren 2026-12-08: the side-loading slots crossed the beam)
     ("oc_mag_z0", "mm", "17.5 mm", "[demo] option C: inner wall of the top-loading spare-mag slots, from the centre plane (between the barrel channel and the pad face)"),
-    ("oc_mag_lead", "mm", "1.5 mm", "[demo] option C: rounded lead-in round each slot mouth on the top face"),
+    ("oc_mag_lead", "mm", "0.5 mm", "[demo] option C: rounded lead-in round each slot mouth on the top face (Darren 2026-12-15: was 1.5 mm, which made the mouth read 3 mm too wide)"),
     ("oc_mag_floor", "mm", "5 mm", "[demo] option C: the pad reaches this far below the slots' depth"),
     # checks
     ("chk_oc_fb_channel", "mm", "-barrel_r - (oc_fb_y + oc_w / 2 + oc_fit) - 4 mm", "[demo] option C: at least 4 mm between the barrel channel and the front beam"),

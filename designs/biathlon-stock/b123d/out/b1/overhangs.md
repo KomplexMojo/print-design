@@ -26,10 +26,10 @@
 | main_body | bottom down | 0.32 | 203.8..210.4 / -25.7..-24.3 / -21.4..-17 | ok: hidden face (internal or facing other material within 40 mm): support OK |
 | main_body | bottom down | 0.3 | -106..-102 / -34.1..-33.3 / -17..-10.3 | ok: hidden face (internal or facing other material within 40 mm): support OK |
 | main_body | bottom down | 0.3 | 205..209 / -27.1..-26.3 / -17..-10.3 | ok: hidden face (internal or facing other material within 40 mm): support OK |
-| forestock | upright on the joint face | 3.36 | 281.6..288.4 / -44.9..-1.4 / -25.8..-18.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
-| forestock | upright on the joint face | 3.36 | 325.6..332.4 / -44.9..-1.4 / -25.8..-18.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
-| forestock | upright on the joint face | 3.36 | 369.6..376.4 / -44.9..-1.4 / -25.8..-18.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
-| forestock | upright on the joint face | 3.36 | 413.6..420.4 / -44.9..-1.4 / -25.8..-18.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| forestock | upright on the joint face | 3.99 | 282.5..288.2 / -44.9..-1.1 / -26.7..-17.8 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| forestock | upright on the joint face | 3.99 | 326.5..332.2 / -44.9..-1.1 / -26.7..-17.8 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| forestock | upright on the joint face | 3.99 | 370.5..376.2 / -44.9..-1.1 / -26.7..-17.8 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| forestock | upright on the joint face | 3.99 | 414.5..420.2 / -44.9..-1.1 / -26.7..-17.8 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | forestock | upright on the joint face | 0.74 | 363..364.6 / -39.2..-16.8 / 25..31.6 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | forestock | upright on the joint face | 0.65 | 229.9..230.8 / -54..-39.2 / -2..2 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | forestock | upright on the joint face | 0.47 | 386.1..386.6 / -50..-45.8 / -5.6..5.6 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
