@@ -39,4 +39,6 @@ variants:
 
 # Extra directories to search for preset JSON files (user presets live in
 # BambuStudio/user/<id>/{machine,process,filament}).
-extra_profile_dirs: []
+# Relative paths are from the repo root. The stock presets are read straight from
+# the repo, so they need not be imported into Bambu Studio first.
+extra_profile_dirs: ["printer/presets/biathlon-stock"]
