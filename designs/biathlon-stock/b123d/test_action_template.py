@@ -34,7 +34,7 @@ def test_template_picked_by_action_type(p):
 
 def test_anchors_follow_the_preset(p):
     a = AT.template_for(p).anchors()
-    assert a["bedding_bolt_front"][0] - a["bedding_bolt_rear"][0] == pytest.approx(85.1, abs=0.01)   # calipers c-c
+    assert a["bedding_bolt_front"][0] - a["bedding_bolt_rear"][0] == pytest.approx(85.31, abs=0.01)   # calipers + gauge frame c-c (2026-12-14)
     assert a["action_rear"][0] < a["trigger_slot_rear"][0] < a["trigger_blade"][0] < a["bedding_bolt_rear"][0]
     assert a["bedding_bolt_rear"][0] < a["recoil_key"][0] < a["mag_well_rear"][0] < a["mag_well_front"][0]
     assert a["mag_well_front"][0] < a["bedding_bolt_front"][0] < a["action_front"][0]
@@ -74,7 +74,7 @@ def test_anchor_rows_drive_the_generic_parts(p):
                          ("blk_rear_x", "anc_trig_slot_front_x"), ("blk_dip_x", "anc_mag_release_x"),
                          ("guard_front_x", "anc_trig_open_front_x"), ("mag_holder_start", "anc_spare_mags_x")):
         assert anchor in rows[name][1], name
-    moved = p.override(anc_mag_drop_x="85 mm", anc_spare_mags_x="262 mm", anc_action_front_x="147 mm")
+    moved = p.override(anc_mag_drop_x="85 mm", anc_spare_mags_x="262 mm", anc_action_front_x=f"{p.anc_action_front_x + 10} mm")
     assert moved.blk_front_x == pytest.approx(p.blk_front_x + 10)
     assert moved.mag_holder_start == pytest.approx(p.mag_holder_start + 10)
     assert moved.oc_fb_x0 == pytest.approx(p.oc_fb_x0 + 10)

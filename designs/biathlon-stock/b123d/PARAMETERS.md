@@ -126,16 +126,16 @@ One parameter per numeric value in the JSON. S and T (sides) are not parameters;
 | Parameter | JSON `cad_parameters` key | Unit | Expression | Sample | Status | IBU | Note |
 |---|---|---|---|---|---|---|---|
 | `action_rear` |  | mm | `-105 mm` | -105 | action |  |  |
-| `action_front` |  | mm | `137 mm` | 137 | action |  |  |
+| `action_front` |  | mm | `133 mm` | 133 | action |  |  |
 | `action_width` |  | mm | `32 mm` | 32 | action |  |  |
 | `bore_above_inlet_floor` |  | mm | `20 mm` | 20 | fixed |  |  |
 | `sight_line_above_bore` |  | mm | `37 mm` | 37 | fixed |  | diopter + front globe |
 | `barrel_d` | `barrel_d` | mm | `r_barrel_d_action` | 22 | measured |  | barrel at the action Sources: rifle.barrel_diameter_action_mm. |
 | `barrel_float` |  | mm | `2 mm` | 2 | fixed |  | free-float clearance |
 | `guard_bottom` |  | mm | `90 mm` | 90 | fixed | MC 3.1.6.4 a | bore to bottom of the trigger guard |
-| `trigger_slot_x0` |  | mm | `-26 mm` | -26 | action |  |  |
+| `trigger_slot_x0` |  | mm | `-46 mm` | -46 | action |  |  |
 | `trigger_slot_x1` |  | mm | `14 mm` | 14 | action |  |  |
-| `trigger_slot_width` |  | mm | `20 mm` | 20 | action |  |  |
+| `trigger_slot_width` |  | mm | `23 mm` | 23 | action |  |  |
 | `finger_hole_x0` |  | mm | `-42 mm` | -42 | fixed |  |  |
 | `finger_hole_x1` |  | mm | `38 mm` | 38 | fixed |  |  |
 | `finger_hole_y0` |  | mm | `-82 mm` | -82 | fixed |  |  |

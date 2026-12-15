@@ -18,6 +18,9 @@ KNOWN = {"act_rel_depth", "block_ramp", "rel_scoop_r", "grip_sc_x0",       # PR 
          "chk_head_action", "chk_ramp_bolt", "chk_rel_bolt", "chk_sweep_bolt", "grip_front_x", "trigger_slot_x0",  # grip fwd
          "blk_heel_x", "chk_trig_front", "finger_hole_x1", "guard_front_x", "guard_rake", "rel_front_x",
          "sweep_len",                                                          # factory opening X 27, 2026-12-11
+         "trigger_slot_width", "chk_trig_rear", "chk_trig_pocket",            # trigger slot card A, 2026-12-13
+         "action_front", "chk_pillar_front", "chk_oc_fb_action",   # action front 133, 2026-12-14
+         "act_key_w", "act_key_x", "act_screw_front_x", "chk_key_pillar", "chk_mag_key",   # gauge frame, 2026-12-14
          "chk_butt_windows", "chk_fork_post", "chk_round_window", "chk_fork_drop_comb",  # range sweep: gated to the butt they belong to
          "mag_slot_r", "oc_mag_lead", "chk_grip_sc_flute", "mnub_proud", "chk_mark_wall",  # mag slots to caliper size, 2026-12-15
          "mag_slot_len", "mag_slot_h", "chk_oc_mag_floor", "chk_oc_mag_outer", "chk_slots_handstop", "mark_x1",

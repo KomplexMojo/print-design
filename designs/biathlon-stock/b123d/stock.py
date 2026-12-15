@@ -33,7 +33,9 @@ import stock_params_eval as SP  # noqa: E402
 LEGACY = ("oc_pin_", "oc_pf_x", "oc_pr", "oc_nut_", "chk_oc_pin", "chk_oc_pr", "chk_oc_pf")
 # rows added after oc8 that moved oc8 geometry: --as-built sets them to what oc8 used (new rows are not in its
 # params.json, so pinning alone cannot catch them)
-AS_BUILT_ROWS = {"belly_ramp_x0": "rel_front_x"}      # PR 62: belly ramp top moved from the opening front to the leg
+AS_BUILT_ROWS = {"belly_ramp_x0": "rel_front_x",       # PR 62: belly ramp top moved from the opening front to the leg
+                 # trigger slot card A (2026-12-13): oc8 slot is centred, square-cornered and runs through over its length
+                 "act_trig_slot_off": "0 mm", "act_trig_slot_front_r": "pocket_r", "trig_thru_x0": "trigger_slot_x0"}
 
 
 def load_params(export: Path | None, fit: Path | None, as_built: bool):
@@ -95,7 +97,11 @@ def build(p, F, mark_lines):
         out["grip_guard"] = lower
         out["standing_block"] = block
     # quick-print fit cradle from the action template (Darren 2026-12-12); a test print, not part of the stock
-    fit = None if F.as_built else {"fit_cradle": AT.template_for(p).fit_cradle(R)}
+    fit = None
+    if not F.as_built:
+        t = AT.template_for(p)
+        full = t.fit_cradle(R)
+        fit = {"fit_cradle": full, "fit_cradle_short": t.fit_cradle_short(full)}
     if fit is not None:     # harness and bungee test prints (Darren 2026-12-14): slices of the finished parts
         fit.update(PA.test_prints(p, out))
     return out, kit, R, time.time() - t0, fit

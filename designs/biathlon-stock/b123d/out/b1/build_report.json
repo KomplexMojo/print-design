@@ -1,5 +1,5 @@
 {
- "seconds": 176.8,
+ "seconds": 174.9,
  "parts": {
   "rear_stock": {
    "bodies": 1,
@@ -9,12 +9,12 @@
   "main_body": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 558097.8
+   "volume_mm3": 554605.7
   },
   "forestock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 461426.5
+   "volume_mm3": 461430.1
   },
   "bungee_clamp": {
    "bodies": 1,
@@ -34,7 +34,7 @@
   "grip_guard": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 216955.5
+   "volume_mm3": 216483.6
   },
   "standing_block": {
    "bodies": 1,
@@ -53,7 +53,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R68-9S5ZQE",
+  "serial": "R68-FDF0HZ",
   "revision": "r68"
  },
  "params_source": "oc8/params.json fit inputs + design_params.py",
@@ -62,12 +62,17 @@
   "fit_cradle": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 80831.6
+   "volume_mm3": 75455.3
+  },
+  "fit_cradle_short": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 24674.7
   },
   "test_harness": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 134041.8
+   "volume_mm3": 134041.7
   },
   "test_bungee": {
    "bodies": 1,

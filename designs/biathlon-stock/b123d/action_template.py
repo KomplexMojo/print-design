@@ -111,6 +111,34 @@ class Anschutz1827F:
             out.append((nm, z))
         return out
 
+    # -------------------------------------------------------------------------------------------- trigger slot
+    def slot_prism(self, y0, y1, x0=None):
+        """The trigger slot's plan outline (Darren card A, 2026-12-13) between y0 and y1: trigger_slot_width wide,
+        centred act_trig_slot_off toward the bolt side (on the off-centre pocket), front corners act_trig_slot_front_r
+        (a full round for the housing's round front lug), rear corners pocket_r. x0 cuts it short at the rear (square)."""
+        p = self.p
+        w = p.trigger_slot_width
+        zc = p.bolt_dir * p.act_trig_slot_off
+        xa = p.trigger_slot_x0 if x0 is None else x0
+        b = box(xa, p.trigger_slot_x1, y0, y1, zc - w / 2, zc + w / 2)
+        rf = min(p.act_trig_slot_front_r, w / 2 - 0.02)
+        front = [e for e in b.edges() if K.along(e, "y") and abs(K.mid(e).X - p.trigger_slot_x1) < 1e-3]
+        b = b.fillet(rf, front)
+        if x0 is None:
+            rear = [e for e in b.edges() if K.along(e, "y") and abs(K.mid(e).X - xa) < 1e-3 and K.is_line(e)]
+            b = b.fillet(min(p.pocket_r, w / 2 - 0.02), rear)
+        return b
+
+    def slot_cutter(self, y_thru):
+        """The trigger slot: down to y_thru (into the guard opening, or out through the fit cradle's floor) from
+        trig_thru_x0 forward; behind that a blind recess act_trig_hang below the ledge, hidden in the grip top."""
+        p = self.p
+        top = -p.act_trig_depth + 1
+        if p.trig_thru_x0 <= p.trigger_slot_x0 + 1e-3:
+            return self.slot_prism(y_thru, top)
+        rec = self.slot_prism(-p.act_trig_depth - p.act_trig_hang, top)
+        return K.fuse(rec, self.slot_prism(y_thru, top, x0=p.trig_thru_x0) & self.slot_prism(y_thru - 1, top + 1))
+
     def cavities(self) -> list:
         """The template's cavities as plain prisms (no rounds), for the keep-solid zones and the fit cradle."""
         p = self.p
@@ -123,8 +151,7 @@ class Anschutz1827F:
         out.append(box(p.act_trig_x0, p.act_trig_x1, -p.act_trig_depth, 0, off - p.act_trig_w / 2, off + p.act_trig_w / 2))
         out.append(box(p.act_trig_nose_x0, p.act_trig_x0 + p.pocket_r, -(p.act_bed_r + p.act_trig_nose_drop), 0,
                        -p.act_trig_nose_w / 2, p.act_trig_nose_w / 2))
-        out.append(box(p.trigger_slot_x0, p.trigger_slot_x1, fd - 1, -p.act_trig_depth + 1,
-                       -p.trigger_slot_width / 2, p.trigger_slot_width / 2))
+        out.append(self.slot_cutter(fd - 1))
         zb = p.bolt_dir * p.body_width
         out.append(box(p.action_rear - 1, p.bolt_notch_x + p.bolt_notch_length / 2, -p.bolt_notch_depth,
                        p.sight_line_above_bore + 60, min(0, zb), max(0, zb)))
@@ -179,8 +206,13 @@ class Anschutz1827F:
                                           off - p.act_trig_w / 2 + 0.05, off + p.act_trig_w / 2 - 0.05)))
         out.append(("trigger_nose", box(p.act_trig_nose_x0 + rp, p.act_trig_x0, -(p.act_bed_r + p.act_trig_nose_drop) + 0.05, -r - 0.1,
                                         -p.act_trig_nose_w / 2 + 0.05, p.act_trig_nose_w / 2 - 0.05)))
-        out.append(("trigger_slot", box(p.trigger_slot_x0 + rp, p.trigger_slot_x1 - rp, p.finger_hole_y1 + 0.05, -p.act_trig_depth + 0.5,
-                                        -p.trigger_slot_width / 2 + 0.05, p.trigger_slot_width / 2 - 0.05)))
+        zs, ws = p.bolt_dir * p.act_trig_slot_off, p.trigger_slot_width / 2 - 0.05
+        xf = p.trigger_slot_x1 - max(rp, min(p.act_trig_slot_front_r, p.trigger_slot_width / 2) + 0.05)
+        xt = max(p.trig_thru_x0, p.trigger_slot_x0 + rp)
+        out.append(("trigger_slot", box(xt, xf, p.finger_hole_y1 + 0.05, -p.act_trig_depth + 0.5, zs - ws, zs + ws)))
+        if xt > p.trigger_slot_x0 + rp + 0.1:
+            out.append(("trigger_slot_recess", box(p.trigger_slot_x0 + rp, xt, -p.act_trig_depth - p.act_trig_hang + 0.05,
+                                                   -p.act_trig_depth + 0.5, zs - ws, zs + ws)))
         zb = p.bolt_dir * p.body_width
         xn = p.bolt_notch_x + p.bolt_notch_length / 2
         out.append(("bolt_handle", box(p.action_rear, xn - 3.05, -p.bolt_notch_depth + 0.05, p.sight_line_above_bore + 60,
@@ -271,9 +303,8 @@ class Anschutz1827F:
                     off + p.act_trig_w / 2, p.pocket_r + (p.act_trig_w - p.trigger_slot_width) / 2)
         s = through(s, "trigger_nose", p.act_trig_nose_x0, p.act_trig_x0 + p.pocket_r, -(p.act_bed_r + p.act_trig_nose_drop), 0,
                     -p.act_trig_nose_w / 2, p.act_trig_nose_w / 2, p.pocket_r)
-        if tag == "main":
-            s = through(s, "trigger_slot", p.trigger_slot_x0, p.trigger_slot_x1, p.finger_hole_y1 - 1, -p.act_trig_depth + 1,
-                        -p.trigger_slot_width / 2, p.trigger_slot_width / 2, p.pocket_r)
+        if tag == "main":     # rounded in plan by its own outline (card A, 2026-12-13)
+            s = K.cut(s, self.slot_cutter(p.finger_hole_y1 - 1))
         zb = p.bolt_dir * p.body_width
         s = through(s, "bolt_notch", p.action_rear - 1, p.bolt_notch_x + p.bolt_notch_length / 2, -p.bolt_notch_depth,
                     p.sight_line_above_bore + 60, min(0, zb), max(0, zb))
@@ -339,10 +370,7 @@ class Anschutz1827F:
     def cut_lower_unit(self, R, g, passthrough, as_built):
         """The trigger slot down through the guard; on a fused lower unit, the rear bolt's access hole too."""
         p = self.p
-        cut = box(p.trigger_slot_x0, p.trigger_slot_x1, p.finger_hole_y1 - 1, -p.act_trig_depth + 1,
-                  -p.trigger_slot_width / 2, p.trigger_slot_width / 2)
-        g = K.cut(g, cut)
-        g = R.fillet(g, K.cut_corner_edges(g, cut), p.pocket_r, "trigger_slot_corners_block")
+        g = K.cut(g, self.slot_cutter(p.finger_hole_y1 - 1))
         if passthrough:     # head + washer pass up; not on a separate lower unit, fitted after the bolt (Darren 2026-12-11)
             d = p.act_head_d + 2 if as_built else p.act_cbore_d      # oc8: head only; since PR 60 head + washer
             g = K.cut(g, cyl_y(p.act_screw_rear_x, 0, d, -p.forend_depth, p.block_height))
@@ -406,8 +434,25 @@ class Anschutz1827F:
                          min(p.bolt_dir * zf, zb), max(p.bolt_dir * zf, zb)))
         e = K.cut(e, cyl_y(p.act_pin_x, 0, p.act_pin_d, -r + 1, 7))
         # the trigger pocket's ledge: the slot runs out through the floor (the trigger hangs through)
-        e = K.cut(e, box(p.trigger_slot_x0, p.trigger_slot_x1, y_floor - 1, -p.act_trig_depth + 1,
-                         -p.trigger_slot_width / 2, p.trigger_slot_width / 2))
+        e = K.cut(e, self.slot_prism(y_floor - 1, -p.act_trig_depth + 1))
+        # viewing windows (Darren 2026-12-13): fitc_win_n per trigger-pocket side wall, 45 degree peaks (support-free
+        # with the ledge on the plate), so he can see where the trigger group touches. None through the safety backing.
+        n = int(round(p.fitc_win_n))
+        xa0, xa1 = p.act_trig_x0 + p.fitc_win_post, p.act_trig_x1 - p.fitc_win_post
+        ww = (xa1 - xa0 - (n - 1) * p.fitc_win_post) / n
+        ys = -p.act_trig_depth + p.fitc_win_sill
+        sx0, sx1 = p.safety_x - p.safety_len / 2 - w, p.safety_x + p.safety_len / 2 + w
+        for i in range(n):
+            xa = xa0 + i * (ww + p.fitc_win_post)
+            for sg in (1, -1):
+                xb = xa + ww
+                if sg == p.safety_side and xb > sx0 - p.fitc_win_post and xa < sx1:
+                    xb = sx0 - p.fitc_win_post          # on the safety side, stop short of its backing
+                ysh = p.fitc_win_apex - (xb - xa) / 2
+                if xb - xa < 8 or ysh <= ys + 2:
+                    continue
+                win = K.face_xy([(xa, ys), (xb, ys), (xb, ysh), ((xa + xb) / 2, p.fitc_win_apex), (xa, ysh)])
+                e = K.cut(e, K.prism_z(win, 0, sg * (zw + 3 * w + 25)))
         e = one(e)
         # bedding pins: printed dimples that seat in the action's threaded bolt holes (tip chamfered)
         for x in (p.act_screw_front_x, p.act_screw_rear_x):
@@ -424,6 +469,15 @@ class Anschutz1827F:
         bar = bar.fillet((kx1 - kx0) / 2 - 0.05, [q for q in bar.edges() if K.along(q, "y")])
         e = K.fuse(e, bar)
         return e.clean()
+
+
+    def fit_cradle_short(self, full):
+        """Short fit cradle (Darren 2026-12-14): the fit cradle from fitc_short_margin behind the rear bedding bolt to
+        fitc_short_margin ahead of the front one: both bolt pins, the recoil bar and the magazine well with its release."""
+        p = self.p
+        x0, x1 = p.act_screw_rear_x - p.fitc_short_margin, p.act_screw_front_x + p.fitc_short_margin
+        bb = full.bounding_box()
+        return one(full & box(x0, x1, bb.min.Y - 1, bb.max.Y + 1, bb.min.Z - 1, bb.max.Z + 1)).clean()
 
 
 TEMPLATES = {1: Anschutz1827F}

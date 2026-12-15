@@ -84,20 +84,27 @@ ACTIONS = {
                    # magazine well: one slot 60 x 15 mm; its rear 19 mm (over the factory guard pad) holds the release lever
                    "mag_well_width": "15 mm", "mag_well_x0": "56 mm", "mag_well_x1": "116 mm", "act_rel_zone": "19 mm",
                    # receiver bed (dia 30.0 in the scan) ends at the front step, then the dia 28 barrel channel
-                   "action_rear": "-105 mm", "action_front": "137 mm", "action_width": "32 mm",
+                   "action_rear": "-105 mm", "action_front": "133 mm", "action_width": "32 mm",
+                   # action_front 137 -> 133 (Darren 2026-12-14, PLA fit cradle photo): the bed ran ~4 mm past the receiver's front face
                    # mounting bolts: 85.1 mm centre to centre (Darren's calipers 2026-11-27: far edges 92, holes 6.92).
                    # r48 (PLA cradle test, #12 / #26): the pair moves 2 mm back so each hole centres on its thread
                    # (front 122.5 -> 120.5, rear 37.4 -> 35.4); the pocket and magazine well stay where they are
-                   "act_screw_front_x": "120.5 mm", "act_pin_x": "131 mm",
+                   "act_screw_front_x": "120.71 mm", "act_pin_x": "131 mm",   # 85.31 c-c (calipers + gauge frame, Darren 2026-12-14)
                    # steel cross key (recoil abutment, #8 / #21): 20.0 across x 5.41 along the bore, rounded ends,
                    # stands 4 mm proud of the bed (seat 0.5 deeper)
-                   "act_key_x": "45 mm", "act_key_w": "5.41 mm", "act_key_len": "20 mm", "act_key_d": "4.5 mm",
+                   "act_key_x": "42.9 mm", "act_key_w": "5 mm",   # short cradle 2026-12-14 (Darren): key 5 long, centre 10 ahead of the rear bolt centre (front of key 15 from rear edge of bolt hole; gauge 11.21 was 1 mm forward; was 45 / 5.41)
+                    "act_key_len": "20 mm", "act_key_d": "4.5 mm",
                    "act_screw_rear_x": "35.4 mm",
                    # trigger pocket 26.2 wide -51..20, 1.2 mm off centre toward the bolt side (scan walls -14.3 / +11.9; Darren 2026-11-27), ledge 44.5 below the bore (29.4 below the bed, 43.5 below the top)
                    "act_trig_x0": "-51 mm", "act_trig_x1": "20 mm", "act_trig_off": "1.2 mm", "act_wall_h": "14.1 mm", "act_trig_drop": "29.4 mm",
                    "act_trig_nose_x0": "-63 mm", "act_trig_nose_w": "16 mm", "act_trig_nose_drop": "14.9 mm",
-                   # slot rear -44 -> -26 (Darren 2026-12-10): the guard opening rear moved 18 mm forward with the grip; the trigger blade is at X 0
-                   "trigger_slot_x0": "-26 mm", "trigger_slot_x1": "14 mm", "trigger_slot_width": "20 mm",
+                   # slot rear -44 -> -26 (Darren 2026-12-10) went with the grip by mistake: the PLA fit cradle (2026-12-13)
+                   # showed the trigger group could not drop at the rear, the slot was too narrow and square corners left a
+                   # gap round its round front lug. Darren card A (2026-12-13): the slot is the action's, decoupled from the
+                   # grip: factory 60 mm (-46..14, caliper 20 x 60 read on the wood), 23 wide centred on the pocket (1.6 mm
+                   # ledges as on the factory stock), front end a full round for the lug (photo estimate r 10)
+                   "trigger_slot_x0": "-46 mm", "trigger_slot_x1": "14 mm", "trigger_slot_width": "23 mm",
+                   "act_trig_slot_off": "1.2 mm", "act_trig_slot_front_r": "11.5 mm", "act_trig_hang": "6 mm",
                    "act_screw_d": "6 mm", "act_head_d": "10 mm", "act_pillar_d": "10 mm",
                    # Fortner straight-pull handle: one notch in the bolt-side wall, -71..2, floor 17.6 below the bore
                    "bolt_notch_x": "-34.5 mm", "bolt_notch_length": "73 mm", "bolt_notch_depth": "17.6 mm",
@@ -114,7 +121,7 @@ ACTIONS = {
             "anc_trig_open_front_x": ("27 mm", "front of the factory trigger-guard opening (scan -31..27): the guard's front leg starts here"),
             "anc_mag_release_x": ("mag_well_x0 + act_rel_zone / 2", "centre of the magazine release lever: the block's finger dip sits under it"),
             "anc_mag_drop_x": ("mag_well_x0 + act_rel_zone", "rear of the magazine itself (ahead of the release zone): nothing hangs under the well ahead of here, so the magazine drops free"),
-            "anc_spare_mags_x": ("action_front + 115 mm", "rear end of the spare-magazine row on the forestock (115 mm ahead of the action's front step)"),
+            "anc_spare_mags_x": ("action_front + 119 mm", "rear end of the spare-magazine row on the forestock (X 252, locked; 119 mm ahead of the action's front step since it moved back 4 mm, 2026-12-14)"),
             # template phase 3 (2026-12-12): the measured barrel profile and its free-float gap (#9, calipers
             # 2026-11-27). The channel is one radius: the largest station plus the gap (Ø28, as since r48, #22)
             "brl_collar_d": ("24.2 mm", "receiver front collar OD (part of the action; the barrel screws into it)"),
@@ -276,6 +283,9 @@ REGISTRY: list[P] = [
     _p("act_trig_x1", "mm", "22 mm", "action", "trigger to the front of the trigger pocket"),
     _p("act_trig_w", "mm", "26.2 mm", "action", "trigger pocket width"),
     _p("act_trig_off", "mm", "0 mm", "action", "trigger pocket centre offset from the bore centre plane, toward the bolt side"),
+    _p("act_trig_slot_off", "mm", "0 mm", "action", "trigger slot centre offset from the bore centre plane, toward the bolt side"),
+    _p("act_trig_slot_front_r", "mm", "5 mm", "action", "plan radius of the trigger slot's front corners (half the slot width = a full round)"),
+    _p("act_trig_hang", "mm", "6 mm", "action", "how far the trigger housing hangs below the pocket ledge, plus clearance: the slot's floor where it does not run through into the guard opening"),
     _p("act_trig_nose_x0", "mm", "-63 mm", "action", "trigger to the rear end of the narrow nose behind the trigger pocket"),
     _p("act_trig_nose_w", "mm", "16 mm", "action", "width of that nose"),
     _p("act_trig_nose_drop", "mm", "14.9 mm", "action", "bottom of the receiver bed down to the nose floor"),

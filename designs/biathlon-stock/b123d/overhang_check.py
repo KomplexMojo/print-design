@@ -136,8 +136,8 @@ def check(build: Path, baseline: dict):
     res = {}
     fitted = FO.values(build)
     meshes = {n: trimesh.load(build / f"{n}.stl") for n in PE.MATERIAL if n != "bolt_caps" and (build / f"{n}.stl").exists()}
-    # the cradle prints alone; a test print's faces are hidden or not as on its parent part (print_export.PARENT)
-    others = lambda name: [] if name == "fit_cradle" else [v for k, v in meshes.items() if k != PE.PARENT.get(name, name)]
+    # the cradles print alone; a test print's faces are hidden or not as on its parent part (print_export.PARENT)
+    others = lambda name: [] if name.startswith("fit_cradle") else [v for k, v in meshes.items() if k != PE.PARENT.get(name, name)]
     for name in PE.MATERIAL:
         if name == "bolt_caps":
             continue

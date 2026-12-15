@@ -152,12 +152,18 @@ file `print/fit_cradle.3mf` (source `out/b1/fit/`). About 81 cm³, 302 x 39 x 46
 the trigger pocket and nose and the magazine well, the bed carried on a 45 degree V underside and one 3 mm centre
 web, plus 60 mm of barrel channel ahead of the action. Printed pins (4.6 mm, 4 mm tall) seat in both bedding bolt
 holes and a printed bar (the steel cross key's size, 4 mm proud) seats in the action's recoil slot.
+Since 2026-12-13 (card A) the ledge's trigger slot is the factory 60 mm (X -46..14), 23 mm wide on the pocket, with a
+round front end for the housing's lug, and each trigger-pocket side wall has viewing windows with 45 degree peaks
+(three on the far side, one on the safety side, which keeps its backing) so you can see where the trigger group touches.
+`print/fit_cradle_short.3mf` (2026-12-14) is the same cradle cut 8 mm past both bedding bolts (about 25 cm³): a quick
+re-check of the bolts, the recoil bar and the magazine release without reprinting the whole cradle. Second print (Darren 2026-12-14): the bar bound and sat ~1 mm forward, so the key centre is now 10 mm ahead of the rear bolt centre and the printed bar is 4.3 long (was 4.8).
 
 | Zone | Where | b1 |
 | --- | --- | --- |
 | Web, pocket and magazine walls | on the plate | None. Brim 5 mm (the web is thin and 302 mm long). |
 | V underside of the bed | 45 degrees | None. |
 | Pins, recoil bar, bed | top, facing up | None. |
+| Viewing windows | pocket side walls | None (45 degree peaks; flat sills face up). |
 
 PLA, 0.2 mm layers, 3 walls, 15 % infill: a short print, so the action, trigger, magazine well, bolt handle notch and
 safety notch can be checked before the main body is printed. Report a misfit as location + mm (+ photo); it goes

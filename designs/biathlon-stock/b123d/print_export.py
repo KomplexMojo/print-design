@@ -26,7 +26,7 @@ import disclaimer
 PLATE = (340.0, 320.0, 340.0)          # H2S build volume X, Y, Z
 MATERIAL = {"main_body": "PAHT-CF", "forestock": "PAHT-CF", "rear_stock": "PAHT-CF", "hand_stop": "PAHT-CF", "grip_guard": "PAHT-CF", "standing_block": "PAHT-CF",
             "bungee_clamp": "PAHT-CF", "bolt_caps": "ASA",
-            "fit_cradle": "PLA",      # quick fit test print from the action template (out/<build>/fit/)
+            "fit_cradle": "PLA", "fit_cradle_short": "PLA",      # quick fit test prints from the action template (out/<build>/fit/)
             "test_harness": "PETG", "test_bungee": "PETG"}   # harness / bungee test prints (fit/, Darren 2026-12-14)
 
 
@@ -49,11 +49,12 @@ FIXED = {
     "test_harness": rot([0, 1, 0], -90),               # as the forestock: muzzle end up
     "test_bungee": rot([0, 1, 0], 90),                 # as the rear stock: butt end up
     "fit_cradle": rot([1, 0, 0], 90),                  # rim up, as it sits under the action: web and pocket floors on the plate
+    "fit_cradle_short": rot([1, 0, 0], 90),            # the same, cut to the bedding bolts (Darren 2026-12-14)
 }
 # test prints are slices of these parts: their overhang and sliver regions are the parent's (gates look them up there)
 PARENT = {"test_harness": "forestock", "test_bungee": "rear_stock"}
 HOW = {"forestock": "upright on the joint face", "rear_stock": "upright on the joint face",
-       "grip_guard": "upside down on its stock face", "standing_block": "on its front face", "fit_cradle": "rim up",
+       "grip_guard": "upside down on its stock face", "standing_block": "on its front face", "fit_cradle": "rim up", "fit_cradle_short": "rim up",
        "test_harness": "upright, muzzle end up (as the forestock)", "test_bungee": "upright, butt end up (as the rear stock)"}
 
 
