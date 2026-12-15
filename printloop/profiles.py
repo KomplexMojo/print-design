@@ -65,12 +65,20 @@ def flatten(name: str, presets: dict[str, dict]) -> dict:
     for data in reversed(chain):
         merged.update(data)
     merged.pop("inherits", None)
+    # The CLI checks a process or filament against the machine's system parent,
+    # so a user preset keeps `inherits` pointing at its nearest system ancestor.
+    # Without it Bambu Studio rejects the set: "process not compatible with printer".
+    if chain[0].get("from") != "system":
+        system_parent = next((d["name"] for d in chain[1:] if d.get("from") == "system"), "")
+        if system_parent:
+            merged["inherits"] = system_parent
     merged["name"] = name
     return merged
 
 
 def search_dirs() -> list[Path]:
-    extra = [Path(p).expanduser() for p in config.slicer_config().get("extra_profile_dirs") or []]
+    # Relative entries are relative to the repo root, so repo presets work from any cwd.
+    extra = [config.ROOT / Path(p).expanduser() for p in config.slicer_config().get("extra_profile_dirs") or []]
     env = os.environ.get("BAMBU_PROFILE_DIRS")
     if env:
         extra += [Path(p) for p in env.split(os.pathsep)]

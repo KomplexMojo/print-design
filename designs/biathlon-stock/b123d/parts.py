@@ -285,28 +285,50 @@ def harness(p, R, F, f):
     x_stop = hx + p.mini_block_len / 2 + 0.5
     x_lips = hx - p.mini_block_len / 2 - 1
     x_end = hx - p.mini_block_len / 2 - p.mini_entry_len
+    # Darren card 2026-12-14: the rear end is a 45 degree chamfer cut into a longer boss (it prints muzzle up, so the
+    # rear face points down), rounded in by the boss rounds; it replaces the D3 wedge, which read as an added block
+    chamfer = F.zero_support and not F.as_built and "mini_rear_wall" in p.rows
+    x_rear = x_end - (p.mini_rear_wall + p.mini_boss_h if chamfer else p.mini_wall)
     half = p.mini_track_w / 2 + p.mini_wall
     low = p.mini_track_w / 2 + p.oc_boss_low
     zf, zt = p.body_width / 2, p.body_width / 2 + p.mini_boss_h
-    boss = box(x_end - p.mini_wall, x_stop + p.mini_wall, hy - low, hy + half, aw * zf, aw * zt)
+    boss = box(x_rear, x_stop + p.mini_wall, hy - low, hy + half, aw * zf, aw * zt)
     zl = aw * (zt - p.mini_lip_t)
     nw = p.mini_neck_w / 2 + p.fit_slide
     mk_cuts = lambda: (box(x_end, x_stop, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, zl, zl - aw * p.mini_track_h),
                        Q.round_box_z(x_end, hx + p.mini_neck_w / 2, hy - nw, hy + nw, aw * zt,
-                                     aw * (zt - p.mini_lip_t - 0.1), p.mini_neck_w / 2 - 0.5),
+                                     aw * (zt - p.mini_lip_t - 0.1),
+                                     p.mini_neck_r if "mini_neck_r" in p.rows else p.mini_neck_w / 2 - 0.5),
                        box(x_end, x_lips, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, aw * zt, aw * (zt - p.mini_lip_t - 0.1)))
     cuts = mk_cuts()
+
+    def boss_ends(s):
+        """Rear chamfer (when chamfer), corner rounds, then the rim round over the top edges."""
+        corners = (x_rear, x_stop + p.mini_wall)
+        if chamfer:
+            h = zt - zf
+            tri = [(x_rear, zf), (x_rear + h + 1, zt + 1), (x_rear - 1, zt + 1), (x_rear - 1, zf)]
+            s = K.cut(s, Q.slab_y([(x, aw * z) for x, z in tri], hy - low - 1, hy + half + 1))
+            corners = corners[1:]
+            # the chamfer's two side edges: on the 45 degree plane, neither at the side face nor at the top
+            on = lambda v: abs((v.X - x_rear) - (abs(v.Z) - zf)) < 1e-3 and zf + 1e-3 < abs(v.Z) < zt + 1e-3
+            sides = [e for e in s.edges() if all(on(v) for v in (*Q.ends(e), K.mid(e))) and not K.along(e, "y")
+                     and abs(K.mid(e).Y - hy) > 1]
+        else:
+            sides = []
+        bc_ = sides + [e for x in corners for y in (hy - low, hy + half)
+                       for e in Q.corner_edges(s, x, y, 1e-3) if K.sharp(e, s)]
+        s = R.fillet(s, bc_, p.mini_boss_corner, "harness_boss_corners", split=False)
+        rim = [e for e in s.edges() if K.sharp(e, s) and all(abs(abs(v.Z) - zt) < 1e-3 for v in Q.ends(e))]
+        return R.fillet(s, rim, p.mini_boss_round, "harness_boss_round", split=False)
+
     f0 = f
     try:
         f = K.fuse(f, boss)
-        bc_ = [e for x in (x_end - p.mini_wall, x_stop + p.mini_wall) for y in (hy - low, hy + half)
-               for e in Q.corner_edges(f, x, y, 1e-3) if K.sharp(e, f)]
-        f = R.fillet(f, bc_, p.mini_boss_corner, "harness_boss_corners", split=False)
-        rim = [e for e in f.edges() if K.sharp(e, f) and all(abs(abs(v.Z) - zt) < 1e-3 for v in Q.ends(e))]
-        f = R.fillet(f, rim, p.mini_boss_round, "harness_boss_round", split=False)
+        f = boss_ends(f)
         for c in cuts:
             f = K.cut(f, c)
-        if F.zero_support:
+        if F.zero_support and not chamfer:
             f = ramp(p, f, x_end - p.mini_wall, p.body_width / 2 - 0.5, zt, hy - low + p.mini_boss_corner,
                      hy + half - p.mini_boss_corner, aw)
         if not f.is_valid:
@@ -316,15 +338,10 @@ def harness(p, R, F, f):
         # forestock invalid. The boss and its T-slot lie wholly outside the forestock's side face, so finish the boss
         # on its own (same rounds, same cuts) and fuse it on: the same shape, built in another order.
         R.notes.append(f"harness boss built on its own ({e})")
-        b = boss
-        bc_ = [e_ for x in (x_end - p.mini_wall, x_stop + p.mini_wall) for y in (hy - low, hy + half)
-               for e_ in Q.corner_edges(b, x, y, 1e-3) if K.sharp(e_, b)]
-        b = R.fillet(b, bc_, p.mini_boss_corner, "harness_boss_corners", split=False)
-        rim = [e_ for e_ in b.edges() if K.sharp(e_, b) and all(abs(abs(v.Z) - zt) < 1e-3 for v in Q.ends(e_))]
-        b = R.fillet(b, rim, p.mini_boss_round, "harness_boss_round", split=False)
+        b = boss_ends(boss)
         for c in mk_cuts():                          # fresh tools: a failed boolean above can spoil the old ones
             b = K.cut(b, c)
-        if F.zero_support:
+        if F.zero_support and not chamfer:
             b = ramp(p, b, x_end - p.mini_wall, p.body_width / 2 - 0.5, zt, hy - low + p.mini_boss_corner,
                      hy + half - p.mini_boss_corner, aw)
         # a coincident face: nudge the finished boss along the stock, then up or down (at most 0.1 mm, far below
@@ -944,14 +961,21 @@ def bungee_slot(p, R, r):
     xc = bx - p.bcp_conv
     xbar = xc - p.bcp_bar_w / 2 - 1
     xe = xc - p.bcp_bar_w - 1 - p.bcp_tail
-    hw = p.bungee_hole_d / 2
+    # Darren card 2026-12-15: one channel bcp_groove_w wide square to each cord's path (slot -> converge -> under the
+    # bar -> tail), round ends, inside corners rounded bcp_groove_r (the angled runs were slanted cuts, 7.4 mm across)
+    hw = p.bcp_groove_w / 2
     g = None
     for sg in (1, -1):
         yh, yc = by_ + sg * pit, by_ + sg * p.bcp_cord_dy
-        for f in (face_xy([(bx, yh - hw), (bx, yh + hw), (xc, yc + hw), (xc, yc - hw)]),
-                  face_xy([(xe, yc - hw), (xc, yc - hw), (xc, yc + hw), (xe, yc + hw)]),
-                  circle_face(xc, yc, p.bungee_hole_d), circle_face(xe, yc, p.bungee_hole_d)):
-            g = f if g is None else g + f
+        for (x0, y0), (x1, y1) in (((bx, yh), (xc, yc)), ((xc, yc), (xe, yc))):
+            L, a = math.hypot(x1 - x0, y1 - y0), math.atan2(y1 - y0, x1 - x0)
+            nx, ny = -math.sin(a) * hw, math.cos(a) * hw
+            for f in (face_xy([(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)]),
+                      circle_face(x0, y0, p.bcp_groove_w), circle_face(x1, y1, p.bcp_groove_w)):
+                g = f if g is None else g + f
+    g = max(g.faces(), key=lambda q: q.area)
+    c = p.bcp_groove_r
+    g = bd.offset(bd.offset(g, c, kind=bd.Kind.ARC).faces()[0], -c, kind=bd.Kind.ARC).faces()[0]
     r = K.cut(r, zcut_solid(p, g, -1, p.bcp_groove_d))
     r = K.cut(r, zcut_solid(p, stadium_face(xbar, by_, p.bcp_bar_w + 2 * p.fit_slide, p.bcp_bar_l + 2 * p.fit_slide), -1, p.bcp_bar_t))
     for sg in (1, -1):
@@ -1045,7 +1069,7 @@ def rear_panel_front_r(p, plate_c):
     """Radius (about the butt plate's centre) of the panel's front arc: rp_front_wall behind the bungee groove end."""
     xe = p.bungee_x_fork - p.bcp_conv - p.bcp_bar_w - 1 - p.bcp_tail
     return min(math.hypot(xe - plate_c[0], p.bungee_y_fork + sg * p.bcp_cord_dy - plate_c[1]) for sg in (1, -1)) \
-        - p.bungee_hole_d / 2 - p.rp_front_wall
+        - p.bcp_groove_w / 2 - p.rp_front_wall
 
 
 def rear_panel_width(p, plate_c):
@@ -1223,3 +1247,25 @@ def marking(p, f, lines):
         tools = [Pos(0, 0, z0) * bd.extrude(face, amount=p.mark_depth + 1, dir=(0, 0, 1)) for face in txt.faces()]
         f = K.cut(f, bd.Compound(tools))
     return f
+
+
+# ================================================================================================ test prints
+def test_prints(p, parts):
+    """Harness and bungee test prints (Darren 2026-12-14): slices of the finished forestock and rear stock, cut square
+    across the bore at tp_* so each is the real part's geometry and prints upright the same way (forestock muzzle up,
+    rear stock butt up). The harness piece keeps the beam channel and the F4 screw hole, so it takes a short 20 x 20
+    bar, a T-nut and the screw; the bungee piece takes the printed clamp bar (bungee_clamp) and its two M5 screws."""
+    out = {}
+    for name, src, x0, x1 in (("test_harness", "forestock", p.tp_harness_x0, p.tp_harness_x1),
+                              ("test_bungee", "rear_stock", p.tp_bungee_x0, p.tp_bungee_x1)):
+        s = parts.get(src)
+        if s is None:
+            continue
+        lo, hi = s.bounding_box().min, s.bounding_box().max
+        piece = one(s & box(x0, x1, lo.Y - 1, hi.Y + 1, lo.Z - 1, hi.Z + 1))
+        if not piece.is_valid:
+            piece = one(piece.clean())
+        if not piece.is_valid:
+            raise RuntimeError(f"{name}: the slice of the {src} is not a valid solid")
+        out[name] = piece
+    return out

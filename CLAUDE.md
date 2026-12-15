@@ -21,6 +21,7 @@ run through one loop: **ideate → design → slice → print → refine**.
 - When the build123d-mcp server is available, use it for stepwise modeling, rendering and measuring, then save the final code into `part.py`.
 - Bump `REVISION` and add a row to the brief's revision history whenever a changed design will be printed. Never edit an old log entry except to fill in its results.
 - Slicing needs Bambu Studio, which lives on Darren's machine, not in cloud sessions. In the cloud, build and check, commit, and hand off slicing.
+- Sending prints: on Darren's Mac the `bambu-printer` MCP (bambu-printer-mcp, pinned to 1.1.121) talks to the H2S over LAN. It is set up in his local Claude config, and the printer's address, serial and access code are in `~/.config/bambu-mcp/printer.env`. Never put those in the repo or in chat. Slice with `printloop slice`, then send the `.gcode.3mf` with `print_3mf`. Never start, stop or heat the printer without Darren's explicit OK for that job.
 - Commit design changes with the revision in the message, e.g. `fit-gauge r2: widen pitch`.
 
 ## Commands
