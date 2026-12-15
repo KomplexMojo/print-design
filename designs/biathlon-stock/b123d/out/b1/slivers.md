@@ -7,11 +7,9 @@
 | main_body | 31.5 | 0.42 | 115.9..117.4 / -31.1..-14.5 / -4.6..-2.8 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | main_body | 31.9 | 0.44 | 115.9..117.1 / -31.1..-14.5 / 2.8..4.6 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | forestock | 33.1 | 0.5 | 295.0..305.0 / -50.0..-49.2 / -5.0..5.0 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
-| forestock | 5.0 | 0.4 | 326.3..330.2 / -31.1..-27.4 / -31.5..-30.9 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
-| forestock | 7.6 | 0.4 | 332.0..334.3 / -31.2..-26.2 / -31.5..-30.9 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
-| forestock | 5.2 | 0.4 | 333.9..336.7 / -28.6..-26.8 / -31.5..-30.9 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
-| forestock | 19.1 | 0.43 | 363.0..363.1 / -35.7..-20.3 / 30.0..32.5 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
-| rear_stock | 350.9 | 0.5 | -281.8..-261.0 / -41.7..-40.4 / -12.5..0.0 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
+| forestock | 5.0 | 0.4 | 325.0..328.9 / -31.1..-27.4 / -31.5..-30.9 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
+| forestock | 7.6 | 0.4 | 330.7..333.0 / -31.2..-26.2 / -31.5..-30.9 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
+| forestock | 5.2 | 0.4 | 332.6..335.4 / -28.6..-26.8 / -31.5..-30.9 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | rear_stock | 8.3 | 0.49 | -205.5..-199.8 / -15.0..-9.0 / -12.5..-9.7 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | rear_stock | 8.3 | 0.49 | -215.5..-209.8 / -15.0..-9.0 / -12.5..-9.7 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | rear_stock | 8.3 | 0.49 | -225.5..-219.8 / -15.0..-9.0 / -12.5..-9.7 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
@@ -25,3 +23,4 @@
 | hand_stop | 73.9 | 0.56 | 419.1..430.0 / -50.0..-50.0 / -13.6..0.0 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | hand_stop | 214.8 | 0.4 | 423.0..430.0 / -50.9..-50.0 / -18.5..18.5 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | hand_stop | 33.1 | 0.5 | 366.5..376.5 / -75.0..-74.2 / -5.0..5.0 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
+| test_bungee | 8.3 | 0.49 | -255.5..-249.8 / -15.0..-9.0 / -12.5..-9.7 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |

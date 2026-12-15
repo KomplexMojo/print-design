@@ -79,7 +79,7 @@ Support marks are fine on hidden faces (internal faces, joints, pockets, faces c
 | Beam channel closed end | X 470 | None: 45-degree roof. |
 | Hand stop | underside | Not on this part any more: printed apart. Its key pocket prints as a short bridge. |
 | Mag pad rear end | X 242 | None: 45-degree ramp. |
-| Harness boss rear face round the T-slot mouth | X 363 | None: 45-degree ramp, mouth unchanged. |
+| Harness boss rear end, behind the T-slot entry | X 359.5 to 367 | None: 45-degree chamfer cut into the boss, rounded in by the corner and rim rounds (Darren card 2026-12-14; replaces the added wedge). |
 | Harness lip rear ends | harness boss | Bridge (1.6 mm). No chamfer (it failed the harness-lip check and was dropped). |
 | Mag slot ends | 4 slots, 9.5 mm wide | Bridge (9.5 mm). Blocker. |
 | Mag slot retaining nubs | 4 small bumps, 0.8 mm proud | None. |
@@ -96,6 +96,7 @@ Support marks are fine on hidden faces (internal faces, joints, pockets, faces c
 | Top hook and comb | X -361 to -339 | None: top hook falls to the comb at 45 degrees (35 mm fall). |
 | Hook tip | X -357 | About 1 cm² near flat. Try without; paint a small support only if the preview shows a sag. |
 | Bungee slot top end | X -258, 11 mm round | Bridge (11 mm). Blocker. |
+| Bungee cord channel walls toward the butt | back face, under and behind the clamp bar | Hidden under the bar; check the overhang report. 10 mm channel since 2026-12-15. |
 | Spare-round holes, 6 | X -258 to -206 | Bridge (6 mm). Blocker. |
 | Screw counterbores R1 to R3 | X -157 to -226 | Bridge. Blocker. |
 
@@ -125,6 +126,24 @@ Support marks are fine on hidden faces (internal faces, joints, pockets, faces c
 | Stop face | on the plate | None. |
 | Sling slot roof | 36 mm up | Bridge. Blocker. |
 | Key | side that seats in the forestock pocket (vertical in this position) | None. |
+
+### Harness and bungee test prints (upright, PETG or PLA)
+
+Darren 2026-12-14: test the harness boss and the bungee clamp before printing whole parts. Each is a slice of the
+finished part, cut square across the bore (`tp_*` rows), so it is the same geometry and prints the same way. Files
+`print/test_harness.3mf` and `print/test_bungee.3mf` (source `out/b1/fit/`).
+
+| Test print | Slice | Size (mm) | Prints | Test with |
+| --- | --- | --- | --- | --- |
+| test_harness | forestock X 349.5 to 425.5: harness boss, T-slot, beam channel, F4 hole, the spare-mag slots beside it | 64.0 x 49.0 x 76.0 | as the forestock, muzzle end up | the harness block; a short 20 x 20 bar, a T-nut and the F4 DIN 7984 M5 x 16 |
+| test_bungee | rear stock X -289.75 to -242.5: cord slot, grooves, clamp pocket, nut pockets | 25.0 x 86.8 x 47.2 | as the rear stock, butt end up | two 8 mm cords, the printed `bungee_clamp`, 2 x DIN 7984 M5 x 20, 2 x ISO 4032 M5 nuts |
+
+Test print 1 results (Darren 2026-12-15): the bungee cords would not pass the angled grooves, fixed with a 10 mm
+curved channel; the harness collar would not seat at the round neck end, now square with 1 mm corners. Reprint both.
+
+Supports and overhangs are the parent part's (the overhang and sliver gates check each slice against its parent's
+baseline). The cut faces are flat: the lower one sits on the plate, the upper one faces up. Prototype settings
+(0.2 mm layers, 3 walls, 15 % infill); use 100 % over the boss as on the forestock if the harness pull is tested hard.
 
 ### Fit cradle (rim up, PLA test print)
 
@@ -239,7 +258,7 @@ D1 to D4 and D6 are built in b1 ([PR 57](https://github.com/KomplexMojo/print-de
 | --- | --- | --- | --- | --- | --- |
 | D1 | Beam channel closed ends get a 45-degree roof (rear stock 6 mm, clear of the bungee slot) | Both tall towers inside the channels | None: the beam end has a 0.5 mm gap and the screws locate it | None, inside | Built in b1 |
 | D2 | Main body socket roofs get 0.2 mm more clearance | Makes the bridged roof safe against sag | None: the V ribs locate the beam, the side screws clamp it | None, inside | Built in b1 |
-| D3 | 45-degree ramps on the mag pad rear end (X 242) and harness boss rear face (X 363, T-slot mouth unchanged) | The forestock step supports | None; the ramps add a little material | Square steps become sloped lead-ins | Built in b1. Nubs unchanged. Harness lip chamfer dropped (failed the lip check); lip ends bridge 1.6 mm. |
+| D3 | 45-degree chamfers cut into the mag pad rear end (X 242) and the harness boss rear end (X 359.5, 3 mm wall at the T-slot entry; Darren card 2026-12-14, was an added wedge) | The forestock step supports | None; the ramps add a little material | Square steps become sloped lead-ins | Built in b1. Nubs unchanged. Harness lip chamfer dropped (failed the lip check); lip ends bridge 1.6 mm. |
 | D4 | Hand stop printed as its own part, held by the M5 sling bolt plus a printed key (30 x 12 x 4 mm, 0.15 mm a side) into the forestock underside | The 135 mm support under the stop face | Key takes the shear | Fine joint line round the hand-stop root | Built in b1 (reverses r55 fused hand stop) |
 | D5 | Rear stock strength upright: behind the beam, layers run across the struts and hook (PAHT-CF across layers 64 against 88 MPa tensile, 13 against 58 kJ/m² impact) | (strength item) | 100 % modifier and a 250 N hook proof load | None | Decided: upright, proof-load first |
 | D6 | Rear stock echo fork window: rear edge parallel to the butt plate with a 45-degree gable roof, lower edge parallel to the arm; top hook falls to the comb at 45 degrees (35 mm) | The window and comb supports | Neutral | Window echoes the butt plate | Built in b1 |
