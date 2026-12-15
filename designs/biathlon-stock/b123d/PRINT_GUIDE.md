@@ -96,6 +96,7 @@ Support marks are fine on hidden faces (internal faces, joints, pockets, faces c
 | Top hook and comb | X -361 to -339 | None: top hook falls to the comb at 45 degrees (35 mm fall). |
 | Hook tip | X -357 | About 1 cm² near flat. Try without; paint a small support only if the preview shows a sag. |
 | Bungee slot top end | X -258, 11 mm round | Bridge (11 mm). Blocker. |
+| Bungee cord channel walls toward the butt | back face, under and behind the clamp bar | Hidden under the bar; check the overhang report. 10 mm channel since 2026-12-15. |
 | Spare-round holes, 6 | X -258 to -206 | Bridge (6 mm). Blocker. |
 | Screw counterbores R1 to R3 | X -157 to -226 | Bridge. Blocker. |
 
@@ -136,6 +137,9 @@ finished part, cut square across the bore (`tp_*` rows), so it is the same geome
 | --- | --- | --- | --- | --- |
 | test_harness | forestock X 349.5 to 425.5: harness boss, T-slot, beam channel, F4 hole, the spare-mag slots beside it | 64.0 x 49.0 x 76.0 | as the forestock, muzzle end up | the harness block; a short 20 x 20 bar, a T-nut and the F4 DIN 7984 M5 x 16 |
 | test_bungee | rear stock X -289.75 to -242.5: cord slot, grooves, clamp pocket, nut pockets | 25.0 x 86.8 x 47.2 | as the rear stock, butt end up | two 8 mm cords, the printed `bungee_clamp`, 2 x DIN 7984 M5 x 20, 2 x ISO 4032 M5 nuts |
+
+Test print 1 results (Darren 2026-12-15): the bungee cords would not pass the angled grooves, fixed with a 10 mm
+curved channel; the harness collar would not seat at the round neck end, now square with 1 mm corners. Reprint both.
 
 Supports and overhangs are the parent part's (the overhang and sliver gates check each slice against its parent's
 baseline). The cut faces are flat: the lower one sits on the plate, the upper one faces up. Prototype settings

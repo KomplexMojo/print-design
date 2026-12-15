@@ -35,7 +35,7 @@
    315.1
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 39.0,
+  "overhang_cm2": 39.5,
   "watertight": true
  },
  {
@@ -126,7 +126,7 @@
    76.0
   ],
   "material": "PETG",
-  "overhang_cm2": 13.3,
+  "overhang_cm2": 13.4,
   "watertight": true
  },
  {
@@ -135,11 +135,11 @@
   "turned_deg": 0.0,
   "size_mm": [
    25.0,
-   86.8,
-   47.2
+   86.6,
+   47.0
   ],
   "material": "PETG",
-  "overhang_cm2": 11.1,
+  "overhang_cm2": 11.6,
   "watertight": true
  }
 ]

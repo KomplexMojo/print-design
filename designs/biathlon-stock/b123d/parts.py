@@ -295,7 +295,8 @@ def harness(p, R, F, f):
     nw = p.mini_neck_w / 2 + p.fit_slide
     mk_cuts = lambda: (box(x_end, x_stop, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, zl, zl - aw * p.mini_track_h),
                        Q.round_box_z(x_end, hx + p.mini_neck_w / 2, hy - nw, hy + nw, aw * zt,
-                                     aw * (zt - p.mini_lip_t - 0.1), p.mini_neck_w / 2 - 0.5),
+                                     aw * (zt - p.mini_lip_t - 0.1),
+                                     p.mini_neck_r if "mini_neck_r" in p.rows else p.mini_neck_w / 2 - 0.5),
                        box(x_end, x_lips, hy - p.mini_track_w / 2, hy + p.mini_track_w / 2, aw * zt, aw * (zt - p.mini_lip_t - 0.1)))
     cuts = mk_cuts()
 
@@ -958,14 +959,21 @@ def bungee_slot(p, R, r):
     xc = bx - p.bcp_conv
     xbar = xc - p.bcp_bar_w / 2 - 1
     xe = xc - p.bcp_bar_w - 1 - p.bcp_tail
-    hw = p.bungee_hole_d / 2
+    # Darren card 2026-12-15: one channel bcp_groove_w wide square to each cord's path (slot -> converge -> under the
+    # bar -> tail), round ends, inside corners rounded bcp_groove_r (the angled runs were slanted cuts, 7.4 mm across)
+    hw = p.bcp_groove_w / 2
     g = None
     for sg in (1, -1):
         yh, yc = by_ + sg * pit, by_ + sg * p.bcp_cord_dy
-        for f in (face_xy([(bx, yh - hw), (bx, yh + hw), (xc, yc + hw), (xc, yc - hw)]),
-                  face_xy([(xe, yc - hw), (xc, yc - hw), (xc, yc + hw), (xe, yc + hw)]),
-                  circle_face(xc, yc, p.bungee_hole_d), circle_face(xe, yc, p.bungee_hole_d)):
-            g = f if g is None else g + f
+        for (x0, y0), (x1, y1) in (((bx, yh), (xc, yc)), ((xc, yc), (xe, yc))):
+            L, a = math.hypot(x1 - x0, y1 - y0), math.atan2(y1 - y0, x1 - x0)
+            nx, ny = -math.sin(a) * hw, math.cos(a) * hw
+            for f in (face_xy([(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)]),
+                      circle_face(x0, y0, p.bcp_groove_w), circle_face(x1, y1, p.bcp_groove_w)):
+                g = f if g is None else g + f
+    g = max(g.faces(), key=lambda q: q.area)
+    c = p.bcp_groove_r
+    g = bd.offset(bd.offset(g, c, kind=bd.Kind.ARC).faces()[0], -c, kind=bd.Kind.ARC).faces()[0]
     r = K.cut(r, zcut_solid(p, g, -1, p.bcp_groove_d))
     r = K.cut(r, zcut_solid(p, stadium_face(xbar, by_, p.bcp_bar_w + 2 * p.fit_slide, p.bcp_bar_l + 2 * p.fit_slide), -1, p.bcp_bar_t))
     for sg in (1, -1):
@@ -1059,7 +1067,7 @@ def rear_panel_front_r(p, plate_c):
     """Radius (about the butt plate's centre) of the panel's front arc: rp_front_wall behind the bungee groove end."""
     xe = p.bungee_x_fork - p.bcp_conv - p.bcp_bar_w - 1 - p.bcp_tail
     return min(math.hypot(xe - plate_c[0], p.bungee_y_fork + sg * p.bcp_cord_dy - plate_c[1]) for sg in (1, -1)) \
-        - p.bungee_hole_d / 2 - p.rp_front_wall
+        - p.bcp_groove_w / 2 - p.rp_front_wall
 
 
 def rear_panel_width(p, plate_c):
