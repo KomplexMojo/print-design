@@ -96,6 +96,8 @@ def build(p, F, mark_lines):
         out["standing_block"] = block
     # quick-print fit cradle from the action template (Darren 2026-12-12); a test print, not part of the stock
     fit = None if F.as_built else {"fit_cradle": AT.template_for(p).fit_cradle(R)}
+    if fit is not None:     # harness and bungee test prints (Darren 2026-12-14): slices of the finished parts
+        fit.update(PA.test_prints(p, out))
     return out, kit, R, time.time() - t0, fit
 
 
