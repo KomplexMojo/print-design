@@ -255,8 +255,9 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
   tapering to 10 mm wide below the toe; top hook reach 36 (2026-11-29: shortened from 82 / 44 so the rear stock fits
   the H2S lying on its side).
 - Length of pull (`lop`, 355) runs to the butt-plate centre; `lop_heel` places the concave plate's heel and toe.
-- Spare-mag slots (r59: mouths on a 5 mm raised pad round the whole row, Darren 2026-12-07): 36 x 9.5 x 42 mm deep from the mouth, row from X 242 (r59, 20 mm forward of the seam), 4 mm corners, rounded mouths, axis tilted 7° toward the butt (base plate
-  flush), a printed flex tab with a nub in each; on the side away from the face. No indents opposite.
+- Spare-mag slots (r59: mouths on a 5 mm raised pad round the whole row, Darren 2026-12-07): 30.76 x 9.68 x 42 mm deep from the mouth (2026-12-15, Darren's caliper: mag body 30.26 x 9.18 + 0.25 slide fit per side; the old 36 x 9.5 was the base plate and read too loose), row from X 252 at 38.76 pitch, 1 mm corners, 0.5 mm mouth round (was 4 mm corners and a 1.5 mm round that made the mouth read 3 mm too wide), axis tilted 7° toward the butt (base plate
+  flush), a printed flex tab with a nub in each plus a fixed nub on the outer wall (2026-12-15: the mag has a 2 x 1 mm
+  indent on both faces; both nubs 0.6 proud); on the side away from the face.
 - Rear harness = the two 8 mm bungees only, through 9.5 holes 28 c-c. r62 (Darren 2026-12-07, from his factory stock):
   simple pass-through, cords run down the back face in grooves under a printed clamp bar held by two DIN 7984 M5 x 20
   into captive M5 nuts (`bcp_*`). Test print 2026-12-15 (Darren card): the cords would not pass the angled grooves (slanted cuts, 7.4 mm

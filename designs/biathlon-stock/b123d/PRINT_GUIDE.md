@@ -81,8 +81,8 @@ Support marks are fine on hidden faces (internal faces, joints, pockets, faces c
 | Mag pad rear end | X 242 | None: 45-degree ramp. |
 | Harness boss rear end, behind the T-slot entry | X 359.5 to 367 | None: 45-degree chamfer cut into the boss, rounded in by the corner and rim rounds (Darren card 2026-12-14; replaces the added wedge). |
 | Harness lip rear ends | harness boss | Bridge (1.6 mm). No chamfer (it failed the harness-lip check and was dropped). |
-| Mag slot ends | 4 slots, 9.5 mm wide | Bridge (9.5 mm). Blocker. |
-| Mag slot retaining nubs | 4 small bumps, 0.8 mm proud | None. |
+| Mag slot ends | 4 slots, 9.7 mm wide, 1 mm corners (2026-12-15) | Bridge (9.7 mm), inside the slot under the mag. Accepted. |
+| Mag slot retaining nubs | 2 per slot (inner flex tab + fixed on the outer wall), 0.6 mm proud (2026-12-15) | None. |
 | Screw counterbores F1, F3 (horizontal here) | X 228, 300 | Bridge (10 mm). Blocker. Not teardropped: the snap caps need a round seat. |
 | Option D panels (build style D since 2026-12-14): face side X 240 to 360, nose both sides | 10 mm deep | None: floors print as vertical walls, walls lean 45 degrees, 3 mm blends. Overhang gate: 0 new regions. |
 

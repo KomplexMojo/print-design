@@ -256,6 +256,8 @@ def mags_top(p, R, F, f):
         f = K.fuse(f, Q.slab_z(tq, z0, zin(p.mtab_t)))
         nx, ny = pt(xc, 0, p.mnub_depth)
         f = K.fuse(f, Q.sphere((nx, ny, sgn * (p.oc_mag_z0 - (p.mnub_d / 2 - p.mnub_proud))), p.mnub_d))
+        # second, fixed nub on the outer wall: the mag has an indent on both faces (Darren 2026-12-15)
+        f = K.fuse(f, Q.sphere((nx, ny, sgn * (p.oc_mag_z0 + p.mag_slot_h + (p.mnub_d / 2 - p.mnub_proud))), p.mnub_d))
     zlo, zhi = p.oc_mag_z0 - 0.01, p.oc_mag_z0 + p.mag_slot_h + 0.01
     mx0, mx1 = p.mag_holder_start - 3, px1 - 2
     mouth = [e for e in f.edges() if all(abs(v.Y - top) < 1e-3 for v in (*Q.ends(e), K.mid(e)))
