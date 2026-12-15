@@ -26,19 +26,19 @@
 | main_body | bottom down | 0.32 | 203.8..210.4 / -25.7..-24.3 / -21.4..-17 | ok: hidden face (internal or facing other material within 40 mm): support OK |
 | main_body | bottom down | 0.3 | -106..-102 / -34.1..-33.3 / -17..-10.3 | ok: hidden face (internal or facing other material within 40 mm): support OK |
 | main_body | bottom down | 0.3 | 205..209 / -27.1..-26.3 / -17..-10.3 | ok: hidden face (internal or facing other material within 40 mm): support OK |
-| forestock | upright on the joint face | 3.99 | 282.5..288.2 / -44.9..-1.1 / -26.7..-17.8 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
-| forestock | upright on the joint face | 3.99 | 326.5..332.2 / -44.9..-1.1 / -26.7..-17.8 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
-| forestock | upright on the joint face | 3.99 | 370.5..376.2 / -44.9..-1.1 / -26.7..-17.8 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
-| forestock | upright on the joint face | 3.99 | 414.5..420.2 / -44.9..-1.1 / -26.7..-17.8 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| forestock | upright on the joint face | 4.04 | 277.2..283 / -44.6..-1.1 / -26.9..-17.8 | ok: spare-mag slot front end (roof when printed upright), inside the slot and covered by the mag; accepted as before PR 61, re-sized to the caliper slot 30.76 x 9.68 with 1 mm corners (2026-12-15, pending Darren's OK) |
+| forestock | upright on the joint face | 4.04 | 316..321.7 / -44.6..-1.1 / -26.9..-17.8 | ok: spare-mag slot front end (roof when printed upright), inside the slot and covered by the mag; accepted as before PR 61, re-sized to the caliper slot 30.76 x 9.68 with 1 mm corners (2026-12-15, pending Darren's OK) |
+| forestock | upright on the joint face | 4.04 | 354.8..360.5 / -44.6..-1.1 / -26.9..-17.8 | ok: spare-mag slot front end (roof when printed upright), inside the slot and covered by the mag; accepted as before PR 61, re-sized to the caliper slot 30.76 x 9.68 with 1 mm corners (2026-12-15, pending Darren's OK) |
+| forestock | upright on the joint face | 4.04 | 393.5..399.2 / -44.6..-1.1 / -26.9..-17.8 | ok: spare-mag slot front end (roof when printed upright), inside the slot and covered by the mag; accepted as before PR 61, re-sized to the caliper slot 30.76 x 9.68 with 1 mm corners (2026-12-15, pending Darren's OK) |
 | forestock | upright on the joint face | 0.74 | 363..364.6 / -39.2..-16.8 / 25..31.6 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | forestock | upright on the joint face | 0.65 | 229.9..230.8 / -54..-39.2 / -2..2 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | forestock | upright on the joint face | 0.47 | 386.1..386.6 / -50..-45.8 / -5.6..5.6 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | forestock | upright on the joint face | 0.47 | 401.9..402.8 / -31..-27 / 10.2..21 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | forestock | upright on the joint face | 0.43 | 403.7..405 / -32.9..-25.1 / 27.5..32.5 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
-| forestock | upright on the joint face | 0.38 | 271.8..273.6 / -25.4..-10.7 / -17.5..-14.9 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
-| forestock | upright on the joint face | 0.38 | 315.8..317.6 / -25.4..-10.7 / -17.5..-14.9 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
-| forestock | upright on the joint face | 0.38 | 359.8..361.6 / -25.4..-10.7 / -17.5..-14.9 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
-| forestock | upright on the joint face | 0.38 | 403.8..405.6 / -25.4..-10.7 / -17.5..-14.9 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| forestock | upright on the joint face | 0.38 | 269.2..271 / -25.4..-10.7 / -17.5..-14.9 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| forestock | upright on the joint face | 0.38 | 308..309.8 / -25.4..-10.7 / -17.5..-14.9 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| forestock | upright on the joint face | 0.38 | 346.7..348.5 / -25.4..-10.7 / -17.5..-14.9 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| forestock | upright on the joint face | 0.38 | 385.5..387.3 / -25.4..-10.7 / -17.5..-14.9 | ok: hidden face (internal or facing other material within 40 mm): support OK |
 | forestock | upright on the joint face | 0.34 | 409.5..409.5 / -35.7..-22.3 / 25..27.5 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | forestock | upright on the joint face | 0.33 | 303.3..304.8 / -48.4..-44 / -3.4..3.4 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | forestock | upright on the joint face | 0.33 | 231.3..232.8 / -58.4..-54 / -3.4..3.4 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |

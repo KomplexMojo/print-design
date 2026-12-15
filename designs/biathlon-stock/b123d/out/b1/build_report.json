@@ -1,5 +1,5 @@
 {
- "seconds": 225.4,
+ "seconds": 255.2,
  "parts": {
   "rear_stock": {
    "bodies": 1,
@@ -14,7 +14,7 @@
   "forestock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 461202.0
+   "volume_mm3": 461872.3
   },
   "bungee_clamp": {
    "bodies": 1,
@@ -53,7 +53,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R68-J7EPBJ",
+  "serial": "R68-4J1G4B",
   "revision": "r68"
  },
  "params_source": "oc8/params.json fit inputs + design_params.py",
@@ -73,8 +73,7 @@
   "option D fore_side (+Z): 34.8 cm2, 10 mm deep",
   "option D fore_nose (+Z): 10.8 cm2, 10 mm deep",
   "option D fore_nose (-Z): 10.8 cm2, 10 mm deep",
-  "hand stop: removed a 21 mm3 sliver left by the nest cut",
-  "hand stop: removed a 20 mm3 sliver left by the nest cut",
+  "hand stop: removed a 15 mm3 sliver left by the nest cut",
   "rear_joint_round: 22 edges graded 6 -> 4, rest of their chains 4",
   "rear_round: 2 edges took 1/2 of r 4",
   "rear_round: 3 edges took 1/4 of r 4",

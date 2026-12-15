@@ -373,66 +373,66 @@
   {
    "box": [
     [
-     281.6,
-     -44.9,
-     -25.8
+     277.2,
+     -44.6,
+     -26.9
     ],
     [
-     288.4,
-     -1.4,
-     -18.7
+     283.0,
+     -1.1,
+     -17.8
     ]
    ],
-   "area_cm2": 3.4,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+   "area_cm2": 4.04,
+   "why": "spare-mag slot front end (roof when printed upright), inside the slot and covered by the mag; accepted as before PR 61, re-sized to the caliper slot 30.76 x 9.68 with 1 mm corners (2026-12-15, pending Darren's OK)"
   },
   {
    "box": [
     [
-     325.6,
-     -44.9,
-     -25.8
+     316.0,
+     -44.6,
+     -26.9
     ],
     [
-     332.4,
-     -1.4,
-     -18.7
+     321.7,
+     -1.1,
+     -17.8
     ]
    ],
-   "area_cm2": 3.4,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+   "area_cm2": 4.04,
+   "why": "spare-mag slot front end (roof when printed upright), inside the slot and covered by the mag; accepted as before PR 61, re-sized to the caliper slot 30.76 x 9.68 with 1 mm corners (2026-12-15, pending Darren's OK)"
   },
   {
    "box": [
     [
-     369.6,
-     -44.9,
-     -25.8
+     354.8,
+     -44.6,
+     -26.9
     ],
     [
-     376.4,
-     -1.4,
-     -18.7
+     360.5,
+     -1.1,
+     -17.8
     ]
    ],
-   "area_cm2": 3.4,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+   "area_cm2": 4.04,
+   "why": "spare-mag slot front end (roof when printed upright), inside the slot and covered by the mag; accepted as before PR 61, re-sized to the caliper slot 30.76 x 9.68 with 1 mm corners (2026-12-15, pending Darren's OK)"
   },
   {
    "box": [
     [
-     413.6,
-     -44.9,
-     -25.8
+     393.5,
+     -44.6,
+     -26.9
     ],
     [
-     420.4,
-     -1.4,
-     -18.7
+     399.2,
+     -1.1,
+     -17.8
     ]
    ],
-   "area_cm2": 3.4,
-   "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+   "area_cm2": 4.04,
+   "why": "spare-mag slot front end (roof when printed upright), inside the slot and covered by the mag; accepted as before PR 61, re-sized to the caliper slot 30.76 x 9.68 with 1 mm corners (2026-12-15, pending Darren's OK)"
   },
   {
    "box": [
