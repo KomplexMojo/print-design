@@ -21,7 +21,8 @@ run through one loop: **ideate → design → slice → print → refine**.
 - When the build123d-mcp server is available, use it for stepwise modeling, rendering and measuring, then save the final code into `part.py`.
 - Bump `REVISION` and add a row to the brief's revision history whenever a changed design will be printed. Never edit an old log entry except to fill in its results.
 - Slicing needs Bambu Studio, which lives on Darren's machine, not in cloud sessions. In the cloud, build and check, commit, and hand off slicing.
-- Sending prints: on Darren's Mac the `bambu-printer` MCP (bambu-printer-mcp, pinned to 1.1.121) talks to the H2S over LAN. It is set up in his local Claude config, and the printer's address, serial and access code are in `~/.config/bambu-mcp/printer.env`. Never put those in the repo or in chat. Slice with `printloop slice`, then send the `.gcode.3mf` with `print_3mf`. Never start, stop or heat the printer without Darren's explicit OK for that job.
+- **CRITICAL: startup G-code gate (Darren 2026-12-15).** The printer's startup steps must be respected; missing them can damage the printer. No file goes to the H2S, by any route, unless `printloop check-gcode <file>` passes: its machine G-code (start, end, filament change, layer change, timelapse) must be byte-identical to the installed Bambu Studio system preset for the printer and nozzle, the plate's start block must carry that preset's header and first commands, and an AMS job must contain M620. `printloop slice` runs the gate and renames a failing slice to `*.UNSAFE.gcode.3mf`; `.claude/settings.json` runs `tools/printer_send_gate.py` before every bambu-printer tool and blocks a failing send. Slices made outside printloop (Bambu Studio CLI by hand) must pass the same command. Never weaken, skip or work around the gate. A slice made before PR 95 used a generic start G-code and made the H2S grind.
+- Sending prints: on Darren's Mac the `bambu-printer` MCP (bambu-printer-mcp, pinned to 1.1.121) talks to the H2S over LAN. It is set up in his local Claude config, and the printer's address, serial and access code are in `~/.config/bambu-mcp/printer.env`. Never put those in the repo or in chat. Slice with `printloop slice`, run `printloop check-gcode` on the file, then send the `.gcode.3mf` with `print_3mf`. Never start, stop or heat the printer without Darren's explicit OK for that job.
 - Commit design changes with the revision in the message, e.g. `fit-gauge r2: widen pitch`.
 
 ## Commands
@@ -35,4 +36,5 @@ printloop print <name>           # opens the sliced file in Bambu Studio
 printloop log <name> --result success|partial|fail --measure feat=exp:meas --issue ... --next ...
 printloop status
 printloop profiles               # re-flatten presets after a Bambu Studio update
+printloop check-gcode FILE...    # startup G-code gate: must PASS before any file goes to the printer
 ```

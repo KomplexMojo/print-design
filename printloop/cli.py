@@ -8,6 +8,7 @@
   printloop log NAME ...        record how a print came out
   printloop status [NAME]       show where each design is in the loop
   printloop profiles            flatten Bambu Studio presets into printer/profiles/
+  printloop check-gcode FILE... startup G-code gate: run before sending ANY file to the printer
 """
 
 from __future__ import annotations
@@ -20,6 +21,20 @@ import sys
 import yaml
 
 from . import config
+
+
+def cmd_check_gcode(args):
+    from pathlib import Path
+    from .startcheck import check
+    bad = 0
+    for f in args.files:
+        fails = check(Path(f))
+        print(("FAIL " if fails else "PASS ") + f)
+        for msg in fails:
+            print("  - " + msg)
+        bad += bool(fails)
+    if bad:
+        raise SystemExit(f"{bad} file(s) failed the startup G-code check: do not print them")
 
 
 def cmd_new(args):
@@ -161,6 +176,10 @@ def main(argv=None):
     p = sub.add_parser("profiles", help="flatten Bambu Studio presets for the CLI")
     p.add_argument("--dirs", nargs="+", help="search these preset folders instead of the defaults")
     p.set_defaults(func=cmd_profiles)
+
+    p = sub.add_parser("check-gcode", help="startup G-code gate: must pass before any file goes to the printer")
+    p.add_argument("files", nargs="+")
+    p.set_defaults(func=cmd_check_gcode)
 
     args = parser.parse_args(argv)
     args.func(args)

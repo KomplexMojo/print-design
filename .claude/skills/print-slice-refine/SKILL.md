@@ -16,6 +16,9 @@ description: Slice a print-design part for the Bambu H2S, hand it off to print, 
   `printer/profiles/` is stale: run `printloop profiles`. Unknown preset names: check
   `printer/slicer.yaml` against the names Bambu Studio shows.
 - Commit the `*.slice.json` summary so later sessions can see time and weight.
+- CRITICAL (Darren 2026-12-15): `printloop slice` runs the startup G-code gate and refuses a slice whose
+  machine G-code isn't the Bambu system preset's exact one. Before sending ANY file to the printer, run
+  `printloop check-gcode <file>` and send only on PASS. A send hook enforces this; never bypass it.
 
 ## Print (Darren's step)
 - `printloop print <name>` opens the newest sliced file in Bambu Studio. Darren checks the
