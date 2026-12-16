@@ -63,8 +63,19 @@ def flatten(name: str, presets: dict[str, dict]) -> dict:
         current = data.get("inherits", "")
     merged: dict = {}
     for data in reversed(chain):
+        # System machine presets keep their G-code in `include`d template presets
+        # (e.g. "Bambu Lab H2S 0.4 nozzle template machine_start_gcode"). Merge each
+        # template before the preset's own keys. Skipping them left the generic
+        # fdm_machine_common start G-code in the slice: no H2S homing, wipe or AMS
+        # load, and the printer ground loudly on its first run (2026-12-15).
+        for inc in data.get("include", []):
+            if inc not in presets:
+                raise SystemExit(f"Preset '{inc}' not found (included by '{data.get('name')}').")
+            merged.update({k: v for k, v in presets[inc]["data"].items()
+                           if k not in ("name", "instantiation", "from", "type", "inherits")})
         merged.update(data)
     merged.pop("inherits", None)
+    merged.pop("include", None)
     # The CLI checks a process or filament against the machine's system parent,
     # so a user preset keeps `inherits` pointing at its nearest system ancestor.
     # Without it Bambu Studio rejects the set: "process not compatible with printer".

@@ -89,6 +89,15 @@ def slice_design(name: str, variant: str | None = None, extra_args: list[str] | 
     if proc.returncode != 0 or not target.exists():
         raise SystemExit(f"Bambu Studio exited with {proc.returncode}; see {(out / 'slice.log').relative_to(config.ROOT)}")
 
+    # Startup G-code gate (Darren 2026-12-15): refuse the slice unless its machine G-code is Bambu's exact one.
+    from . import startcheck
+    fails = startcheck.check(target)
+    if fails:
+        bad = target.with_name(target.name.replace(".gcode.3mf", ".UNSAFE.gcode.3mf"))
+        target.replace(bad)
+        raise SystemExit("STARTUP G-CODE CHECK FAILED; renamed to " + bad.name + ", do not print:\n  - "
+                         + "\n  - ".join(fails))
+
     result = {
         "design": name,
         "revision": report["revision"],

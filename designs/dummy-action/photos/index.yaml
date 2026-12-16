@@ -1,1 +1,29 @@
-[]
+- file: photos/ref/20261215-factory-stock-inlet-top-view-bed-recess-.jpg
+  kind: ref
+  caption: 'Factory stock inlet, top view: bed recess outline, trigger slot, bedding
+    bolt holes'
+  date: '2026-12-15'
+  original: b6a04ed4-20261215_233259.jpeg
+  size_px:
+  - 2400
+  - 1919
+- file: photos/print/20261215-r1-petg-in-the-factory-stock-trigger-hou.jpg
+  kind: print
+  caption: 'r1 PETG in the factory stock: trigger housing and blocks sit on top of
+    the inlet, part doesn''t drop in'
+  date: '2026-12-15'
+  original: adb1a0f3-20261215_233336.jpeg
+  size_px:
+  - 2400
+  - 1919
+  revision: 1
+- file: photos/print/20261215-r1-petg-in-the-factory-stock-trigger-hou-2.jpg
+  kind: print
+  caption: 'r1 PETG in the factory stock: trigger housing and blocks sit on top of
+    the inlet, part doesn''t drop in'
+  date: '2026-12-15'
+  original: 2b8ca46d-20261215_233350.jpeg
+  size_px:
+  - 2400
+  - 1919
+  revision: 1
