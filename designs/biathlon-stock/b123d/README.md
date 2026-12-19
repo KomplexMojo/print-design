@@ -199,6 +199,14 @@ magazine must drop free, the barrel floats by `brl_float_min`), and that no two 
 `clash_baseline.json`). Left/right gate: build the same athlete right-handed (`stock.py --export samples/right-hand --out out/rh`) and run
 `python3 lr_check.py out/b1 out/rh`: every part must be the mirror image, except the marking text.
 
+### Assembly tool set
+
+`python3 tool_set.py out/b1` (issue #89, v1 "Assembly core") writes the printable assembly tools for a build to
+`out/b1/tools/`: one T-nut comb (numbered spacer set) per beam slot that holds nuts, the beam and pillar cut jigs,
+the pillar press drift and bed anvil, and the T-nut alignment pin. Every comb length is read from `params.json`, so
+it follows the fit (harness position), the action template and handedness. `test_tool_set.py` checks each train
+fills its slot and centres every nut on its screw. See PRINT_GUIDE "Assembly tool set v1".
+
 ### Viewing in another CAD app
 
 Each build writes `stock_assembly.step`: one named, coloured component per printed part, plus the beams and the

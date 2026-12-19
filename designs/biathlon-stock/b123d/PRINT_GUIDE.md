@@ -169,6 +169,19 @@ PLA, 0.2 mm layers, 3 walls, 15 % infill: a short print, so the action, trigger,
 safety notch can be checked before the main body is printed. Report a misfit as location + mm (+ photo); it goes
 into the template's parameters, never sanding or shimming.
 
+### Assembly tool set v1 (flat or upright, PETG or PLA)
+
+Issue #89, Darren cards 2026-12-19 ("Assembly core", one comb per slot). `python3 tool_set.py out/b1` writes
+`out/b1/tools/<tool>.3mf` (+ .stl, .step, plate image, README with sizes), each in print orientation, every down-facing
+face 45 degrees or steeper (the script fails otherwise). No supports, 0.2 mm layers, 3 walls, 20 % infill.
+
+| Tool | What it does |
+| --- | --- |
+| A1 T-nut combs (6 sets) | One numbered spacer set per beam slot that holds T-nuts (FB/RB = front/rear beam, B/L/R = bottom/left/right slot, numbered from the beam's heart end). Load spacer 1, nut, spacer 2, nut... from the heart end before the beam goes in; the train stops 0.5 mm short of the far end and stays in the slot for good, holding every nut under its screw. PETG (not PLA): they stay in the stock. Print a short one first to check it slides in the slot's cavity like a T-nut. |
+| A3 Beam cut jig | Open channel for the 20 x 20 bar, stop wall at one end, saw slot at the front beam length (330). One hacksaw cut of the 500 mm bar; the rest is the rear beam. 335 mm long, so it lies across the plate. |
+| A4 Pillar cut jig, drift, anvil | Channel for the 10 mm tube with a saw slot at 16 mm (cut 2). The anvil sits in the action bed; the drift goes up the washer counterbore from below (pilot in the tube's bore) and presses each pillar until it stops on the anvil, flush with the bed. |
+| A5 Alignment pin | Its tapered tip goes through a screw hole into the T-nut's thread to line the nut up; take it out and fit the screw. |
+
 Set **Max bridge length** to 25 mm so the slicer never adds support under a bridge you meant to print. Where a support remains, use **Support for PA/PET** as the interface only (2 layers, top Z distance 0) and the part material for the support body.
 
 ## Settings
