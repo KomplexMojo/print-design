@@ -120,3 +120,16 @@ No TPU parts (Darren 2026-11-28, built in r48). Grip and prone-hand texture: fuz
 The harness and bungee test prints (`b123d/out/b1/print/test_harness.3mf`, `test_bungee.3mf`) use the parts above,
 no new ones: harness test, one 20 x 20 bar offcut about 70 mm, one M5 T-nut and the F4 DIN 7984 M5 x 16 (item 20);
 bungee test, the printed clamp bar, 2 x DIN 7984 M5 x 20 and 2 x ISO 4032 M5 nuts (items 8 and 9), and the two 8 mm cords.
+
+## Printed assembly tools (tool set v1, issue #89, 2026-12-19)
+
+No bought tools: a hacksaw and a 4 mm hex key do the rest. Generated per build by `b123d/tool_set.py` into
+`b123d/out/<build>/tools/`.
+
+| Tool | Count | Material | Driven by |
+|---|---|---|---|
+| A1 T-nut comb spacers (stay in the beam slots for good, one numbered set per slot with nuts) | 6 sets, 19 spacers in b1 | PETG | `oc_fb_x0/x1`, `oc_rb_x0/x1`, `oc_tf_x`, `oc_f1_x`, `oc_f3_x`, `harness_front_position`, `oc_hf_x`, `oc_hr_x`, `oc_r1_x`..`oc_r3_x`, `lu_rs_x`, `mag_side`; T-nut item 19 |
+| A3 Beam cut jig (saw slot at the front beam length) | 1 | PETG or PLA | `oc_fb_len`, `oc_w` |
+| A4 Pillar cut jig, press drift, bed anvil | 1 each | PETG or PLA | `act_pillar_len`, `act_pillar_d`, `act_pillar_id`, `act_cbore`, `act_cbore_d`, `act_bed_r` |
+| A5 T-nut alignment pin | 1 | PETG | `cap_screw_d` |
+

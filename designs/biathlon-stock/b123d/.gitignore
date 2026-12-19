@@ -11,3 +11,5 @@ out/*/render/
 out/athletes/
 out/sweep/
 out/rh/
+out/*/tools/*.stl
+out/*/tools/*.step
