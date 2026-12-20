@@ -40,7 +40,7 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
 3. `python3 invariants.py --export out/b1 --report out/b1/invariants.md`: every check passes.
    `python3 -m pytest -q` here (parameters, invariants on out/b1 plus mutation tests, committed STEP checks).
    For a change that must not move geometry (a refactor): `python3 compare_exports.py out/<old> out/b1`.
-4. `python3 print_export.py out/b1` (3MF + STL per part in print orientation, plus `print/<part>.png` and
+4. `python3 print_export.py out/b1` (3MF + STL + STEP per part in print orientation, plus `print/<part>.png` and
    `print/plates.png` images of each part on its plate; the drive export copies them) and
    `python3 render.py out/b1 --stock` (views stay in the repo, not in replies).
    Then `python3 overhang_check.py out/b1 --report out/b1/overhangs.md`: no NEW down-facing region flatter than
@@ -124,8 +124,8 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
    Darren's Mac then shows it within a minute (`view.py --install-service`): the viewer
    (http://127.0.0.1:3939/viewer) shows the newest pushed `stock_assembly.step`. An unpushed build never reaches it.
    Say "open it in the viewer" only after the push. The service no longer writes to the export drive (step 10).
-7. To print: `python3 print_export.py out/<tag>` writes `out/<tag>/print/<part>.3mf` already in print
-   orientation on the H2S plate (do not auto-orient in Bambu Studio).
+7. To print: `python3 print_export.py out/<tag>` writes `out/<tag>/print/<part>.3mf` (+ `.stl`, `.step`) already in
+   print orientation on the H2S plate (do not auto-orient in Bambu Studio). The `.step` is the exact solid, same place.
 8. To look at it in a CAD app (Fusion or any other): open `out/<tag>/stock_assembly.step` (named, coloured component
    per part, beams and hardware). Never model there; changes go into the code.
 9. **Reporting (Darren 2026-12-10): no diagrams or renders after every change.** When a change builds clean and
@@ -141,7 +141,7 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
     It first makes the **full render** (`render.py --image --all`: left, right, top, bottom, front, back, iso left
     and iso right, about 2 min) from the build as committed, then writes the version folder under
     `/Volumes/Darren_Ditto_Ext/3D Print Exports/`: front, mid, butt, handstop, grip, block, clamp, caps as .stl +
-    .3mf, the `render_<view>.png` set, print-orientation images, print_guide.md, print_orientations.md, version.json
+    .3mf + .step, the `render_<view>.png` set, print-orientation images, print_guide.md, print_orientations.md, version.json
     (PR = highest PR in the build, issue = highest issue it references). The full render happens only here: never
     after a change, never on a version bump without his yes. If he says no, nothing is exported or rendered.
 

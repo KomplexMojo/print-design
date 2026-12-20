@@ -1,7 +1,11 @@
 """Export a build's printed parts for Bambu Studio, each turned into its print orientation and set on the plate.
 
-    python3 print_export.py out/b1          # writes out/b1/print/<part>.3mf + .stl + .png and print/README.md
+    python3 print_export.py out/b1          # writes out/b1/print/<part>.3mf + .stl + .step + .png and print/README.md
     python3 print_export.py out/b1 --no-images
+
+Each part also goes out as print/<part>.step (Darren card 2026-12-20): the build's exact B-rep from <part>.step, moved by
+the same rotation, turn and shift as the mesh, so it sits on the plate exactly where the .3mf/.stl does. Bambu Studio
+imports STEP (File > Import) and meshes it itself, so curves come out as smooth as its tessellation setting allows.
 
 Each part also gets print/<part>.png, an image of it on the H2S plate in print orientation (Darren 2026-12-10), and
 print/plates.png puts all of them on one sheet.
@@ -128,8 +132,9 @@ def best_flat(m):
     return best[1]
 
 
-def fit_on_plate(m):
-    """Turn about Z (0..90 deg, 0.5 steps) to the smallest angle that fits the plate; centre it; z min 0."""
+def fit_on_plate(m, with_matrix=False):
+    """Turn about Z (0..90 deg, 0.5 steps) to the smallest angle that fits the plate; centre it; z min 0.
+    with_matrix: also return the 4x4 that did it (turn, then shift), for the STEP copy."""
     for a in np.arange(0, 90.5, 0.5):
         t = m.copy()
         t.apply_transform(rot([0, 0, 1], a))
@@ -139,8 +144,45 @@ def fit_on_plate(m):
     else:
         raise RuntimeError("does not fit the H2S plate in this orientation")
     lo, hi = t.bounds
-    t.apply_translation([PLATE[0] / 2 - (lo[0] + hi[0]) / 2, PLATE[1] / 2 - (lo[1] + hi[1]) / 2, -lo[2]])
+    shift = [PLATE[0] / 2 - (lo[0] + hi[0]) / 2, PLATE[1] / 2 - (lo[1] + hi[1]) / 2, -lo[2]]
+    t.apply_translation(shift)
+    if with_matrix:
+        return t, float(a), trimesh.transformations.translation_matrix(shift) @ rot([0, 0, 1], a)
     return t, float(a)
+
+
+def _trsf(M):
+    """OCCT rigid transform from a 4x4 (rotation + translation only)."""
+    from OCP.gp import gp_Trsf
+    T = gp_Trsf()
+    T.SetValues(*[float(M[i][j]) for i in range(3) for j in range(4)])
+    return T
+
+
+def _moved(shape, M):
+    from build123d import Shape
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
+    return Shape.cast(BRepBuilderAPI_Transform(shape.wrapped, _trsf(M), True).Shape())
+
+
+def write_step(src, path, name, M=None, per_solid=None):
+    """The build's STEP of a part, moved into print orientation on the plate (same placement as the mesh).
+    M: one 4x4 for the whole part. per_solid: [(design-frame centre, 4x4)] for parts laid out piece by piece
+    (bolt caps); each solid takes the matrix of the piece whose centre is nearest its own."""
+    from build123d import Compound, export_step, import_step
+    shape = import_step(str(src))
+    if per_solid is None:
+        out = _moved(shape, M)
+    else:
+        moved = []
+        for s in shape.solids():
+            c = np.array(tuple(s.bounding_box().center()))
+            Mi = min(per_solid, key=lambda cm: float(np.linalg.norm(np.asarray(cm[0]) - c)))[1]
+            moved.append(_moved(s, Mi))
+        out = Compound(moved)
+    out.label = name
+    export_step(out, str(path))
+    return out
 
 
 def plate_image(m, path, title):
@@ -176,33 +218,52 @@ def main(build_dir, images=True):
         if not src.exists():
             continue
         m = trimesh.load(src)
+        per_cap = None
         if name == "bolt_caps":                    # scattered along the stock: lay each cap out in a grid
             caps = m.split(only_watertight=False)
-            laid = []
+            laid, per_cap = [], []
             for i, c in enumerate(caps):
-                c.apply_transform(best_flat(c))
+                centre = c.bounds.mean(axis=0)
+                F = best_flat(c)
+                c.apply_transform(F)
                 lo, hi = c.bounds
-                c.apply_translation([-(lo[0] + hi[0]) / 2 + (i % 6) * 20, -(lo[1] + hi[1]) / 2 + (i // 6) * 20, -lo[2]])
+                S = trimesh.transformations.translation_matrix(
+                    [-(lo[0] + hi[0]) / 2 + (i % 6) * 20, -(lo[1] + hi[1]) / 2 + (i // 6) * 20, -lo[2]])
+                c.apply_transform(S)
                 laid.append(c)
+                per_cap.append((centre, S @ F))
             m, T, how = trimesh.util.concatenate(laid), np.eye(4), f"{len(caps)} caps flat, 20 mm grid"
         else:
             T, how = orientation(name, m, face_side(out))
         m.apply_transform(T)
-        m, turn = fit_on_plate(m)
+        m, turn, P = fit_on_plate(m, with_matrix=True)
         m.export(pdir / f"{name}.stl")
         write_3mf(m, pdir / f"{name}.3mf", name)
+        step_src = src.with_suffix(".step")
+        step_ok = None
+        if step_src.exists():
+            st = write_step(step_src, pdir / f"{name}.step", name, M=None if per_cap else P @ T,
+                            per_solid=[(c, P @ Mi) for c, Mi in per_cap] if per_cap else None)
+            bb = st.bounding_box()
+            step_ok = bool(np.allclose([tuple(bb.min), tuple(bb.max)], m.bounds, atol=0.5))
+            if not step_ok:
+                print(f"WARNING: {name}.step does not land where {name}.stl does: {bb.min} {bb.max} vs {m.bounds.tolist()}")
         ex = m.extents
         if images:
             plate_image(m, pdir / f"{name}.png", f"{name}: {how}, turned {turn:g} deg ({MATERIAL[name]})")
         rows.append({"part": name, "orientation": how, "turned_deg": turn, "size_mm": [round(v, 1) for v in ex],
                      "material": MATERIAL[name], "overhang_cm2": round(overhang_area(m) / 100, 1),
-                     "watertight": bool(m.is_watertight)})
+                     "watertight": bool(m.is_watertight), "step": step_ok})
     (pdir / "print.json").write_text(json.dumps(rows, indent=1))
     disclaimer.copy_to(pdir)
     lines = [f"# Print files: {out.name}", "", disclaimer.BANNER, "",
              "Open each .3mf in Bambu Studio (File > Import, or drag in). It is already in print orientation on the "
              "H2S plate: do not auto-orient. Then pick the preset, add supports only where listed in the print guide, "
              "slice and send.", "",
+             "Each part is also here as `<part>.step`, the exact CAD solid in the same orientation and place. Import it "
+             "in Bambu Studio the same way (File > Import) for smoother curves than the mesh: Bambu Studio meshes it on "
+             "import (lower the linear and angle deflection in its STEP import dialog for finer curves). It needs no "
+             "orientation either. The .3mf and .stl are unchanged.", "",
              "| Part | Orientation | Turned on plate | Size X x Y x Z (mm) | Material | Overhang > 45° (cm²) |",
              "|---|---|---|---|---|---|"]
     for r in rows:

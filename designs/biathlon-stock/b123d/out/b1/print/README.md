@@ -4,6 +4,8 @@
 
 Open each .3mf in Bambu Studio (File > Import, or drag in). It is already in print orientation on the H2S plate: do not auto-orient. Then pick the preset, add supports only where listed in the print guide, slice and send.
 
+Each part is also here as `<part>.step`, the exact CAD solid in the same orientation and place. Import it in Bambu Studio the same way (File > Import) for smoother curves than the mesh: Bambu Studio meshes it on import (lower the linear and angle deflection in its STEP import dialog for finer curves). It needs no orientation either. The .3mf and .stl are unchanged.
+
 | Part | Orientation | Turned on plate | Size X x Y x Z (mm) | Material | Overhang > 45° (cm²) |
 |---|---|---|---|---|---|
 | main_body | bottom down | 28.5° | 335.8 x 213.3 x 61.0 | PAHT-CF | 156.1 |

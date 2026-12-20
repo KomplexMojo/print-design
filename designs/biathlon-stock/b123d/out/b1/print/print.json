@@ -10,7 +10,8 @@
   ],
   "material": "PAHT-CF",
   "overhang_cm2": 156.1,
-  "watertight": true
+  "watertight": true,
+  "step": true
  },
  {
   "part": "forestock",
@@ -23,7 +24,8 @@
   ],
   "material": "PAHT-CF",
   "overhang_cm2": 30.3,
-  "watertight": true
+  "watertight": true,
+  "step": true
  },
  {
   "part": "rear_stock",
@@ -36,7 +38,8 @@
   ],
   "material": "PAHT-CF",
   "overhang_cm2": 39.5,
-  "watertight": true
+  "watertight": true,
+  "step": true
  },
  {
   "part": "hand_stop",
@@ -49,7 +52,8 @@
   ],
   "material": "PAHT-CF",
   "overhang_cm2": 8.5,
-  "watertight": true
+  "watertight": true,
+  "step": true
  },
  {
   "part": "grip_guard",
@@ -62,7 +66,8 @@
   ],
   "material": "PAHT-CF",
   "overhang_cm2": 23.1,
-  "watertight": true
+  "watertight": true,
+  "step": true
  },
  {
   "part": "standing_block",
@@ -75,7 +80,8 @@
   ],
   "material": "PAHT-CF",
   "overhang_cm2": 2.6,
-  "watertight": true
+  "watertight": true,
+  "step": true
  },
  {
   "part": "bungee_clamp",
@@ -88,7 +94,8 @@
   ],
   "material": "PAHT-CF",
   "overhang_cm2": 0.0,
-  "watertight": true
+  "watertight": true,
+  "step": true
  },
  {
   "part": "bolt_caps",
@@ -101,7 +108,8 @@
   ],
   "material": "ASA",
   "overhang_cm2": 1.3,
-  "watertight": true
+  "watertight": true,
+  "step": true
  },
  {
   "part": "fit_cradle",
@@ -114,7 +122,8 @@
   ],
   "material": "PLA",
   "overhang_cm2": 11.8,
-  "watertight": true
+  "watertight": true,
+  "step": true
  },
  {
   "part": "fit_cradle_short",
@@ -127,7 +136,8 @@
   ],
   "material": "PLA",
   "overhang_cm2": 4.4,
-  "watertight": true
+  "watertight": true,
+  "step": true
  },
  {
   "part": "test_harness",
@@ -140,7 +150,8 @@
   ],
   "material": "PETG",
   "overhang_cm2": 13.9,
-  "watertight": true
+  "watertight": true,
+  "step": true
  },
  {
   "part": "test_bungee",
@@ -153,6 +164,7 @@
   ],
   "material": "PETG",
   "overhang_cm2": 11.6,
-  "watertight": true
+  "watertight": true,
+  "step": true
  }
 ]
