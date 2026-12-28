@@ -1,0 +1,27 @@
+{
+  "design": "pi3-skadis-mount",
+  "revision": 1,
+  "variant": "default",
+  "file": "pi3-skadis-mount-r1.gcode.3mf",
+  "profiles": {
+    "machine": "Bambu Lab H2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL H2S",
+    "filament": "Bambu PLA Basic @BBL H2S"
+  },
+  "plates": [
+    {
+      "index": "1",
+      "time_s": 1924,
+      "time": "0h 32m",
+      "weight_g": 16.86,
+      "filaments": [
+        {
+          "type": "PLA",
+          "color": "#00AE42",
+          "used_m": "5.56",
+          "used_g": "16.86"
+        }
+      ]
+    }
+  ]
+}
