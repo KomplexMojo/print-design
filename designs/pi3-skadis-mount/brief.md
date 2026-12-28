@@ -28,7 +28,7 @@ you unhang it. The camera is not held by this mount.
 About 50 g of Pi plus cable drag. Indoors.
 
 ## Material and print setup
-PLA, standard profile, no supports. Plate flat, clips on their sides.
+PETG (Bambu PETG Basic, `petg` variant), no supports. Plate flat, clips on their sides.
 
 ## Acceptance criteria
 - [ ] Clip passes through the board slot and drops into place without forcing

@@ -10,8 +10,8 @@ from build123d import *
 from printloop import skadis
 
 REVISION = 1
-MATERIAL = "PLA"
-SLICE_PROFILE = None
+MATERIAL = "PETG"
+SLICE_PROFILE = "petg"
 
 PARAMS = {
     **skadis.PARAMS,
