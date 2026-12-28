@@ -19,6 +19,8 @@ variants:
     overrides: {wall_loops: "4", sparse_infill_density: "40%"}
   petg:
     filament: "Bambu PETG Basic @BBL H2S"
+    # the default Cool Plate rejects PETG
+    overrides: {curr_bed_type: "Textured PEI Plate"}
   # biathlon-stock user presets (import printer/presets/biathlon-stock first).
   # printloop slices all parts with one variant, so these use the main-body process;
   # per-part presets are listed in designs/biathlon-stock/print-settings.md.
