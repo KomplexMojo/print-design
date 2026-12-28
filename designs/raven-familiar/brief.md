@@ -18,7 +18,7 @@ camera in the eye that faces forward. Original model, using two photos Darren sh
 | Mic transmitter board + battery (beak) | 36 x 17 x 13 | guess |
 | Mic USB receiver | 18 x 14 x 45 | guess |
 | Micro USB power adapter | 20 x 18 x 40 | guess |
-| Speaker (not bought) | 45 x 35 x 45 | guess |
+| Speaker: GELRHONR mini, Amazon B0GVN7L9WY (USB power, 3.5 mm audio, 1.2 m cable) | 45 x 35 x 45 | listings say 40 to 45 across; depth unknown, measure |
 | 6 ft USB-C charging cable coil | 62 dia x 22 | guess |
 
 ## Requirements
