@@ -10,8 +10,8 @@ None yet.
 ## Requirements
 | Requirement | Value | Source |
 |---|---|---|
-| Pi 3B board | 85 x 56 mm | Raspberry Pi drawing |
-| Pi mounting holes | 58 x 49 mm, 3.5 mm inset, M2.5 | Raspberry Pi drawing, recalled, not re-read |
+| Pi 3B board | 85 x 56 mm | Official drawing RPI-3B-V1_2, checked 2026-12-28 |
+| Pi mounting holes | 58 x 49 mm, 3.5 mm inset, M2.5 | Official drawing RPI-3B-V1_2, checked 2026-12-28 |
 | SKÅDIS slot | 5 x 15 mm, board 5 mm, 40 mm between slots in a row | nominal, not measured |
 
 ## Layout
