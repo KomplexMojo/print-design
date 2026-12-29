@@ -17,7 +17,7 @@ Distances are measured behind the front bedding bolt hole centre (X = -d). Depth
 | Bolt holes | 6.8, spacing 84.3 to 85.1 | calipers |
 | Recoil bar | 5.24 × 20.47, 3.5 proud, centre at 74.83 (calipers) or 75.83 (by eye): the slot covers both | calipers |
 | Mag well | 16.08 wide, 3 to 65; front ledge to 10, 11.2 deep | putty + calipers |
-| Mag rear bulge | 11.45 wide, to 70, about 10 deep, shooter's right | putty + scan (side to confirm) |
+| Mag rear bulge | 11.45 wide, to 70, about 10 deep, shooter's right | putty + scan; side confirmed (Darren 2026-12-29) |
 | Trigger pocket | 102.5 to 167.5 × 26.07, 1.2 toward the bolt side; front shelf 6 long, 17 deep; side ledge 31 | calipers |
 | Lower opening | 59 × 20 (plug goes 5 into it) | calipers (G by eye) |
 | Nose | 10.26 × 13.84, round end, 14.9 deep | calipers, depth from scan |
@@ -42,7 +42,6 @@ top face down. The bed prints deck down, with the curve on top. The plugs print 
 - [ ] Safety tab: slide it forward until it stops, then read the front position on the deck scale (95.5 vs 100)
 
 ## Open questions
-- The side of the bulge (`bulge_side`): the scan says shooter's right.
 - Nose depth and safety notch width come from the scan.
 
 ## Revision history
