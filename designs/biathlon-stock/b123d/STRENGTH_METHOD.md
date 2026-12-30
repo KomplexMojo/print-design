@@ -25,7 +25,12 @@ across the layers / layer strength and shear on the layer plane / layer shear st
 Elements within 3 mm of a held surface are left out, because stress there depends on the mesh.
 
 **Infill.** Walls count as solid plastic. Behind them, infill of density d counts as d² of the stiffness and d^1.5 of the
-strength. Walls and infill are the lower of the values in `PRINT_GUIDE.md` and `print-settings.md`.
+strength. Walls and infill are the values in `PRINT_GUIDE.md` and `print-settings.md`, which agree.
+
+**Strength zones** (`strength_zones.yaml`, #125). A 100 % zone counts as solid only if the exported print file holds it: the
+check reads each zone's place and settings back from `out/<build>/print/<part>.3mf`, so run `print_export.py` first. The
+wrist's 60 % zone counts at the main body's own 50 %, the safe side. No slicer has read these zones yet, so whether they
+print solid still has to be seen in a sliced preview.
 
 **Solver check.** Each solution must store the same energy in its elements as the loads put in, within 2 %. Otherwise it
 is solved again, then once more with the iterative solver, and the run stops if that fails too. This is there because

@@ -226,7 +226,7 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
   dip on the dip circle itself (no notch above the slot), and the rail narrows into the grip along an arc cut BEFORE
   the side rounds (`heart.rail_taper`), so the rounds follow it with no fold (the old after-round V wedges made one).
 - FEA strength check (Darren 2026-12-12, card): CalculiX + Gmsh with beso hints, run after the printability gates and
-  before print_export, ADVISORY only. `fea_check.py` gates on the safety factor (>= 2 on the layer direction) and
+  after print_export (it reads the strength zones from the print files), ADVISORY only. `fea_check.py` gates on the safety factor (>= 2 on the layer direction) and
   suggests pockets by lever; it never removes material itself (no free-form mesh removal). Loads and material values
   in `fea_cases.yaml` are estimates to calibrate against the first prints.
 - FEA decision panel (Darren 2026-12-13, "Build as sketched"): the fit app's build panel lists each checked part

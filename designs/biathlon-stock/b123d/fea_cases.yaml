@@ -44,22 +44,23 @@ default_material: PAHT-CF   # --material PLA for prototype prints
 
 # How the parts are printed (Darren 2026-12-13, from PR #86): walls are solid material, the core is infill with
 # E = E_solid * rho^E_exp and strength = S_solid * rho^S_exp (cellular-solid scaling, an ESTIMATE; gyroid is close to
-# isotropic, grid is weaker across layers). Values from PRINT_GUIDE.md and print-settings.md; where they differ the
-# lower one. solid: the 100 % zones PRINT_GUIDE requires. Other strength modifiers are left out (safe side).
+# isotropic, grid is weaker across layers). Values from PRINT_GUIDE.md and print-settings.md, which agree. The 100 % zones
+# come from strength_zones.yaml and count as solid where the exported print file holds them; the 60 % wrist zone counts
+# as the main body's own infill (safe side).
 print:
   infill_law: {E_exp: 2.0, S_exp: 1.5}
   sets:
     final:                  # 0.6 mm nozzle
       main_body: {walls_mm: 5.0, infill: 0.50}
       forestock: {walls_mm: 3.7, infill: 0.40}
-      rear_stock: {walls_mm: 3.7, infill: 0.35, solid: [{x: [-1e9, -240], y: [-1e9, 1e9], z: [-1e9, 1e9]}]}
+      rear_stock: {walls_mm: 3.7, infill: 0.40}
       hand_stop: {walls_mm: 3.7, infill: 1.0}
       grip_guard: {walls_mm: 5.0, infill: 0.60}
       standing_block: {walls_mm: 3.7, infill: 0.40}
     proto:                  # 0.4 mm nozzle
       main_body: {walls_mm: 1.7, infill: 0.20}
-      forestock: {walls_mm: 1.3, infill: 0.15}
-      rear_stock: {walls_mm: 1.3, infill: 0.15}
+      forestock: {walls_mm: 1.7, infill: 0.20}
+      rear_stock: {walls_mm: 1.7, infill: 0.20}
       hand_stop: {walls_mm: 1.7, infill: 0.20}
       grip_guard: {walls_mm: 1.7, infill: 0.20}
       standing_block: {walls_mm: 1.7, infill: 0.20}

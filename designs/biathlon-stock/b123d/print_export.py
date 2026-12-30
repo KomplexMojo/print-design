@@ -109,20 +109,58 @@ def placed_zones(zones, m, M):
     return out
 
 
+def exported_zones(build, name):
+    """The part's listed strength zones that its exported 3MF really holds: a modifier with the zone's settings, in the
+    zone's place. A zone that is missing or differs is left out. The strength check counts only these as solid."""
+    import re
+    import xml.etree.ElementTree as ET
+    import zipfile
+    path = Path(build) / "print" / f"{name}.3mf"
+    listed = SZ.load().get(name)
+    if not listed or not path.exists():
+        return []
+    with zipfile.ZipFile(path) as z:
+        if SETTINGS not in z.namelist():
+            return []
+        config, model = ET.fromstring(z.read(SETTINGS)), z.read("3D/3dmodel.model").decode()
+    held = {}
+    for p in config.iter("part"):
+        if p.get("subtype") == "modifier_part":
+            v = re.search(rf'<object id="{p.get("id")}" .*?</vertices>', model, re.S)
+            pts = np.array(re.findall(r'<vertex x="([^"]+)" y="([^"]+)" z="([^"]+)"', v.group(0) if v else ""), float)
+            meta = {d.get("key"): d.get("value") for d in p.iter("metadata")}
+            if len(pts):
+                held[meta.pop("name", None)] = (meta, np.array([pts.min(0), pts.max(0)]))
+    m = trimesh.load(source(build, name), force="mesh")
+    T, _ = orientation(name, m, face_side(build))
+    m.apply_transform(T)
+    m, _, P = fit_on_plate(m, with_matrix=True)
+    zones = SZ.zones(name, SZ.values(build))
+    return [z for z, t in placed_zones(zones, m, P @ T)
+            if z.name in held and held[z.name][0] == _zone_settings(z) and np.allclose(held[z.name][1], t.bounds, atol=0.01)]
+
+
 def _mesh_xml(m):
     v = "".join(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{z:.5f}"/>' for x, y, z in m.vertices)
     t = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces)
     return f"<mesh><vertices>{v}</vertices><triangles>{t}</triangles></mesh>"
 
 
+SETTINGS = "Metadata/model_settings.config"
+
+
+def _zone_settings(z):
+    return {"sparse_infill_density": f"{z.infill * 100:g}%", "sparse_infill_pattern": z.pattern}
+
+
 def _settings(name, top, zones):
-    """Metadata/model_settings.config, Bambu Studio's list of a built object's parts: object 1 is the plastic, the
+    """The SETTINGS file, Bambu Studio's list of a built object's parts: object 1 is the plastic, the
     others are modifiers that change the infill where they overlap it."""
     from xml.sax.saxutils import quoteattr as q
     meta = lambda k, v: f"<metadata key={q(k)} value={q(v)}/>"
     parts = [f'<part id="1" subtype="normal_part">{meta("name", name)}</part>']
     parts += [f'<part id="{i}" subtype="modifier_part">{meta("name", z.name)}'
-              f'{meta("sparse_infill_density", f"{z.infill * 100:g}%")}{meta("sparse_infill_pattern", z.pattern)}</part>'
+              + "".join(meta(k, v) for k, v in _zone_settings(z).items()) + "</part>"
               for i, (z, _) in enumerate(zones, 2)]
     return (f'<?xml version="1.0" encoding="UTF-8"?>\n<config><object id="{top}">{meta("name", name)}'
             f'{"".join(parts)}</object></config>')
@@ -156,7 +194,7 @@ def write_3mf(m, path, name, zones=()):
         z.writestr("_rels/.rels", rels)
         z.writestr("3D/3dmodel.model", model)
         if settings:
-            z.writestr("Metadata/model_settings.config", settings)
+            z.writestr(SETTINGS, settings)
 
 
 def overhang_area(m, limit_deg=45.0):
