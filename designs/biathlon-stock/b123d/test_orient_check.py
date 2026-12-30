@@ -47,6 +47,18 @@ def test_current_position_is_the_one_print_export_uses():
     assert np.allclose(OC.current_up("rear_stock", m), F.layer_normal("rear_stock", BUILDS[0]))
 
 
+def test_todays_position_is_always_compared():
+    """Also where it isn't one of the axes: the standing block stands on its raked front face, 3.2 degrees off."""
+    m = trimesh.load(BUILDS[0] / "standing_block.stl")
+    now = OC.current_up("standing_block", m)
+    ups = OC.positions(m, now)
+    assert np.allclose(ups[0], now) and np.allclose(np.linalg.norm(ups, axis=1), 1)
+    close = ups @ ups.T - 2 * np.eye(len(ups))
+    assert close.max() < np.cos(np.radians(3)) + 1e-9
+    for axis in np.vstack([np.eye(3), -np.eye(3)]):
+        assert (ups @ axis).max() > np.cos(np.radians(3.5))
+
+
 # ---------------------------------------------------------------------------------------------------- supports
 def test_supports_of_a_table():
     s = OC.supports(table(), (0, 0, 1), [], [])
@@ -234,7 +246,7 @@ def test_report_covers_both_hands_and_every_part_with_a_case():
                                   for n, h in (("b1", "left"), ("rh", "right"))}}
     text = OC.report_md(r, 2.0)
     assert OC.LIMITS in text and text.count("| rear_stock |") >= 2 and "left-handed" in text and "right-handed" in text
-    for word in ("1.5", "3.5", "31", "left 172", "11 %", "100 %", "2.3 times"):
+    for word in ("1.5", "3.5", "31", "left 172", "11 %", "100 %", "2.3 times", "about 3.60"):
         assert word in text, word
     del r["builds"]["rh"]["parts"]["hand_stop"]
     assert "NOT CHECKED: hand_stop" in OC.report_md(r, 2.0)

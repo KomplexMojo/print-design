@@ -130,14 +130,14 @@ def fits_plate(m, up) -> bool:
     return bool(flat and np.ptp(p[:, 2]) <= PE.PLATE[2])
 
 
-def flat_sides(m, least=0.02):
-    """Build directions in which the part stands on a flat side of its convex hull (at least this share of the hull), and the
-    six axis positions. No two within 3 degrees."""
+def positions(m, now, least=0.02):
+    """Build directions worth comparing: today's, the six axis positions, and those in which the part stands on a flat side of its convex
+    hull (at least this share of the hull). No two within 3 degrees."""
     h = m.convex_hull
     key, which = np.unique(np.round(h.face_normals, 2), axis=0, return_inverse=True)
     area = np.bincount(which.ravel(), h.area_faces)
     big = [-unit(key[k]) for k in np.argsort(-area) if area[k] >= least * h.area]
-    out = []
+    out = [unit(now)]
     for u in [*np.vstack([np.eye(3), -np.eye(3)]), *big]:
         if all(u @ v < np.cos(np.radians(3)) for v in out):
             out.append(u)
@@ -519,9 +519,9 @@ def check_part(build: Path, part, cfg, tool=True, jobs=1, cfg_path=FC.CASES) -> 
     channels, now = channel_boxes(cfg, P, part), current_up(part, m)
     say = lambda text: print(f"{build.name} {part}: {text}", flush=True)
 
-    ups = flat_sides(m)
+    ups = positions(m, now)
     fits = np.array([fits_plate(m, u) for u in ups])
-    say(f"{len(cases)} cases, {len(ups)} flat positions, {fits.sum()} fit the plate")
+    say(f"{len(cases)} cases, {len(ups)} positions, {fits.sum()} fit the plate")
     answer, skipped = None, {k: why for k, c in cases.items() if (why := not_for_the_tool(c))}
     if tool:
         given = {k: setup(build, k, c, cfg, P, m) for k, c in cases.items() if k not in skipped}
@@ -530,13 +530,17 @@ def check_part(build: Path, part, cfg, tool=True, jobs=1, cfg_path=FC.CASES) -> 
             answer.only(np.array([fits_plate(m, u) for u in answer.up]))
     solved = {}
 
+    def cost_of(up):
+        today = up @ now > 0.9999
+        return supports(m, up, channels, others, accepted_today(build, part) if today else (lambda r: False))
+
     def way(up, cost=None):
         """All that is known of a position, solved in CalculiX with its layers."""
         key = tuple(np.round(up, 6))
         if key not in solved:
             say(f"solving {name_up(up)}")
             solved[key] = solve(build, part, up, cases, cfg_path=cfg_path, jobs=jobs)
-        cost = cost or supports(m, up, channels, others, accepted_today(build, part) if up @ now > 0.9999 else (lambda r: False))
+        cost = cost or cost_of(up)
         try:
             pct = round(answer.strength(up), 1) if answer else None
         except KeyError:
@@ -547,7 +551,7 @@ def check_part(build: Path, part, cfg, tool=True, jobs=1, cfg_path=FC.CASES) -> 
     first = solved[tuple(np.round(now, 6))]
     quick = lambda some: np.array([min(first.estimate(u).values()) for u in some])
     out["any_tilt"] = round(float(quick(spread()).max()), 2)
-    up, cost = choose(ups, quick(ups), fits, lambda u: supports(m, u, channels, others))
+    up, cost = choose(ups, quick(ups), fits, cost_of)
     out["best"] = out["now"] if up @ now > 0.9999 else way(up, cost)
     if answer:
         up = answer.suggested()
@@ -608,7 +612,7 @@ def report_md(r, sf_min):
                          f"{c['cm3']:.0f}{extra} | {c['channel_cm3']:.0f} | {_faces(w)} |")
         L.append("")
         for part, p in b["parts"].items():
-            L.append(f"- **{part}**: {verdict(p, sf_min)}")
+            L.append(f"- **{part}**: {verdict(p, sf_min)} The best of any tilt, plate or not, would reach about {p['any_tilt']:.2f} (estimate).")
         L += ["", "Safety factor per case, now / best:", ""]
         for part, p in b["parts"].items():
             L.append(f"- {part}: " + ", ".join(f"{k} {v:.2f} / {p['best']['sf'][k]:.2f}" for k, v in p["now"]["sf"].items()))
