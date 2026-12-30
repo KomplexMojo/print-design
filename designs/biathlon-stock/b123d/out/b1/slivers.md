@@ -20,6 +20,7 @@
 | rear_stock | 8.3 | 0.49 | -245.5..-239.8 / -15.0..-9.0 / -12.5..-9.7 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | rear_stock | 8.3 | 0.49 | -255.5..-249.8 / -15.0..-9.0 / -12.5..-9.7 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | rear_stock | 13.7 | 0.5 | -177.1..-166.9 / -41.0..-31.0 / -21.3..-20.2 | **NEW: not in the baseline** |
+| rear_stock | 10.1 | 0.49 | -206.5..-199.8 / -15.0..-9.0 / -12.5..-9.7 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | rear_stock | 17.0 | 0.5 | -231.1..-220.9 / -67.3..-66.2 / -5.0..5.0 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |
 | rear_stock | 13.7 | 0.5 | -177.1..-166.9 / -41.0..-31.0 / 20.2..21.3 | **NEW: not in the baseline** |
 | hand_stop | 73.9 | 0.56 | 419.1..430.0 / -50.0..-50.0 / 0.0..13.6 | ok: accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change |

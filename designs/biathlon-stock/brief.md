@@ -17,7 +17,7 @@ V-slot beam with slide-in T-nuts; the rear one is a solid 168 mm bar in 6082-T6 
 
 | Part | Holds | Printed |
 |---|---|---|
-| `main_body` | action cradle, beam sockets, trigger and magazine wells, IBU marking panel | bottom down, 28.5 degrees on the plate |
+| `main_body` | action cradle, beam sockets, trigger and magazine wells, IBU marking panel | bottom down, 34 degrees on the plate |
 | `forestock` | barrel channel, 4 spare-mag slots (name, club and serial on their pad), harness T-slot, hand stop seat | upright on its joint face |
 | `rear_stock` | swept-fork butt and hooks, comb, spare rounds, bungee slot | upright on its joint face |
 | `hand_stop` | sling slot; held by the sling bolt and a printed key | upright on its stop face |

@@ -40,16 +40,16 @@ Pictures of each part on its plate, in print orientation: `out/b1/print/plates.p
 
 | Plate | Part | Position | Turn on the plate | Size on the plate (mm) | Overhang area |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Main body (heart) | Bottom down, the underside ahead of the grip on the plate (the same for either hand; Darren 2026-12-14) | 28.5 degrees | 335.8 x 213.3, 61 tall | 160 cm² (about 75 cm² of it on visible faces, accepted: see below) |
+| 1 | Main body (heart) | Bottom down, the underside ahead of the grip on the plate (the same for either hand; Darren 2026-12-14) | 34 degrees | 334.7 x 248.4, 61 tall | 172 cm² (about 82 cm² of it on visible faces, accepted: see below) |
 | 2 | Forestock | Upright on its joint face, beam channel open at the bottom | none | 64 x 61, 279 tall | 25 cm² |
-| 3 | Rear stock | Upright on its joint face, butt at the top | none | 50 x 197, 315 tall | 46 cm² |
+| 3 | Rear stock | Upright on its joint face, butt at the top | none | 50 x 210, 300 tall | 43 cm² |
 | 4 | Hand stop | Upright, stop face on the plate (least overhang) | none | 45 x 29, 80 tall | 8.5 cm² |
 | 6 | Grip guard (grip, trigger guard, mount plate, rear tab) | Upside down on its stock face, grip base at the top | none | 173 x 36, 106 tall | 20 cm² (17 of it the trigger opening floor, inside the guard) |
 | 6 | Standing block | On its front face, palm saddle to the side | none | 39 x 34, 70 tall | 2.6 cm² (1.4 of it on hidden faces in the lock recess) |
 | 4 | Bungee clamp bar | Flat | none | 12 x 43, 6 tall | 0 |
 | 5 | 15 bolt caps and the bedding-bolt bore plug (ASA) | Flat, outer face down, 20 mm grid | none | 110 x 53, 15 tall (the plug; caps 2 tall) | 1.3 cm² |
 
-The main body at 28.5 degrees leaves only about 2 mm a side along the plate's X edge (336 of 340 mm). Only a 34 cm² strip of its underside (X 50 to 212) touches the plate and the wrist behind the grip stands on support, so watch the first layers: use no brim or 2 mm at most, add mouse ears (brim ears) at both ends, glue the plate and soak the chamber the full 15 min. The caps are ASA, so they run on their own plate or with other ASA parts.
+The main body at 34 degrees leaves only about 2.5 mm a side along the plate's X edge (335 of 340 mm). Only a 34 cm² strip of its underside (X 50 to 212) touches the plate and the wrist behind the grip stands on support, so watch the first layers: use no brim or 2 mm at most, add mouse ears (brim ears) at both ends, glue the plate and soak the chamber the full 15 min. The caps are ASA, so they run on their own plate or with other ASA parts.
 
 Why these positions:
 
@@ -230,8 +230,8 @@ The print files of these parts already hold these zones as modifiers, for the pr
 | Main body | Wrist and grip root | box, X -105 to -30 | 60 % gyroid |
 | Main body | Front side screw, right | cylinder 20 mm across at X 207, Y -29, Z 10 to 26 | 100 % rectilinear |
 | Main body | Front side screw, left | cylinder 20 mm across at X 207, Y -29, Z -26 to -10 | 100 % rectilinear |
-| Main body | Rear side screw, right | cylinder 20 mm across at X -104, Y -36, Z 10 to 26 | 100 % rectilinear |
-| Main body | Rear side screw, left | cylinder 20 mm across at X -104, Y -36, Z -26 to -10 | 100 % rectilinear |
+| Main body | Rear side screw, right | cylinder 20 mm across at X -112, Y -36, Z 10 to 26 | 100 % rectilinear |
+| Main body | Rear side screw, left | cylinder 20 mm across at X -112, Y -36, Z -26 to -10 | 100 % rectilinear |
 | Main body | Underside screw | cylinder 20 mm across at X 150, Z 0, Y -63 to -39 | 100 % rectilinear |
 | Forestock | Hand stop key pocket and sling bolt | box, X 350 to 393, Y -51 to -39, Z -12 to 12 | 100 % rectilinear |
 | Forestock | Harness boss | box, X 360 to 416, Y -41 to -15, Z 18 to 34 | 100 % rectilinear |
