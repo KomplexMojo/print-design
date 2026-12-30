@@ -314,7 +314,7 @@ def test_a_wrong_solution_is_never_returned():
 def test_a_changed_load_or_strength_outdates_the_result():
     import copy
     cfg = F.load_config()
-    r = {"cases": {k: {"inputs": F.inputs_hash(cfg, k)} for k in ("recoil", "rear_socket_side")}}
+    r = {"cases": {k: {"inputs": F.inputs_hash(cfg, k), "energy_error": 0.0} for k in ("recoil", "rear_socket_side")}}
     assert F.outdated_inputs(r, cfg) == []
     for path, value, want in ((("cases", "recoil", "load", "force"), [-60, -20, 0], {"recoil"}),
                               (("materials", "PAHT-CF", "S_z"), 34, {"recoil", "rear_socket_side"}),
@@ -326,6 +326,11 @@ def test_a_changed_load_or_strength_outdates_the_result():
         d[path[-1]] = value
         assert set(F.outdated_inputs(r, c)) == want
     assert F.outdated_inputs({"cases": {"recoil": {}}}, cfg) == ["recoil"]
+    tight = copy.deepcopy(cfg)                               # a tighter energy limit keeps sound solves, drops poor ones
+    tight["settings"]["energy_tol"] = 1e-4
+    assert F.outdated_inputs(r, tight) == []
+    r["cases"]["recoil"]["energy_error"] = 0.01
+    assert F.outdated_inputs(r, cfg) == ["recoil"]
 
 
 def test_report_never_calls_a_failing_part_fine():
@@ -399,3 +404,24 @@ def test_a_changed_zone_makes_its_parts_results_out_of_date(monkeypatch):
     monkeypatch.setattr(Z, "load", lambda *a: new)
     changed = {k for k in before if F.inputs_hash(cfg, k) != before[k]}
     assert changed == {k for k, c in cfg["cases"].items() if c["part"] == "rear_stock"}
+
+
+def test_flat_elements_are_dropped_and_broken_ones_refused():
+    """A tetrahedron with no volume goes, with the surface triangle on a mid-edge node only it used. One with volume but
+    a bad shape value is not quietly thrown away."""
+    corners = np.array([[0, 0, 0], [9, 0, 0], [0, 9, 0], [0, 0, 9], [9, 9, 0]], float)
+
+    def tet(*c):
+        pairs = ((0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3))
+        return list(c) + [mid.setdefault(frozenset((c[a], c[b])), 5 + len(mid)) for a, b in pairs]
+    mid = {}
+    tets = np.array([tet(0, 1, 2, 3), tet(0, 1, 2, 4)])          # the second lies in the plane Z = 0
+    nodes = np.vstack([corners, [corners[sorted(k)].mean(0) for k in mid]])
+    only_flat = mid[frozenset((1, 4))]
+    tris = np.array([tets[0][[0, 1, 2, 4, 5, 6]], [0, 1, 4, 5, only_flat, mid[frozenset((0, 4))]]])
+    n, t, s, q = F.without_flat(nodes, tets, tris, np.array([0.5, 2e-12]))
+    assert len(n) == len(nodes) and t.tolist() == tets[:1].tolist() and s.tolist() == tris[:1].tolist() and q.tolist() == [0.5]
+    same = F.without_flat(nodes, tets, tris, np.array([0.5, 6.5e-4]))
+    assert same[1] is tets and same[2] is tris                   # a poor but real element stays
+    with pytest.raises(SystemExit):
+        F.without_flat(nodes, tets, tris, np.array([2e-12, 0.5]))
