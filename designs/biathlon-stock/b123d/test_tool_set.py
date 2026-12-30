@@ -1,5 +1,8 @@
 """Tool set v1 (issue #89): comb spacers follow the build's parameters and fit their slot."""
+import glob
+
 import pytest
+import trimesh
 
 import tool_set as T
 
@@ -50,3 +53,46 @@ def test_handedness_moves_the_harness_nut_across():
 def test_overlapping_nuts_refused():
     with pytest.raises(ValueError):
         T.spacer_lengths((0.0, 100.0), [20.0, 30.0])
+
+
+def beam_screws():
+    """Every M5 beam screw in the build's hardware, read from the meshes, not from tool_set: [(slot id, X)]."""
+    out = []
+    for f in sorted(glob.glob("out/b1/hardware/hardware_beams_*.stl")):
+        m = trimesh.load(f)
+        ext = m.bounds[1] - m.bounds[0]
+        thin = [i for i in range(3) if abs(ext[i] - 5.0) < 0.05]
+        if len(thin) != 2:
+            continue                                   # a beam, or a cap
+        axis = 3 - sum(thin)
+        mid = m.bounds.mean(axis=0)
+        beam = "FB" if mid[0] > 0 else "RB"
+        side = "B" if axis == 1 else ("R" if mid[2] > 0 else "L")   # Z+ is the right
+        out.append((f"{beam}-{side}", float(mid[0])))
+    return out
+
+
+def test_every_beam_screw_has_a_nut():
+    screws, slots = beam_screws(), T.slots(P)
+    assert len(screws) == 14
+    missing = [(sid, x) for sid, x in screws if not any(abs(n - x) < 0.5 for n in slots[sid]["nuts"])]
+    assert not missing, f"screws with no T-nut in the combs: {missing}"
+    assert sum(len(s["nuts"]) for s in slots.values()) == len(screws)
+
+
+def test_spacers_clear_every_screw():
+    slots = T.slots(P)
+    for sid, x in beam_screws():
+        x0, x1 = slots[sid]["beam"]
+        d, pos = abs(x - x0), 0.0
+        nuts = sorted(abs(n - x0) for n in slots[sid]["nuts"])
+        for i, gap in enumerate(T.spacer_lengths(slots[sid]["beam"], slots[sid]["nuts"])):
+            assert not (pos < d + P["cap_screw_d"] / 2 and d - P["cap_screw_d"] / 2 < pos + gap), (sid, x)
+            pos += gap + T.TN["len"]
+
+
+def test_spacers_clear_the_ribs():
+    # the printed ribs reach oc_rib_h into the slot; the spacers lie behind the slot's lips, above its floor
+    t = T.TN["t"] - 2 * P["fit_slide"]
+    assert P["oc_rib_h"] < T.TN["lip"]
+    assert T.TN["lip"] + t <= P["oc_slot_d"]

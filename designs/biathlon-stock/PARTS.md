@@ -128,7 +128,7 @@ No bought tools: a hacksaw and a 4 mm hex key do the rest. Generated per build b
 
 | Tool | Count | Material | Driven by |
 |---|---|---|---|
-| A1 T-nut comb spacers (stay in the beam slots for good, one numbered set per slot with nuts) | 6 sets, 19 spacers in b1 | PETG | `oc_fb_x0/x1`, `oc_rb_x0/x1`, `oc_tf_x`, `oc_f1_x`, `oc_f3_x`, `harness_front_position`, `oc_hf_x`, `oc_hr_x`, `oc_r1_x`..`oc_r3_x`, `lu_rs_x`, `mag_side`; T-nut item 19 |
+| A1 T-nut comb spacers (stay in the beam slots for good, one numbered set per slot with nuts) | 6 sets, 20 spacers in b1 (14 T-nuts, one per beam screw) | PETG | `oc_fb_x0/x1`, `oc_rb_x0/x1`, `oc_tf_x`, `oc_f1_x`, `oc_f3_x`, `sling_hole_x`, `harness_front_position`, `oc_hf_x`, `oc_hr_x`, `oc_r1_x`..`oc_r3_x`, `lu_rs_x`, `mag_side`; T-nut item 19 |
 | A3 Beam cut jig (saw slot at the front beam length) | 1 | PETG or PLA | `oc_fb_len`, `oc_w` |
 | A4 Pillar cut jig, press drift, bed anvil | 1 each | PETG or PLA | `act_pillar_len`, `act_pillar_d`, `act_pillar_id`, `act_cbore`, `act_cbore_d`, `act_bed_r` |
 | A5 T-nut alignment pin | 1 | PETG | `cap_screw_d` |

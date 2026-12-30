@@ -34,6 +34,7 @@ import print_export as PE
 
 # Bought slide-in T-nut, PARTS item 19 (Darren measured 2026-12-08)
 TN = {"len": 15.0, "w": 10.0, "t": 4.2,
+      "lip": 1.8,            # depth of the slot lips the nut and spacers sit behind (V-slot section, oc_slot_d note)
       "end_gap": 0.5,        # the whole train (spacers + nuts) is this much shorter than the beam
       "len_fit": 0.1,        # each spacer printed this much shorter than its gap (so the train never runs long)
       "chamfer": 1.2,        # 45 deg on the spacer's two top long edges (clears the V-slot lips' undersides)
@@ -61,7 +62,7 @@ def slots(p: dict) -> dict[str, dict]:
     fb = (p["oc_fb_x0"], p["oc_fb_x1"])                              # heart end X 140 first
     rb = (p["oc_rb_x1"], p["oc_rb_x0"])                              # heart end X -68 first
     return {
-        "FB-B": {"beam": fb, "nuts": [p["oc_tf_x"], p["oc_f1_x"], p["oc_f3_x"]], "what": "front beam, bottom slot"},
+        "FB-B": {"beam": fb, "nuts": [p["oc_tf_x"], p["oc_f1_x"], p["oc_f3_x"], p["sling_hole_x"]], "what": "front beam, bottom slot"},
         f"FB-{mag}": {"beam": fb, "nuts": [p["oc_hf_x"]], "what": "front beam, mag-side slot"},
         f"FB-{far}": {"beam": fb, "nuts": [p["oc_hf_x"], p["harness_front_position"]], "what": "front beam, harness-side slot"},
         "RB-B": {"beam": rb, "nuts": [p["lu_rs_x"], p["oc_r2_x"], p["oc_r3_x"]], "what": "rear beam, bottom slot"},
