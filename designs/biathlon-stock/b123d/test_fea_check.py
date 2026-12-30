@@ -236,3 +236,21 @@ def test_floating_bar_in_four_point_bending(tmp_path):
     pick = (np.abs(cent[:, 0] - 50) < 8) & (np.abs(cent[:, 1]) > 3)
     fit = np.polyfit(cent[pick, 1], S[pick], 1)[0]
     assert abs(fit) == pytest.approx(abs(M) / (10 ** 4 / 12), rel=0.04)
+
+
+def test_beam_pressure_on_the_real_sockets_carries_the_whole_load():
+    """The pressure put on the main body's sockets adds up to the outside load: same force and same bending moments
+    about the origin. The twist about the bore is left out (STRENGTH_METHOD.md), so X is not compared."""
+    pytest.importorskip("gmsh")
+    build = Path(__file__).parent / "out" / "b1"
+    cfg, P = F.load_config(), F.Params(build)
+    m = F.PartMesh.__new__(F.PartMesh)
+    m.nodes, m.tets, m.tris, _ = F.mesh_part(build / "main_body.step", 10, 1.5, (), 6)
+    for name in ("rear_socket_hook_up", "rear_socket_side", "front_socket_hand", "front_socket_side"):
+        cs = cfg["cases"][name]
+        loads, _ = F.beam_loads(m, cs, cfg, P, cfg["materials"]["PAHT-CF"], {})
+        force, moment = F.resultant(m.nodes, loads)
+        s = cfg["joints"]["systems"][cs["joint"]["system"]]
+        want, at = np.array([P.ev(v) for v in s["force"]]), np.array([P.ev(v) for v in s["at"]])
+        assert force == pytest.approx(want, abs=0.5), name
+        assert moment[1:] == pytest.approx(np.cross(at, want)[1:], abs=300), name          # N mm, 0.3 N m

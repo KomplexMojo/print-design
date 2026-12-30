@@ -665,7 +665,8 @@ def resultant(nodes, loads):
 def beam_loads(m: PartMesh, cs, cfg, P, mat, own):
     """What the beam presses on this part, from joint_checks' beam model: straight-line pieces of pressure on the flat
     strips either side of each slot. side: socket (main body, load from a system) or channel (the part hangs off the
-    beam and its own box load sets the moment). Returns nodal loads and the leftover imbalance as a share."""
+    beam and its own box load sets the moment). Returns nodal loads and the largest scaling (as a share) that made the
+    meshed pressure carry exactly the beam's force and moment."""
     import joint_checks as JC
     j, J = cs["joint"], cfg["joints"]
     if j["side"] == "channel":
