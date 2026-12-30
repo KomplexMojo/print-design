@@ -98,7 +98,7 @@ The fit app's review step then shows **Build my stock** (only on a Mac where the
 see it): it posts the record to http://127.0.0.1:3940, shows each step with a progress bar, then the result in plain
 words, with Open the viewer, Open folder, Render images (`render.py --image --all`) and Export to drive (a build that
 passes every check only; `/Volumes/Darren_Ditto_Ext/3D Print Exports/athletes/<serial>_<name>/`: front, mid, butt,
-handstop, grip, block, clamp, caps as .3mf + .stl, BUILD.md, the fit record, print guide, renders). The service
+handstop, grip, block, clamp, caps as .3mf + .stl + .step, BUILD.md, the fit record, print guide, renders). The service
 builds from its own clone at origin/main, updated before each build, into `~/Documents/Biathlon Stock Builds/`.
 The finished build is pinned on the viewer until a newer committed design build or `view.py --unpin`.
 `builder_service.py --status` says whether it answers; log in `~/Library/Application Support/BiathlonStockBuilder`.
@@ -125,7 +125,7 @@ cheek-to-eye 17 to 51, hand stop 345 to 363, front harness 387 to 411 (its far e
 `out/sweep/` (`SWEEP.md`); every in-range case must pass every check.
 
 It writes `out/athletes/<serial>/` (local, not committed; `--out-root` elsewhere): the build, `invariants.md`,
-`print/` (3MF + STL per part in print orientation, plate images), `overhangs.md`, `slivers.md`, `clashes.md`,
+`print/` (3MF + STL + STEP per part in print orientation, plate images), `overhangs.md`, `slivers.md`, `clashes.md`,
 `review/thin_spots.*`, the record as `fit.json`, `status.json` and `BUILD.md`: what failed in plain words, the
 athlete, every choice and where it came from, the record's warnings and each check as PASS or FAIL. The serial
 hashes every parameter, name, club and revision, so the same record reuses its folder (`--force` rebuilds). Then
@@ -162,7 +162,7 @@ PR that changes the design is merged, Claude asks whether to export it. On a yes
 It first makes the full render of that build (`render.py --image --all`, about 2 min), then writes
 `/Volumes/Darren_Ditto_Ext/3D Print Exports/biathlon_stock_v1_<PR>_<issue>/` with `front`, `mid`, `butt`,
 `handstop`, `grip`, `block`, `clamp`, `caps` (.3mf in print orientation on the plate; .stl in the same orientation,
-centred for float32 precision), `render_<view>.png` (left, right, top, bottom, front, back, iso_left, iso_right),
+centred for float32 precision; .step, the exact solid in the same orientation and place), `render_<view>.png` (left, right, top, bottom, front, back, iso_left, iso_right),
 the print-orientation images, `print_guide.md`, `print_orientations.md` and `version.json`. PR is the highest pull
 request with a commit in the build, issue the highest GitHub issue those PRs or the build's commits reference (#N).
 An older export of the same version moves to `Superseded/`. Options: `--ref`, `--build`, `--force`, `--no-render`.
@@ -176,12 +176,15 @@ refresh or commit brings the committed build back. View only: change the code an
 
 ```
 python3 stock.py --out out/b1          # build (skip if out/b1 is current)
-python3 print_export.py out/b1         # -> out/b1/print/<part>.3mf (+ .stl), print/README.md
+python3 print_export.py out/b1         # -> out/b1/print/<part>.3mf (+ .stl, .step), print/README.md
 ```
 
 Each part is turned into its print orientation (Option C print guide: main body bottom down, Darren 2026-12-14; forestock and rear
 stock upright on the joint face; grip guard upside down on its stock face; standing block on its front face; small parts flat, least overhang), centred on the H2S plate with z = 0 at the
-bottom. Open the .3mf files in Bambu Studio and **do not auto-orient**. `print/README.md` lists orientation, size,
+bottom. Open the .3mf files in Bambu Studio and **do not auto-orient**. Each part is also written as `print/<part>.step`, the exact
+CAD solid moved into the same orientation and place (print_export checks it lands on the mesh's bounds). Bambu Studio
+imports STEP the same way (File > Import) and meshes it itself, so curves can come out smoother than the STL: lower the
+linear and angle deflection in its STEP import dialog for finer curves. Also no auto-orient. `print/README.md` lists orientation, size,
 material and overhang area per part. Presets: `printer/profiles/` (printloop) and the stock presets from PR 5;
 supports only where the print guide says (main body: under the wrist and on the bottom edge rounds, plus hidden support in the sockets, inlet and grip guard pocket; grip guard: inside the trigger opening). Support marks are fine on hidden faces; visible faces must print clean (Darren 2026-12-11).
 

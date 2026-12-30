@@ -7,9 +7,9 @@ service no longer exports. Claude asks Darren after each merged PR that changes 
     .venv/bin/python designs/biathlon-stock/b123d/auto_export.py --dry-run    # say what it would export
 
     /Volumes/Darren_Ditto_Ext/3D Print Exports/biathlon_stock_v<major>_<PR>_<issue>/
-        front.stl front.3mf   (forestock)        handstop.stl handstop.3mf
-        mid.stl   mid.3mf     (main body)        clamp.stl    clamp.3mf    (bungee clamp)
-        butt.stl  butt.3mf    (rear stock)       caps.stl     caps.3mf     (bolt caps)
+        front.stl front.3mf front.step (forestock)      handstop.stl handstop.3mf handstop.step
+        mid.stl   mid.3mf   mid.step   (main body)      clamp.stl    clamp.3mf    clamp.step  (bungee clamp)
+        butt.stl  butt.3mf  butt.step  (rear stock)     caps.stl     caps.3mf     caps.step   (bolt caps)
         print_guide.md        (PRINT_GUIDE.md: the H2S print guide as of the build)
         print_orientations.md (print/README.md from print_export.py)
         <short>_print_orientation.png, print_plates.png (print-orientation images from print_export.py)
@@ -24,7 +24,8 @@ service no longer exports. Claude asks Darren after each merged PR that changes 
   commit in the build's history mentions as #N.
 
 Each part goes out twice, the same mesh: .3mf and .stl in print orientation on the H2S plate (from the build's
-committed print/<part>.3mf, written by print_export.py). If a build has no print/ folder, the design-frame STL is
+committed print/<part>.3mf, written by print_export.py), plus <short>.step, the exact CAD solid in the same
+orientation and place (print/<part>.step; Darren card 2026-12-20). Bambu Studio imports all three. If a build has no print/ folder, the design-frame STL is
 exported instead and version.json says so.
 
 What is exported is the build's branch as of its newest commit that changed out/<build>/ or PRINT_GUIDE.md, so a
@@ -177,6 +178,9 @@ def export(repo: Path, sha: str, build: str, branch: str, state: Path, log=print
         elif stl in files:
             oriented = False
             (tmp / f"{name}.stl").write_bytes(_git(repo, "show", f"{sha}:{stl}", binary=True))
+        step = f"{REL}/{build}/print/{part}.step"       # exact solid in print orientation (Darren card 2026-12-20)
+        if step in files:
+            (tmp / f"{name}.step").write_bytes(_git(repo, "show", f"{sha}:{step}", binary=True))
     for part, short in PARTS.items():      # print-orientation images (Darren 2026-12-10)
         png = f"{REL}/{build}/print/{part}.png"
         if png in files:

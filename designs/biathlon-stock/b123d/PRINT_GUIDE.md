@@ -1,5 +1,5 @@
 <!-- Repo copy of the Claude Doc "Option C print guide (Bambu H2S)", https://claude.ai/artifact/CebEMjS8KqrgXksvJicFmm
-     (rev 15, 2026-12-12, matches build b1 print_export at PR 63 4550458: grip guard + standing block split, block dish dip and M5 x 20 lock, rear tab, countersunk top, hooked front tab, bore plug with the caps, hidden-face support rule). This file is what auto_export.py ships with every build as <version>_print_guide.md.
+     (rev 16, 2026-12-20: STEP per part in print orientation; rev 15, 2026-12-12, matches build b1 print_export at PR 63 4550458: grip guard + standing block split, block dish dip and M5 x 20 lock, rear tab, countersunk top, hooked front tab, bore plug with the caps, hidden-face support rule). This file is what auto_export.py ships with every build as <version>_print_guide.md.
      Every design change that affects printing updates this file AND the doc in the same commit (HANDOFF.md step 6). -->
 
 # Option C print guide (Bambu H2S)
@@ -28,6 +28,10 @@ The channel ribs (V-slot fillers) are not the cause: their flanks are 45 degrees
 ## Plates and placement
 
 Print each large part on its own plate, so a failed print costs one part. The print files from print_export are already in these positions and turns; load them as they are.
+
+### STEP or mesh
+
+Each part comes three ways, all in the same print orientation and place on the plate: `.3mf`, `.stl` and `.step` (drive export: `front.step`, `mid.step`, `butt.step`, `handstop.step`, `grip.step`, `block.step`, `clamp.step`, `caps.step`; build folder: `out/b1/print/<part>.step`). The `.step` is the exact CAD solid rather than a triangle mesh. Import it in Bambu Studio like the others (File > Import, or drag it in); Bambu Studio meshes it on import and shows a STEP import dialog where a lower linear and angle deflection gives finer, smoother curves (larger file, slower slice). Do not auto-orient a STEP either. The STL and 3MF are unchanged, so use whichever you prefer; supports, presets and settings in this guide are the same for all three.
 
 Pictures of each part on its plate, in print orientation: `out/b1/print/plates.png` (all parts on one sheet) and
 `out/b1/print/<part>.png`. In the drive export they are `print_plates.png` and `<front|mid|butt|handstop|grip|block|clamp|caps>_print_orientation.png`.
