@@ -631,8 +631,8 @@ def write_view_layers(folder: Path, part, nodes, tris, u_nodes, peak):
 # ---------------------------------------------------------------------------------------------------- beso (optional)
 def solve_checked(name, attempt, solver, tol):
     """Solve until the energy in the elements equals the loads' work. SPOOLES returns nonsense without an error now and then:
-    twice in the first 50 or so solves of issue #107 (rear_channel_hook: SF 0.09, then 2.18), 8 times in about 110 in
-    issue #124, energy off by 3 % to 16000 %. A wrong answer usually comes
+    twice in the first 50 or so solves of issue #107 (rear_channel_hook: SF 0.09, then 2.18), 8 times in 163 in issue
+    #124 with the energy off by 3 % to 16000 %, plus one off by 0.46 %. A wrong answer usually comes
     right when solved again, so it gets one more go before the slow iterative solver; running out of memory doesn't.
     attempt(how) -> (work, stored, solution). Returns solution, work, the share it is off by, and the solver used."""
     tries, no_memory = ([solver] * 2 if solver == "SPOOLES" else [solver]) + ["ITERATIVE CHOLESKY"], set()
