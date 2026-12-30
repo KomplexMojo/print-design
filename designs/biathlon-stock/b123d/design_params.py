@@ -1113,6 +1113,7 @@ SOLID_BAR_ROWS = [
     ("hook_root_drop", "mm", "22 mm", "[demo] r69: the bottom hook's underside runs this much lower at its root; nose, tip width and the armpit side stay"),
     ("hook_thickness", "mm", "5 mm", "[demo] r69 (was 30): butt face to the hook's underside corner; the deeper root starts further back, so the fork arm's overhang gets no steeper"),
     ("fork_hook_y", "mm", "hook_tip_y - tip_round - hook_root_drop", "[demo] derived: hook root height"),
+    ("fork_core_y", "mm", "-70.1 mm", "[demo] r69 (was -70): the core's underside 0.1 mm lower, so the wall under the bungee slot stays as thick as in r68 beside the wider arm, and a 51 mm cheek height still fits"),
     ("strap_hole_x", "mm", "-lop_heel", "[demo] r69 (was 22 mm ahead): sling-cable tie-off, moved back with the hook's deeper root"),
     ("strap_hole_y", "mm", "butt_bot_y - 22 mm", "[demo] r69 (was 8 mm): sling-cable tie-off height"),
     ("chk_strap_hole_low", "mm", "(strap_hole_y - strap_hole_d / 2) - fork_hook_y - 5 mm", "[demo] material under the bungee hole, measured from the hook's real underside"),

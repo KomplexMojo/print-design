@@ -73,10 +73,20 @@ def test_r68_is_one_switch_away():
 def test_only_the_approved_rows_change():
     p = SP.from_export(OC8)
     changed = {r[0] for r in DP.SOLID_BAR_ROWS}
-    assert changed == {"rear_split", "oc_rb_tap_d", "oc_rb_tap_depth", "hook_root_drop", "hook_thickness", "fork_hook_y", "strap_hole_x",
+    assert changed == {"rear_split", "oc_rb_tap_d", "oc_rb_tap_depth", "hook_root_drop", "hook_thickness", "fork_hook_y", "fork_core_y", "strap_hole_x",
                        "strap_hole_y", "chk_strap_hole_low", "chk_rear_plate", "chk_oc_tap_cross", "chk_oc_tap_joint"}
     assert not any("fit" in n for n in changed)
     assert all(p[n] >= 0 for n in changed if n.startswith("chk_"))
+
+
+def test_no_fit_that_built_before_is_refused():
+    """Each measurement's range takes in r68's (fit_range.py --envelope with SOLID_BAR=0)."""
+    import fit_range
+    env = fit_range.envelope()
+    for k, (lo, hi) in {"G": (40, 180), "J": (55, 85), "M": (33, 46), "P": (17, 51), "AA": (349, 369), "AG": (345, 363),
+                        "AH": (387, 411), "AI": (30, 500)}.items():
+        assert env[k][0] <= lo and env[k][1] >= hi, k
+    assert env["AA"][1] == 369                                       # a longer pull isn't checked for strength
 
 
 def test_both_sides_get_the_better_rounded_half():
@@ -147,3 +157,34 @@ def test_joints_that_held_on_paper_reach_the_gate():
     r = J.run(F.load_config(), p69(), "PAHT-CF")
     for k, s in r["systems"].items():
         assert s["pass"] or s["joint"] == "front", k               # the front bar is #132's "not in this issue"
+
+
+# ---- the two test prints
+def test_layer_bar_breaks_where_the_formula_says():
+    import build123d as bd
+    import rear_bar as Q
+    a, s = Q.ARM, Q.layer_bar()
+    assert s.is_valid and len(s.solids()) == 1
+
+    def section(z):
+        b = (s & bd.Pos(0, 0, z) * bd.Box(200, 200, 0.02)).bounding_box().size
+        return b.X, b.Y
+    assert section(a["neck_z"] + 1) == pytest.approx((a["w"], a["h"]), abs=0.05)
+    for z in range(11, int(a["neck_z"])):                            # thicker below the neck: the neck carries the most stress
+        w, h = section(z)
+        assert (a["hole_z"] - z) / (w * h * h) <= Q.arm_length() / (a["w"] * a["h"] ** 2) * 1.02, z      # tangent run-out
+    assert Q.layer_stress(Q.load_kg(18.0) * Q.G) == pytest.approx(18.0)
+    assert Q.layer_stress(Q.G) == pytest.approx(5.4, abs=0.05)         # the guide's MPa per kilogram
+    assert Q.load_kg(18.0) == pytest.approx(3.3, abs=0.05) and Q.load_kg(35.0) == pytest.approx(6.5, abs=0.05)
+
+
+def test_mouth_gauge_is_the_real_socket_and_stands_flat():
+    import build123d as bd
+    import rear_bar as Q
+    p = SP.from_export(OC8)
+    g = Q.mouth_gauge(bd.import_step(str(B1 / "main_body.step")).solids()[0], p)
+    assert g.is_valid
+    low = g.bounding_box().min.Y
+    assert sum(f.area for f in g.faces() if f.geom_type == bd.GeomType.PLANE and abs(f.center().Y - low) < 1e-3) > 15 * 30
+    overlap = lambda w: getattr(g & bd.Pos(p.rear_split + 7.5, p.oc_rb_y, 0) * bd.Box(14, w, w), "volume", 0.0)
+    assert overlap(20.0) < 1e-3 < overlap(20.4)                        # a 20.0 bar goes in, a 20.4 one doesn't

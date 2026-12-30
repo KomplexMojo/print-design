@@ -22,7 +22,8 @@ inputs. Workflow: [HANDOFF.md](HANDOFF.md). Design history: [DESIGN_HISTORY.md](
 | `lr_check.py` | left/right gate: a right-handed build is the mirror image of the left-handed one (marking text excepted) |
 | `action_template.py` | action + barrel template: cavities, anchors, keep-solid zones, envelope, barrel profile, fit cradle |
 | `fea_check.py` + `fea_cases.yaml` | advisory FEA strength check (CalculiX + Gmsh): safety factor per load case, heat maps, pocket candidates and move-material suggestions by lever, stress-band layers for `view.py --fea` |
-| `trials/rear_bar/` | test designs only (#129): a stronger rear bar, socket and hook. Not part of the stock; nothing here uses it |
+| `rear_bar.py` | the solid rear bar's drilling drawing, and the break and fit test pieces |
+| `trials/rear_bar/` | how the rear bar design was chosen (#129): options, hand calculations, results of the test design |
 | `weight_estimate.py` | weight and balance estimate of a build (printed parts per print profile, hardware, 1827F rifle parts with sources), IBU 3.5 kg check; `weight.md` / `weight.json`, `"weight"` in the builder's job status |
 | `strength_zones.yaml`, `strength_zones.py` | the one list of zones that print with denser infill, for the print files, the strength check, the weight estimate and the guide |
 | `print_export.py`, `render.py`, `view.py`, `auto_export.py` | print files, views, local viewer, drive export |
@@ -41,7 +42,7 @@ Design constraints every change and review is checked against: [DESIGN_CONSTRAIN
   `lu_pk_d` into a pocket in the main body (`heart.countersink`: plan of the part where it meets the body, carried up
   to a flat roof; prints upside down on that face). Front: a hooked tab on the leg in a slot by the magazine well
   (`lu_tab_*`); hook it in and swing the grip up. Rear: DIN 7984 M5 x 12 up from a capped counterbore in the rear
-  tab into a T-nut in the rear beam (`lu_rs_*`). The rear bedding bolt's washer hole is filled by a printed plug
+  tab into the rear bar (`lu_rs_*`). The rear bedding bolt's washer hole is filled by a printed plug
   (in `bolt_caps`, `lu_bp_gap`). The trigger opening is the factory X -31 to 27 with its normal rounded shape. The
   standing block splits from the guard on the mount line and a seam 30 deg off vertical from the leg's foot (no
   sliver), slides on a 45 degree dovetail (`lu_dv_*`) and is locked by a DIN 7984 M5 x 20 up from a capped recess in
@@ -51,6 +52,9 @@ Design constraints every change and review is checked against: [DESIGN_CONSTRAIN
   `heart.build(split=True)` + `parts.lower_joint()` / `standing_block_split()`.
 - **forestock**: front region, belly, barrel channel, mag pad with 4 slots, harness boss and T-slot, beam channel,
   hand stop nest, IBU marking deboss, Option D recessed panels (face side + nose).
+- **Solid rear bar** (Darren 2026-12-30, design revision r69, `design_params.SOLID_BAR`): a drilled and tapped 20 x 20 bar in place of the
+  slotted rear beam, the rear joint at X -155, a deeper root on the bottom hook. `SOLID_BAR=0 python3 stock.py --out out/r68` builds r68
+  to compare; `rear_bar.py` writes the drilling drawing and two test prints to `out/b1/rear_bar/`.
 - **Build style D** (Darren 2026-12-14, design revision r67): topology-led recessed panels (`design_params.OPTION_D_PANELS`,
   `parts.option_d_panels`): forestock face side and nose 10 mm deep; main body both sides (2026-12-14, r68) from X 201 back to X -88, 4 mm deep
   from X 50 forward (the IBU sticker sits on that flat floor) easing to 1.5 mm at the rear end, 45 degree top wall. `OPTION_D=0` builds the previous style (r66).

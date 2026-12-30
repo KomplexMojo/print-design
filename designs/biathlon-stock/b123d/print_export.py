@@ -361,6 +361,8 @@ def main(build_dir, images=True):
     for r in rows:
         lines.append(f"| {r['part']} | {r['orientation']} | {r['turned_deg']:g}° | "
                      f"{' x '.join(str(v) for v in r['size_mm'])} | {r['material']} | {r['overhang_cm2']} |")
+    import rear_bar                                # r69: the rear bar's drawing and its two test prints
+    rear_bar.main([str(out)])
     if images and rows:
         contact_sheet([pdir / f"{r['part']}.png" for r in rows], pdir / "plates.png")
         lines += ["", "Images: `plates.png` (every part on its plate) and `<part>.png` for each part.", ""]

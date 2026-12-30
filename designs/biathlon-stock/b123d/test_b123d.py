@@ -35,6 +35,16 @@ ACCEPTED = {
     "chk_bcp_wall": 0.75,      # 96b0f1a: margin over the 2 mm wall, clamp bolt to cord channel (was 1.0)
     "chk_fork_bungee_win": 0.5,  # follows bcp_reach (was 0.25)
 }
+# r69 (Darren 2026-12-30, #132): the joint, the hook's root and what follows from them, pinned to four decimals
+SOLID_BAR = {} if not SP.BP.SOLID_BAR else {
+                 "butt_flare_x": -208.0, "chk_fork_bar_under": 12.7951, "chk_fork_bungee_under": 4.032, "chk_fork_core":
+                 47.7832, "chk_fork_strap_wall": 5.3357, "chk_fork_strap_win": 34.0, "chk_oc_hr_split": 36.0,
+                 "chk_oc_r2_seat": 2.8727, "chk_oc_r3_seat": 0.7964, "chk_oc_rb_bond": 27.0, "chk_strap_hole_low": 15.0,
+                 "chk_strap_hole_win": 26.0, "fork_arm_r": 166.075, "fork_core_y": -70.1, "fork_cx": -213.0357, "fork_cy":
+                 -233.9714, "fork_hook_x": -370.0962, "fork_hook_y": -180.0, "fork_nx": 0.1624, "fork_tip_y": -62.7986,
+                 "fork_ul": 111.4792, "fork_win_low_x": -356.1081, "fork_win_r": 186.075, "hook_thickness": 5.0, "oc_hr_x":
+                 -111.5, "oc_pad_x1": -175.0, "oc_r1_x": -172.0, "rear_split": -155.0, "rs_low_slope": 0.4415, "rs_strut_c":
+                 18.5111, "rs_web_v": 13.1175, "rs_win_low_x": -320.5309, "strap_hole_x": -375.0962, "strap_hole_y": -157.0}
 LEGACY = ("oc_pin_", "oc_pf_x", "oc_pr", "oc_nut_", "chk_oc_pin", "chk_oc_pr", "chk_oc_pf")
 
 
@@ -42,7 +52,8 @@ def test_params_match_oc8_reference():
     p = SP.from_export(EXPORT)
     bad = [d for d in p.check_against(EXPORT / "params.json")
            if d[0] not in KNOWN and not d[0].startswith(LEGACY)
-           and not (d[0] in ACCEPTED and math.isclose(d[1], ACCEPTED[d[0]], abs_tol=1e-9))]
+           and not (d[0] in ACCEPTED and math.isclose(d[1], ACCEPTED[d[0]], abs_tol=1e-9))
+           and not (d[0] in SOLID_BAR and round(d[1], 4) == SOLID_BAR[d[0]])]
     assert not bad, bad
 
 

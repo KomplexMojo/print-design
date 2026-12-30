@@ -1,6 +1,6 @@
 # Design invariants: b1
 
-**PASS**: 111 of 111 checks pass.
+**PASS**: 112 of 112 checks pass.
 
 ## All checks
 
@@ -105,7 +105,8 @@
 | ok | mag-top-slot-width-3 | Option C spare-mag slot is 9.68 wide (inner wall at 17.5, outer wall at 27.18 from the centre plane) (slot 3) | 100% solid |
 | ok | mag-top-slot-width-4 | Option C spare-mag slot is 9.68 wide (inner wall at 17.5, outer wall at 27.18 from the centre plane) (slot 4) | 100% solid |
 | ok | mag-top-pad | Option C mag pad gives the top-loading slots a solid outer wall along the whole row | 96% solid |
-| ok | option-c-backbone | Option C backbone as decided, one cut of a 500 mm V-slot bar at 330, rear joint at X -140, forend tip 495, nominal 20 x 20 profile | 5 values match |
+| ok | option-c-backbone | Backbone as decided, front beam 330 V-slot, solid rear bar 168, rear joint at X -155, forend tip 495, nominal 20 x 20 | 5 values match |
+| skip | option-c-backbone-r68 | Option C backbone as decided, one cut of a 500 mm V-slot bar at 330, rear joint at X -140, forend tip 495, nominal 20 x 20 profile | skipped: not this build option (absent_param oc_rb_tap_d) |
 | ok | spare-round-bores | Six .22 LR bores in one horizontal row in the swept-fork butt's comb, side away from the cheek, 10 pitch from X -202, 10 below the comb top (r63, was 15), leaning 20 deg (going in toward the butt plate), open from 2.5 to 20 mm in (r58) | clear |
 | skip | spare-rounds-main-body-closed | The main body has no spare-round bores any more (r56/r57 side column and the old underside bores are gone) | skipped: not this build style (absent_option option_d) |
 | ok | spare-rounds-main-body-closed-od | The main body has no spare-round bores any more (r56/r57 side column and the old underside bores are gone) | 99% solid |
@@ -116,4 +117,4 @@
 | ok | sling-slot-open | The sling's end tab slides in from the rear of the hand stop to past the bolt line, and the brass grommet's centre channel is open to the bolt (r59, Darren 2026-12-07) | clear |
 | ok | sling-bolt-floor | Solid hand stop under the sling slot on each side of the bolt recess (no separate clamp plate, r59) | 100% solid |
 | ok | hardware-recessed | Every bought part is clear of the print and recessed (nothing snags clothing) | 47 parts recessed and clear |
-| ok | fits-h2s | Every printed part fits the H2S build volume 340 × 320 × 340 (lying on any side, turned on the plate if needed) | 8 parts fit (main_body fits only with its Z axis up, turned 29° on the plate) |
+| ok | fits-h2s | Every printed part fits the H2S build volume 340 × 320 × 340 (lying on any side, turned on the plate if needed) | 8 parts fit (main_body fits only with its Z axis up, turned 35° on the plate) |

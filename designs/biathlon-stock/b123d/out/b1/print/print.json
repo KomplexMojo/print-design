@@ -2,14 +2,14 @@
  {
   "part": "main_body",
   "orientation": "bottom down",
-  "turned_deg": 28.5,
+  "turned_deg": 34.0,
   "size_mm": [
-   335.8,
-   213.3,
+   334.7,
+   248.4,
    61.0
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 156.1,
+  "overhang_cm2": 171.6,
   "watertight": true,
   "step": true,
   "strength_zones": [
@@ -31,7 +31,7 @@
    278.8
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 30.3,
+  "overhang_cm2": 30.4,
   "watertight": true,
   "step": true,
   "strength_zones": [
@@ -45,11 +45,11 @@
   "turned_deg": 0.0,
   "size_mm": [
    50.0,
-   196.7,
-   315.1
+   210.3,
+   300.1
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 39.5,
+  "overhang_cm2": 43.2,
   "watertight": true,
   "step": true,
   "strength_zones": [
@@ -182,7 +182,7 @@
   "turned_deg": 0.0,
   "size_mm": [
    25.0,
-   86.6,
+   84.5,
    47.0
   ],
   "material": "PETG",

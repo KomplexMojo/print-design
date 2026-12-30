@@ -99,7 +99,7 @@ Everything else is a fixed dimension. Rule: flag, never clamp.
 | HW-2 | Cut lengths are whole mm (32, not 31.234); the cut length is the parameter and the print derives from it. Bolts are catalogue lengths. Fit clearances stay as calculated | Hard | D 2026-11-30 |
 | HW-3 | Every head and nut recessed or capped; nothing snags clothing | Hard | PI; INV `hardware-recessed` |
 | HW-4 | Every fastener reachable with a standard key when assembled | Hard | D 2026-11-30 |
-| HW-5 | No heat-set inserts; nuts captive, T-nuts in the beams, or a square nut in a printed slot | Hard | r55 |
+| HW-5 | No heat-set inserts; nuts captive, T-nuts in the front beam, threads in the solid rear bar, or a square nut in a printed slot | Hard | r55 |
 | HW-6 | Stainless A2; ISO 273 medium clearance (M5 5.5, M6 6.6); Loctite 243 on beam screws | Soft | PARTS |
 | HW-7 | `PARTS.md` matches the model after every change (items, lengths, quantities) | Hard | PI |
 
@@ -107,12 +107,12 @@ Everything else is a fixed dimension. Rule: flag, never clamp.
 
 | ID | Constraint | Value | H/S | Source |
 |---|---|---|---|---|
-| JNT-1 | Three outer segments, main body (heart), forestock, rear stock, on a 20 × 20 aluminium backbone | rear joint X −140, front X 215; forend tip 495 | Hard | D 2026-12-08 |
-| JNT-2 | Backbone: one 500 mm bar, one cut at 330 (front beam X 140 to 470); the rest is the rear beam (about 168) | each beam ≥ 60 mm into the heart | Hard | D 2026-12-08; `chk_oc_*_bond` |
-| JNT-3 | Beams held by DIN 7984 M5 screws from outside into T-nuts. **Never drilled through the aluminium, no epoxy.** Every side screw has a twin at the same X on the other side | – | Hard | D 2026-12-09 |
-| JNT-4 | Forestock and rear stock slide on the beams and screw to them with M5 into T-nuts; heads recessed and capped (printed ASA snap caps) | – | Hard | D 2026-12-09 |
+| JNT-1 | Three outer segments, main body (heart), forestock, rear stock, on a 20 × 20 aluminium backbone | rear joint X −155 (r68: −140), front X 215; forend tip 495 | Hard | D 2026-12-08, D 2026-12-30 (#132) |
+| JNT-2 | Backbone: slotted front beam 330 (X 140 to 470); solid rear bar 168 (X −236 to −68) in certified 6082-T6 or 6061-T6 | each ≥ 60 mm into the heart (rear 87) | Hard | D 2026-12-08, D 2026-12-30 (#132); `chk_oc_*_bond` |
+| JNT-3 | Beams held by DIN 7984 M5 screws from outside: into T-nuts in the front beam, into M5 threads in the solid rear bar. **The front beam is never drilled; no epoxy.** Every side screw has a twin at the same X on the other side | – | Hard | D 2026-12-09, D 2026-12-30 (#132) |
+| JNT-4 | Forestock and rear stock slide on the beams and screw to them with M5 (forestock into T-nuts, rear stock into the rear bar's threads); heads recessed and capped (printed ASA snap caps) | – | Hard | D 2026-12-09 |
 | JNT-5 | Joints rigid −30 to +30 °C, serviceable; rear length changed by reprinting the rear stock | – | Hard | D 2026-11-28 |
-| JNT-6 | **Grip assembly** (grip + trigger guard, standing block on it): clips in at the front by a hooked tab in a slot by the mag well, held by **one** capped DIN 7984 M5 × 12 behind the grip, up through a rear tab into a rear-beam T-nut. Top plugs 6 mm into a main-body pocket. Standing block slides onto the guard's front on a 45° dovetail, locked by a capped DIN 7984 M5 × 20 up from the block bottom into a DIN 562 square nut slid into the mount from its rear face | – | Hard | D 2026-12-11 (cards E and markup), D 2026-12-12 (lock) |
+| JNT-6 | **Grip assembly** (grip + trigger guard, standing block on it): clips in at the front by a hooked tab in a slot by the mag well, held by **one** capped DIN 7984 M5 × 12 behind the grip, up through a rear tab into a thread in the rear bar. Top plugs 6 mm into a main-body pocket. Standing block slides onto the guard's front on a 45° dovetail, locked by a capped DIN 7984 M5 × 20 up from the block bottom into a DIN 562 square nut slid into the mount from its rear face | – | Hard | D 2026-12-11 (cards E and markup), D 2026-12-12 (lock) |
 | JNT-7 | Hand stop prints apart, held by the M5 × 35 sling bolt into the front beam, located by a printed key | – | Hard | D 2026-12-10 (D4) |
 | JNT-8 | Every hole, slot or pocket in one part lines up with a feature on its mating part (a screw, nut, key or tab). A hole with no partner is a defect | – | Hard | D 2026-12-12 (block nut hole with nothing above it) |
 | JNT-9 | Load cases with a stated safety factor: 250 N at the bottom hook tip, 221 N harness at the front boss, 150 N prone sling at 45° at the hand stop. Proof-load a PETG print before PAHT-CF | – | Hard | D 2026-12-08 |
@@ -161,7 +161,7 @@ Everything else is a fixed dimension. Rule: flag, never clamp.
 
 ## 9. Bought-part sizes in use (summary)
 
-See `PARTS.md` for the full list. Option C uses: 2020 V-slot bar (500, cut at 330), M5 slide-in T-nuts, DIN 7984 M5
+See `PARTS.md` for the full list. Option C uses: 2020 V-slot bar (330, front), solid 20 × 20 bar (168, rear, tapped M5), M5 slide-in T-nuts (front), DIN 7984 M5
 screws (8 forestock / rear, 5 heart, 1 grip rear), DIN 7984 M6 × 25 bedding bolts with ISO 7089 M8 washers, Al 10 × 1 mm wall
 pillars cut 16, DIN 7984 M5 × 20 with a DIN 562 square nut in the mount (block lock), bungee clamp M5 × 20 with nuts,
 printed ASA bolt caps.

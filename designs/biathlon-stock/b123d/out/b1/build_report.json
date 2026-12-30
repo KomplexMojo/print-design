@@ -1,20 +1,20 @@
 {
- "seconds": 174.9,
+ "seconds": 219.9,
  "parts": {
   "rear_stock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 460674.9
+   "volume_mm3": 455645.1
   },
   "main_body": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 554605.7
+   "volume_mm3": 573926.3
   },
   "forestock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 461430.1
+   "volume_mm3": 461429.7
   },
   "bungee_clamp": {
    "bodies": 1,
@@ -50,11 +50,12 @@
  "split_lower": true,
  "as_built_code": false,
  "option_d": true,
+ "solid_bar": true,
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R68-FDF0HZ",
-  "revision": "r68"
+  "serial": "R69-6FKMVT",
+  "revision": "r69"
  },
  "params_source": "oc8/params.json fit inputs + design_params.py",
  "choices": {},
@@ -72,12 +73,12 @@
   "test_harness": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 134041.7
+   "volume_mm3": 134040.3
   },
   "test_bungee": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 70987.6
+   "volume_mm3": 70279.1
   }
  },
  "rounds_reduced": [
@@ -89,10 +90,11 @@
   "option D fore_nose (+Z): 10.8 cm2, 10 mm deep",
   "option D fore_nose (-Z): 10.8 cm2, 10 mm deep",
   "hand stop: removed a 15 mm3 sliver left by the nest cut",
-  "rear_joint_round: 22 edges graded 6 -> 4, rest of their chains 4",
+  "rear_joint_round: 24 edges graded 6 -> 4, rest of their chains 4",
   "rear_round: 2 edges took 1/2 of r 4",
-  "rear_round: 3 edges took 1/4 of r 4",
-  "rear panel 36.2 cm2 per face, 6.25 mm deep each side, web 12.5 mm",
+  "rear_round: 2 edges took 1/4 of r 4",
+  "rear_round: one side had 10.7 mm3 less rounding, the other side mirrored onto it",
+  "rear panel 33.9 cm2 per face, 6.25 mm deep each side, web 12.5 mm",
   "option D main_side (+Z): 103.7 cm2, 1.5 to 4 mm deep",
   "option D main_side (-Z): 103.7 cm2, 1.5 to 4 mm deep"
  ],
@@ -100,7 +102,7 @@
   "notch_front_round z=-21.0: left square",
   "guard_round: round at (25,-57,-16) stops short of a 10 mm cube at (-26,-79,-13) (-26,-79,13)",
   "guard_sweep_round: left square (4 edges, r 4)",
-  "rear_round: 5 of 14 edges left square at (-343,-60,-12) (-367,-135,12) (-343,-60,12) (-367,15,12) (-355,-60,-20)"
+  "rear_round: 6 of 14 edges left square at (-367,-135,-12) (-343,-60,-12) (-367,-135,12) (-343,-60,12) (-367,15,12) (-355,-60,-20)"
  ],
  "kernel_crashes_caught": 0,
  "fuzzy_booleans_mm": []
