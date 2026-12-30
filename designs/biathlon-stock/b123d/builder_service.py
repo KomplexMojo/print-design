@@ -349,7 +349,7 @@ class Builder:
         names = {"forestock": "front", "main_body": "mid", "rear_stock": "butt", "hand_stop": "handstop",
                  "grip_guard": "grip", "standing_block": "block", "bungee_clamp": "clamp", "bolt_caps": "caps"}
         for part, short in names.items():
-            for ext in ("3mf", "stl"):
+            for ext in ("3mf", "stl", "step"):
                 src = f / "print" / f"{part}.{ext}"
                 if src.exists():
                     shutil.copy2(src, tmp / f"{short}.{ext}")
