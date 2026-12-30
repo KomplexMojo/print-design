@@ -122,7 +122,8 @@ reference athlete passes; a measurement outside stops the build at once (exit 3)
 that works with the other measurements, and the limit. At the reference athlete: length of pull 349 to 369,
 cheek-to-eye 17 to 51, hand stop 345 to 363, front harness 387 to 411 (its far end moves with the hand stop: the harness boss ends 2 mm before the forend rises to the nose), hand breadth 55 to 85, grip diameter 33 to 46 mm
 (`python3 fit_range.py --envelope`). `sweep.py --run` builds the range's ends and corners, both hands, into
-`out/sweep/` (`SWEEP.md`); every in-range case must pass every check.
+`out/sweep/` (`SWEEP.md`); every in-range case must pass every check. With the front harness above 419 mm
+the nose has no room for its Option D panel and stays solid (`build_report.json` notes it).
 
 It writes `out/athletes/<serial>/` (local, not committed; `--out-root` elsewhere): the build, `invariants.md`,
 `print/` (3MF + STL + STEP per part in print orientation, plate images), `overhangs.md`, `slivers.md`, `clashes.md`,
