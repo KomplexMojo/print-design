@@ -161,7 +161,7 @@ def test_choice_takes_the_fewest_marks_among_equally_strong():
     ups = np.eye(3)
     marks = {"x": {"visible_support_cm2": 0, "cm3": 0}, "y": {"visible_support_cm2": 50, "cm3": 10}, "z": {"visible_support_cm2": 20, "cm3": 90}}
     up, cost = OC.choose(ups, np.array([1.0, 4.0, 3.9]), np.array([True, True, True]), costs(**marks))
-    assert np.allclose(up, (0, 0, 1)) and cost == marks["z"]
+    assert np.allclose(up, (0, 0, 1)) and cost == {1: marks["y"], 2: marks["z"]}
     up, _ = OC.choose(ups, np.array([1.0, 4.0, 3.9]), np.array([True, True, False]), costs(**marks))        # z doesn't fit the plate
     assert np.allclose(up, (0, 1, 0))
 
@@ -240,15 +240,17 @@ def test_report_covers_both_hands_and_every_part_with_a_case():
            "visible_support_cm2": 0.0, "visible_plate_cm2": 0.0, "visible": []}, "tool": 11.0}
     side = dict(way, up=[0, 0, 1], name="right up", sf={"a": 4.0, "b": 3.5}, tool=100.0, cost=dict(way["cost"], cm3=248.0, channel_cm3=31.0,
                 visible_support_cm2=172.0, visible=[{"side": "left", "touches": "support", "cm2": 172.0}]))
-    part = {"now": way, "best": side, "tool_way": side, "skipped": {}, "any_tilt": 3.6}
+    part = {"now": way, "best": side, "tool_way": side, "skipped": {}, "any_tilt": 3.6,
+            "tried": [dict(name="right up", up=[0, 0, 1], fits=True, estimate=3.4, cost=side["cost"]), dict(name="back up", up=[-1, 0, 0], fits=True, estimate=1.5),
+                      dict(name="bottom up", up=[0, -1, 0], fits=True, estimate=3.3, cost=side["cost"])]}
     parts = ("main_body", "forestock", "rear_stock", "hand_stop", "grip_guard", "standing_block")
     r = {"builds": {n: {"hand": h, "geometry": {"revision": "r68", "params": "x", "parts": {}}, "parts": {p: part for p in parts}}
                                   for n, h in (("b1", "left"), ("rh", "right"))}}
     text = OC.report_md(r, 2.0)
     assert OC.LIMITS in text and text.count("| rear_stock |") >= 2 and "left-handed" in text and "right-handed" in text
-    for word in ("1.5", "3.5", "31", "left 172", "11 %", "100 %", "2.3 times", "about 3.60"):
+    for word in ("1.5", "3.5", "31", "left 172", "11 %", "100 %", "2.3 times", "about 3.60", "| bottom up | 3.30 |"):
         assert word in text, word
-    assert "did not run" not in text
+    assert "did not run" not in text and "| back up | 1.50 |" not in text
     del r["builds"]["rh"]["parts"]["hand_stop"]
     assert "NOT CHECKED: hand_stop" in OC.report_md(r, 2.0)
     r["builds"]["rh"]["parts"]["grip_guard"] = {k: v for k, v in part.items() if k not in ("tool_way", "skipped")}

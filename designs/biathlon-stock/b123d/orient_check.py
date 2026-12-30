@@ -144,7 +144,7 @@ def positions(m, now, least=0.02):
     return np.array(out)
 
 
-def spread(count=120):
+def spread(count=48):
     """Directions spread evenly over the half sphere: layers are as strong either end up."""
     k = np.arange(count) + 0.5
     z, a = k / count, k * np.pi * (3 - 5 ** 0.5)
@@ -499,12 +499,12 @@ def solve(build: Path, part, up, cases, cfg_path=FC.CASES, jobs=1) -> Solved:
 # ---------------------------------------------------------------------------------------------------- one part
 def choose(ups, sf, fits, cost_of):
     """The position to compare with today's: of those that fit the plate and are as strong as the strongest, the one that marks the fewest
-    visible faces, then takes the fewest supports."""
+    visible faces, then takes the fewest supports. Also what each of those costs, by its number."""
     use = np.flatnonzero(fits)
     top = sf[use].max()
     costs = {k: cost_of(ups[k]) for k in use if sf[k] >= top / EQUAL}
     k = min(costs, key=lambda k: (round(costs[k]["visible_support_cm2"]), costs[k]["cm3"]))
-    return ups[k], costs[k]
+    return ups[k], costs
 
 
 def surroundings(build: Path, part, cfg):
@@ -532,11 +532,13 @@ def compare(build: Path, part, cfg, jobs=1) -> dict:
     sf = quick(ups)
     out["tried"] = [{"name": name_up(u), "up": [round(float(x), 5) for x in u], "fits": bool(f), "estimate": round(float(q), 2)}
                     for u, f, q in zip(ups, fits, sf)]
-    up, cost = choose(ups, sf, fits, cost_of)
+    up, costs = choose(ups, sf, fits, cost_of)
+    for k, c in costs.items():
+        out["tried"][k]["cost"] = c
     if up @ now > 0.9999:
         return dict(out, best=out["now"])
     print(f"{build.name} {part}: best looks {name_up(up)}, solving it", flush=True)
-    return dict(out, best=as_way(up, solve(build, part, up, cases, jobs=jobs).sf, cost))
+    return dict(out, best=as_way(up, solve(build, part, up, cases, jobs=jobs).sf, cost_of(up)))
 
 
 def add_tool(build: Path, part, cfg, p, jobs=1) -> dict:
@@ -590,7 +592,8 @@ def report_md(r, sf_min):
     L += ["- **SF**: CalculiX safety factor in the weakest load case, solved with the layers of that position (`fea_check.py`, loads of `fea_cases.yaml`).",
           "- **Layers**: print-orientation's figure, % of the strongest position that stands and fits the H2S plate, worst load case.",
           "- **Supports**: if every overhang flatter than 45° got one. *Accepted* are overhangs of today's position in `overhang_baseline.json`; the "
-          "print guide prints most of them without.", ""]
+          "print guide prints most of them without.",
+          "- Two meshes of the same part can differ by about 10 %, so smaller differences mean nothing.", ""]
     for n, b in r["builds"].items():
         g = b["geometry"]
         L += [f"## {n}, {b['hand']}-handed", "", f"Geometry: revision {g['revision']}, parameters `{g['params']}`.", ""]
@@ -613,6 +616,12 @@ def report_md(r, sf_min):
         L.append("")
         for part, p in b["parts"].items():
             L.append(f"- **{part}**: {verdict(p, sf_min)} The best of any tilt, plate or not, would reach about {p['any_tilt']:.2f} (estimate).")
+            close = [t for t in p.get("tried", []) if "cost" in t]
+            if p["best"] != p["now"] and len(close) > 1:
+                L += ["", f"  Positions of the {part} about as strong (SF estimated from the stresses of today's solution):", "",
+                      "  | Position | SF, estimate | Supports cm³ | In beam channels cm³ | Visible faces marked |", "  |---|---|---|---|---|"]
+                L += [f"  | {t['name']} | {t['estimate']:.2f} | {t['cost']['cm3']:.0f} | {t['cost']['channel_cm3']:.0f} | {_faces(t)} |" for t in close]
+                L.append("")
         L += ["", "Safety factor per case, now / best:", ""]
         for part, p in b["parts"].items():
             L.append(f"- {part}: " + ", ".join(f"{k} {v:.2f} / {p['best']['sf'][k]:.2f}" for k, v in p["now"]["sf"].items()))
