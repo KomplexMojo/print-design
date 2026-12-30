@@ -89,7 +89,8 @@ def main():
           f"Thread in the bar: {t['counted_mm']} mm counted, holds {t['capacity_N']['bar_thread']} N. One screw's weakest link is its shank, {t['weakest_N']} N. "
           f"Torque limit from the plastic under the head: {t['max_torque_Nm']} N·m, as before.", ""]
     L += ["## The socket result against its assumptions", "", "`rear_socket_hook_down`, left hand.", "", "| Change | SF | Weakest at |", "|---|---|---|"]
-    for tag, what in (("", "as reported"), ("-soft", "wall stiffness 0.2"), ("-stiff", "wall stiffness 1.5"), ("-fine", "0.9 mm mesh at the mouth"), ("-coarse", "2.5 mm mesh at the mouth")):
+    for tag, what in (("", "as reported"), ("-soft", "wall stiffness 0.2"), ("-stiff", "wall stiffness 1.5"), ("-fine", "0.9 mm mesh at the mouth"), ("-coarse", "2.5 mm mesh at the mouth"),
+                      ("-bed", "2 mm mesh at the action bed's edge, the weakest spot"), ("-stiffine", "wall stiffness 1.5 and a 0.9 mm mesh at the mouth")):
         c, _ = load(out / f"fea{tag}", F.geometry_stamp(out))
         if "rear_socket_hook_down" in c:
             c = c["rear_socket_hook_down"]

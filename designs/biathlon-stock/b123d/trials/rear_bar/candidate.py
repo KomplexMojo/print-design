@@ -8,7 +8,8 @@ It runs the live stock code with a few parameter rows replaced in memory, then w
   solid bar     the rear bar is a solid 20 x 20 bar, drilled and tapped M5 where the T-nuts were. The printed ribs that
                 stood in its slots go, so the whole face carries.
   joint face    rear_split: further back makes the socket in the main body longer (the outside shape stays)
-  corners       corner_c: 45 degree fill in the four long corners of socket and channel, and the matching bevel on the bar
+  corners       corner_c: 45 degree fill in the four long corners of socket and channel, and the matching bevel on the bar.
+                Tried and dropped: it adds nothing
   hook          hook_drop, hook_at: the hook's underside runs lower toward its root. Nose, tip width and the side against
                 the armpit stay
 """
@@ -41,15 +42,14 @@ CANDIDATES = {
     # the butt plate's ends (mm; b1 has 30), and what it is for
     "bar_only": dict(split=-140.0, solid=True, corner_c=0.0, hook_drop=0.0, hook_at=30.0, why="solid bar in b1's own geometry"),
     "split_only": dict(split=-155.0, solid=False, corner_c=0.0, hook_drop=0.0, hook_at=30.0, why="longer socket, slotted bar"),
-    "rb1_square": dict(split=-155.0, solid=True, corner_c=0.0, hook_drop=22.0, hook_at=5.0, why="rb1 without the corner fill: a bar with square edges"),
-    "rb1": dict(split=-155.0, solid=True, corner_c=1.5, hook_drop=22.0, hook_at=5.0, why="solid bar, longer socket, filled corners, deeper hook"),
+    "rb1_filled": dict(split=-155.0, solid=True, corner_c=1.5, hook_drop=22.0, hook_at=5.0, why="rb1 with its corners filled: no stronger, and the bar needs bevels"),
+    "rb1": dict(split=-155.0, solid=True, corner_c=0.0, hook_drop=22.0, hook_at=5.0, why="solid bar, longer socket, deeper hook: the recommended one"),
 }
 
 
 def outline_with(drop):
     """outline.outline_points() with the hook's underside corner (18) lower by `drop` mm."""
-    base = O.__dict__.get("_live_points") or O.outline_points
-    O._live_points = base
+    base = O.outline_points
 
     def points():
         pts = base()
@@ -136,12 +136,12 @@ def params(name, right_hand=False):
 def build(name, right_hand=False):
     """(parts, kit, Rounder, params, design). Same code path as stock.py, with the changes above."""
     p, d, ch = params(name, right_hand)
-    O.outline_points = outline_with(d["hook_drop"])
+    live, O.outline_points = O.outline_points, outline_with(d["hook_drop"])
     F = PA.Flags(zero_support=True, fuse_handstop=False, split_lower=True, option_d=ST.DP.OPTION_D)
     try:
         parts, kit, R, dt, _ = ST.build(p, F, ["TEST DESIGN", name.upper()])       # no name on it: these files are public
     finally:
-        O.outline_points = O._live_points
+        O.outline_points = live
     if d["solid"]:
         parts["main_body"], parts["rear_stock"] = rebuild_channels(p, parts["main_body"], parts["rear_stock"], d["corner_c"])
         i = min(range(len(kit.beams)), key=lambda k: abs(kit.beams[k].bounding_box().min.X - p.oc_rb_x0)

@@ -98,9 +98,10 @@ def main(argv=None):
     ap.add_argument("--case", action="append")
     ap.add_argument("--wall", type=float, help="wall stiffness behind the bar (fea_cases.yaml joints.foundation.nominal)")
     ap.add_argument("--mesh", type=float, help="mesh size at the socket's mouth, mm")
+    ap.add_argument("--bed", type=float, help="mesh size at the action bed's edge over the rear bolt, mm")
     ap.add_argument("--tag")
     a = ap.parse_args(argv)
-    if (a.wall or a.mesh) and not a.tag:
+    if (a.wall or a.mesh or a.bed) and not a.tag:
         ap.error("a what-if needs --tag, so it never replaces the design's own report")
     if a.name == "b1":
         build, design, out = LIVE / "out" / "b1", None, HERE / "out" / "b1-ref"
@@ -117,6 +118,8 @@ def main(argv=None):
             cfg["joints"]["foundation"]["nominal"] = a.wall
         if a.mesh:
             cfg["settings"]["refine"]["main_body"][0]["size"] = a.mesh
+        if a.bed:
+            cfg["settings"]["refine"]["main_body"] += [{"x": [-8, 17], "y": [-26, -8], "z": z, "size": a.bed} for z in ([-26, -12], [12, 26])]
         to = out / ("fea" + ("-front" if end == "front" else "") + (f"-{a.tag}" if a.tag else ""))
         to.mkdir(parents=True, exist_ok=True)
         (to / "cases.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False))

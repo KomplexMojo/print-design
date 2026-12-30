@@ -118,8 +118,9 @@ def test_bar_holes_meet_their_screws_and_stay_apart():
         assert p.oc_rb_x0 + 5 < x < p.oc_rb_x1 - 5
         assert abs(x - p.rear_split) > 10                           # none at the joint face, where the bar works hardest
     assert min(abs(a - b) for a in ys for b in zs) > 2 * r + 3        # 3 mm of metal between crossing holes
-    b = D.drilled_bar(p, 1.8)
-    assert b.is_valid and b.volume == pytest.approx(168 * 393.5, rel=0.05)
+    for c in (0.0, 1.8):
+        b = D.drilled_bar(p, c)
+        assert b.is_valid and b.volume == pytest.approx(168 * (400 - 2 * c * c), rel=0.05)
 
 
 # ---- the break piece
@@ -137,7 +138,7 @@ def test_layer_bar_breaks_where_the_formula_says():
     assert section(a["neck_z"] + 1) == pytest.approx((a["w"], a["h"]), abs=0.05)
     for z in np.arange(11.0, a["neck_z"], 1.0):
         w, h = section(z)
-        arm = a["hang_z"] - 6 - z
+        arm = a["hole_z"] - z
         assert arm / (w * h * h) <= Q.arm_length() / (a["w"] * a["h"] ** 2) * 1.02, z      # the run-out is tangent there
     assert Q.layer_stress(Q.load_kg(18.0) * Q.G) == pytest.approx(18.0)
     assert Q.load_kg(35.0) < 8.0                                    # stays a safe, small load in the strongest plastic
@@ -150,3 +151,20 @@ def test_weight_swap_by_hand():
     assert m == 4100.0 and x == pytest.approx((400000.0 - 30000.0) / 4100.0)
     L, xc, vol = Q.rear_bar(LIVE / "out" / "b1")
     assert L == pytest.approx(168.0) and xc == pytest.approx(-152.0, abs=0.5)
+
+
+def test_mouth_gauge_is_the_real_socket_and_stands_flat():
+    import build123d as bd
+    import candidate as D
+    import pieces as Q
+    p, d, _ = D.params("rb1")
+    main = bd.import_step(str(HERE / "out" / "rb1" / "main_body.step")).solids()[0]
+    g = Q.mouth_gauge(main, p)
+    assert g.is_valid
+    foot = [f for f in g.faces() if f.geom_type == bd.GeomType.PLANE and f.normal_at().Y < -0.999 and abs(f.center().Y - g.bounding_box().min.Y) < 1e-3]
+    assert sum(f.area for f in foot) > 15 * 30
+    # a 20.0 bar goes in with the live socket clearance, a 20.4 one doesn't
+    x = p.rear_split + 7.5
+    bar = lambda w: bd.Pos(x, p.oc_rb_y, 0) * bd.Box(14, w, w)
+    overlap = lambda w: getattr(g & bar(w), "volume", 0.0)         # nothing in common comes back as None
+    assert overlap(20.0) < 1e-3 < overlap(20.4)

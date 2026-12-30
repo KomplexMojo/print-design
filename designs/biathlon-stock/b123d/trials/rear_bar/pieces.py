@@ -20,7 +20,7 @@ import build123d as bd  # noqa: E402
 
 G = 9.81
 # layer_bar, printer frame (Z up), mm
-ARM = dict(w=10.0, h=8.0, neck_z=26.0, hang_z=91.0, top_z=100.0, base=(44.0, 40.0, 10.0), root_r=6.0, screw_d=5.5, screw_x=16.5,
+ARM = dict(w=10.0, h=8.0, neck_z=26.0, hole_z=85.0, top_z=100.0, base=(44.0, 40.0, 10.0), root_r=6.0, screw_d=5.5, screw_x=16.5,
            cord_d=6.0, chamfer=0.4)
 
 
@@ -49,16 +49,16 @@ def layer_bar(a=ARM):
         s -= bd.Pos(x, 0, bz / 2) * bd.Cylinder(a["screw_d"] / 2, bz + 2)
     # cord hole across the arm's width, pointed at the top so it prints without support
     r = a["cord_d"] / 2
-    tip = bd.Face(bd.Wire.make_polygon([(-20, -r / 2 ** 0.5, a["hang_z"] - 6 + r / 2 ** 0.5), (-20, 0, a["hang_z"] - 6 + r * 2 ** 0.5),
-                                        (-20, r / 2 ** 0.5, a["hang_z"] - 6 + r / 2 ** 0.5)], close=True))
-    s -= bd.Pos(0, 0, a["hang_z"] - 6) * bd.Rot(0, 90, 0) * bd.Cylinder(r, 40)
+    tip = bd.Face(bd.Wire.make_polygon([(-20, -r / 2 ** 0.5, a["hole_z"] + r / 2 ** 0.5), (-20, 0, a["hole_z"] + r * 2 ** 0.5),
+                                        (-20, r / 2 ** 0.5, a["hole_z"] + r / 2 ** 0.5)], close=True))
+    s -= bd.Pos(0, 0, a["hole_z"]) * bd.Rot(0, 90, 0) * bd.Cylinder(r, 40)
     s -= bd.Solid.extrude(tip, bd.Vector(40, 0, 0))
     return s
 
 
 def arm_length(a=ARM):
     """From the plain section's start to the cord, which hangs in the hole's lower side (the arm lies flat in the test)."""
-    return a["hang_z"] - 6 - a["neck_z"]
+    return a["hole_z"] - a["neck_z"]
 
 
 def layer_stress(load_N, a=ARM):
@@ -73,6 +73,9 @@ def mouth_gauge(main, p, length=15.0):
     b = main.bounding_box()
     x0 = p.rear_split
     s = main & bd.Pos(x0 + length / 2, 0, 0) * bd.Box(length, 400, 400)
+    # the underside slopes here: cut it level at its highest point, so the piece stands flat (it is a fit check only)
+    foot = (main & bd.Pos(x0 + length - 0.05, 0, 0) * bd.Box(0.1, 400, 400)).bounding_box().min.Y + 0.1
+    s = s & bd.Pos(0, foot + 200, 0) * bd.Box(2000, 400, 400)
     s = s.solids()[0] if hasattr(s, "solids") else s
     assert abs(b.min.X - x0) < 0.01
     return s
@@ -89,7 +92,7 @@ def bar_drawing(p, holes, path, bevel):
     for a, (axis, title) in zip(ax, (("z", "SIDE (both sides the same): 2 holes right through, tapped M5 from each side"),
                                      ("y", "UNDERSIDE: 3 holes, 10 deep, tapped M5"))):
         a.add_patch(Rectangle((0, -w / 2), L, w, fill=False, lw=1.6))
-        for s in (-1, 1):
+        for s in (-1, 1) if bevel else ():
             a.plot([0, L], [s * (w / 2 - bevel)] * 2, "k-", lw=0.6)
         xs = sorted({round(p.oc_rb_x1 - x, 2) for k, x, _ in holes if k == axis})
         for i, x in enumerate(xs):
@@ -104,7 +107,7 @@ def bar_drawing(p, holes, path, bevel):
         a.set_title(title, fontsize=12)
         a.set_xlim(-4, L + 14), a.set_ylim(-w / 2 - 9, w / 2 + 28), a.set_aspect("equal"), a.axis("off")
     fig.suptitle(f"Rear bar, TEST DESIGN: solid 20 x 20 x {L:g} mm, 6082-T6 or 6061-T6. Drill 4.2, tap M5 x 0.8. "
-                 f"All four long edges bevelled {bevel:g} mm at 45°. mm", fontsize=12)
+                 + (f"All four long edges bevelled {bevel:g} mm at 45°. " if bevel else "") + "Dimensions in mm", fontsize=12)
     fig.tight_layout()
     fig.savefig(path, dpi=110)
     plt.close(fig)

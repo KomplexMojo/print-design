@@ -40,8 +40,7 @@ def main():
     x0, x1, y = P.ev("oc_rb_x0"), P.ev("oc_rb_x1"), P.ev("oc_rb_y")
     a.add_patch(plt.Rectangle((x0, y - 10), x1 - x0, 20, color=BAR, alpha=0.35, lw=0))
     a.text((x0 + x1) / 2, y, "solid bar", ha="center", va="center", fontsize=11)
-    b.add_patch(plt.Polygon([(-8.2, y - 10), (8.2, y - 10), (10, y - 8.2), (10, y + 8.2), (8.2, y + 10), (-8.2, y + 10), (-10, y + 8.2),
-                             (-10, y - 8.2)], color=BAR, alpha=0.35, lw=0))
+    b.add_patch(plt.Rectangle((-10, y - 10), 20, 20, color=BAR, alpha=0.35, lw=0))
     a.set_xlim(-465, -55), a.set_title("Side view, cut along the middle (mm)", fontsize=12), a.legend(loc="upper right", fontsize=11, frameon=False)
     b.set_title("Main body at the joint face", fontsize=12)
     for x in (a, b):

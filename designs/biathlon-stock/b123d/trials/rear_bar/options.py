@@ -72,8 +72,8 @@ def table():
     add("solid 20 x 20, steel, yield 235", E_ST, I, W, 235, RHO_ST * 400 * L)
     I, W = sq(19.05)
     add("solid 3/4 inch, 6061-T6", E_AL, I, W, 241, RHO_AL * 19.05 ** 2 * L, note="0.5 mm loose per side: needs its own socket size")
-    _, Ib, Wb = C.solid_section(20.0, 1.8)
-    add("solid 20 x 20 bevelled 1.8, 6061-T6, joint face -155", E_AL, Ib, Wb, C.SOLID_RP02, RHO_AL * 393.5 * L, split=-155.0)
+    I, W = sq(20.0)
+    add("solid 20 x 20, 6061-T6, joint face -155 (rb1)", E_AL, I, W, C.SOLID_RP02, RHO_AL * 400 * L, split=-155.0)
     add("slotted 6063-T6, joint face -155", E_AL, vI, vW, 170, vm * L, split=-155.0, note="shorter lever")
     return out
 
