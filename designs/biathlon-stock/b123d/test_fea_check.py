@@ -273,3 +273,66 @@ def test_stored_energy_by_hand_with_soft_layers():
         S[:, :, comp] = 10.0
         assert F.stored_energy(S, v, n, MAT, np.array([1.0])) == pytest.approx(want)
         assert F.stored_energy(S, v, n, MAT, np.array([0.25])) == pytest.approx(4 * want)
+
+
+def test_layer_direction_can_be_overridden():
+    """--layers part=X,Y,Z: the direction across the layers in the stock's frame, for trying another print position."""
+    got = F.parse_layers(["rear_stock=0,0,2", "forestock=1,1,0"])
+    assert got["rear_stock"] == pytest.approx([0, 0, 1])
+    assert np.linalg.norm(got["forestock"]) == pytest.approx(1)
+    assert F.parse_layers(None) == {}
+    for bad in ("rear_stock", "rear_stock=1,2", "rear_stock=0,0,0", "no_such_part=0,0,1"):
+        with pytest.raises(SystemExit):
+            F.parse_layers([bad], parts={"rear_stock", "forestock"})
+
+
+def _attempts(*outcomes):
+    left, used = list(outcomes), []
+
+    def attempt(how):
+        used.append(how)
+        o = left.pop(0)
+        if o is None:
+            raise RuntimeError("out of memory")
+        return 10.0, o, f"solution {len(used)}"
+    return attempt, used
+
+
+def test_a_wrong_solution_is_never_returned():
+    a, used = _attempts(13.7, 10.001)                        # off 37 %, then right
+    assert F.solve_checked("c", a, "SPOOLES", 0.02)[0] == "solution 2" and used == ["SPOOLES"] * 2
+    a, used = _attempts(13.7, 3.0, 10.0)
+    assert F.solve_checked("c", a, "SPOOLES", 0.02)[3] == "ITERATIVE CHOLESKY"
+    a, used = _attempts(None, 10.0)                          # no memory: straight to the iterative solver
+    assert F.solve_checked("c", a, "SPOOLES", 0.02)[0] == "solution 2" and used == ["SPOOLES", "ITERATIVE CHOLESKY"]
+    for bad in ((13.0, 13.0, 13.0), (float("nan"),) * 3, (None, None)):
+        with pytest.raises(SystemExit):
+            F.solve_checked("c", _attempts(*bad)[0], "SPOOLES", 0.02)
+
+
+def test_a_changed_load_or_strength_outdates_the_result():
+    import copy
+    cfg = F.load_config()
+    r = {"cases": {k: {"inputs": F.inputs_hash(cfg, k)} for k in ("recoil", "rear_socket_side")}}
+    assert F.outdated_inputs(r, cfg) == []
+    for path, value, want in ((("cases", "recoil", "load", "force"), [-60, -20, 0], {"recoil"}),
+                              (("materials", "PAHT-CF", "S_z"), 34, {"recoil", "rear_socket_side"}),
+                              (("joints", "foundation", "nominal"), 0.6, {"rear_socket_side"})):
+        c = copy.deepcopy(cfg)
+        d = c
+        for p in path[:-1]:
+            d = d[p]
+        d[path[-1]] = value
+        assert set(F.outdated_inputs(r, c)) == want
+    assert F.outdated_inputs({"cases": {"recoil": {}}}, cfg) == ["recoil"]
+
+
+def test_report_never_calls_a_failing_part_fine():
+    cfg = F.load_config()
+    r = {"build": "x", "material": "PAHT-CF", "plastic": "solid", "cases": {}, "not_run": ["recoil"],
+         "geometry": {"revision": "r1", "params": "p", "parts": {"main_body": "h"}},
+         "parts": {"main_body": {"sf": 1.5, "volume_cm3": 1, "candidate_cm3": 0, "groups": []},
+                   "hand_stop": {"sf": 30.0, "volume_cm3": 1, "candidate_cm3": 0, "groups": []}}}
+    md = F.report_md(r, cfg)
+    assert "main_body: SF 1.5, **below the gate**" in md and "hand_stop: SF 30.0, no reinforcement needed" in md
+    assert "revision r1" in md and "Not run: recoil" in md
