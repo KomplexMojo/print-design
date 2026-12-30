@@ -98,13 +98,18 @@ def inputs_hash(cfg, name) -> str:
     """Short hash of everything in the yaml that a case's result depends on: its loads and holds, the strengths, the
     print settings, the mesh settings and, for a joint case, the joint inputs."""
     cs = cfg["cases"].get(name)
-    use = [cs, cfg["settings"], cfg["materials"], cfg.get("print")] + ([cfg["joints"]] if cs and "joint" in cs else [])
+    # the energy limit accepts or refuses a solve, it doesn't change one: held at its first value here, so tightening it
+    # doesn't outdate sound results (outdated_inputs checks each result's own error against the limit instead)
+    st = dict(cfg["settings"], energy_tol=0.02)
+    use = [cs, st, cfg["materials"], cfg.get("print")] + ([cfg["joints"]] if cs and "joint" in cs else [])
     return hashlib.sha256(json.dumps(use, sort_keys=True).encode()).hexdigest()[:12]
 
 
 def outdated_inputs(results: dict, cfg) -> list[str]:
-    """Cases whose loads, strengths or settings changed in the yaml since they ran."""
-    return [k for k, c in results.get("cases", {}).items() if c.get("inputs") != inputs_hash(cfg, k)]
+    """Cases whose loads, strengths or settings changed in the yaml since they ran, or whose solve is off by more energy
+    than the limit allows now."""
+    return [k for k, c in results.get("cases", {}).items() if c.get("inputs") != inputs_hash(cfg, k)
+            or c.get("energy_error", 1.0) > cfg["settings"]["energy_tol"]]
 
 
 def stale(results: dict, stamp: dict) -> list[str]:
@@ -625,8 +630,9 @@ def write_view_layers(folder: Path, part, nodes, tris, u_nodes, peak):
 
 # ---------------------------------------------------------------------------------------------------- beso (optional)
 def solve_checked(name, attempt, solver, tol):
-    """Solve until the energy in the elements equals the loads' work. SPOOLES returned nonsense without an error twice on
-    2026-12-30 (rear_channel_hook: SF 0.09, then 2.18; front_socket_side: energy off 37 %). A wrong answer usually comes
+    """Solve until the energy in the elements equals the loads' work. SPOOLES returns nonsense without an error now and then:
+    twice in the first 50 or so solves of issue #107 (rear_channel_hook: SF 0.09, then 2.18), 8 times in about 110 in
+    issue #124, energy off by 3 % to 16000 %. A wrong answer usually comes
     right when solved again, so it gets one more go before the slow iterative solver; running out of memory doesn't.
     attempt(how) -> (work, stored, solution). Returns solution, work, the share it is off by, and the solver used."""
     tries, no_memory = ([solver] * 2 if solver == "SPOOLES" else [solver]) + ["ITERATIVE CHOLESKY"], set()

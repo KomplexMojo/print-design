@@ -313,7 +313,7 @@ def test_a_wrong_solution_is_never_returned():
 def test_a_changed_load_or_strength_outdates_the_result():
     import copy
     cfg = F.load_config()
-    r = {"cases": {k: {"inputs": F.inputs_hash(cfg, k)} for k in ("recoil", "rear_socket_side")}}
+    r = {"cases": {k: {"inputs": F.inputs_hash(cfg, k), "energy_error": 0.0} for k in ("recoil", "rear_socket_side")}}
     assert F.outdated_inputs(r, cfg) == []
     for path, value, want in ((("cases", "recoil", "load", "force"), [-60, -20, 0], {"recoil"}),
                               (("materials", "PAHT-CF", "S_z"), 34, {"recoil", "rear_socket_side"}),
@@ -325,6 +325,11 @@ def test_a_changed_load_or_strength_outdates_the_result():
         d[path[-1]] = value
         assert set(F.outdated_inputs(r, c)) == want
     assert F.outdated_inputs({"cases": {"recoil": {}}}, cfg) == ["recoil"]
+    tight = copy.deepcopy(cfg)                               # a tighter energy limit keeps sound solves, drops poor ones
+    tight["settings"]["energy_tol"] = 1e-4
+    assert F.outdated_inputs(r, tight) == []
+    r["cases"]["recoil"]["energy_error"] = 0.01
+    assert F.outdated_inputs(r, cfg) == ["recoil"]
 
 
 def test_report_never_calls_a_failing_part_fine():
