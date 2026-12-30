@@ -188,3 +188,16 @@ def test_mouth_gauge_is_the_real_socket_and_stands_flat():
     assert sum(f.area for f in g.faces() if f.geom_type == bd.GeomType.PLANE and abs(f.center().Y - low) < 1e-3) > 15 * 30
     overlap = lambda w: getattr(g & bd.Pos(p.rear_split + 7.5, p.oc_rb_y, 0) * bd.Box(14, w, w), "volume", 0.0)
     assert overlap(20.0) < 1e-3 < overlap(20.4)                        # a 20.0 bar goes in, a 20.4 one doesn't
+
+
+def test_spare_rounds_all_sit_at_the_same_height():
+    """The skin beside every bore's mouth is the comb's own side, 12.5 mm from the centre: nothing of the flare is left there."""
+    import numpy as np
+    import trimesh
+    m, v = trimesh.load(B1 / "rear_stock.stl"), F.Params(B1).values
+    side = 1 if v["round_side"] > 0 else -1
+    for i in range(6):
+        x = v["round_x0"] - 10 * i
+        pts = np.array([[x + dx, v["round_y0"] + dy, 40.0 * side] for dx, dy in ((4.0, 0), (0, 3.6), (0, -3.6))])
+        loc, _, _ = m.ray.intersects_location(pts, np.tile([0, 0, -side], (3, 1)), multiple_hits=False)
+        assert len(loc) == 3 and np.abs(loc[:, 2]).max() <= v["butt_w"] / 2 + 0.03, i + 1

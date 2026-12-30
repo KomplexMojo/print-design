@@ -49,7 +49,7 @@
 | forestock | 3.3 | 348.7..351.0 / -23.2..-18.4 / -31.5..-30.9 | ok: marking text (reads the right way round on both sides) |
 | forestock | 3.6 | 361.3..362.8 / -31.7..-25.9 / -31.5..-30.9 | ok: marking text (reads the right way round on both sides) |
 | forestock | 3.2 | 367.8..369.2 / -31.5..-26.1 / -31.5..-30.9 | ok: marking text (reads the right way round on both sides) |
-| rear_stock | 0 | | ok: mirror image (vol 455540 / 455540 mm3) |
+| rear_stock | 0 | | ok: mirror image (vol 455475 / 455475 mm3) |
 | grip_guard | 127.1 | -54.9..6.3 / -154.2..-69.0 / 2.7..16.1 | ok: guard rail edge round: OCCT builds the symmetric guard's round the same way round for either hand (one edge carved, see rounds_left_square), cosmetic, under 2 mm |
 | grip_guard | 127.1 | -54.9..6.3 / -154.2..-69.0 / -16.1..-2.7 | ok: guard rail edge round: OCCT builds the symmetric guard's round the same way round for either hand (one edge carved, see rounds_left_square), cosmetic, under 2 mm |
 | standing_block | 0 | | ok: mirror image (vol 55326 / 55326 mm3) |

@@ -887,7 +887,7 @@ def rear_stock(p, R, F):
         r = same_both_sides(p, R, r)
     r = bungee_slot(p, R, r)
     r = fork_window(p, R, F, r)
-    r = spare_rounds(p, r)
+    r = spare_rounds(p, r, F.solid_bar)
     if F.zero_support:
         return tie_off(p, r)
     # prone-strap tie-off hole through the toe, rims rounded
@@ -1198,7 +1198,9 @@ def rear_panel(p, R, r, plate_c):
     return r.clean() if hasattr(r, "clean") else r
 
 
-def spare_rounds(p, r):
+def spare_rounds(p, r, level=False):
+    """level (r69): the butt's flare moved back with the rear joint and reaches the front bore, so its skin is cut back
+    round each mouth to the comb's own side. Every rim lip then has the same height and every round sits as deep."""
     side = 1 if p.round_side > 0 else -1
     t = p.round_tilt
     d = Vector(-math.sin(t), 0, -side * math.cos(t))
@@ -1209,6 +1211,11 @@ def spare_rounds(p, r):
         for a, b, dia in ((-3, lip_end, p.round_lip_d), (lip_end, p.round_depth, p.round_bore_d)):
             c = bd.Solid.make_cylinder(dia / 2, b - a, bd.Plane(origin=P0 + d * a, z_dir=d))
             r = K.cut(r, c)
+        if level:                                       # 1 mm clear round the .22 LR rim; it opens toward the butt, up in print
+            face = bd.Solid.make_cylinder(p.round_pitch / 2 - 0.5, 20, bd.Plane(origin=P0 + Vector(0, 0, 0.02 * side), z_dir=Vector(0, 0, side)))
+            over = r & face                             # 0.02 off the comb's side: never face to face
+            if over is not None and sum(x.volume for x in over.solids()) > 0.01:
+                r = K.cut(r, face)
     return r
 
 
