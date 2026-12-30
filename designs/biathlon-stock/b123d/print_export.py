@@ -26,6 +26,7 @@ import numpy as np
 import trimesh
 
 import disclaimer
+import strength_zones as SZ
 
 PLATE = (340.0, 320.0, 340.0)          # H2S build volume X, Y, Z
 MATERIAL = {"main_body": "PAHT-CF", "forestock": "PAHT-CF", "rear_stock": "PAHT-CF", "hand_stop": "PAHT-CF", "grip_guard": "PAHT-CF", "standing_block": "PAHT-CF",
@@ -88,15 +89,61 @@ def _main_body():
     return rot([1, 0, 0], 90)
 
 
-def write_3mf(m, path, name):
-    """Minimal 3MF (core spec, mm): one object, one build item. Bambu Studio opens it as is."""
-    import zipfile
+ZONE_MIN_MM3 = 500.0       # a strength zone with less of the part in it than this has missed it
+
+
+def placed_zones(zones, m, M):
+    """The part's strength zones (strength_zones.py) where the part went: M is the matrix that turned and placed it, m
+    the placed part. Trimmed to 1 mm round the part and to the build volume. Stops if a zone misses the part."""
+    lo, hi = np.maximum(m.bounds[0] - 1, 0), np.minimum(m.bounds[1] + 1, PLATE)
+    room = trimesh.creation.box(bounds=[lo, hi])
+    out = []
+    for z in zones:
+        t = z.mesh.copy()
+        t.apply_transform(M)
+        t = trimesh.boolean.intersection([t, room], engine="manifold")
+        inside = trimesh.boolean.intersection([t, m], engine="manifold").volume if len(t.faces) else 0.0
+        if inside < ZONE_MIN_MM3:
+            raise RuntimeError(f"strength zone '{z.name}' misses its part ({inside:.0f} mm3 inside); see strength_zones.yaml")
+        out.append((z, t))
+    return out
+
+
+def _mesh_xml(m):
     v = "".join(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{z:.5f}"/>' for x, y, z in m.vertices)
     t = "".join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in m.faces)
+    return f"<mesh><vertices>{v}</vertices><triangles>{t}</triangles></mesh>"
+
+
+def _settings(name, top, zones):
+    """Metadata/model_settings.config, Bambu Studio's list of a built object's parts: object 1 is the plastic, the
+    others are modifiers that change the infill where they overlap it."""
+    from xml.sax.saxutils import quoteattr as q
+    meta = lambda k, v: f"<metadata key={q(k)} value={q(v)}/>"
+    parts = [f'<part id="1" subtype="normal_part">{meta("name", name)}</part>']
+    parts += [f'<part id="{i}" subtype="modifier_part">{meta("name", z.name)}'
+              f'{meta("sparse_infill_density", f"{z.infill * 100:g}%")}{meta("sparse_infill_pattern", z.pattern)}</part>'
+              for i, (z, _) in enumerate(zones, 2)]
+    return (f'<?xml version="1.0" encoding="UTF-8"?>\n<config><object id="{top}">{meta("name", name)}'
+            f'{"".join(parts)}</object></config>')
+
+
+def write_3mf(m, path, name, zones=()):
+    """Minimal 3MF (core spec, mm): one object, one build item. Bambu Studio opens it as is. zones: [(zone, placed
+    mesh)] from placed_zones; the part stays object 1 and the build item is then a parent holding it and the zones.
+    Object type "other" for the zones is what Bambu Studio itself writes for modifiers."""
+    import zipfile
+    top, extra, settings = 1, "", None
+    if zones:
+        top = len(zones) + 2
+        extra = "".join(f'<object id="{i}" type="other">{_mesh_xml(t)}</object>' for i, (_, t) in enumerate(zones, 2))
+        extra += (f'<object id="{top}" name="{name}" type="model"><components>'
+                  + "".join(f'<component objectid="{i}"/>' for i in range(1, top)) + "</components></object>")
+        settings = _settings(name, top, zones)
     model = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" '
              'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
-             f'<resources><object id="1" name="{name}" type="model"><mesh><vertices>{v}</vertices>'
-             f'<triangles>{t}</triangles></mesh></object></resources><build><item objectid="1"/></build></model>')
+             f'<resources><object id="1" name="{name}" type="model">{_mesh_xml(m)}</object>{extra}</resources>'
+             f'<build><item objectid="{top}"/></build></model>')
     ctypes = ('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
               'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.'
               'relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-'
@@ -108,6 +155,8 @@ def write_3mf(m, path, name):
         z.writestr("[Content_Types].xml", ctypes)
         z.writestr("_rels/.rels", rels)
         z.writestr("3D/3dmodel.model", model)
+        if settings:
+            z.writestr("Metadata/model_settings.config", settings)
 
 
 def overhang_area(m, limit_deg=45.0):
@@ -212,7 +261,7 @@ def main(build_dir, images=True):
     out = Path(build_dir)
     pdir = out / "print"
     pdir.mkdir(exist_ok=True)
-    rows = []
+    rows, zone_list = [], SZ.load()
     for name in MATERIAL:
         src = source(out, name)
         if not src.exists():
@@ -238,7 +287,8 @@ def main(build_dir, images=True):
         m.apply_transform(T)
         m, turn, P = fit_on_plate(m, with_matrix=True)
         m.export(pdir / f"{name}.stl")
-        write_3mf(m, pdir / f"{name}.3mf", name)
+        zones = SZ.zones(name, SZ.values(out)) if name in zone_list else []      # fits and test prints have none
+        write_3mf(m, pdir / f"{name}.3mf", name, placed_zones(zones, m, P @ T))
         step_src = src.with_suffix(".step")
         step_ok = None
         if step_src.exists():
@@ -253,13 +303,17 @@ def main(build_dir, images=True):
             plate_image(m, pdir / f"{name}.png", f"{name}: {how}, turned {turn:g} deg ({MATERIAL[name]})")
         rows.append({"part": name, "orientation": how, "turned_deg": turn, "size_mm": [round(v, 1) for v in ex],
                      "material": MATERIAL[name], "overhang_cm2": round(overhang_area(m) / 100, 1),
-                     "watertight": bool(m.is_watertight), "step": step_ok})
+                     "watertight": bool(m.is_watertight), "step": step_ok, "strength_zones": [z.name for z in zones]})
     (pdir / "print.json").write_text(json.dumps(rows, indent=1))
     disclaimer.copy_to(pdir)
     lines = [f"# Print files: {out.name}", "", disclaimer.BANNER, "",
-             "Open each .3mf in Bambu Studio (File > Import, or drag in). It is already in print orientation on the "
+             "Open each .3mf in Bambu Studio with File > Open Project. It is already in print orientation on the "
              "H2S plate: do not auto-orient. Then pick the preset, add supports only where listed in the print guide, "
              "slice and send.", "",
+             "The main body, forestock and rear stock files also hold their strength zones as modifiers (print guide, "
+             "\"Strength modifiers\"). Import, or \"import geometry only\", keeps the shapes but drops their "
+             "settings, so use Open Project and check the zones in the sliced preview. The .step and .stl files don't "
+             "have the zones.", "",
              "Each part is also here as `<part>.step`, the exact CAD solid in the same orientation and place. Import it "
              "in Bambu Studio the same way (File > Import) for smoother curves than the mesh: Bambu Studio meshes it on "
              "import (lower the linear and angle deflection in its STEP import dialog for finer curves). It needs no "

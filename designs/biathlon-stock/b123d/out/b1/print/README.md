@@ -2,7 +2,9 @@
 
 > **Academic use only. Any real use is at your own risk.** This stock design has not been tested, certified or approved for use on a real rifle. A printed stock can crack, break or come loose, which could injure people and damage an action and barrel worth around US$6,000. No warranty of any kind, no liability, not legal advice. Read DISCLAIMER.md before printing, fitting or shooting.
 
-Open each .3mf in Bambu Studio (File > Import, or drag in). It is already in print orientation on the H2S plate: do not auto-orient. Then pick the preset, add supports only where listed in the print guide, slice and send.
+Open each .3mf in Bambu Studio with File > Open Project. It is already in print orientation on the H2S plate: do not auto-orient. Then pick the preset, add supports only where listed in the print guide, slice and send.
+
+The main body, forestock and rear stock files also hold their strength zones as modifiers (print guide, "Strength modifiers"). Import, or "import geometry only", keeps the shapes but drops their settings, so use Open Project and check the zones in the sliced preview. The .step and .stl files don't have the zones.
 
 Each part is also here as `<part>.step`, the exact CAD solid in the same orientation and place. Import it in Bambu Studio the same way (File > Import) for smoother curves than the mesh: Bambu Studio meshes it on import (lower the linear and angle deflection in its STEP import dialog for finer curves). It needs no orientation either. The .3mf and .stl are unchanged.
 

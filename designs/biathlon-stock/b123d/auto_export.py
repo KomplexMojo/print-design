@@ -105,10 +105,12 @@ def version_of(repo: Path, sha: str, cache: Path):
 
 
 def _mesh_3mf(data: bytes):
-    """Vertices and triangles of a one-object 3MF (as print_export.py writes it)."""
+    """Vertices and triangles of the part in a 3MF as print_export.py writes it: object 1. Any later object is a
+    strength zone (a modifier, not plastic) or the parent that holds them."""
     import io
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         xml = z.read(next(n for n in z.namelist() if n.endswith(".model"))).decode()
+    xml = re.search(r'<object id="1" .*?</object>', xml, re.S).group(0)
     vs = [tuple(map(float, m)) for m in re.findall(r'<vertex x="([^"]+)" y="([^"]+)" z="([^"]+)"', xml)]
     ts = [tuple(map(int, m)) for m in re.findall(r'<triangle v1="(\d+)" v2="(\d+)" v3="(\d+)"', xml)]
     return vs, ts

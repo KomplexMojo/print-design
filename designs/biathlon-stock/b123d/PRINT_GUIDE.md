@@ -185,7 +185,7 @@ Final parts run a 0.6 mm hardened nozzle at 0.24 mm layers; prototypes run a 0.4
 | --- | --- | --- | --- | --- | --- |
 | Main body | PAHT-CF | 8 (about 5 mm) | 50 % gyroid | 7 / 6 | none or 2 mm max, mouse ears at both ends (2 mm to the plate edge) |
 | Forestock | PAHT-CF, or ASA (its loads land on the beam) | 6 | 40 % gyroid | 7 / 6 | 8 mm, outer only |
-| Rear stock | PAHT-CF | 6 | 40 % gyroid, 100 % in a modifier from X -240 to the butt | 7 / 6 | 12 mm, outer only |
+| Rear stock | PAHT-CF | 6 | 40 % gyroid, 100 % rectilinear in a modifier from X -240 to the butt | 7 / 6 | 12 mm, outer only |
 | Hand stop | PAHT-CF | 6 | 100 % | 7 / 6 | 5 mm, outer only |
 | Grip guard | PAHT-CF | 8 | 60 % gyroid | 7 / 6 | 8 mm, outer only |
 | Standing block | PAHT-CF | 6 | 40 % gyroid | 6 / 6 | 5 mm |
@@ -223,13 +223,23 @@ Sources: [Bambu PAHT-CF data sheet](https://cdn.shopify.com/s/files/1/0380/5149/
 
 ### Strength modifiers
 
-| Part | Zone | Modifier |
-| --- | --- | --- |
-| Main body | Wrist and grip root, X -105 to -30 | 10 walls, 60 % gyroid |
-| Main body | Round each side screw and the underside screw (X 207, 150, -104) | cylinder 20 mm, 100 % |
-| Forestock | Hand stop key pocket and sling bolt hole | box, 100 % |
-| Forestock | Harness boss | box over the boss, 100 % |
-| Rear stock | Hook, comb arm and both struts, X -240 to the butt | 100 % gyroid, 8 walls |
+The print files of these parts already hold these zones as modifiers, for the prototype and the final print (`strength_zones.yaml`, the only list; the strength check and the weight estimate use it too). They follow the athlete's fit and either hand; the places below are b1's, X forward from the trigger, Y up from the bore, Z to the shooter's right. They change the infill only: a modifier adds no plastic, so holes stay open, and the walls stay the part's own, so no line shows on the outside.
+
+| Part | Zone | Shape and place (b1) | Infill |
+| --- | --- | --- | --- |
+| Main body | Wrist and grip root | box, X -105 to -30 | 60 % gyroid |
+| Main body | Front side screw, right | cylinder 20 mm across at X 207, Y -29, Z 10 to 26 | 100 % rectilinear |
+| Main body | Front side screw, left | cylinder 20 mm across at X 207, Y -29, Z -26 to -10 | 100 % rectilinear |
+| Main body | Rear side screw, right | cylinder 20 mm across at X -104, Y -36, Z 10 to 26 | 100 % rectilinear |
+| Main body | Rear side screw, left | cylinder 20 mm across at X -104, Y -36, Z -26 to -10 | 100 % rectilinear |
+| Main body | Underside screw | cylinder 20 mm across at X 150, Z 0, Y -63 to -39 | 100 % rectilinear |
+| Forestock | Hand stop key pocket and sling bolt | box, X 350 to 393, Y -51 to -39, Z -12 to 12 | 100 % rectilinear |
+| Forestock | Harness boss | box, X 360 to 416, Y -41 to -15, Z 18 to 34 | 100 % rectilinear |
+| Rear stock | Hook, comb arm and struts | box, X the end to -240 | 100 % rectilinear |
+
+- Open the `.3mf` with **File > Open Project**. Import, or "import geometry only", keeps the shapes but drops their settings.
+- Not yet sliced in Bambu Studio. Until one part has been checked, look at the sliced preview: the zones must be solid (the wrist denser) and every hole open. If a zone is missing, add it by hand.
+- 100 % is rectilinear, because Bambu Studio refuses gyroid at 100 %.
 
 ## Seams, finish and post-processing
 

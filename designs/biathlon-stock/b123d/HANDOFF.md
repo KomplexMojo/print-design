@@ -92,8 +92,10 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
   with the PRINT_GUIDE walls / infill / modifiers (PLA and PETG prototype, PAHT-CF final), the hardware, and the
   rifle (published 1827F barrelled action and magazine weights, estimated sights and rounds). Writes `weight.json` and
   `weight.md`, checks IBU-6 (3.5 kg without mags). The builder runs it after the print export and puts the summary in
-  status.json as `"weight"`; advisory, it never blocks. Keep its `FINAL` / `MODIFIERS` tables in line with
-  PRINT_GUIDE "Material and part" and "Strength modifiers" when those change.
+  status.json as `"weight"`; advisory, it never blocks. Keep its `FINAL` table in line with
+  PRINT_GUIDE "Material and part" when that changes.
+- `strength_zones.yaml` + `strength_zones.py OUT` (#125): the one list of denser-infill zones. `print_export.py` writes them
+  into the 3MF as modifiers; the strength check, the weight estimate and the guide's table use the same list.
 - `verify.py`: part-by-part comparison against any export; `compare_exports.py`: same-geometry check of two builds;
   `render.py DIR --stock`: whole-stock check views; `render.py DIR --image`: shaded image of the completed stock, on
   demand; `auto_export.py`: the drive export (by command, after Darren's yes; makes the full render).

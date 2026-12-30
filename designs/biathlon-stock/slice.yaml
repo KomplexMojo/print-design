@@ -16,7 +16,8 @@ sets:
       paht-cf: "Stock PAHT-CF final @H2S 0.6"
       asa: "Stock ASA final @H2S 0.6"
 
-# by_hand: what Bambu Studio's command line cannot do; printed after every slice of that part.
+# by_hand: what Bambu Studio's command line cannot do; printed after every slice of that part. The strength modifiers
+# are in the print files since #125; their lines stay until a real slice has shown them (then remove them here).
 parts:
   main_body:
     proto: {process: "Stock proto main 0.24 @H2S 0.4", material: pla}
@@ -32,7 +33,7 @@ parts:
   rear_stock:
     proto: {process: "Stock proto rear 0.24 @H2S 0.4", material: pla}
     final: {process: "Stock final rear 0.24 @H2S 0.6", material: paht-cf}
-    by_hand: ["Add the modifier from X -240 to the butt: 100 % gyroid, 8 walls. Glue the whole footprint."]
+    by_hand: ["Add the modifier from X -240 to the butt: 100 % rectilinear. Glue the whole footprint."]
   hand_stop:
     proto: {process: "Stock proto hand stop 0.24 @H2S 0.4", material: pla}
     final: {process: "Stock final hand stop 0.24 @H2S 0.6", material: paht-cf}

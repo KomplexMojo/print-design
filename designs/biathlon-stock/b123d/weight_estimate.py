@@ -5,8 +5,8 @@
 What it adds up (about 5 s, no CAD kernel; reads the build's STL exports):
   - every printed part, from its mesh, as the slicer would fill it: a solid shell (walls on the sides, top and bottom
     layers on faces within 45 degrees of flat in that part's print orientation, print_export.orientation) and the
-    rest at the infill percentage, with the strength modifiers that span whole X ranges. Settings per part follow
-    PRINT_GUIDE.md "Material and part" and "Strength modifiers"; three profiles: PLA prototype, PETG prototype,
+    rest at the infill percentage, denser in the strength zones (strength_zones.yaml, the same ones as in the print
+    files). Settings per part follow PRINT_GUIDE.md "Material and part"; three profiles: PLA prototype, PETG prototype,
     PAHT-CF final (ASA caps).
   - the bought hardware modelled in the build (hardware/*.stl): screws, nuts, washers in A2 steel, pillars in
     aluminium; the 20x20 V-slot beams at the catalogue mass per metre (the modelled section is simplified); the
@@ -15,7 +15,7 @@ What it adds up (about 5 s, no CAD kernel; reads the build's STL exports):
     weight) and rounds, at their positions in the design frame (X forward from the trigger, Y up from the bore).
 
 Each rifle row says where its number comes from and whether it is published or an estimate. The printed weights
-are an estimate (about +-10 %: slicer line overlap, seams, supports and the small modifier boxes are not modelled);
+are an estimate (about +-10 %: slicer line overlap, seams and supports are not modelled);
 calibrate them against the first weighed print. The IBU check is the rule's rifle weight (IBU 3.1.6.4 i, DESIGN_CONSTRAINTS
 IBU-6): at least 3.5 kg with accessories, without magazines and ammunition.
 """
@@ -33,6 +33,7 @@ import trimesh
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import strength_zones as SZ  # noqa: E402
 
 # ------------------------------------------------------------------------------------------------ materials, g/cm3
 DENSITY = {
@@ -60,11 +61,6 @@ FINAL = {
     "bungee_clamp": ("PAHT-CF", 4, 0.40, 5, 5),
 }
 PROTO = {"walls": 4, "infill": 0.20, "top": 4, "bottom": 4}
-# strength modifiers over whole X ranges (design frame): part -> [(x0, x1, walls, infill)], both profiles
-MODIFIERS = {
-    "main_body": [(-105.0, -30.0, 10, 0.60)],          # wrist and grip root
-    "rear_stock": [(-1e4, -240.0, 8, 1.00)],           # hook, comb arm and struts, X -240 to the butt
-}
 PROFILES = {
     "proto_pla": {"label": "Prototype, PLA Basic (0.4 nozzle)", "line_w": 0.42, "layer_h": 0.24},
     "proto_petg": {"label": "Prototype, PETG HF (0.4 nozzle)", "line_w": 0.42, "layer_h": 0.24},
@@ -117,28 +113,16 @@ def _params(build: Path) -> dict:
     return {k: v.get("value_mm") for k, v in json.loads(pj.read_text())["params"].items()}
 
 
-def _tets(m: trimesh.Trimesh, apex: np.ndarray):
-    """Signed volume and centroid of each tetrahedron (apex, triangle)."""
-    t = m.triangles - apex
-    vol = np.einsum("ij,ij->i", t[:, 0], np.cross(t[:, 1], t[:, 2])) / 6.0
-    cen = apex + t.sum(axis=1) / 4.0
-    return vol, cen
+def print_up(build: Path, name: str, m: trimesh.Trimesh) -> np.ndarray:
+    """The printer's Z axis in the design frame, for a part in its print orientation."""
+    import print_export as PE
+    R, _ = PE.orientation(name, m, PE.face_side(build))
+    return np.linalg.inv(R[:3, :3]) @ np.array([0.0, 0.0, 1.0])
 
 
-def _zone(m, x0, x1):
-    """Volume and centroid of the solid between X x0 and x1 (triangles picked by mask). A tetra apex on the cut
-    plane gives the cap faces zero volume, so the sum over the zone's own triangles is the zone's volume."""
-    out_v, out_c = 0.0, np.zeros(3)
-    for c, sgn in ((x1, 1.0), (x0, -1.0)):
-        sel = m.triangles_center[:, 0] < c
-        vol, cen = _tets(m, np.array([c, 0.0, 0.0]))
-        out_v += sgn * vol[sel].sum()
-        out_c += sgn * (vol[sel, None] * cen[sel]).sum(axis=0)
-    return out_v, (out_c / out_v if out_v else np.zeros(3))
-
-
-def printed_part(m: trimesh.Trimesh, name: str, up: np.ndarray, prof: str) -> dict:
-    """Mass (g) and centre of gravity of one printed part with one profile's settings."""
+def printed_part(m: trimesh.Trimesh, name: str, up: np.ndarray, prof: str, zones=()) -> dict:
+    """Mass (g) and centre of gravity of one printed part with one profile's settings and its strength zones
+    (strength_zones.zones): shell everywhere, the part's infill behind it, a zone's own infill inside the zone."""
     pr = PROFILES[prof]
     fm, fw, fi, ft, fb = FINAL.get(name, ("PAHT-CF", 6, 0.40, 6, 6))
     if prof == "final":
@@ -147,39 +131,28 @@ def printed_part(m: trimesh.Trimesh, name: str, up: np.ndarray, prof: str) -> di
         mat = "PLA" if prof == "proto_pla" else "PETG"
         walls, infill, top, bot = PROTO["walls"], PROTO["infill"], PROTO["top"], PROTO["bottom"]
     rho = DENSITY[mat][0] / 1000.0                     # g/mm3
-    cz = m.face_normals @ up                            # +1 faces up (top), -1 faces down (bottom)
-    area = m.area_faces
-    xc = m.triangles_center[:, 0]
-    zones = [(-1e4, 1e4, walls, infill)]
-    for x0, x1, w, f in MODIFIERS.get(name, []):
-        zones.append((x0, x1, max(w, walls), max(f, infill)))
-    total_v = m.volume
-    mass, moment, used = 0.0, np.zeros(3), np.zeros(len(area), bool)
-    rem_v, rem_c = total_v, m.center_mass * total_v
-    for i, (x0, x1, w, f) in enumerate(zones[1:] + zones[:1]):
-        if i < len(zones) - 1:                         # a modifier zone
-            sel = (xc >= x0) & (xc < x1)
-            v, c = _zone(m, x0, x1)
-            rem_v -= v
-            rem_c -= c * v
-        else:                                          # the rest of the part, default settings
-            sel = ~used
-            v, c = rem_v, (rem_c / rem_v if rem_v else np.zeros(3))
-        used |= sel
-        t = np.where(cz[sel] > FLAT_COS, top * pr["layer_h"],
-                     np.where(cz[sel] < -FLAT_COS, bot * pr["layer_h"], w * pr["line_w"]))
-        vs = float((area[sel] * t).sum())
-        cs = (m.triangles_center[sel] * (area[sel] * t)[:, None]).sum(axis=0) / vs if vs else c
+
+    def shell_and_core(s, skin):
+        """((volume, centroid) of the shell under the skin faces, the same of what is left for infill)."""
+        cz, area, v, c = s.face_normals @ up, s.area_faces, s.volume, s.center_mass    # cz +1 faces up, -1 down
+        t = np.where(cz > FLAT_COS, top * pr["layer_h"], np.where(cz < -FLAT_COS, bot * pr["layer_h"], walls * pr["line_w"]))
+        w = area * t * skin
+        vs = float(w.sum())
         if vs >= v:                                    # thin: all shell, solid
-            vs, cs = v, c
-        vi = v - vs
-        ci = (c * v - cs * vs) / vi if vi > 1e-6 else c
-        mm = rho * (vs + f * vi)
-        mass += mm
-        moment += rho * (vs * cs + f * vi * ci)
+            return (v, c), (0.0, c)
+        cs = (s.triangles_center * w[:, None]).sum(axis=0) / vs if vs else c
+        return (vs, cs), (v - vs, (c * v - cs * vs) / (v - vs))
+
+    (vs, cs), (vi, ci) = shell_and_core(m, np.ones(len(m.faces), bool))
+    mass = rho * (vs + infill * vi)
+    moment = rho * (vs * cs + infill * vi * ci)
+    for z, s, skin in SZ.pieces(m, list(zones)):       # the zone's core, from the part's infill to the zone's
+        _, (vz, c) = shell_and_core(s, skin)
+        mass += rho * (z.infill - infill) * vz
+        moment = moment + rho * (z.infill - infill) * vz * c
     cg = moment / mass if mass else np.zeros(3)
     return {"g": round(mass, 1), "material": mat, "walls": walls, "infill": infill,
-            "volume_cm3": round(total_v / 1000, 1), "x": round(float(cg[0]), 1), "y": round(float(cg[1]), 1),
+            "volume_cm3": round(m.volume / 1000, 1), "x": round(float(cg[0]), 1), "y": round(float(cg[1]), 1),
             "z": round(float(cg[2]), 1)}
 
 
@@ -229,15 +202,12 @@ def _cg(rows):
 
 def estimate(build: Path) -> dict:
     build = Path(build)
-    import print_export as PE
     p = _params(build)
-    fs = PE.face_side(build)
     parts = [n for n in FINAL if (build / f"{n}.stl").exists()]
     meshes = {n: trimesh.load(build / f"{n}.stl", force="mesh") for n in parts}
-    ups = {}
-    for n, m in meshes.items():
-        R, _ = PE.orientation(n, m, fs)
-        ups[n] = np.linalg.inv(R[:3, :3]) @ np.array([0.0, 0.0, 1.0])   # printer Z up, in the design frame
+    ups = {n: print_up(build, n, m) for n, m in meshes.items()}
+    listed = SZ.load()
+    zones = {n: SZ.zones(n, p, listed) for n in parts}
     hw = hardware(build)
     hw_g = sum(r["g"] for r in hw)
     rifle = rifle_rows(p)
@@ -252,7 +222,7 @@ def estimate(build: Path) -> dict:
     for prof, pr in PROFILES.items():
         printed = []
         for n in parts:
-            r = printed_part(meshes[n], n, ups[n], prof)
+            r = printed_part(meshes[n], n, ups[n], prof, zones[n])
             printed.append({"part": n, **r})
         pg = sum(r["g"] for r in printed)
         stock_rows = [{"g": r["g"], "x": r["x"], "y": r["y"]} for r in printed] + hw
@@ -312,8 +282,8 @@ def report(res: dict) -> str:
           for r in res["rifle_parts"]]
     L += ["", "## Notes", ""] + [f"- {n}" for n in res["notes"]] + [
         "- Densities: " + "; ".join(f"{k} {v[0]} ({v[1]})" for k, v in DENSITY.items()) + ".",
-        "- Not modelled: the small strength modifiers (20 mm cylinders round the heart screws, forestock boxes), supports, "
-        "glue, paint, the butt pad.", ""]
+        "- Printed weights include the strength zones in the print files (strength_zones.yaml). Not modelled: supports, glue, "
+        "paint, the butt pad.", ""]
     return "\n".join(L)
 
 

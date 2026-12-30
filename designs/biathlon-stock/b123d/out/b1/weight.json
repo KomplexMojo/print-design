@@ -109,25 +109,25 @@
    "printed": [
     {
      "part": "main_body",
-     "g": 345.7,
+     "g": 341.1,
      "material": "PLA",
      "walls": 4,
      "infill": 0.2,
      "volume_cm3": 554.7,
-     "x": 33.6,
-     "y": -32.0,
-     "z": 1.0
+     "x": 40.5,
+     "y": -32.2,
+     "z": 0.9
     },
     {
      "part": "forestock",
-     "g": 281.3,
+     "g": 298.4,
      "material": "PLA",
      "walls": 4,
      "infill": 0.2,
      "volume_cm3": 461.4,
-     "x": 345.9,
-     "y": -27.3,
-     "z": -2.7
+     "x": 348.0,
+     "y": -27.6,
+     "z": -1.7
     },
     {
      "part": "rear_stock",
@@ -136,7 +136,7 @@
      "walls": 4,
      "infill": 0.2,
      "volume_cm3": 460.5,
-     "x": -306.2,
+     "x": -306.3,
      "y": -57.2,
      "z": 0.1
     },
@@ -196,48 +196,48 @@
      "z": -9.4
     }
    ],
-   "printed_g": 1297,
-   "stock_g": 1663,
+   "printed_g": 1310,
+   "stock_g": 1676,
    "stock_cg": [
-    7.1,
-    -44.8
+    12.2,
+    -44.7
    ],
-   "rifle_no_mags_g": 3783,
-   "rifle_ready_g": 4031,
+   "rifle_no_mags_g": 3796,
+   "rifle_ready_g": 4043,
    "rifle_cg": [
-    133.9,
-    -19.3
+    135.6,
+    -19.4
    ],
-   "cg_vs_factory_mm": -6,
-   "cg_ahead_of_block_mm": 96,
+   "cg_vs_factory_mm": -4,
+   "cg_ahead_of_block_mm": 98,
    "ibu_ok": true,
-   "ibu_margin_g": 283,
-   "vs_factory_bionic_g": 323
+   "ibu_margin_g": 296,
+   "vs_factory_bionic_g": 336
   },
   "proto_petg": {
    "label": "Prototype, PETG HF (0.4 nozzle)",
    "printed": [
     {
      "part": "main_body",
-     "g": 348.5,
+     "g": 343.9,
      "material": "PETG",
      "walls": 4,
      "infill": 0.2,
      "volume_cm3": 554.7,
-     "x": 33.6,
-     "y": -32.0,
-     "z": 1.0
+     "x": 40.5,
+     "y": -32.2,
+     "z": 0.9
     },
     {
      "part": "forestock",
-     "g": 283.5,
+     "g": 300.8,
      "material": "PETG",
      "walls": 4,
      "infill": 0.2,
      "volume_cm3": 461.4,
-     "x": 345.9,
-     "y": -27.3,
-     "z": -2.7
+     "x": 348.0,
+     "y": -27.6,
+     "z": -1.7
     },
     {
      "part": "rear_stock",
@@ -246,7 +246,7 @@
      "walls": 4,
      "infill": 0.2,
      "volume_cm3": 460.5,
-     "x": -306.2,
+     "x": -306.3,
      "y": -57.2,
      "z": 0.1
     },
@@ -306,57 +306,57 @@
      "z": -9.4
     }
    ],
-   "printed_g": 1308,
-   "stock_g": 1674,
+   "printed_g": 1320,
+   "stock_g": 1686,
    "stock_cg": [
-    6.9,
-    -44.8
+    12.0,
+    -44.7
    ],
-   "rifle_no_mags_g": 3794,
-   "rifle_ready_g": 4041,
+   "rifle_no_mags_g": 3806,
+   "rifle_ready_g": 4054,
    "rifle_cg": [
-    133.5,
+    135.2,
     -19.4
    ],
-   "cg_vs_factory_mm": -6,
-   "cg_ahead_of_block_mm": 96,
+   "cg_vs_factory_mm": -5,
+   "cg_ahead_of_block_mm": 98,
    "ibu_ok": true,
-   "ibu_margin_g": 294,
-   "vs_factory_bionic_g": 334
+   "ibu_margin_g": 306,
+   "vs_factory_bionic_g": 346
   },
   "final": {
    "label": "Final, PAHT-CF (ASA caps, 0.6 nozzle)",
    "printed": [
     {
      "part": "main_body",
-     "g": 526.7,
+     "g": 521.6,
      "material": "PAHT-CF",
      "walls": 8,
      "infill": 0.5,
      "volume_cm3": 554.7,
-     "x": 50.4,
+     "x": 52.2,
      "y": -32.1,
      "z": 0.8
     },
     {
      "part": "forestock",
-     "g": 428.9,
+     "g": 433.7,
      "material": "PAHT-CF",
      "walls": 6,
      "infill": 0.4,
      "volume_cm3": 461.4,
-     "x": 346.2,
+     "x": 346.6,
      "y": -27.4,
-     "z": -2.6
+     "z": -2.4
     },
     {
      "part": "rear_stock",
-     "g": 475.1,
+     "g": 475.2,
      "material": "PAHT-CF",
      "walls": 6,
      "infill": 0.4,
      "volume_cm3": 460.5,
-     "x": -293.5,
+     "x": -293.6,
      "y": -54.8,
      "z": 0.1
     },
@@ -419,13 +419,13 @@
    "printed_g": 1734,
    "stock_g": 2100,
    "stock_cg": [
-    45.4,
+    46.5,
     -44.5
    ],
    "rifle_no_mags_g": 4220,
    "rifle_ready_g": 4467,
    "rifle_cg": [
-    139.5,
+    140.0,
     -21.7
    ],
    "cg_vs_factory_mm": 0,
