@@ -80,6 +80,102 @@ cases:
       box: {x: ["act_screw_rear_x - 15", "act_screw_front_x + 15"], y: [-22, 0], z: ["-act_bed_r - 1", "act_bed_r + 1"]}
       force: [-50, -20, 0]
 
+# ---------------------------------------------------------------------------------------------------- joints (issue #107)
+# Hand checks in joint_checks.py: beams, sockets, T-nuts, slip, dovetail, drops. Source keys: MODEL = design_params.py;
+# WEB = read in a web search summary 2026-12-30, the page itself not opened; RECALL = standard value from memory, not
+# looked up; ASSUMED = a judgement with nothing behind it yet. Everything but MODEL needs a reviewer's eye.
+joints:
+  mass: 4.5               # kg, whole rifle with sling and magazines (weight.json 4.2 kg + allowance; the 4.5 kg of JNT-7)
+  beam:                   # the aluminium V-slot bar, 20 x 20, slot 6
+    E: 69000              # MPa, RECALL (any 6000-series aluminium)
+    I: 6530               # mm4, WEB: lowest of three makers' 2020 V-slot figures (6530, 6890, 7200)
+    W: 653                # mm3, I / 10
+    A: 169                # mm2, WEB
+    Rp02: 110             # MPa, yield. RECALL: ASTM B221 6063-T5 minimum. Darren's bar has no stated temper
+    Rp02_source: 6063-T5 minimum from memory, the bar's temper is not known
+    lip: 1.8              # mm, MODEL (oc_tip note, measured)
+    throat: 6.2           # MODEL oc_slot_w
+    mouth: 9.2            # MODEL oc_v_w
+    cavity: 11.0          # MODEL (oc_slot_d note)
+    bearing_w: 10.8       # mm of each 20 mm face that can press on the print: the slot's 9.2 mm mouth carries nothing
+  foundation:             # wall stiffness, N/mm per mm of beam, as a fraction of the part's lower E. ASSUMED range
+    low: 0.2              # infill close behind a thin wall
+    nominal: 0.5          # strip on a deep solid, usual 0.5 to 1
+    high: 1.5
+    vice: 100000           # steel jaws in the proof-load set-up
+  screw:                  # DIN 7984 M5, A2-70
+    d: 5.0
+    pitch: 0.8
+    area: 14.2            # mm2, stress area, RECALL ISO 898-1
+    Rm: 700               # MPa, RECALL ISO 3506 A2-70
+    Rp02: 450
+    head_factor: 0.8      # low heads hold less than full-height ones, RECALL DIN 7984 note
+    head_d: 8.5           # MODEL cap_head_d
+    hole_d: 5.5           # MODEL cap_screw_d
+    torque: 1.0           # N m. ASSUMED: the design states no tightening torque
+    K: 0.2                # torque = K d F. ASSUMED; dry stainless can be 0.3, wet Loctite 0.15
+    kept: 0.5             # share of the clamp left after the plastic creeps. ASSUMED, no test
+  tnut:
+    tip: 5.0              # MODEL oc_tip: how far the screw reaches past the bar's face
+    thick: 4.2            # MODEL, measured
+    width: 10.0
+    length: 15.0
+    Rm: 400               # MPa. ASSUMED mild steel, the nuts have no stated grade
+    lead_loss: 0.8        # mm of thread not counted: end chamfers
+  square_nut: {s: 8.0, m: 2.5, Rm: 500}     # DIN 562 M5 A2-50. RECALL
+  friction: {print_on_beam: 0.2, nut_on_lip: 0.2}     # ASSUMED, dry; no figure found for PA-CF on aluminium
+  defs:                   # face_x: the joint face; yc, zc: beam centre; gaps per side
+    front: {part: forestock, out: 1, face_x: front_split, yc: oc_fb_y, zc: 0, socket_len: front_split - oc_fb_x0,
+            channel_len: oc_fb_x1 - front_split, socket_gap: oc_sock_fit, channel_gap: oc_fit}
+    rear: {part: rear_stock, out: -1, face_x: rear_split, yc: oc_rb_y, zc: 0, socket_len: oc_rb_x1 - rear_split,
+           channel_len: rear_split - oc_rb_x0, socket_gap: oc_sock_fit, channel_gap: oc_fit}
+  systems:                # force (N) at a point; forces are those of the load case of the same name
+    harness_hang: {joint: front, force: [200, 0, "100 * face_side"], at: [harness_front_position, mini_y, "face_side * 30"],
+                   why: "carried on the back, 5 g shock on the harness boss"}
+    sling_prone: {joint: front, force: [-230, -95, 0], at: [sling_hole_x, sling_slot_y, 0], why: prone sling pull}
+    forend_hand_prone: {joint: front, force: [0, 250, 0], at: [handstop_position - 37, -forend_fore_depth, 0], why: support hand presses up}
+    forend_side_knock: {joint: front, force: [0, 0, -150], at: [forend_tip - 20, oc_fb_y, 0], why: knocked sideways at the nose}
+    butt_hook_proof: {joint: rear, force: [0, 250, 0], at: [-lop_heel - hook_reach + 5, hook_tip_y, 0],
+                      why: "250 N up at the bottom hook's tip (JNT-9; the part case spreads it over the whole hook)"}
+    hook_tip_hang: {joint: rear, force: [0, -250, 0], at: [-lop_heel - hook_reach + 5, hook_tip_y, 0], why: 25 kg hung from the bottom hook's tip}
+    shoulder_push: {joint: rear, force: [300, 0, 0], at: [-lop_heel, -buttplate_drop, 0], why: butt plate pushed into the shoulder}
+    cheek_press: {joint: rear, force: [0, -80, "-40 * face_side"], at: ["-lop_heel + comb_length / 2", comb_top, 0], why: cheek on the comb}
+    butt_side_knock: {joint: rear, force: [0, 0, -150], at: [-lop_heel, -buttplate_drop, 0], why: "knocked sideways at the butt, same force as at the nose. ASSUMED"}
+    rear_harness_pull: {joint: rear, force: [-221, 0, 0], at: [bungee_x, bungee_y, 0], why: "all of the 221 N harness load (JNT-9) on the rear bungees, straight back"}
+    proof_hook_tip: {joint: rear, force: [0, -250, 0], at: [-lop_heel - hook_reach + 5, hook_tip_y, 0], material: PETG, clamp: {free: 0},
+                     why: "proof load D5: PETG rear stock, beam in a vice right up to the joint face"}
+    proof_hook_tip_free20: {joint: rear, force: [0, -250, 0], at: [-lop_heel - hook_reach + 5, hook_tip_y, 0], material: PETG, clamp: {free: 20},
+                     why: "the same with 20 mm of bare beam between vice and rear stock"}
+    proof_top_hook: {joint: rear, force: [0, -250, 0], at: ["-lop_heel - 31", 28, 0], material: PETG, clamp: {free: 0},
+                     why: "proof load D5, second hang: top hook's tip"}
+  fasteners:              # outside pull on one screw, N (statics worked in the expression), and the print under its head
+    sling_bolt:           # pull straight down + the slot's height below the joint face tips the hand stop about its rear edge
+      {pull: "95 + 230 * (-forend_fore_depth - sling_slot_y) / (sling_hole_x - handstop_position)", seat_t: "-forend_fore_depth - (sling_chan_y + sling_chan_h / 2)",
+       why: "sling_prone on the hand stop's M5 x 35"}
+    grip_screw:           # grip pulled down 100, pushed forward 150, sideways 60 at mid grip; the front tab is the pivot,
+                          # the guard's 32 mm width resists the roll. Worst signs of grip_torque's force
+      {pull: "(100 * (guard_front_x + 2 + 57) + 150 * 54) / (guard_front_x + 2 - lu_rs_x) + 60 * 56 / (guard_width / 2)",
+       seat_t: "-49 - (oc_rb_bot + oc_tip - lu_rs_len)", why: "grip_pull on the grip guard's M5 x 12"}
+    block_lock:           # the block rocking sideways, all of it on the lock screw (the dovetail would share)
+      {pull: "150 * (block_height - blk_mount_y) / (guard_width / 2)", seat_t: "lu_ss_len - 2.5 - lu_lk_skin - lu_dv_h", nut: square,
+       why: "block_side on the block's M5 x 20 and square nut"}
+  slip_groups:            # screws that hold each part on its beam against the largest pull that opens the joint
+    front_forestock: {joint: front, n: 4, why: "F1, F3, sling bolt, F4"}
+    front_main_body: {joint: front, n: 3, why: "two side screws and the underside screw"}
+    rear_rear_stock: {joint: rear, n: 4, why: "R1 both sides, R2, R3"}
+    rear_main_body: {joint: rear, n: 2, why: "two side screws (the grip guard's screw is not counted)"}
+  dovetail:
+    side: 150             # N at the block's lowest edge. ASSUMED, as the other knocks
+    pull: 45              # N, the rifle's weight hanging on the block
+    sizes: {arm: block_height - blk_mount_y, neck_w: lu_dv_w, length: 45, hole: cap_screw_d, tail_h: lu_dv_h, mount_w: guard_width}
+    why: 150 N sideways at the block's bottom edge plus the rifle's weight pulling it off
+  drops:                  # target_mm: 1 m on the butt is the brief's test; 0.5 m is a standing rifle's centre falling over, ASSUMED
+    butt_flat: {case: shoulder_push, target_mm: 1000, why: straight down on the butt plate}
+    hook_tip: {case: hook_tip_up, system: butt_hook_proof, target_mm: 1000, why: down on the bottom hook's tip}
+    nose_side: {case: forend_side_knock, system: forend_side_knock, target_mm: 500, why: falls over sideways onto the nose}
+    butt_side: {case: butt_side_knock, system: butt_side_knock, target_mm: 500, why: falls over sideways onto the butt}
+    block_down: {case: block_palm, target_mm: 500, why: down on the standing block}
+
 # Never proposed for removal (besides the skin and anything near a bought part). Boxes per part.
 locked:
   main_body:
