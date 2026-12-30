@@ -27,6 +27,12 @@ Elements within 3 mm of a held surface are left out, because stress there depend
 **Infill.** Walls count as solid plastic. Behind them, infill of density d counts as d² of the stiffness and d^1.5 of the
 strength. Walls and infill are the lower of the values in `PRINT_GUIDE.md` and `print-settings.md`.
 
+**Solver check.** Each solution must store the same energy in its elements as the loads put in, within 2 %. Otherwise it
+is solved again, then once more with the iterative solver, and the run stops if that fails too. This is there because
+CalculiX 2.21's direct solver returned a wrong solution without an error twice in about 50 solves on 2026-12-30:
+`rear_channel_hook` (SF 0.09, then 2.18 when solved again) and `front_socket_side` (energy off by 37 %, caught by this
+check). Reports made before the check existed were not protected against it.
+
 **Geometry version.** Results carry the design revision, a hash of the parameter values and a hash of each part's STEP.
 `python3 fea_check.py out/b1 --check-version` fails when they no longer match the build.
 
@@ -62,13 +68,17 @@ Tests: `test_joint_checks.py`, `test_fea_check.py`.
 | Solid bar in bending | Cantilever deflection | 3 % |
 | Floating bar, loads that balance | M y / I | 4 % |
 | Solid wall round a soft core | Share by stiffness | Wall 3 %. Core reads 5 to 10 % high, the safe side |
+| Bottom hook in bending, proof load in PETG | M c / I on the hook's real cross-section at X -415: 17.3 MPa, SF 1.04 | FE gives 1.09, averaged over 2 mm |
+| Pressure on the real sockets | Force and bending moment of the outside load | 0.5 N, 0.3 N·m |
+| Stored energy | Hand values along, across and in shear on the layers; the soft-core bar | 0.1 % |
 | Rear stock mesh, 78k against 217k elements | Same case, older stress averaging on the finer mesh | SF 10.15 against 10.57 |
 
 The weakest socket case (`rear_socket_hook_down`) against its assumptions:
 
 | Change | SF |
 |---|---|
-| As reported (1.5 mm mesh at the mouth) | 1.55 |
+| As reported (1.5 mm mesh at the mouth) | 1.56 |
+| Same mesh size at the mouth, finer mesh elsewhere (the base for the rows below) | 1.55 |
 | Mesh 2.5 mm / 0.9 mm | 1.63 / 1.50 |
 | Wall stiffness 0.2 / 1.5 | 1.84 / 1.26 |
 
