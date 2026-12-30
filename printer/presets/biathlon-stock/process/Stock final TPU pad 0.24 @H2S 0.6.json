@@ -1,11 +1,19 @@
 {
     "bottom_shell_layers": "4",
+    "bridge_flow": "1",
+    "bridge_speed": [
+        "30",
+        "30",
+        "30"
+    ],
     "brim_type": "no_brim",
+    "brim_width": "0",
     "compatible_printers": [
         "Bambu Lab H2S 0.6 nozzle",
         "H2S 0.6 hardened - Stock final"
     ],
     "description": "Biathlon stock butt pad in TPU 90A, flat on its mounting face. External spool.",
+    "detect_thin_wall": "1",
     "enable_prime_tower": "0",
     "enable_support": "0",
     "from": "User",
@@ -22,6 +30,7 @@
     ],
     "instantiation": "true",
     "is_custom_defined": "0",
+    "max_bridge_length": "25",
     "name": "Stock final TPU pad 0.24 @H2S 0.6",
     "outer_wall_speed": [
         "30",
@@ -40,14 +49,17 @@
     ],
     "support_interface_bottom_layers": "2",
     "support_interface_pattern": "rectilinear",
-    "support_interface_top_layers": "3",
+    "support_interface_spacing": "0",
+    "support_interface_top_layers": "2",
+    "support_object_xy_distance": "0.4",
     "support_on_build_plate_only": "0",
     "support_threshold_angle": "30",
+    "support_top_z_distance": "0",
     "support_type": "tree(manual)",
     "top_shell_layers": "5",
     "type": "process",
     "version": "2.0.0.0",
-    "wall_generator": "classic",
+    "wall_generator": "arachne",
     "wall_loops": "3",
     "xy_contour_compensation": "0",
     "xy_hole_compensation": "0"

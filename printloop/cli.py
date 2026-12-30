@@ -3,7 +3,7 @@
   printloop new NAME            start a design from the template
   printloop photo NAME FILE...  add reference (ideate) or result (print) photos
   printloop build NAME          run part.py, export STEP/STL, check printability, render preview
-  printloop slice NAME          slice with the Bambu Studio CLI (run on the machine with Bambu Studio)
+  printloop slice NAME [PART]   slice with the Bambu Studio CLI (run on the machine with Bambu Studio)
   printloop print NAME          open the sliced file in Bambu Studio to send to the H2S
   printloop log NAME ...        record how a print came out
   printloop status [NAME]       show where each design is in the loop
@@ -72,10 +72,12 @@ def cmd_build(args):
 
 def cmd_slice(args):
     from .slicer import slice_design
-    result = slice_design(args.name, args.profile, args.extra)
+    result = slice_design(args.name, args.profile, args.extra, args.part, args.set_name, args.material)
     for plate in result["plates"]:
         print(f"plate {plate['index']}: {plate['time']}, {plate['weight_g']:.1f} g")
     print(f"Sliced -> designs/{args.name}/out/{result['file']}")
+    for note in result.get("by_hand", []):
+        print(f"BY HAND before printing: {note}")
 
 
 def cmd_print(args):
@@ -150,6 +152,9 @@ def main(argv=None):
 
     p = sub.add_parser("slice", help="slice with the Bambu Studio CLI")
     p.add_argument("name")
+    p.add_argument("part", nargs="?", help="part to slice, for a design with slice.yaml (biathlon-stock)")
+    p.add_argument("--set", dest="set_name", help="slice.yaml designs: proto (default) or final")
+    p.add_argument("--material", help="slice.yaml designs: e.g. pla, petg, paht-cf, asa")
     p.add_argument("--profile", help="variant from printer/slicer.yaml, e.g. strong or petg")
     p.add_argument("--extra", nargs=argparse.REMAINDER, help="extra Bambu Studio CLI args, e.g. --curr-bed-type=...")
     p.set_defaults(func=cmd_slice)
