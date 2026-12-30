@@ -1,6 +1,6 @@
 {
  "commit": "8fd900e49b0f7b8c14b37d12182806ab6d49b06a",
- "cases": "71c34b7d3431",
+ "cases": "ab4cfd532eed",
  "builds": {
   "b1": {
    "hand": "left",
@@ -294,50 +294,6 @@
       },
       {
        "up": [
-        -0.0,
-        -1.0,
-        -0.0
-       ],
-       "name": "bottom up",
-       "sf": {
-        "butt_hook_proof": 13.06,
-        "shoulder_push": 18.94,
-        "cheek_press": 144.84,
-        "hook_tip_up": 4.21,
-        "hook_tip_down": 4.21,
-        "proof_hook_tip": 1.81,
-        "proof_top_hook": 3.11,
-        "butt_side_knock": 7.3,
-        "rear_channel_hook": 3.42
-       },
-       "cost": {
-        "cm3": 477.8,
-        "channel_cm3": 35.3,
-        "accepted_cm3": 0.0,
-        "visible_support_cm2": 82.4,
-        "visible_plate_cm2": 6.9,
-        "visible": [
-         {
-          "side": "top",
-          "touches": "support",
-          "cm2": 75.8
-         },
-         {
-          "side": "top",
-          "touches": "plate",
-          "cm2": 6.9
-         },
-         {
-          "side": "bottom",
-          "touches": "support standing on it",
-          "cm2": 6.2
-         }
-        ]
-       },
-       "tool": null
-      },
-      {
-       "up": [
         -0.43921,
         0.89838,
         -0.0
@@ -375,6 +331,50 @@
           "side": "bottom",
           "touches": "plate",
           "cm2": 1.0
+         }
+        ]
+       },
+       "tool": null
+      },
+      {
+       "up": [
+        -0.0,
+        -1.0,
+        -0.0
+       ],
+       "name": "bottom up",
+       "sf": {
+        "butt_hook_proof": 13.03,
+        "shoulder_push": 18.64,
+        "cheek_press": 139.83,
+        "hook_tip_up": 4.07,
+        "hook_tip_down": 4.07,
+        "proof_hook_tip": 1.76,
+        "proof_top_hook": 3.02,
+        "butt_side_knock": 6.82,
+        "rear_channel_hook": 3.54
+       },
+       "cost": {
+        "cm3": 477.8,
+        "channel_cm3": 35.3,
+        "accepted_cm3": 0.0,
+        "visible_support_cm2": 82.4,
+        "visible_plate_cm2": 6.9,
+        "visible": [
+         {
+          "side": "top",
+          "touches": "support",
+          "cm2": 75.8
+         },
+         {
+          "side": "top",
+          "touches": "plate",
+          "cm2": 6.9
+         },
+         {
+          "side": "bottom",
+          "touches": "support standing on it",
+          "cm2": 6.2
          }
         ]
        },

@@ -26,8 +26,8 @@ Geometry: revision r68, parameters `1882d5b0ea9c`.
 | rear_stock | back up (now) | 2.19 | hook_tip_up | – | 6 (+219 accepted) | 0 | none |
 | rear_stock | left up, tilted 23° (best by estimate) | 4.13 | hook_tip_down | – | 504 | 30 | right 183 cm² (support) |
 | rear_stock | left up (also solved) | 4.28 | hook_tip_down | – | 248 | 37 | right 174 cm² (support); right 2 cm² (plate) |
-| rear_stock | bottom up (also solved) | 3.42 | rear_channel_hook | – | 478 | 35 | top 76 cm² (support); top 7 cm² (plate); bottom 6 cm² (support standing on it) |
 | rear_stock | top up, tilted 26° (also solved) | 3.88 | hook_tip_down | – | 235 | 32 | bottom 92 cm² (support); back 5 cm² (support standing on it); bottom 1 cm² (plate) |
+| rear_stock | bottom up (also solved) | 3.54 | rear_channel_hook | – | 478 | 35 | top 76 cm² (support); top 7 cm² (plate); bottom 6 cm² (support standing on it) |
 | main_body | top up (now) | 1.60 | rear_socket_hook_down | – | 0 (+134 accepted) | 0 | bottom 33 cm² (plate) |
 | main_body | bottom up, tilted 17° (best by estimate) | 1.72 | rear_socket_hook_down | – | 292 | 47 | top 147 cm² (support); right 7 cm² (support standing on it) |
 | forestock | front up (now) | 29.76 | front_channel_side | – | 0 (+51 accepted) | 0 | none |
@@ -63,7 +63,7 @@ Geometry: revision r68, parameters `1882d5b0ea9c`.
 
 Safety factor per case, in the order of the table's positions:
 
-- rear_stock (back up / left up, tilted 23° / left up / bottom up / top up, tilted 26°): butt_hook_proof 10.19 / 17.22 / 18.36 / 13.06 / 15.90, shoulder_push 21.32 / 26.06 / 27.68 / 18.94 / 18.32, cheek_press 114.04 / 130.61 / 156.62 / 144.84 / 120.70, hook_tip_up 2.19 / 4.13 / 4.28 / 4.21 / 3.88, hook_tip_down 2.21 / 4.13 / 4.28 / 4.21 / 3.88, proof_hook_tip 1.14 / 1.77 / 1.83 / 1.81 / 1.77, proof_top_hook 3.10 / 3.66 / 3.75 / 3.11 / 3.45, butt_side_knock 4.04 / 7.37 / 6.89 / 7.30 / 6.21, rear_channel_hook 2.19 / 4.13 / 4.28 / 3.42 / 3.88
+- rear_stock (back up / left up, tilted 23° / left up / top up, tilted 26° / bottom up): butt_hook_proof 10.19 / 17.22 / 18.36 / 15.90 / 13.03, shoulder_push 21.32 / 26.06 / 27.68 / 18.32 / 18.64, cheek_press 114.04 / 130.61 / 156.62 / 120.70 / 139.83, hook_tip_up 2.19 / 4.13 / 4.28 / 3.88 / 4.07, hook_tip_down 2.21 / 4.13 / 4.28 / 3.88 / 4.07, proof_hook_tip 1.14 / 1.77 / 1.83 / 1.77 / 1.76, proof_top_hook 3.10 / 3.66 / 3.75 / 3.45 / 3.02, butt_side_knock 4.04 / 7.37 / 6.89 / 6.21 / 6.82, rear_channel_hook 2.19 / 4.13 / 4.28 / 3.88 / 3.54
 - main_body (top up / bottom up, tilted 17°): recoil 444.18 / 471.76, grip_torque 63.05 / 63.31, rear_socket_hook_up 1.83 / 1.82, rear_socket_hook_down 1.60 / 1.72, rear_socket_side 5.42 / 5.17, front_socket_hand 4.67 / 4.54, front_socket_side 5.76 / 5.36
 - forestock (front up): harness_hang 33.14, forend_hand_prone 232.95, forend_side_knock 80.28, front_channel_side 29.76
 - hand_stop (front up / right up): sling_prone 31.83 / 38.98

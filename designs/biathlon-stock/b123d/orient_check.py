@@ -671,6 +671,11 @@ def report_md(r, sf_min, advice=False):
     return "\n".join(L)
 
 
+def inputs(cfg):
+    """Short hash of what every load case's solution depends on, by fea_check's own rule."""
+    return hashlib.sha256("".join(FC.inputs_hash(cfg, k) for k in sorted(cfg["cases"])).encode()).hexdigest()[:12]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("builds", type=Path, nargs="*", help="build folders; the report goes to the first one's orientation/")
@@ -695,7 +700,7 @@ def main(argv=None):
     out = a.builds[0] / "orientation"
     out.mkdir(exist_ok=True)
     f = out / "results.json"
-    r = {"commit": COMMIT, "cases": hashlib.sha256(FC.CASES.read_bytes()).hexdigest()[:12], "builds": {}}
+    r = {"commit": COMMIT, "cases": inputs(cfg), "builds": {}}
     if f.exists():                                           # solved parts stay while loads and geometry are the same: delete the file to redo
         old = json.loads(f.read_text())
         r["builds"] = old["builds"] if all(old.get(k) == r[k] for k in ("commit", "cases")) else {}

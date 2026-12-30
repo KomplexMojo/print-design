@@ -11,7 +11,7 @@ Figures: [report.md](report.md). The third-party tool print-orientation has not 
 | Flat on its side, left side up | 4.28 / 3.96 | 1.83 / 1.77 | 249 | 32 to 37 | about 175 cm² of the right side |
 | On its side, tilted 23° | 4.13 / 4.23 | 1.77 / 1.82 | 502 | 28 to 30 | about 182 cm² of the right side |
 | Top up, tilted 26° | 3.88 / 3.91 | 1.77 / 1.77 | 234 | 33 | about 98 cm², mostly the underside |
-| Bottom up | 3.42 / 3.76 | 1.81 / 1.80 | 478 | 35 | about 90 cm², mostly the comb and top |
+| Bottom up | 3.54 / 3.76 | 1.76 / 1.80 | 478 | 35 | about 90 cm², mostly the comb and top |
 
 SF is the weakest load case. In most positions that is 25 kg on the last 15 mm of the bottom hook.
 

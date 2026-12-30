@@ -291,6 +291,16 @@ def test_solved_parts_are_kept_and_the_tool_can_come_later(tmp_path, monkeypatch
     assert calls[2:] == [("compare", "hand_stop")]
 
 
+def test_saved_results_depend_on_what_the_solves_used():
+    """A changed load makes them out of date. A tighter energy limit doesn't: it refuses solves, it doesn't change one."""
+    cfg = F.load_config()
+    before = OC.inputs(cfg)
+    cfg["settings"]["energy_tol"] /= 2
+    assert OC.inputs(cfg) == before
+    cfg["cases"]["hook_tip_up"]["load"]["force"] = [0, 300, 0]
+    assert OC.inputs(cfg) != before
+
+
 def test_extra_positions_are_solved_once_and_listed(tmp_path, monkeypatch):
     build = tmp_path / "b1"
     build.mkdir()
