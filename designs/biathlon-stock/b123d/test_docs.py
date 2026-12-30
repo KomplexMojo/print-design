@@ -57,3 +57,12 @@ def test_test_prints_are_logged():
     assert len(log) >= 5
     for e in log:
         assert e["result"] in ("success", "partial", "fail") and e["issues"] and e["source"], e
+
+
+def test_design_constraints_match_the_model():
+    text = read("b123d/DESIGN_CONSTRAINTS.md")
+    seat = next(r for r in text.splitlines() if r.startswith("| ACT-5 |"))
+    assert "20.0 × 5.0" in seat and "X 42.9" in seat and "4.5 deep" in seat
+    assert "10 × 1.5" not in text
+    pillars = next(r for r in text.splitlines() if r.startswith("| ACT-4 |"))
+    assert "10 × 1 mm wall" in pillars and "cut 16" in pillars
