@@ -175,3 +175,13 @@ def test_weaker_beam_or_bigger_load_lowers_the_factor():
     big = copy.deepcopy(cfg)
     big["joints"]["systems"]["butt_hook_proof"]["force"] = [0, 500, 0]
     assert J.run(big, P, "PAHT-CF")["systems"]["butt_hook_proof"]["beam_sf"] < base * 0.55
+
+
+def test_proof_prediction_adds_part_beam_and_play():
+    """250 N moving 2 mm stores 250 N mm. Part 2.0 + beam and walls (4.0 - 1.2) + play 1.2 = 6.0; softest walls 4.6."""
+    cfg = {"joints": {"proof": {"a": dict(case="c", system="s", why="w")}}}
+    cases = {"c": {"force_N": [0, -250, 0], "energy_Nmm": 250.0, "safety_factor": 3.0}}
+    systems = {"s": {"move_mm": 4.0, "move_max_mm": 4.6, "of_which_play_mm": 1.2, "beam_sf": 0.9}}
+    r = J.proof(cfg, cases, systems)["a"]
+    assert (r["part_flex_mm"], r["total_tight_mm"], r["total_loose_mm"]) == (2.0, 4.8, 6.6)
+    assert r["beam_past_yield"]

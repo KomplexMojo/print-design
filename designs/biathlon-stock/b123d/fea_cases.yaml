@@ -11,7 +11,13 @@
 settings:
   mesh_size: 6.0          # target tet10 edge length, mm (4 is finer but the rear stock then takes ~15 min)
   solver: SPOOLES         # CalculiX *STATIC solver; ITERATIVE CHOLESKY uses less memory but is slower
-  mesh_size_part: {hand_stop: 2.0}   # small parts with thin walls
+  mesh_size_part: {hand_stop: 2.0, grip_guard: 4.0, standing_block: 3.0, rear_stock: 4.5}   # small parts with thin walls
+  mesh_curvature_part: {rear_stock: 6}   # elements round a circle, 12 elsewhere: at 12 the rear stock needs over 15 GB
+  refine:                 # finer boxes: the mouths of both sockets, and the rear one's 3 mm floor over the grip guard's pocket
+    main_body:
+      - {x: ["rear_split", "rear_split + 15"], y: ["oc_rb_bot - 3", "oc_rb_bot + oc_w + 3"], z: [-13, 13], size: 1.5}
+      - {x: ["rear_split", "oc_rb_x1 + 2"], y: ["oc_rb_bot - 4", "oc_rb_bot + 1"], z: [-12, 12], size: 2.0}
+      - {x: ["front_split - 15", "front_split"], y: ["oc_fb_bot - 3", "oc_fb_bot + oc_w + 3"], z: [-13, 13], size: 2.0}
   mesh_min: 1.0
   skin: 2.0               # material within this of the outside surface is never a pocket candidate
   hardware_lock: 4.0      # material within this of a bought part (beam, screw, T-nut, pillar) is locked
@@ -34,11 +40,37 @@ materials:
   ASA:      {E_xy: 2000, E_z: 1700, nu: 0.36, S_xy: 35, S_z: 22, T_z: 15, density: 1.05}
 default_material: PAHT-CF   # --material PLA for prototype prints
 
+# How the parts are printed (Darren 2026-12-13, from PR #86): walls are solid material, the core is infill with
+# E = E_solid * rho^E_exp and strength = S_solid * rho^S_exp (cellular-solid scaling, an ESTIMATE; gyroid is close to
+# isotropic, grid is weaker across layers). Values from PRINT_GUIDE.md and print-settings.md; where they differ the
+# lower one. solid: the 100 % zones PRINT_GUIDE requires. Other strength modifiers are left out (safe side).
+print:
+  infill_law: {E_exp: 2.0, S_exp: 1.5}
+  sets:
+    final:                  # 0.6 mm nozzle
+      main_body: {walls_mm: 5.0, infill: 0.50}
+      forestock: {walls_mm: 3.7, infill: 0.40}
+      rear_stock: {walls_mm: 3.7, infill: 0.35, solid: [{x: [-1e9, -240], y: [-1e9, 1e9], z: [-1e9, 1e9]}]}
+      hand_stop: {walls_mm: 3.7, infill: 1.0}
+      grip_guard: {walls_mm: 5.0, infill: 0.60}
+      standing_block: {walls_mm: 3.7, infill: 0.40}
+    proto:                  # 0.4 mm nozzle
+      main_body: {walls_mm: 1.7, infill: 0.20}
+      forestock: {walls_mm: 1.3, infill: 0.15}
+      rear_stock: {walls_mm: 1.3, infill: 0.15}
+      hand_stop: {walls_mm: 1.7, infill: 0.20}
+      grip_guard: {walls_mm: 1.7, infill: 0.20}
+      standing_block: {walls_mm: 1.7, infill: 0.20}
+  material_set: {PAHT-CF: final, ASA: final, PLA: proto, PETG: proto}
+
 # Load cases. support: hardware globs (out/<build>/hardware/*.stl) whose touching surface nodes are held,
 # plus optional boxes of held surface nodes (contact with a neighbouring part). load: a box of surface nodes
-# sharing the total force [Fx, Fy, Fz] in N.
+# sharing the total force [Fx, Fy, Fz] in N. support {free: true}: the part floats, balanced by its loads. joint: the
+# beam's pressure on this part, from joint_checks.py. material / print_set: for this case only. quick: in the default
+# run; the rest need --all.
 cases:
   harness_hang:
+    quick: true
     part: forestock
     why: rifle (~4 kg) carried on the back, muzzle up, 5 g ski shock on the harness boss, plus a side pull
     support:
@@ -51,6 +83,7 @@ cases:
             z: ["face_side * body_width/2 - 1 if face_side > 0 else -1e9", "1e9 if face_side > 0 else face_side * body_width/2 + 1"]}
       force: [200, 0, "100 * face_side"]
   sling_prone:
+    quick: true
     part: hand_stop
     why: prone sling pull on the hand stop slot, toward the shooter and down
     support:
@@ -62,6 +95,7 @@ cases:
             z: [-1e9, 1e9]}
       force: [-230, -95, 0]
   butt_hook_proof:
+    quick: true
     part: rear_stock
     why: 250 N proof load up into the lower butt hook (armpit)
     support:
@@ -72,6 +106,7 @@ cases:
       box: {x: [-1e9, "fork_hook_x + 6"], y: [-1e9, "hook_tip_y + 6"], z: [-1e9, 1e9]}
       force: [0, 250, 0]
   recoil:
+    quick: true
     part: main_body
     why: .22 LR recoil through the action bed (small; checks the bed and the backbone seats)
     support:
@@ -80,11 +115,167 @@ cases:
       box: {x: ["act_screw_rear_x - 15", "act_screw_front_x + 15"], y: [-22, 0], z: ["-act_bed_r - 1", "act_bed_r + 1"]}
       force: [-50, -20, 0]
 
+  # ---- from PR #86 (commit 619c1df), run since issue #107. Loads are estimates
+  forend_hand_prone:
+    part: forestock
+    why: prone, the support hand presses up behind the hand stop
+    support: &fore_held
+      hardware: ["hardware_beams_*"]
+      boxes:
+        - {x: [-1e9, "oc_hf_x + 9"], y: [-1e9, 1e9], z: [-1e9, 1e9]}
+    load:
+      box: {x: ["handstop_position - 70", "handstop_position - 5"], y: [-1e9, "-forend_fore_depth + 3"], z: [-1e9, 1e9]}
+      force: [0, 250, 0]
+  forend_side_knock:
+    part: forestock
+    why: knocked sideways at the nose
+    support: *fore_held
+    load:
+      box: {x: ["forend_tip - 40", 1e9], y: [-1e9, 1e9], z: ["body_width / 2 - 6", 1e9]}
+      force: [0, 0, -150]
+  shoulder_push:
+    part: rear_stock
+    why: butt plate pushed into the shoulder
+    support: &rear_held
+      hardware: ["hardware_beams_*", "hardware_bought_0[4-9]"]
+      boxes:
+        - {x: [-141, 1e9], y: [-1e9, 1e9], z: [-1e9, 1e9]}
+    load:
+      box: {x: [-1e9, "-lop_heel + 6"], y: ["butt_bot_y", 1e9], z: [-1e9, 1e9]}
+      force: [300, 0, 0]
+  cheek_press:
+    part: rear_stock
+    why: cheek on the comb, down and toward the face side
+    support: *rear_held
+    load:
+      box: {x: ["-lop_heel + 30", "-lop_heel + comb_length - 20"], y: ["comb_top - 3", 1e9], z: [-1e9, 1e9]}
+      force: [0, -80, "-40 * face_side"]
+  grip_torque:
+    part: main_body
+    why: trigger hand twists and pulls the grip (the grip is its own part now; this is its load arriving on the main body's underside)
+    support:
+      hardware: ["hardware_beams_*"]
+    load:
+      box: {x: [-90, -35], y: [-1e9, -50], z: [-1e9, 1e9]}
+      force: [-150, -100, 60]
+
+  # ---- added for issue #107. Every load is ASSUMED unless a source is named
+  hook_tip_up:                # held on the beam only: the joint face can't pull
+    part: rear_stock
+    why: 250 N up at the bottom hook's tip (JNT-9), the last 15 mm only
+    support: &beam_held {hardware: ["hardware_beams_*"]}
+    load: &hook_tip
+      box: {x: [-1e9, "-lop_heel - hook_reach + 15"], y: [-1e9, "hook_tip_y + 3"], z: [-1e9, 1e9]}
+      force: [0, 250, 0]
+  hook_tip_down:
+    part: rear_stock
+    why: 25 kg hung from the bottom hook's tip, final plastic
+    support: *beam_held
+    load: {<<: *hook_tip, force: [0, -250, 0]}
+  proof_hook_tip:             # PRINT_GUIDE D5: PETG at the final walls and infill
+    part: rear_stock
+    material: PETG
+    print_set: final
+    why: proof load D5, 25 kg hung from the bottom hook's tip, PETG
+    support: *beam_held
+    load: {<<: *hook_tip, force: [0, -250, 0]}
+  proof_top_hook:
+    part: rear_stock
+    material: PETG
+    print_set: final
+    why: proof load D5, 25 kg hung from the top hook's tip, PETG
+    support: *beam_held
+    load:
+      box: {x: [-1e9, "-lop_heel - 21"], y: ["comb_top + 5", 1e9], z: [-1e9, 1e9]}
+      force: [0, -250, 0]
+  butt_side_knock:
+    part: rear_stock
+    why: knocked sideways at the butt, same force as at the nose
+    support: *beam_held
+    load:
+      box: {x: [-1e9, "-lop_heel + 6"], y: ["butt_bot_y", 1e9], z: [-1e9, 1e9]}
+      force: [0, 0, -150]
+  rear_channel_hook:          # joint: the beam's pressure from joint_checks.py instead of a held surface
+    part: rear_stock
+    why: the beam prying in the rear stock's channel, 250 N up at the bottom hook's tip
+    support: {free: true}
+    load: *hook_tip
+    joint: {name: rear, side: channel}
+  front_channel_side:
+    part: forestock
+    why: the beam prying in the forestock's channel, 150 N sideways at the nose
+    support: {free: true}
+    load:
+      box: {x: ["forend_tip - 40", 1e9], y: [-1e9, 1e9], z: ["body_width / 2 - 6", 1e9]}
+      force: [0, 0, -150]
+    joint: {name: front, side: channel}
+  rear_socket_hook_up:
+    part: main_body
+    why: the rear beam prying in the main body's socket, 250 N up at the bottom hook's tip
+    support: &bolts_held {hardware: ["hardware_bought_1[0-7]"]}           # both bedding bolts, clamped to the steel action
+    joint: {name: rear, side: socket, system: butt_hook_proof}
+  rear_socket_hook_down:
+    part: main_body
+    why: the same, 25 kg hung from the hook's tip
+    support: *bolts_held
+    joint: {name: rear, side: socket, system: hook_tip_hang}
+  rear_socket_side:
+    part: main_body
+    why: the rear beam prying in its socket, 150 N sideways at the butt
+    support: *bolts_held
+    joint: {name: rear, side: socket, system: butt_side_knock}
+  front_socket_hand:
+    part: main_body
+    why: the front beam prying in its socket, support hand 250 N up
+    support: *bolts_held
+    joint: {name: front, side: socket, system: forend_hand_prone}
+  front_socket_side:
+    part: main_body
+    why: the front beam prying in its socket, 150 N sideways at the nose
+    support: *bolts_held
+    joint: {name: front, side: socket, system: forend_side_knock}
+  grip_pull:                  # held at the rear screw's head seat and under the front tab only; nothing else can pull
+    part: grip_guard
+    why: trigger hand pulls down, forward and sideways on the grip (grip_torque's force, worst signs)
+    support: &guard_held
+      boxes:
+        - {x: ["lu_rs_x - 4.3", "lu_rs_x + 4.3"], y: ["oc_rb_bot + oc_tip - lu_rs_len - 0.2", "oc_rb_bot + oc_tip - lu_rs_len + 0.2"], z: [-4.3, 4.3]}
+        - {x: ["guard_front_x + 0.2", 1e9], y: ["wrist_under_y + lu_pk_d - lu_tab_t - 0.2", "wrist_under_y + lu_pk_d - lu_tab_t + 0.2"], z: [-1e9, 1e9]}
+    load:
+      box: {x: [-1e9, -30], y: [-140, -70], z: [-1e9, 1e9]}
+      force: [150, -100, 60]
+  guard_side_knock:
+    part: grip_guard
+    why: trigger guard bar knocked sideways
+    support: *guard_held
+    load:
+      box: {x: [-25, 20], y: ["-guard_bottom - 1", "-guard_bottom + guard_bar + 1"], z: [-1e9, 1e9]}
+      force: [0, 0, -150]
+  block_palm:
+    part: standing_block
+    why: standing, the rifle's weight on the palm with a 5 g jolt (4.5 kg x 9.81 x 5 = 221 N, rounded up)
+    support:
+      boxes:
+        - {x: [-1e9, 1e9], y: ["-blk_mount_y - 0.2", "-blk_mount_y + 0.2"], z: [-1e9, 1e9]}
+    load:
+      box: {x: [-1e9, 1e9], y: [-1e9, "-block_height + blk_saddle_sag + 1"], z: [-1e9, 1e9]}
+      force: [0, 250, 0]
+  block_side:                 # held by its dovetail tail only
+    part: standing_block
+    why: block knocked sideways at its bottom edge
+    support:
+      boxes:
+        - {x: [-1e9, "lu_dv_x0 + 46"], y: ["-blk_mount_y + 0.3", 1e9], z: [-1e9, 1e9]}
+    load:
+      box: {x: [-1e9, 1e9], y: [-1e9, "-blk_mount_y - 12"], z: [8, 1e9]}
+      force: [0, 0, -150]
+
 # ---------------------------------------------------------------------------------------------------- joints (issue #107)
 # Hand checks in joint_checks.py: beams, sockets, T-nuts, slip, dovetail, drops. Source keys: MODEL = design_params.py;
 # WEB = read in a web search summary 2026-12-30, the page itself not opened; RECALL = standard value from memory, not
 # looked up; ASSUMED = a judgement with nothing behind it yet. Everything but MODEL needs a reviewer's eye.
 joints:
+  half_w: 10.0            # mm, half the bar
   mass: 4.5               # kg, whole rifle with sling and magazines (weight.json 4.2 kg + allowance; the 4.5 kg of JNT-7)
   beam:                   # the aluminium V-slot bar, 20 x 20, slot 6
     E: 69000              # MPa, RECALL (any 6000-series aluminium)
@@ -146,7 +337,7 @@ joints:
                      why: "proof load D5: PETG rear stock, beam in a vice right up to the joint face"}
     proof_hook_tip_free20: {joint: rear, force: [0, -250, 0], at: [-lop_heel - hook_reach + 5, hook_tip_y, 0], material: PETG, clamp: {free: 20},
                      why: "the same with 20 mm of bare beam between vice and rear stock"}
-    proof_top_hook: {joint: rear, force: [0, -250, 0], at: ["-lop_heel - 31", 28, 0], material: PETG, clamp: {free: 0},
+    proof_top_hook: {joint: rear, force: [0, -250, 0], at: ["-lop_heel - 36", "comb_top + 35", 0], material: PETG, clamp: {free: 0},
                      why: "proof load D5, second hang: top hook's tip"}
   fasteners:              # outside pull on one screw, N (statics worked in the expression), and the print under its head
     sling_bolt:           # pull straight down + the slot's height below the joint face tips the hand stop about its rear edge
@@ -169,6 +360,10 @@ joints:
     pull: 45              # N, the rifle's weight hanging on the block
     sizes: {arm: block_height - blk_mount_y, neck_w: lu_dv_w, length: 45, hole: cap_screw_d, tail_h: lu_dv_h, mount_w: guard_width}
     why: 150 N sideways at the block's bottom edge plus the rifle's weight pulling it off
+  proof:                  # PRINT_GUIDE D5 (issue #117): a part case + the joint system with the beam in a vice
+    hook_tip: {case: proof_hook_tip, system: proof_hook_tip, why: "bottom hook, vice at the joint face"}
+    hook_tip_free20: {case: proof_hook_tip, system: proof_hook_tip_free20, why: "bottom hook, 20 mm of bare beam"}
+    top_hook: {case: proof_top_hook, system: proof_top_hook, why: "top hook, vice at the joint face"}
   drops:                  # target_mm: 1 m on the butt is the brief's test; 0.5 m is a standing rifle's centre falling over, ASSUMED
     butt_flat: {case: shoulder_push, target_mm: 1000, why: straight down on the butt plate}
     hook_tip: {case: hook_tip_up, system: butt_hook_proof, target_mm: 1000, why: down on the bottom hook's tip}

@@ -326,7 +326,8 @@ def run(cfg, P, mat_name, cases=None):
                                                                  "pass": bool(1 / util >= sf_min)}
     if cases:
         out["drops"] = drops(cfg, P, mat_name, cases, out["systems"])
-    out["pass"] = all(x["pass"] for g in ("systems", "fasteners", "slip") for x in out[g].values()) and out["dovetail"]["pass"]
+        out["proof"] = proof(cfg, cases, out["systems"])
+    out["pass"] = all(x["pass"] for g in ("systems", "fasteners", "slip", "drops") for x in out[g].values()) and out["dovetail"]["pass"]
     return out
 
 
@@ -385,6 +386,25 @@ def slip_group(cfg, g, pull, system, tn):
             "sf_first_slip": round(r["sf_first_slip"], 2), "sf": round(r["sf_slide_off"], 2),
             "torque_needed_Nm": round(need * sc["K"] * sc["d"] / 1000, 2), "torque_limit_Nm": tn["max_torque_Nm"],
             "pass": bool(r["sf_slide_off"] >= sf_min)}
+
+
+def proof(cfg, cases, systems):
+    """Predicted movement of the loaded point along the load, to compare with the proof load's reading: the part's own
+    flex (its load case, held on a rigid beam) + the beam bending and the walls giving + the fit's play."""
+    out = {}
+    for name, d in cfg["joints"]["proof"].items():
+        c, s = cases.get(d["case"]), systems[d["system"]]
+        if not c:
+            continue
+        F_ = float(np.linalg.norm(c["force_N"]))
+        part = 2 * c["energy_Nmm"] / F_
+        joint, play = s["move_mm"] - s["of_which_play_mm"], s["of_which_play_mm"]
+        joint_max = s["move_max_mm"] - s["of_which_play_mm"]
+        out[name] = {"why": d["why"], "force_N": round(F_), "part_flex_mm": round(part, 2), "beam_and_walls_mm": round(joint, 2),
+                     "play_mm": round(play, 2), "total_tight_mm": round(part + joint, 1),
+                     "total_loose_mm": round(part + joint_max + play, 1), "part_sf": c["safety_factor"], "beam_sf": s["beam_sf"],
+                     "beam_past_yield": bool(s["beam_sf"] < 1)}
+    return out
 
 
 def drops(cfg, P, mat_name, cases, systems):
@@ -452,6 +472,18 @@ def report_md(r, cfg):
     L += ["", "### Standing block dovetail", "",
           f"{d['why']}. Neck bending {d['neck_bending_MPa']} MPa, tail pull {d['tail_pull_N']} N, lip shear "
           f"{d['lip_shear_MPa']} MPa: SF {d['sf']} ({ok(d)}).", ""]
+    if r.get("proof"):
+        L += ["### Proof load: predicted movement at the hook tip", "",
+              "For comparison with the reading in issue #117. Tight: the screws hold the play out. Loose: all the play plus the "
+              "softest walls. Springback should return everything but the play. Load a few kg first and zero there, or the play "
+              "reads as permanent set.", "",
+              "| Load | Part flex (mm) | Beam and walls (mm) | Play (mm) | Total, tight (mm) | Total, loose (mm) | Part SF | Beam SF |",
+              "|---|---|---|---|---|---|---|---|"]
+        for k, s in r["proof"].items():
+            L.append(f"| {k}: {s['why']}, {s['force_N']} N | {s['part_flex_mm']} | {s['beam_and_walls_mm']} | {s['play_mm']} | "
+                     f"{s['total_tight_mm']} | {s['total_loose_mm']} | {s['part_sf']} | {s['beam_sf']}"
+                     f"{' (**past yield: it may stay bent**)' if s['beam_past_yield'] else ''} |")
+        L.append("")
     if r["drops"]:
         L += ["### Drops", "",
               f"Whole rifle ({J['mass']} kg), rigid floor, all the energy into the part named (and the beam where the "

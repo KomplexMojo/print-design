@@ -1,31 +1,37 @@
-"""Advisory FEA strength check of a build (Darren 2026-12-12: CalculiX + Gmsh, beso hints, advisory only).
+"""Advisory strength check of a build (Darren 2026-12-12: CalculiX + Gmsh, beso hints, advisory only).
 
-    python3 fea_check.py out/b1                     # every case in fea_cases.yaml, PAHT-CF
-    python3 fea_check.py out/b1 --material PLA      # prototype material
-    python3 fea_check.py out/b1 --case sling_prone  # one case (repeatable)
+    python3 fea_check.py out/b1                     # the quick cases (4) + every joint hand check, PAHT-CF
+    python3 fea_check.py out/b1 --all --jobs 4      # every case in fea_cases.yaml (about 26): run this for a design change
+    python3 fea_check.py out/b1 --material PLA      # prototype material and print settings
+    python3 fea_check.py out/b1 --case sling_prone  # one case (repeatable); keeps other results of the same geometry
+    python3 fea_check.py out/b1 --solid             # solid plastic instead of walls + infill (the method before 2026-12-30)
+    python3 fea_check.py out/b1 --check-version     # do the results belong to this geometry? Exit 1 if not
     python3 fea_check.py out/b1 --moves             # move-material suggestions for every part, not only SF < 4
     python3 fea_check.py out/b1 --beso              # also a beso topology density map (needs BESO_DIR; slow:
-                                                    # ~25 CalculiX runs per case, use --mesh-size 8-10)
+                                                    # ~25 CalculiX runs per case, use --mesh-size 8-10; solid plastic)
 
 Runs after the invariants, overhang and sliver gates and before print_export. Per load case it meshes the loaded
 part's STEP with Gmsh (tet10), gives it a transversely isotropic printed material aligned to that part's print
-orientation (print_export.orientation), holds the surfaces that touch the aluminium backbone and the neighbouring
-part, applies the load and solves it in CalculiX. It writes out/<build>/fea/:
-  report.md                  pass/fail per case (safety factor on the layer direction), pocket candidates + levers
+orientation (print_export.orientation), solid in the walls and weaker in the infill core, holds the surfaces the case
+names, applies the load and solves it in CalculiX. The joints between the parts are hand calculations in
+joint_checks.py. It writes out/<build>/fea/:
+  report.md                  geometry version, pass/fail per case and joint, what did not run, pocket candidates + levers
   <case>.png                 heat map of utilisation (side and top view)
-  candidates.png             where material carries almost nothing in every case (outside locked zones and skin)
-  results.json               the numbers
-Exit 1 if a case is below the safety factor in fea_cases.yaml. It never changes geometry: removal goes through
+  candidates_<part>.png      where material carries almost nothing in every case (outside locked zones and skin)
+  results.json               the numbers, with the geometry they came from
+Exit 1 if a case or joint is below the safety factor in fea_cases.yaml. It never changes geometry: removal goes through
 Darren (diagram first) as a parameter change.
 
-Needs: ccx (CalculiX 2.2x: `brew install costerwi/homebrew-calculix/calculix-ccx` or the ccx in FreeCAD.app; CCX env var to override), and
-pip gmsh. beso (github.com/calculix/beso, LGPL) is optional: BESO_DIR points at a checkout.
+Needs: ccx (CalculiX 2.2x: `brew install costerwi/homebrew-calculix/calculix-ccx`, `apt install calculix-ccx`, or the
+ccx in FreeCAD.app; CCX env var to override), and pip gmsh. beso (github.com/calculix/beso, LGPL) is optional: BESO_DIR
+points at a checkout.
 """
 
 from __future__ import annotations
 
 import argparse
 import fnmatch
+import hashlib
 import json
 import math
 import os
@@ -64,6 +70,49 @@ class Params:
 
 def load_config(path=CASES):
     return yaml.safe_load(Path(path).read_text())
+
+
+# ---------------------------------------------------------------------------------------------------- geometry version
+def step_hash(path: Path) -> str:
+    """Short hash of a STEP's geometry: the DATA section only, so the date in the header doesn't count."""
+    data = Path(path).read_bytes()
+    i = data.find(b"DATA;")
+    return hashlib.sha256(data[max(i, 0):]).hexdigest()[:12]
+
+
+def geometry_stamp(build: Path) -> dict:
+    """What geometry a result came from: design revision, a hash per part's STEP and one of the parameter values.
+    No athlete name or club: results get shared."""
+    pj = json.loads((build / "params.json").read_text())
+    vals = json.dumps({k: v["value_mm"] for k, v in sorted(pj["params"].items())}).encode()
+    parts = sorted(p for p in build.glob("*.step") if p.stem not in ("stock_assembly", "bolt_caps"))
+    return {"revision": (pj.get("marking") or {}).get("revision", "?"), "params": hashlib.sha256(vals).hexdigest()[:12],
+            "parts": {p.stem: step_hash(p) for p in parts}}
+
+
+def stale(results: dict, stamp: dict) -> list[str]:
+    """Why results do not belong to this geometry; empty when they do. Old results without a stamp are stale."""
+    old = results.get("geometry")
+    if not old:
+        return ["the results carry no geometry version"]
+    out = [f"{p}: {old['parts'].get(p, 'none')} then, {h} now" for p, h in stamp["parts"].items() if old["parts"].get(p) != h]
+    if old.get("params") != stamp["params"]:
+        out.append("parameters changed")
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------- print settings
+def print_profile(cfg, part, mat_name, set_name=None):
+    """Walls and infill of a part: {walls_mm, infill, solid: [boxes]}, or None for solid plastic."""
+    pr = cfg.get("print")
+    if not pr or set_name == "solid":
+        return None
+    return pr["sets"][set_name or pr["material_set"][mat_name]].get(part)
+
+
+def core_factors(profile, law):
+    """(stiffness, strength) of the infill core as a share of solid plastic: rho ** exponent."""
+    return profile["infill"] ** law["E_exp"], profile["infill"] ** law["S_exp"]
 
 
 # ---------------------------------------------------------------------------------------------------- material frame
@@ -109,20 +158,21 @@ def utilisation(S: np.ndarray, n: np.ndarray, mat) -> np.ndarray:
 
 
 # ---------------------------------------------------------------------------------------------------- mesh
-def mesh_part(step: Path, size: float, size_min: float):
+def mesh_part(step: Path, size: float, size_min: float, refine=(), curvature: int = 12):
     """Tet10 mesh of a part. Returns nodes (N,3), tets (E,10) as 0-based node rows in CalculiX order, and the
     surface triangles (F,6: 3 corners then 3 mid-edge nodes). Meshes the STEP; if Gmsh can't (it fails on some
-    periodic faces, e.g. the hand stop), it remeshes the STL's surface instead."""
+    periodic faces, e.g. the hand stop), it remeshes the STL's surface instead. refine: [(box, size)], finer inside. curvature:
+    elements round a full circle on curved faces."""
     import gmsh
     try:
-        return _gmsh_mesh(step, size, size_min, from_stl=False)
+        return _gmsh_mesh(step, size, size_min, from_stl=False, refine=refine, curvature=curvature)
     except Exception as e:                                   # noqa: BLE001 (gmsh raises plain Exception)
         stl = step.with_suffix(".stl")
         print(f"  mesh: STEP failed ({e}); meshing {stl.name}")
-        return _gmsh_mesh(stl, size, size_min, from_stl=True)
+        return _gmsh_mesh(stl, size, size_min, from_stl=True, refine=refine)
 
 
-def _gmsh_mesh(path: Path, size, size_min, from_stl):
+def _gmsh_mesh(path: Path, size, size_min, from_stl, refine=(), curvature=12):
     import gmsh
     gmsh.initialize(["", "-v", "1"])
     try:
@@ -137,9 +187,23 @@ def _gmsh_mesh(path: Path, size, size_min, from_stl):
         else:
             gmsh.model.occ.importShapes(str(path))
             gmsh.model.occ.synchronize()
-            gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 12)
+            gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", curvature)
         gmsh.option.setNumber("Mesh.MeshSizeMax", size)
         gmsh.option.setNumber("Mesh.MeshSizeMin", size_min)
+        ids = []
+        for box, fine in refine:
+            fld = gmsh.model.mesh.field.add("Box")
+            for a, ax in enumerate("XYZ"):
+                gmsh.model.mesh.field.setNumber(fld, f"{ax}Min", float(max(box[a, 0], -1e4)))
+                gmsh.model.mesh.field.setNumber(fld, f"{ax}Max", float(min(box[a, 1], 1e4)))
+            gmsh.model.mesh.field.setNumber(fld, "VIn", fine)
+            gmsh.model.mesh.field.setNumber(fld, "VOut", size)
+            gmsh.model.mesh.field.setNumber(fld, "Thickness", 2 * size)
+            ids.append(fld)
+        if ids:
+            low = gmsh.model.mesh.field.add("Min")
+            gmsh.model.mesh.field.setNumbers(low, "FieldsList", ids)
+            gmsh.model.mesh.field.setAsBackgroundMesh(low)
         gmsh.option.setNumber("Mesh.Algorithm3D", 10)       # HXT, parallel
         gmsh.option.setNumber("Mesh.Optimize", 1)
         gmsh.option.setNumber("Mesh.OptimizeNetgen", 1)     # fewer flat slivers
@@ -176,6 +240,28 @@ def load_weights(nodes, tris):
         for k in t[3:]:
             w[int(k)] = w.get(int(k), 0.0) + a / 3
     return w
+
+
+# 6-point rule on a triangle (degree 4): enough for a linear pressure times quadratic shape functions
+_A, _B = 0.445948490915965, 0.091576213509771
+TRI_PTS = np.array([[_A, _A], [1 - 2 * _A, _A], [_A, 1 - 2 * _A], [_B, _B], [1 - 2 * _B, _B], [_B, 1 - 2 * _B]])
+TRI_WTS = np.array([0.223381589678011] * 3 + [0.109951743655322] * 3)
+
+
+def pressure_shares(nodes, tris, pressure):
+    """Nodal forces of a pressure that varies over straight-sided quadratic triangles (work-equivalent).
+    pressure(points) -> MPa. Returns {node row: N}."""
+    p = nodes[tris[:, :3]]
+    area = 0.5 * np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1)
+    out = {}
+    for (r, s), w in zip(TRI_PTS, TRI_WTS):
+        t = 1 - r - s
+        N = np.array([t * (2 * t - 1), r * (2 * r - 1), s * (2 * s - 1), 4 * t * r, 4 * r * s, 4 * s * t])
+        q = pressure(t * p[:, 0] + r * p[:, 1] + s * p[:, 2]) * area * w
+        for k in range(6):
+            for node, f in zip(tris[:, k], q * N[k]):
+                out[int(node)] = out.get(int(node), 0.0) + f
+    return out
 
 
 def in_box(pts, box):
@@ -215,9 +301,13 @@ def hardware_paths(build: Path, globs):
 
 
 # ---------------------------------------------------------------------------------------------------- CalculiX
-def write_inp(path: Path, nodes, tets, fixed, loaded, force, mat, n, extra_elsets=None, solver="ITERATIVE CHOLESKY"):
+def write_inp(path: Path, nodes, tets, fixed, loaded, force, mat, n, extra_elsets=None, solver="ITERATIVE CHOLESKY",
+              core=None, core_E=1.0):
+    """fixed: node rows held in X, Y, Z, or {row: (dofs)}. loaded: rows or {row: share} of `force`; with force None,
+    {row: (Fx, Fy, Fz)} in N. core: mask of infill elements, core_E times as stiff as the walls."""
     a, b = orientation_axes(n)
-    c = engineering_constants(mat)
+    held = fixed if isinstance(fixed, dict) else {int(k): (1, 2, 3) for k in fixed}
+    core = np.zeros(len(tets), bool) if core is None else core
     with open(path, "w") as f:
         f.write("*HEADING\nbiathlon stock fea_check\n*NODE, NSET=NALL\n")
         for i, p in enumerate(nodes, 1):
@@ -229,24 +319,37 @@ def write_inp(path: Path, nodes, tets, fixed, loaded, force, mat, n, extra_elset
             f.write(f"*ELSET, ELSET={name}\n")
             for k in range(0, len(ids), 16):
                 f.write(",".join(str(int(v) + 1) for v in ids[k:k + 16]) + "\n")
-        f.write("*NSET, NSET=FIXED\n")
-        for k in range(0, len(fixed), 16):
-            f.write(",".join(str(int(v) + 1) for v in fixed[k:k + 16]) + "\n")
+        for name, sel in (("WALL", ~core), ("CORE", core)):
+            ids = np.where(sel)[0]
+            if len(ids):
+                f.write(f"*ELSET, ELSET={name}\n")
+            for k in range(0, len(ids), 16):
+                f.write(",".join(str(int(v) + 1) for v in ids[k:k + 16]) + "\n")
         f.write("*ORIENTATION, NAME=LAYERS, SYSTEM=RECTANGULAR\n")
         f.write(",".join(f"{v:.6f}" for v in (*a, *b)) + "\n")
-        f.write("*MATERIAL, NAME=PRINTED\n*ELASTIC, TYPE=ENGINEERING CONSTANTS\n")
-        f.write(",".join(f"{v:.6g}" for v in c[:8]) + "\n" + f"{c[8]:.6g}\n")
-        f.write(f"*DENSITY\n{mat['density'] * 1e-9:.4e}\n")
-        f.write("*SOLID SECTION, ELSET=EALL, MATERIAL=PRINTED, ORIENTATION=LAYERS\n\n")
-        f.write("*BOUNDARY\nFIXED,1,3\n")
+        for name, sel, e in (("WALL", ~core, 1.0), ("CORE", core, core_E)):
+            if not sel.any():
+                continue
+            c = engineering_constants(dict(mat, E_xy=mat["E_xy"] * e, E_z=mat["E_z"] * e))
+            f.write(f"*MATERIAL, NAME=M{name}\n*ELASTIC, TYPE=ENGINEERING CONSTANTS\n")
+            f.write(",".join(f"{v:.6g}" for v in c[:8]) + "\n" + f"{c[8]:.6g}\n")
+            f.write(f"*DENSITY\n{mat['density'] * 1e-9:.4e}\n")
+            f.write(f"*SOLID SECTION, ELSET={name}, MATERIAL=M{name}, ORIENTATION=LAYERS\n\n")
+        f.write("*BOUNDARY\n")
+        for nid, dofs in held.items():
+            for d in dofs:
+                f.write(f"{int(nid) + 1},{d}\n")
         f.write(f"*STEP\n*STATIC, SOLVER={solver}\n*CLOAD\n")
-        F_ = np.asarray(force, float)
-        if not isinstance(loaded, dict):                      # plain node list: equal shares
-            loaded = {int(k): 1.0 / len(loaded) for k in loaded}
-        for nid, w in loaded.items():
+        if force is not None:
+            F_ = np.asarray(force, float)
+            if not isinstance(loaded, dict):                  # plain node list: equal shares
+                loaded = {int(k): 1.0 / len(loaded) for k in loaded}
+            loaded = {nid: F_ * w for nid, w in loaded.items()}
+        for nid, fv in loaded.items():
             for dof in range(3):
-                if F_[dof] and w:
-                    f.write(f"{int(nid) + 1},{dof + 1},{F_[dof] * w:.6e}\n")
+                if fv[dof]:
+                    f.write(f"{int(nid) + 1},{dof + 1},{fv[dof]:.6e}\n")
+        f.write("*EL PRINT, ELSET=EALL, GLOBAL=YES\nS\n")
         f.write("*NODE FILE\nU\n*EL FILE\nS\n*END STEP\n")
 
 
@@ -263,11 +366,12 @@ def find_ccx():
     return None
 
 
-def run_ccx(job: Path):
+def run_ccx(job: Path, threads=None):
     ccx = find_ccx()
     if not ccx:
         raise SystemExit("fea_check: CalculiX not found (brew install costerwi/homebrew-calculix/calculix-ccx, or set CCX=/path/to/ccx)")
-    env = dict(os.environ, OMP_NUM_THREADS=str(os.cpu_count() or 4), CCX_NPROC_EQUATION_SOLVER=str(os.cpu_count() or 4))
+    env = dict(os.environ, OMP_NUM_THREADS=str(threads or os.cpu_count() or 4),
+               CCX_NPROC_EQUATION_SOLVER=str(threads or os.cpu_count() or 4))
     r = subprocess.run([ccx, "-i", job.stem], cwd=job.parent, env=env, capture_output=True, text=True)
     (job.parent / f"{job.stem}.log").write_text(r.stdout + r.stderr)
     if r.returncode != 0 or "ERROR" in r.stdout:
@@ -293,11 +397,26 @@ def read_frd(path: Path, n_nodes: int):
     return U, S
 
 
-def element_util(S_nodes, tets, n, mat):
-    """Utilisation per element: mean of its corner-node utilisations (smooth heat map) and its node max."""
-    u_nodes = utilisation(S_nodes, n, mat)
-    corner = u_nodes[tets[:, :4]]
-    return u_nodes, corner.mean(1), u_nodes[tets].max(1)
+def read_dat_stress(path: Path, n_el: int):
+    """Stress at each element's 4 integration points (E, 4, 6: sxx syy szz sxy syz szx) from the .dat. Not averaged
+    with neighbours, so an infill element is never judged on its wall's stress."""
+    text = Path(path).read_text()
+    head = text.index("stresses")
+    rows = np.array(text[text.index("\n", head):].split(), float).reshape(-1, 8)
+    out = np.zeros((n_el, 4, 6))
+    out[rows[:, 0].astype(int) - 1, rows[:, 1].astype(int) - 1] = rows[:, [2, 3, 4, 5, 7, 6]]    # file: xy, xz, yz
+    return out
+
+
+def element_util(S_ip, tets, n, mat, strength, n_nodes):
+    """Utilisation per node (mean of its elements, for the pictures), per element (mean of its integration points) and
+    the element's worst point. strength: each element's strength as a share of solid plastic."""
+    u = utilisation(S_ip.reshape(-1, 6), n, mat).reshape(-1, S_ip.shape[1]) / strength[:, None]
+    mean = u.mean(1)
+    tot, cnt = np.zeros(n_nodes), np.zeros(n_nodes)
+    np.add.at(tot, tets, mean[:, None])
+    np.add.at(cnt, tets, 1.0)
+    return tot / np.maximum(cnt, 1), mean, u.max(1)
 
 
 def critical_distance_peak(cent, u, vol, mask, radius, top=3000):
@@ -500,106 +619,279 @@ cpu_cores = 0
     return states
 
 
+# ---------------------------------------------------------------------------------------------------- one case
+class PartMesh:
+    """A part's mesh and what every case on it shares."""
+
+    def __init__(self, build, part, size, size_min, refine=(), curvature=12):
+        import trimesh
+        self.nodes, self.tets, self.tris, self.quality = mesh_part(build / f"{part}.step", size, size_min, refine, curvature)
+        self.cent = self.nodes[self.tets[:, :4]].mean(1)
+        self.depth = surface_distance(trimesh.load(build / f"{part}.stl"), self.cent)
+        self.n = layer_normal(part, build)
+        self.vol = tet_volumes(self.nodes, self.tets)
+        self.surf = np.unique(self.tris)
+
+    def core(self, profile, P):
+        """Infill elements: deeper than the walls and outside the 100 % zones."""
+        if not profile or profile["infill"] >= 1:
+            return np.zeros(len(self.tets), bool)
+        c = self.depth > profile["walls_mm"]
+        for b in profile.get("solid", []):
+            c &= ~in_box(self.cent, P.box(b))
+        return c
+
+
+def box_loads(m: PartMesh, cs, P, is_held, name):
+    """The case's own load: a force spread evenly over the surface in a box. {row: (Fx, Fy, Fz)}, faces used."""
+    if "load" not in cs:
+        return {}, 0
+    box = P.box(cs["load"]["box"])
+    tris = m.tris[np.all(in_box(m.nodes[m.tris.reshape(-1)], box).reshape(-1, 6), axis=1) & ~is_held[m.tris].any(1)]
+    if len(tris) == 0:
+        raise SystemExit(f"fea_check: case {name}: no loaded faces; fix fea_cases.yaml")
+    F_ = np.array([P.ev(v) for v in cs["load"]["force"]])
+    return {k: F_ * w for k, w in load_weights(m.nodes, tris).items()}, len(tris)
+
+
+def resultant(nodes, loads):
+    """Total force and moment about the origin of nodal loads."""
+    if not loads:
+        return np.zeros(3), np.zeros(3)
+    ids, f = np.fromiter(loads, int), np.array(list(loads.values()))
+    return f.sum(0), np.cross(nodes[ids], f).sum(0)
+
+
+def beam_loads(m: PartMesh, cs, cfg, P, mat, own):
+    """What the beam presses on this part, from joint_checks' beam model: straight-line pieces of pressure on the flat
+    strips either side of each slot. side: socket (main body, load from a system) or channel (the part hangs off the
+    beam and its own box load sets the moment). Returns nodal loads and the leftover imbalance as a share."""
+    import joint_checks as JC
+    j, J = cs["joint"], cfg["joints"]
+    if j["side"] == "channel":
+        F_, M_ = resultant(m.nodes, own)
+        if abs(F_[0]) > 1e-6:
+            raise SystemExit("fea_check: a channel case needs a load square to the bore (the joint face takes the rest)")
+        # the load's line of action: a point on it (F is square to X, so X comes from the moments)
+        x = M_[2] / F_[1] if abs(F_[1]) >= abs(F_[2]) else -M_[1] / F_[2]
+        d0 = JC.joint_def(cfg, P, j["name"])
+        load = {"joint": j["name"], "force": F_.tolist(), "at": [float(x), d0["yc"], d0["zc"]]}
+    else:
+        load = J["systems"][j["system"]]
+    jd, _, _, res, _, _ = JC.solve_system(cfg, P, mat, None, load=load)
+    half, slot = J["half_w"], J["beam"]["mouth"] / 2
+    x_in = jd["face_x"] - jd["out"] * jd["socket_len"]                # the beam's inner end
+    out, left = {}, 0.0
+    for ax, b in res.items():
+        i, o = (1, 2) if ax == "y" else (2, 1)
+        c_i, c_o = (jd["yc"], jd["zc"]) if ax == "y" else (jd["zc"], jd["yc"])
+        p, w = (b.p_socket, b.w_socket) if j["side"] == "socket" else (b.p_channel, b.w_channel)
+        keep = w > 0
+        X, q = x_in + jd["out"] * b.s[keep], p[keep]
+        order = np.argsort(X)
+        X, q = X[order], q[order]
+        lo, hi = X[0], X[-1]
+        pieces = []
+        for sg in (1, -1):                                              # the wall on the + and on the - side
+            on = np.maximum(q * sg, 0.0)
+            if on.max() <= 1e-9:
+                continue
+            c = m.nodes[m.tris]                                         # (F, 6, 3)
+            face = np.all((np.abs(c[:, :, i] - (c_i + sg * half)) < 0.45) & (np.abs(c[:, :, o] - c_o) < half + 0.6)
+                          & (c[:, :, 0] > lo - 0.6) & (c[:, :, 0] < hi + 0.6), axis=1)
+            fn = lambda pts: np.where(np.abs(pts[:, o] - c_o) >= slot, np.interp(pts[:, 0], X, on), 0.0) / J["beam"]["bearing_w"]
+            sh = pressure_shares(m.nodes, m.tris[face], fn) if face.any() else {}
+            tot = sum(sh.values())
+            if tot <= 0:
+                raise SystemExit(f"fea_check: no {j['side']} wall found on side {sg} of {ax}")
+            mom = sum(f * m.nodes[k, 0] for k, f in sh.items())
+            pieces.append((sg, sh, tot, mom))
+        # scale the pieces so the force and the moment about the bore's cross axis are exactly the beam's
+        ww = w[keep][order]
+        want = np.array([(q * ww).sum(), (q * ww * X).sum()])
+        A = np.array([[sg * tot for sg, _, tot, _ in pieces], [sg * mom for sg, _, _, mom in pieces]])
+        scale, *_ = np.linalg.lstsq(A / np.array([[1], [100.0]]), want / np.array([1, 100.0]), rcond=None)
+        left = max(left, float(np.abs(scale - 1).max()))
+        for (sg, sh, _, _), k in zip(pieces, scale):
+            for node, f in sh.items():
+                v = out.setdefault(node, np.zeros(3))
+                v[i] += sg * k * f
+    return out, left
+
+
+def three_two_one(m: PartMesh):
+    """Six holds that stop a balanced part floating without straining it: three far-apart surface nodes."""
+    p = m.nodes[m.surf]
+    a = m.surf[np.argmin(p[:, 0])]
+    b = m.surf[np.argmax(np.linalg.norm(p - m.nodes[a], axis=1))]
+    d = (m.nodes[b] - m.nodes[a]) / np.linalg.norm(m.nodes[b] - m.nodes[a])
+    off = np.linalg.norm(np.cross(p - m.nodes[a], d), axis=1)
+    c = m.surf[np.argmax(off)]
+    # a and b are far apart along X; c stops the turn about that line, held in the axis it would move most
+    turn = np.abs(np.cross(d, m.nodes[c] - m.nodes[a]))
+    return {int(a): (1, 2, 3), int(b): (2, 3), int(c): (int(np.argmax(turn)) + 1,)}
+
+
+def supports(m: PartMesh, cs, build, P, st, name):
+    """Node rows held, as {row: dofs}."""
+    su = cs["support"]
+    if su.get("free"):
+        return three_two_one(m)
+    sp = m.nodes[m.surf]
+    held = near_meshes(sp, hardware_paths(build, su.get("hardware", [])), st["support_tol"])
+    for b in su.get("boxes", []):
+        held |= in_box(sp, P.box(b))
+    if not held.any():
+        raise SystemExit(f"fea_check: case {name}: no held nodes; fix fea_cases.yaml")
+    return {int(k): (1, 2, 3) for k in m.surf[held]}
+
+
 # ---------------------------------------------------------------------------------------------------- main
-def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES, mesh_size=None, keep=False, moves_always=False):
+def pick_cases(cfg, names=None, all_cases=False):
+    """Cases to run: the named ones, else every one with all_cases, else those marked quick."""
+    if names:
+        unknown = [n for n in names if n not in cfg["cases"]]
+        if unknown:
+            raise SystemExit(f"fea_check: no such case: {', '.join(unknown)}")
+        return {k: v for k, v in cfg["cases"].items() if k in names}
+    return {k: v for k, v in cfg["cases"].items() if all_cases or v.get("quick")}
+
+
+def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES, mesh_size=None, keep=False,
+        moves_always=False, all_cases=False, solid=False, jobs=1):
+    import joint_checks as JC
+    from concurrent.futures import ThreadPoolExecutor
+    from scipy.spatial import cKDTree
     cfg = load_config(cfg_path)
     st = cfg["settings"]
     P = Params(build)
+    solid = solid or beso                                    # beso swaps materials itself, on a one-material deck
     mat_name = material or cfg["default_material"]
-    mat = cfg["materials"][mat_name]
     work = build / "fea"
     work.mkdir(exist_ok=True)
-    cases = {k: v for k, v in cfg["cases"].items() if not case_names or k in case_names}
-    results = {"build": build.name, "material": mat_name, "sf_min": st["sf_min"], "cases": {}, "parts": {}}
+    cases = pick_cases(cfg, case_names, all_cases)
+    stamp = geometry_stamp(build)
+    results = {"build": build.name, "geometry": stamp, "material": mat_name, "plastic": "solid" if solid else "walls + infill",
+               "sf_min": st["sf_min"], "cases": {}, "parts": {}}
     old = work / "results.json"
-    if case_names and old.exists():                          # a partial run updates the last full report
+    if case_names and old.exists():                          # a partial run updates the last report of the same geometry
         prev = json.loads(old.read_text())
-        if prev.get("material") == mat_name:
+        if prev.get("material") == mat_name and prev.get("plastic") == results["plastic"] and not stale(prev, stamp):
             results["cases"].update({k: v for k, v in prev["cases"].items() if k not in cases})
             results["parts"].update(prev.get("parts", {}))
-    meshes, per_part_util, per_part_hot, per_part_nodes = {}, {}, {}, {}
+    solver = st.get("solver", "SPOOLES") if jobs == 1 else "ITERATIVE CHOLESKY"     # SPOOLES needs up to 12 GB a case
+    meshes, prep = {}, {}
     for name, cs in cases.items():
-        t0 = time.time()
         part = cs["part"]
         if part not in meshes:
             size = mesh_size or st.get("mesh_size_part", {}).get(part, st["mesh_size"])
-            nodes, tets, tris, quality = mesh_part(build / f"{part}.step", size, min(st["mesh_min"], size / 2))
-            import trimesh
-            sm = trimesh.load(build / f"{part}.stl")
-            cent = nodes[tets[:, :4]].mean(1)
-            sd = surface_distance(sm, cent)
-            meshes[part] = (nodes, tets, tris, sd, layer_normal(part, build), quality)
-        nodes, tets, tris, sd, n, quality = meshes[part]
-        surf = np.unique(tris)
-        sp = nodes[surf]
-        held = near_meshes(sp, hardware_paths(build, cs["support"].get("hardware", [])), st["support_tol"])
-        for b in cs["support"].get("boxes", []):
-            held |= in_box(sp, P.box(b))
-        fixed = surf[held]
-        is_held = np.zeros(len(nodes), bool)
-        is_held[fixed] = True
-        lbox = P.box(cs["load"]["box"])
-        ltris = tris[np.all(in_box(nodes[tris.reshape(-1)], lbox).reshape(-1, 6), axis=1) & ~is_held[tris].any(1)]
-        if len(fixed) == 0 or len(ltris) == 0:
-            raise SystemExit(f"fea_check: case {name}: {len(fixed)} held nodes / {len(ltris)} loaded faces; fix fea_cases.yaml")
-        loaded = load_weights(nodes, ltris)
-        force = [P.ev(v) for v in cs["load"]["force"]]
-        cent = nodes[tets[:, :4]].mean(1)
-        locked = np.zeros(len(tets), bool)
+            fine = [(P.box(b), b["size"]) for b in st.get("refine", {}).get(part, [])]
+            meshes[part] = PartMesh(build, part, size, min(st["mesh_min"], size / 2), fine,
+                                    st.get("mesh_curvature_part", {}).get(part, 12))
+        m = meshes[part]
+        c_mat = cs.get("material", mat_name)
+        mat = cfg["materials"][c_mat]
+        profile = None if solid else print_profile(cfg, part, c_mat, cs.get("print_set"))
+        e_core, s_core = core_factors(profile, cfg["print"]["infill_law"]) if profile else (1.0, 1.0)
+        core = m.core(profile, P)
+        held = supports(m, cs, build, P, st, name)
+        is_held = np.zeros(len(m.nodes), bool)
+        if not cs["support"].get("free"):
+            is_held[list(held)] = True
+        loads, faces = box_loads(m, cs, P, is_held, name)
+        own, left = {k: v.copy() for k, v in loads.items()}, 0.0
+        if "joint" in cs:
+            extra, left = beam_loads(m, cs, cfg, P, mat, own)
+            for k, v in extra.items():
+                if not is_held[k]:
+                    loads[k] = loads.get(k, np.zeros(3)) + v
+        locked = np.zeros(len(m.tets), bool)
         for lb in cfg.get("locked", {}).get(part, []):
-            locked |= in_box(cent, P.box(lb))
-        locked |= sd <= st["skin"]
-        inp = work / f"{name}.inp"
-        write_inp(inp, nodes, tets, fixed, loaded, force, mat, n,
-                  extra_elsets={"DESIGN": np.where(~locked)[0], "LOCKED": np.where(locked)[0]},
-                  solver=st.get("solver", "SPOOLES"))
+            locked |= in_box(m.cent, P.box(lb))
+        locked |= m.depth <= st["skin"]
+
+        def deck(solver, name=name, m=m, held=held, loads=loads, mat=mat, core=core, e_core=e_core, locked=locked):
+            write_inp(work / f"{name}.inp", m.nodes, m.tets, held, loads, None, mat, m.n, solver=solver, core=core, core_E=e_core,
+                      extra_elsets={"DESIGN": np.where(~locked)[0], "LOCKED": np.where(locked)[0]})
+        prep[name] = dict(cs=cs, m=m, mat=mat, mat_name=c_mat, core=core, s_core=s_core, held=held, loads=loads, own=own,
+                          faces=faces, left=left, locked=locked, deck=deck, profile=profile)
+
+    def solve(name):
+        t0 = time.time()
+        prep[name]["deck"](solver)
         try:
-            run_ccx(inp)
+            run_ccx(work / f"{name}.inp", None if jobs == 1 else max(1, (os.cpu_count() or 4) // jobs))
         except RuntimeError:                               # direct solver out of memory: rerun with the iterative one
-            print(f"  {name}: {st.get('solver', 'SPOOLES')} failed, retrying with ITERATIVE CHOLESKY (slower)")
-            write_inp(inp, nodes, tets, fixed, loaded, force, mat, n,
-                      extra_elsets={"DESIGN": np.where(~locked)[0], "LOCKED": np.where(locked)[0]},
-                      solver="ITERATIVE CHOLESKY")
-            run_ccx(inp)
-        U, S = read_frd(work / f"{name}.frd", len(nodes))
-        u_nodes, u_el, u_el_max = element_util(S, tets, n, mat)
-        from scipy.spatial import cKDTree
-        d_bc, _ = cKDTree(nodes[fixed]).query(cent, workers=-1)
+            if solver.startswith("ITER"):
+                raise
+            print(f"  {name}: {solver} failed, retrying with ITERATIVE CHOLESKY (slower)", flush=True)
+            prep[name]["deck"]("ITERATIVE CHOLESKY")
+            run_ccx(work / f"{name}.inp")
+        return time.time() - t0
+
+    per_part_util, per_part_hot, per_part_nodes = {}, {}, {}
+
+    def judge(name, seconds):
+        q = prep[name]
+        cs, m, mat, part = q["cs"], q["m"], q["mat"], q["cs"]["part"]
+        nodes, tets = m.nodes, m.tets
+        U, _ = read_frd(work / f"{name}.frd", len(nodes))
+        S = read_dat_stress(work / f"{name}.dat", len(tets))
+        u_nodes, u_el, u_el_max = element_util(S, tets, m.n, mat, np.where(q["core"], q["s_core"], 1.0), len(nodes))
+        d_bc, _ = cKDTree(nodes[list(q["held"])]).query(m.cent, workers=-1)
         away = d_bc > st["bc_margin"]                      # stress at the held edges is singular (loads are spread)
-        away &= quality >= st["min_quality"]               # a flat sliver tet gives a false hot spot
-        vol_el = tet_volumes(nodes, tets)
-        peak, worst = critical_distance_peak(cent, u_el, vol_el, away, st["avg_radius"])
+        away &= m.quality >= st["min_quality"]             # a flat sliver tet gives a false hot spot
+        peak, worst = critical_distance_peak(m.cent, u_el, m.vol, away, st["avg_radius"])
         sf = 1.0 / peak if peak > 0 else float("inf")
-        heat_map(work / f"{name}.png", f"{name}: {part}, {mat_name}, {np.linalg.norm(force):.0f} N "
-                 f"(design SF {sf:.1f})", cent, u_el, vmax=max(0.5, min(1.0, 2 * peak)))
+        force = resultant(nodes, q["own"])[0] if q["own"] else np.array([P.ev(v) for v in cfg["joints"]["systems"][cs["joint"]["system"]]["force"]])
+        heat_map(work / f"{name}.png", f"{name}: {part}, {q['mat_name']}, {np.linalg.norm(force):.0f} N "
+                 f"(design SF {sf:.1f})", m.cent, u_el, vmax=max(0.5, min(1.0, 2 * peak)))
+        near = m.cent[(np.linalg.norm(m.cent - worst, axis=1) < st["avg_radius"])]
+        in_core = q["core"][np.argmin(np.linalg.norm(m.cent - worst, axis=1))]
         results["cases"][name] = {
-            "part": part, "why": cs.get("why", ""), "force_N": [round(f, 1) for f in force],
-            "held_nodes": int(len(fixed)), "loaded_faces": int(len(ltris)),
-            "elements": int(len(tets)), "design_peak_util": round(peak, 4), "raw_max_util": round(float(u_el_max.max()), 4),
-            "safety_factor": round(sf, 2), "pass": bool(sf >= st["sf_min"]),
-            "worst_at": worst.round(1).tolist(), "max_disp_mm": round(float(np.linalg.norm(U, axis=1).max()), 3),
-            "seconds": round(time.time() - t0, 1)}
-        per_part_util[part] = np.maximum(per_part_util.get(part, np.zeros(len(tets))), u_el)
-        per_part_nodes[part] = np.maximum(per_part_nodes.get(part, np.zeros(len(nodes))), u_nodes)
-        per_part_hot[part] = np.maximum(per_part_hot.get(part, np.zeros(len(tets))), np.where(away, u_el, 0.0))
+            "part": part, "why": cs.get("why", ""), "force_N": [round(float(f), 1) for f in force], "material": q["mat_name"],
+            "infill": q["profile"]["infill"] if q["profile"] else 1.0, "core_share": round(float(m.vol[q["core"]].sum() / m.vol.sum()), 3),
+            "held_nodes": len(q["held"]), "loaded_faces": q["faces"], "elements": int(len(tets)),
+            "design_peak_util": round(peak, 4), "raw_max_util": round(float(u_el_max.max()), 4),
+            "safety_factor": round(sf, 2), "pass": bool(sf >= st["sf_min"]), "worst_at": worst.round(1).tolist(),
+            "worst_in": "infill" if in_core else "walls", "elements_averaged": int(len(near)),
+            "max_disp_mm": round(float(np.linalg.norm(U, axis=1).max()), 3),
+            "energy_Nmm": round(0.5 * sum(float(f @ U[k]) for k, f in q["loads"].items()), 3), "seconds": round(seconds, 1)}
+        if "joint" in cs:
+            results["cases"][name]["pressure_rescale"] = round(q["left"], 3)
+        if q["mat_name"] == mat_name:                      # a proof case in another material doesn't rank this one's plastic
+            per_part_util[part] = np.maximum(per_part_util.get(part, np.zeros(len(tets))), u_el)
+            per_part_nodes[part] = np.maximum(per_part_nodes.get(part, np.zeros(len(nodes))), u_nodes)
+            per_part_hot[part] = np.maximum(per_part_hot.get(part, np.zeros(len(tets))), np.where(away, u_el, 0.0))
         if beso:
-            states = run_beso(work, inp, np.where(~locked)[0], mat)
+            states = run_beso(work, work / f"{name}.inp", np.where(~q["locked"])[0], mat)
             if states:
-                keep = np.array([states.get(i + 1, 1.0) for i in range(len(tets))])
-                heat_map(work / f"{name}_beso.png", f"{name}: beso density hint (1 kept, 0 removable)", cent, keep)
-                results["cases"][name]["beso_removed_cm3"] = round(float(tet_volumes(nodes, tets)[keep < 0.5].sum() / 1000), 1)
+                kept = np.array([states.get(i + 1, 1.0) for i in range(len(tets))])
+                heat_map(work / f"{name}_beso.png", f"{name}: beso density hint (1 kept, 0 removable)", m.cent, kept)
+                results["cases"][name]["beso_removed_cm3"] = round(float(m.vol[kept < 0.5].sum() / 1000), 1)
         if not keep:
-            for ext in ("inp", "frd", "dat", "cvg", "sta", "12d"):
+            for ext in ("inp", "frd", "dat", "cvg", "sta", "12d", "log"):
                 (work / f"{name}.{ext}").unlink(missing_ok=True)
-        print(f"  {name:16s} {part:11s} SF {sf:6.2f} {'PASS' if sf >= st['sf_min'] else 'FAIL'}  ({time.time() - t0:.0f} s)")
+        print(f"  {name:20s} {part:14s} SF {sf:6.2f} {'PASS' if sf >= st['sf_min'] else 'FAIL'}  ({seconds:.0f} s)", flush=True)
+
+    with ThreadPoolExecutor(max(1, jobs)) as ex:           # solves side by side, judged one at a time as they finish
+        from concurrent.futures import as_completed
+        done = {ex.submit(solve, name): name for name in cases}
+        for fu in as_completed(done):
+            judge(done[fu], fu.result())
+    (work / "spooles.out").unlink(missing_ok=True)
+    results["cases"] = {k: results["cases"][k] for k in cfg["cases"] if k in results["cases"]}      # yaml order
+    results["not_run"] = [k for k in cfg["cases"] if k not in results["cases"]]
+    results["joints"] = JC.run(cfg, P, mat_name, results["cases"])
 
     all_boxes = []
     for part, u in per_part_util.items():
-        nodes, tets, tris, sd, n, _ = meshes[part]
+        nodes, tets, tris, sd = meshes[part].nodes, meshes[part].tets, meshes[part].tris, meshes[part].depth
         free, cent = candidates(part, nodes, tets, u, cfg, P, build, sd)
         vol = tet_volumes(nodes, tets)
         cl = lever_groups(part, cent, vol, free, cfg, P, st["cluster_min_cm3"])
-        part_sf = min(c["safety_factor"] for c in results["cases"].values() if c["part"] == part)
+        part_sf = min(c["safety_factor"] for c in results["cases"].values()
+                      if c["part"] == part and c.get("material", mat_name) == mat_name)
         peak_u = 1.0 / part_sf if part_sf > 0 else 0.0
         uh = per_part_hot[part]                             # away from held faces and bad tets
         hot = lever_groups(part, cent, vol, uh >= st["hot_frac"] * peak_u, cfg, P, 0.0, util=uh)
@@ -618,16 +910,32 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
 
 def report_md(r, cfg):
     st = cfg["settings"]
-    L = [f"# FEA strength check: {r['build']} ({r['material']})", "",
-         "Advisory (Darren 2026-12-12). Loads are estimates; the safety factor is on the weakest printed direction "
+    g = r["geometry"]
+    fails = [k for k, c in r["cases"].items() if not c["pass"]]
+    jr = r.get("joints") or {}
+    jf = [f"{n}: {k}" for n in ("systems", "fasteners", "slip", "drops") for k, x in jr.get(n, {}).items() if not x["pass"]]
+    L = [f"# Strength check: {r['build']} ({r['material']}, {r['plastic']})", "",
+         "**Estimates for a qualified person to review, not a rating. Not for live ammunition** (epic #102).", "",
+         f"Geometry: revision {g['revision']}, parameters `{g['params']}`, STEP hashes "
+         + ", ".join(f"{k} `{v}`" for k, v in g["parts"].items())
+         + ". `fea_check.py <build> --check-version` says whether these results still belong to the build.", "",
+         f"Below the gate (SF {st['sf_min']}): " + (", ".join(fails + [f"joints/{x}" for x in jf]) or "nothing") + ".",
+         "Not run: " + (", ".join(r["not_run"]) + " (use `--all`)" if r.get("not_run") else "nothing, every case ran") + ".", "",
+         "## Printed parts", "",
+         "Loads are estimates; the safety factor is on the weakest printed direction "
          f"(layers), gate {st['sf_min']}. Design peak = highest utilisation averaged over a {st['avg_radius']} mm sphere "
          "(critical-distance volume method, so it doesn't depend on mesh size), "
          f"for elements more than {st['bc_margin']} mm from the held surfaces, where stress is singular; the raw max "
-         "is in results.json).", "",
-         "| Case | Part | Load (N) | Design SF | Result | Worst at (X, Y, Z) | Max disp (mm) |", "|---|---|---|---|---|---|---|"]
+         "is in results.json). Walls are solid plastic; behind them infill of density d counts as d^"
+         f"{cfg['print']['infill_law']['E_exp']} of the stiffness and d^{cfg['print']['infill_law']['S_exp']} of the strength.", "",
+         "| Case | Part | Why | Load (N) | Plastic | Design SF | Result | Worst at (X, Y, Z) | Max disp (mm) |",
+         "|---|---|---|---|---|---|---|---|---|"]
     for k, c in r["cases"].items():
-        L.append(f"| {k} | {c['part']} | {c['force_N']} | {c['safety_factor']} | {'pass' if c['pass'] else '**FAIL**'} | "
-                 f"{c['worst_at']} | {c['max_disp_mm']} |")
+        L.append(f"| {k} | {c['part']} | {c['why']} | {c['force_N']} | {c['material']}, {c['infill']:.0%} | {c['safety_factor']} | "
+                 f"{'pass' if c['pass'] else '**FAIL**'} | {c['worst_at']} ({c['worst_in']}) | {c['max_disp_mm']} |")
+    if jr:
+        import joint_checks as JC
+        L += ["", JC.report_md(jr, cfg)]
     L += ["", "## Suggestions (advice only)", "",
           "Regions below "
           f"{st['low_util']:.0%} utilisation in every case, deeper than {st['skin']} mm, outside locked zones and "
@@ -672,15 +980,25 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("build", type=Path)
     ap.add_argument("--case", action="append")
+    ap.add_argument("--all", action="store_true", help="every case, not only the quick ones")
+    ap.add_argument("--jobs", type=int, default=1, help="solve this many cases side by side (iterative solver, about 1.5 GB each)")
     ap.add_argument("--material")
+    ap.add_argument("--solid", action="store_true", help="treat parts as solid plastic instead of walls + infill")
     ap.add_argument("--mesh-size", type=float)
     ap.add_argument("--beso", action="store_true")
     ap.add_argument("--moves", action="store_true", help="move-material suggestions for every part, whatever its SF")
     ap.add_argument("--keep", action="store_true", help="keep the CalculiX deck and results (.inp, .frd) in fea/")
+    ap.add_argument("--check-version", action="store_true", help="only say whether the results belong to this geometry")
     a = ap.parse_args(argv)
-    r = run(a.build, a.case, a.material, a.beso, mesh_size=a.mesh_size, keep=a.keep, moves_always=a.moves)
+    if a.check_version:
+        f = a.build / "fea" / "results.json"
+        why = stale(json.loads(f.read_text()), geometry_stamp(a.build)) if f.exists() else ["no results"]
+        print("strength results: " + ("OUT OF DATE: " + "; ".join(why) if why else "current"))
+        return 1 if why else 0
+    r = run(a.build, a.case, a.material, a.beso, mesh_size=a.mesh_size, keep=a.keep, moves_always=a.moves, all_cases=a.all,
+            solid=a.solid, jobs=a.jobs)
     print(f"report: {a.build / 'fea' / 'report.md'}")
-    return 0 if all(c["pass"] for c in r["cases"].values()) else 1
+    return 0 if all(c["pass"] for c in r["cases"].values()) and r["joints"]["pass"] else 1
 
 
 if __name__ == "__main__":
