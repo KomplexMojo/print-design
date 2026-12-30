@@ -1,0 +1,3 @@
+# only the recommended test design is kept; the others rebuild in about 3 minutes each
+out/*
+!out/rb1/
