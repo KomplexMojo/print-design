@@ -71,6 +71,7 @@ Tests: `test_joint_checks.py`, `test_fea_check.py`.
 | Bottom hook in bending, proof load in PETG | M c / I on the hook's real cross-section at X -415: 17.3 MPa, SF 1.04 | FE gives 1.09, averaged over 2 mm |
 | Pressure on the real sockets | Force and bending moment of the outside load | 0.5 N, 0.3 N·m |
 | Stored energy | Hand values along, across and in shear on the layers; the soft-core bar | 0.1 % |
+| Right-handed stock's main body, all 7 cases | The left-handed one, a mirror image meshed apart | About 5 %: 1.57 against 1.56 at the socket, 1.88 against 1.95 |
 | Rear stock mesh, 78k against 217k elements | Same case, older stress averaging on the finer mesh | SF 10.15 against 10.57 |
 
 The weakest socket case (`rear_socket_hook_down`) against its assumptions:

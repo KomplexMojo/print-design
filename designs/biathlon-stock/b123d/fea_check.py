@@ -197,11 +197,32 @@ def mesh_part(step: Path, size: float, size_min: float, refine=(), curvature: in
     elements round a full circle on curved faces."""
     import gmsh
     try:
-        return _gmsh_mesh(step, size, size_min, from_stl=False, refine=refine, curvature=curvature)
+        return without_flat(*_gmsh_mesh(step, size, size_min, from_stl=False, refine=refine, curvature=curvature))
     except Exception as e:                                   # noqa: BLE001 (gmsh raises plain Exception)
         stl = step.with_suffix(".stl")
         print(f"  mesh: STEP failed ({e}); meshing {stl.name}")
-        return _gmsh_mesh(stl, size, size_min, from_stl=True, refine=refine)
+        return without_flat(*_gmsh_mesh(stl, size, size_min, from_stl=True, refine=refine))
+
+
+FLAT = 1e-6      # minSICN: a tetrahedron flatter than this has no volume and CalculiX refuses the whole mesh
+
+
+def without_flat(nodes, tets, tris, quality):
+    """Drop tetrahedra with no volume, and surface triangles on nodes no element uses any more. Gmsh leaves one now and
+    then (the right-handed main body: 2e-12 mm3), and CalculiX then stops with "nonpositive jacobian determinant". The
+    neighbours keep meeting at the flat one's corners, so nothing opens up; anything with real volume is an error."""
+    keep = quality > FLAT
+    if keep.all():
+        return nodes, tets, tris, quality
+    vol = tet_volumes(nodes, tets)
+    lost = vol[~keep].sum() / vol.sum()
+    if lost > 1e-9:
+        raise SystemExit(f"fea_check: {(~keep).sum()} broken elements hold {lost:.1e} of the volume; change the mesh size")
+    print(f"  mesh: dropped {(~keep).sum()} flat element(s) without volume")
+    tets = tets[keep]
+    used = np.zeros(len(nodes), bool)
+    used[tets] = True
+    return nodes, tets, tris[used[tris].all(1)], quality[keep]
 
 
 def _gmsh_mesh(path: Path, size, size_min, from_stl, refine=(), curvature=12):
