@@ -51,7 +51,6 @@ TOOL_FILES = {                                               # sha256 at that co
     "voxels.py": "207134f72675b6852df26b8f7a92bd22a2c4602089531ff66e7cbc63ab0b02c5",
     "LICENSE": "d97bac6b896a18f5392d333237f01534a9f77f21280fe0f95ef52382647e3556"}
 
-NO_VOLUME = 1e-6      # an element of lower quality (1 is ideal) is flat; the worst that CalculiX does take here has 6e-4
 FINE = 3.0            # mm: faces are cut this fine to see which of it a case names
 FLAT_SHARE = 0.003    # a flat region is a face of its own from this share of the surface (the tool's rule)
 SMOOTH_DEG = 30.0     # smaller angles join triangles into one smooth face (the tool's rule)
@@ -488,38 +487,10 @@ def _noting_stresses(seen):
             setattr(FC, n, f)
 
 
-def without_flat(nodes, tets, tris, quality):
-    """The mesh without tetrahedra that have no volume, and how many there were. Gmsh makes one in the right-handed main body (2e-12 mm3,
-    at any mesh size) and CalculiX stops on it. Surface triangles on a node that no element has any more go too."""
-    flat = quality < NO_VOLUME
-    if not flat.any():
-        return nodes, tets, tris, quality, 0
-    has = np.zeros(len(nodes), bool)
-    has[tets[~flat]] = True
-    return nodes, tets[~flat], tris[has[tris].all(1)], quality[~flat], int(flat.sum())
-
-
-@contextlib.contextmanager
-def _leaving_out_flat_elements():
-    kept = FC.mesh_part
-
-    def mesh_part(step, *a, **kw):
-        *mesh, n = without_flat(*kept(step, *a, **kw))
-        if n:
-            print(f"  {Path(step).stem}: left out {n} element(s) without volume", flush=True)
-        return tuple(mesh)
-
-    FC.mesh_part = mesh_part
-    try:
-        yield
-    finally:
-        FC.mesh_part = kept
-
-
 def solve(build: Path, part, up, cases, cfg_path=FC.CASES, jobs=1) -> Solved:
     """fea_check on one part with its layers across `up` (its --layers), in a folder of its own: out/<build>/fea is not touched."""
     seen = {}
-    with tempfile.TemporaryDirectory() as tmp, _noting_stresses(seen), _leaving_out_flat_elements():
+    with tempfile.TemporaryDirectory() as tmp, _noting_stresses(seen):
         r = FC.run(build, list(cases), cfg_path=cfg_path, jobs=jobs, layers={part: unit(up)}, out=Path(tmp))
     if set(seen) != set(cases):
         raise SystemExit(f"orient_check: {part}: no result for {', '.join(sorted(set(cases) - set(seen)))}")

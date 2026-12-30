@@ -200,18 +200,6 @@ def test_layers_turned_change_the_safety_factor_as_by_hand(bar):
     assert (PE.orientation, F.element_util, F.heat_map, {p.name for p in bar.iterdir()}) == before     # nothing left behind in the build
 
 
-def test_flat_elements_are_left_out():
-    """Gmsh puts a tetrahedron with no volume in the right-handed main body and CalculiX stops on it. Leaving it out loses no
-    material, but the node only it had goes from the surface too, or a load could land on a node nothing holds."""
-    nodes = np.arange(60.0).reshape(20, 3)
-    tets = np.array([np.arange(10), np.r_[0:4, 10:16]])                      # nodes 10 to 15 belong to the flat one only
-    tris = np.array([[0, 1, 2, 4, 5, 6], [0, 1, 3, 10, 5, 6]])
-    n, t, s, q, left_out = OC.without_flat(nodes, tets, tris, np.array([0.5, 1e-12]))
-    assert left_out == 1 and len(n) == 20 and t.tolist() == [list(range(10))] and s.tolist() == [tris[0].tolist()] and q.tolist() == [0.5]
-    same = OC.without_flat(nodes, tets, tris, np.array([0.5, 6e-4]))         # thin, but CalculiX takes it: the mesh stays as it is
-    assert same[4] == 0 and same[1] is tets and same[2] is tris
-
-
 # ---------------------------------------------------------------------------------------------------- the third-party tool
 def test_missing_tool_says_what_to_do(tmp_path, capsys):
     with pytest.raises(SystemExit) as e:
