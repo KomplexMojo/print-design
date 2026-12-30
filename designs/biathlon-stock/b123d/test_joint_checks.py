@@ -185,3 +185,31 @@ def test_proof_prediction_adds_part_beam_and_play():
     r = J.proof(cfg, cases, systems)["a"]
     assert (r["part_flex_mm"], r["total_tight_mm"], r["total_loose_mm"]) == (2.0, 4.8, 6.6)
     assert r["beam_past_yield"]
+
+
+def test_catalogue_section_modulus_against_the_cad_bar():
+    """The bar in the build, cut across, has W = 875 mm3, but it is drawn without the cavity behind the lips. Cut that in
+    (11 wide, 1.8 to 6 deep, floor corners at 45 degrees) and W drops to about 704 at 0.47 kg/m. The catalogue value used
+    must sit just under that, never above it."""
+    import trimesh
+    from shapely.affinity import rotate, translate
+    from shapely.geometry import Polygon
+    f = Path(__file__).parent / "out" / "b1" / "hardware" / "hardware_beams_01.stl"
+    if not f.exists():
+        pytest.skip("no out/b1 build")
+
+    def modulus(g):
+        ring = lambda r: J.polygon_section(list(r.coords)[:-1])[1]
+        return (ring(g.exterior) - sum(ring(r) for r in g.interiors)) / 10
+    cut, _ = trimesh.load(f).section([1, 0, 0], [300, 0, 0]).to_2D()
+    g = max(cut.polygons_full, key=lambda q: q.area)
+    g = translate(g, -g.centroid.x, -g.centroid.y)
+    cad = modulus(g)
+    slot = Polygon([(-5.5, 8.2), (5.5, 8.2), (5.5, 6.6), (2.9, 4), (-2.9, 4), (-5.5, 6.6)])
+    for k in range(4):
+        g = g.difference(rotate(slot, 90 * k, origin=(0, 0)))
+    real, used = modulus(g), F.load_config()["joints"]["beam"]["W"]
+    assert cad == pytest.approx(875, abs=5)
+    assert real == pytest.approx(704, abs=5)
+    assert g.area * 2.7e-3 == pytest.approx(0.456, rel=0.05)      # kg/m, the catalogue weight in weight.json
+    assert 0.85 * real < used <= real

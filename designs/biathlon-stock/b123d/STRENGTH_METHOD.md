@@ -35,8 +35,8 @@ strength. Walls and infill are the lower of the values in `PRINT_GUIDE.md` and `
 | Input | Value | Where it comes from |
 |---|---|---|
 | Every load | see `why` in `fea_cases.yaml` | Estimates. 250 N hook and 221 N harness are the project's own figures (JNT-9). None is measured |
-| Bar yield | 110 MPa | From memory: 6063-T5 minimum. **The alloy and temper of the bar are not known** |
-| Bar second moment | 6530 mm⁴ | Lowest of three makers' figures seen in a search summary; the pages were not opened |
+| Bar yield | 110 MPa, 170 if T6 | **Unconfirmed.** Minimums for 6063-T5 and T6 from memory. The drawings name 6063 but no temper; the gate uses T5 |
+| Bar section modulus | 653 mm³ | **Unconfirmed.** Lowest of three makers' figures seen in a search summary. The CAD bar gives 875, without the cavity behind the slot lips; with it about 704 |
 | PAHT-CF, PETG, PLA strengths | `materials:` | Already in the repo, "data sheet, dry, rounded down". Not re-checked against the sheets |
 | Layer shear strength `T_z` | 22 MPa PAHT-CF | In the repo without a source; data sheets do not give it |
 | Infill law | d², d^1.5 | General cellular-solid scaling. Not measured for these prints |

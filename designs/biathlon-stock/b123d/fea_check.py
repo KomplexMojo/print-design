@@ -5,6 +5,7 @@
     python3 fea_check.py out/b1 --material PLA      # prototype material and print settings
     python3 fea_check.py out/b1 --case sling_prone  # one case (repeatable); keeps other results of the same geometry
     python3 fea_check.py out/b1 --solid             # solid plastic instead of walls + infill (the method before 2026-12-30)
+    python3 fea_check.py out/b1 --joints-only       # redo the joint hand checks on the last results (seconds)
     python3 fea_check.py out/b1 --check-version     # do the results belong to this geometry? Exit 1 if not
     python3 fea_check.py out/b1 --moves             # move-material suggestions for every part, not only SF < 4
     python3 fea_check.py out/b1 --beso              # also a beso topology density map (needs BESO_DIR; slow:
@@ -977,6 +978,25 @@ def report_md(r, cfg):
     return "\n".join(L) + "\n"
 
 
+def passed(r) -> bool:
+    return all(c["pass"] for c in r["cases"].values()) and r["joints"]["pass"]
+
+
+def redo_joints(build: Path) -> dict:
+    """Joint checks again on the saved part results, for a changed joint assumption. Refuses results of another geometry."""
+    import joint_checks as JC
+    f = build / "fea" / "results.json"
+    r = json.loads(f.read_text())
+    why = stale(r, geometry_stamp(build))
+    if why:
+        raise SystemExit("fea_check: results are out of date (" + "; ".join(why) + "), run the cases again")
+    cfg = load_config()
+    r["joints"] = JC.run(cfg, Params(build), r["material"], r["cases"])
+    f.write_text(json.dumps(r, indent=1))
+    (build / "fea" / "report.md").write_text(report_md(r, cfg))
+    return r
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("build", type=Path)
@@ -990,7 +1010,11 @@ def main(argv=None):
     ap.add_argument("--moves", action="store_true", help="move-material suggestions for every part, whatever its SF")
     ap.add_argument("--keep", action="store_true", help="keep the CalculiX deck and results (.inp, .frd) in fea/")
     ap.add_argument("--check-version", action="store_true", help="only say whether the results belong to this geometry")
+    ap.add_argument("--joints-only", action="store_true", help="redo only the joint hand checks on the last results")
     a = ap.parse_args(argv)
+    if a.joints_only:
+        r = redo_joints(a.build)
+        return 0 if passed(r) else 1
     if a.check_version:
         f = a.build / "fea" / "results.json"
         why = stale(json.loads(f.read_text()), geometry_stamp(a.build)) if f.exists() else ["no results"]
@@ -999,7 +1023,7 @@ def main(argv=None):
     r = run(a.build, a.case, a.material, a.beso, mesh_size=a.mesh_size, keep=a.keep, moves_always=a.moves, all_cases=a.all,
             solid=a.solid, jobs=a.jobs)
     print(f"report: {a.build / 'fea' / 'report.md'}")
-    return 0 if all(c["pass"] for c in r["cases"].values()) and r["joints"]["pass"] else 1
+    return 0 if passed(r) else 1
 
 
 if __name__ == "__main__":

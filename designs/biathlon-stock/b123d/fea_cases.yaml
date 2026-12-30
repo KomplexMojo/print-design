@@ -280,10 +280,12 @@ joints:
   beam:                   # the aluminium V-slot bar, 20 x 20, slot 6
     E: 69000              # MPa, RECALL (any 6000-series aluminium)
     I: 6530               # mm4, WEB: lowest of three makers' 2020 V-slot figures (6530, 6890, 7200)
-    W: 653                # mm3, I / 10
+    W: 653                # mm3, I / 10, UNCONFIRMED. The CAD bar gives 875, but it has no undercut behind the lips; with
+                          # one added about 704 at 0.47 kg/m (catalogue 0.456), see test_joint_checks.py
     A: 169                # mm2, WEB
-    Rp02: 110             # MPa, yield. RECALL: ASTM B221 6063-T5 minimum. Darren's bar has no stated temper
-    Rp02_source: 6063-T5 minimum from memory, the bar's temper is not known
+    Rp02: 110             # MPa, yield, UNCONFIRMED. RECALL: ASTM B221 6063-T5 minimum. The drawings say 6063, no temper
+    Rp02_T6: 170          # MPa, UNCONFIRMED. RECALL: EN 755-2 6063-T6 minimum. Shown beside the gate value, never gated on
+    Rp02_source: "6063-T5 minimum, unconfirmed: from memory, and the bar's temper is not known"
     lip: 1.8              # mm, MODEL (oc_tip note, measured)
     throat: 6.2           # MODEL oc_slot_w
     mouth: 9.2            # MODEL oc_v_w

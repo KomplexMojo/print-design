@@ -305,6 +305,7 @@ def run(cfg, P, mat_name, cases=None):
              "material": m_name, "converged": bool(worst["ok"]),
              "moment_Nm": round(math.hypot(*nom["M"]) / 1000, 1), "beam_MPa": round(worst["beam_MPa"], 1),
              "beam_sf": round(bm["Rp02"] / worst["beam_MPa"], 2) if worst["beam_MPa"] else 1e9,
+             "beam_sf_T6": round(bm["Rp02_T6"] / worst["beam_MPa"], 2) if worst["beam_MPa"] else 1e9,
              "bearing_MPa": round(worst["bearing"], 2),
              "bearing_sf": round(m["S_xy"] / worst["bearing"], 2) if worst["bearing"] else 1e9,
              "move_mm": round(math.hypot(*(list(nom["move"].values()) + [0.0, 0.0])[:2]), 2),
@@ -442,13 +443,14 @@ def report_md(r, cfg):
          "Hand calculations (`joint_checks.py`), gate SF " f"{r['sf_min']}. Loads, sizes, friction and strengths are "
          "assumptions listed in `fea_cases.yaml` under `joints:`.", "",
          "### Beams and sockets", "",
-         f"Bar yield {J['beam']['Rp02']} MPa ({J['beam']['Rp02_source']}). The beam is taken to carry the whole moment. "
+         f"Bar yield {J['beam']['Rp02']} MPa ({J['beam']['Rp02_source']}). The T6 column uses {J['beam']['Rp02_T6']} MPa, also "
+         f"unconfirmed, and is not gated on. Section modulus {J['beam']['W']} mm³, unconfirmed. The beam is taken to carry the whole moment. "
          "Worst of three wall stiffnesses. Movement is at the load point from the joint alone; the play part goes away "
          "while the screws hold.", "",
-         "| Load | Joint | Force (N) | Moment (N·m) | Beam stress (MPa) | Beam SF | Socket pressure (MPa) | Pressure SF | "
-         "Movement (mm) | of it play (mm) | Result |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+         "| Load | Joint | Force (N) | Moment (N·m) | Beam stress (MPa) | Beam SF (T5) | Beam SF if T6 | Socket pressure (MPa) | Pressure SF | "
+         "Movement (mm) | of it play (mm) | Result |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for k, s in r["systems"].items():
-        L.append(f"| {k} | {s['joint']} | {s['force_N']} | {s['moment_Nm']} | {s['beam_MPa']} | {s['beam_sf']} | {s['bearing_MPa']} | "
+        L.append(f"| {k} | {s['joint']} | {s['force_N']} | {s['moment_Nm']} | {s['beam_MPa']} | {s['beam_sf']} | {s['beam_sf_T6']} | {s['bearing_MPa']} | "
                  f"{s['bearing_sf']} | {s['move_mm']} (up to {s['move_max_mm']}) | {s['of_which_play_mm']} | {ok(s)} |")
     L += ["", "### T-nut grip", "",
           f"Screw thread in the nut: {t['engagement_mm']} mm of {J['tnut']['thick']} mm, {t['counted_mm']} mm counted. One screw "
