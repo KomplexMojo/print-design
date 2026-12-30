@@ -207,6 +207,14 @@ def test_infill_core_bar_matches_sandwich_theory(tmp_path):
     wall = 1000.0 / (100 - A_c + 0.25 * A_c)
     mean = lambda sel: (S[sel] * vol[sel]).sum() / vol[sel].sum()
     assert mean(mid & ~core) == pytest.approx(wall, rel=0.03)
+    # the solver check: stored energy = work of the loads, and a corrupted solution is caught
+    U, _ = F.read_frd(tmp_path / "s.frd", len(nodes))
+    ip = F.read_dat_stress(tmp_path / "s.dat", len(tets))
+    work = 0.5 * sum(float(f @ U[k]) for k, f in loads.items())
+    stiff = np.where(core, 0.25, 1.0)
+    assert F.stored_energy(ip, vol, np.array([0, 0, 1.0]), iso, stiff) == pytest.approx(work, rel=1e-3)
+    ip[: len(ip) // 20] *= 3
+    assert F.stored_energy(ip, vol, np.array([0, 0, 1.0]), iso, stiff) != pytest.approx(work, rel=0.02)
     assert 0.99 < mean(mid & core) / (wall * 0.25) < 1.12
 
 
@@ -254,3 +262,14 @@ def test_beam_pressure_on_the_real_sockets_carries_the_whole_load():
         want, at = np.array([P.ev(v) for v in s["force"]]), np.array([P.ev(v) for v in s["at"]])
         assert force == pytest.approx(want, abs=0.5), name
         assert moment[1:] == pytest.approx(np.cross(at, want)[1:], abs=300), name          # N mm, 0.3 N m
+
+
+def test_stored_energy_by_hand_with_soft_layers():
+    """1 mm3 at 10 MPa. Along the layers: 10^2 / (2 x 2000) = 0.025 N mm; across them: 10^2 / (2 x 1000) = 0.05;
+    shear on the layer plane: 10^2 / (2 G), G = 1000 / 2.6: 0.13. An infill a quarter as stiff stores 4 times as much."""
+    n, v = np.array([0, 0, 1.0]), np.array([1.0])
+    for comp, want in ((0, 0.025), (2, 0.05), (4, 0.13)):
+        S = np.zeros((1, 4, 6))
+        S[:, :, comp] = 10.0
+        assert F.stored_energy(S, v, n, MAT, np.array([1.0])) == pytest.approx(want)
+        assert F.stored_energy(S, v, n, MAT, np.array([0.25])) == pytest.approx(4 * want)

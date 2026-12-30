@@ -409,6 +409,22 @@ def read_dat_stress(path: Path, n_el: int):
     return out
 
 
+def stored_energy(S_ip, vol, n, mat, stiffness) -> float:
+    """Elastic energy in the elements (N mm) from their stresses. In a correct solution it equals the work of the loads,
+    1/2 sum f u; a broken solve doesn't balance. stiffness: each element's share of solid plastic's."""
+    a, b = orientation_axes(n)
+    R = np.stack([a, b, n])
+    s = S_ip.reshape(-1, 6)
+    T = np.stack([np.stack([s[:, 0], s[:, 3], s[:, 5]], -1), np.stack([s[:, 3], s[:, 1], s[:, 4]], -1),
+                  np.stack([s[:, 5], s[:, 4], s[:, 2]], -1)], -2)
+    T = R @ T @ R.T
+    E1, _, E3, n12, n13, _, G12, G13, _ = engineering_constants(mat)
+    s1, s2, s3 = T[:, 0, 0], T[:, 1, 1], T[:, 2, 2]
+    w = 0.5 * ((s1 ** 2 + s2 ** 2 - 2 * n12 * s1 * s2 - 2 * n13 * (s1 + s2) * s3) / E1 + s3 ** 2 / E3
+               + T[:, 0, 1] ** 2 / G12 + (T[:, 0, 2] ** 2 + T[:, 1, 2] ** 2) / G13)
+    return float((w.reshape(S_ip.shape[:2]).mean(1) / stiffness * vol).sum())
+
+
 def element_util(S_ip, tets, n, mat, strength, n_nodes):
     """Utilisation per node (mean of its elements, for the pictures), per element (mean of its integration points) and
     the element's worst point. strength: each element's strength as a share of solid plastic."""
@@ -815,30 +831,37 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
         def deck(solver, name=name, m=m, held=held, loads=loads, mat=mat, core=core, e_core=e_core, locked=locked):
             write_inp(work / f"{name}.inp", m.nodes, m.tets, held, loads, None, mat, m.n, solver=solver, core=core, core_E=e_core,
                       extra_elsets={"DESIGN": np.where(~locked)[0], "LOCKED": np.where(locked)[0]})
-        prep[name] = dict(cs=cs, m=m, mat=mat, mat_name=c_mat, core=core, s_core=s_core, held=held, loads=loads, own=own,
+        prep[name] = dict(cs=cs, m=m, mat=mat, mat_name=c_mat, core=core, s_core=s_core, e_core=e_core, held=held, loads=loads, own=own,
                           faces=faces, left=left, locked=locked, deck=deck, profile=profile)
 
     def solve(name):
-        t0 = time.time()
-        prep[name]["deck"](solver)
-        try:
-            run_ccx(work / f"{name}.inp", None if jobs == 1 else max(1, (os.cpu_count() or 4) // jobs))
-        except RuntimeError:                               # direct solver out of memory: rerun with the iterative one
-            if solver.startswith("ITER"):
-                raise
-            print(f"  {name}: {solver} failed, retrying with ITERATIVE CHOLESKY (slower)", flush=True)
-            prep[name]["deck"]("ITERATIVE CHOLESKY")
-            run_ccx(work / f"{name}.inp")
-        return time.time() - t0
+        """Solve and prove it: the energy in the elements must equal the loads' work. SPOOLES once returned nonsense
+        without an error (2026-12-30, rear_channel_hook: SF 0.09, 2.18 when solved again)."""
+        t0, q, m = time.time(), prep[name], prep[name]["m"]
+        threads = None if jobs == 1 else max(1, (os.cpu_count() or 4) // jobs)
+        for how in dict.fromkeys((solver, "ITERATIVE CHOLESKY")):
+            q["deck"](how)
+            try:
+                run_ccx(work / f"{name}.inp", threads)
+            except RuntimeError:                           # direct solver out of memory
+                print(f"  {name}: {how} failed", flush=True)
+                continue
+            U, _ = read_frd(work / f"{name}.frd", len(m.nodes))
+            S = read_dat_stress(work / f"{name}.dat", len(m.tets))
+            work_done = 0.5 * sum(float(f @ U[k]) for k, f in q["loads"].items())
+            stored = stored_energy(S, m.vol, m.n, q["mat"], np.where(q["core"], q["e_core"], 1.0))
+            off = abs(stored - work_done) / max(abs(work_done), 1e-12)
+            if off <= st["energy_tol"]:
+                return U, S, work_done, off, how, time.time() - t0
+            print(f"  {name}: {how} gave a wrong solution (energy off by {off:.1%})", flush=True)
+        raise SystemExit(f"fea_check: case {name}: no solver gave a balanced solution")
 
     per_part_util, per_part_hot, per_part_nodes = {}, {}, {}
 
-    def judge(name, seconds):
+    def judge(name, U, S, work_done, off, how, seconds):
         q = prep[name]
         cs, m, mat, part = q["cs"], q["m"], q["mat"], q["cs"]["part"]
         nodes, tets = m.nodes, m.tets
-        U, _ = read_frd(work / f"{name}.frd", len(nodes))
-        S = read_dat_stress(work / f"{name}.dat", len(tets))
         u_nodes, u_el, u_el_max = element_util(S, tets, m.n, mat, np.where(q["core"], q["s_core"], 1.0), len(nodes))
         d_bc, _ = cKDTree(nodes[list(q["held"])]).query(m.cent, workers=-1)
         away = d_bc > st["bc_margin"]                      # stress at the held edges is singular (loads are spread)
@@ -858,7 +881,7 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
             "safety_factor": round(sf, 2), "pass": bool(sf >= st["sf_min"]), "worst_at": worst.round(1).tolist(),
             "worst_in": "infill" if in_core else "walls", "elements_averaged": int(len(near)),
             "max_disp_mm": round(float(np.linalg.norm(U, axis=1).max()), 3),
-            "energy_Nmm": round(0.5 * sum(float(f @ U[k]) for k, f in q["loads"].items()), 3), "seconds": round(seconds, 1)}
+            "energy_Nmm": round(work_done, 3), "energy_error": round(off, 5), "solver": how, "seconds": round(seconds, 1)}
         if "joint" in cs:
             results["cases"][name]["pressure_rescale"] = round(q["left"], 3)
         if q["mat_name"] == mat_name:                      # a proof case in another material doesn't rank this one's plastic
@@ -874,13 +897,16 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
         if not keep:
             for ext in ("inp", "frd", "dat", "cvg", "sta", "12d", "log"):
                 (work / f"{name}.{ext}").unlink(missing_ok=True)
-        print(f"  {name:20s} {part:14s} SF {sf:6.2f} {'PASS' if sf >= st['sf_min'] else 'FAIL'}  ({seconds:.0f} s)", flush=True)
+        print(f"  {name:20s} {part:14s} SF {sf:6.2f} {'PASS' if sf >= st['sf_min'] else 'FAIL'}  ({seconds:.0f} s, energy off {off:.2%})",
+              flush=True)
+        results["not_run"] = [k for k in cfg["cases"] if k not in results["cases"]]
+        old.write_text(json.dumps(results, indent=1))        # kept if a later case is interrupted
 
     with ThreadPoolExecutor(max(1, jobs)) as ex:           # solves side by side, judged one at a time as they finish
         from concurrent.futures import as_completed
         done = {ex.submit(solve, name): name for name in cases}
         for fu in as_completed(done):
-            judge(done[fu], fu.result())
+            judge(done[fu], *fu.result())
     (work / "spooles.out").unlink(missing_ok=True)
     results["cases"] = {k: results["cases"][k] for k in cfg["cases"] if k in results["cases"]}      # yaml order
     results["not_run"] = [k for k in cfg["cases"] if k not in results["cases"]]
