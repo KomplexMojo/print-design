@@ -257,6 +257,19 @@ def test_report_covers_both_hands_and_every_part_with_a_case():
     assert "print-orientation did not run for rh grip_guard" in OC.report_md(r, 2.0)
 
 
+def test_proof_prints_in_another_plastic_do_not_decide():
+    """The PETG proof print is weaker in every position; the position is chosen for the plastic the part is made of."""
+    cost = {"cm3": 0.0, "accepted_cm3": 0.0, "channel_cm3": 0.0, "visible_support_cm2": 0.0, "visible_plate_cm2": 0.0, "visible": []}
+    now = {"up": [0, 0, 1], "name": "right up", "sf": {"hook": 2.2, "proof_hook": 1.1}, "tool": None, "cost": cost}
+    best = dict(now, name="top up", up=[0, 1, 0], sf={"hook": 4.4, "proof_hook": 1.8})
+    p = {"now": now, "best": best, "any_tilt": 4.5, "proof": ["proof_hook"]}
+    assert OC.weakest(now, p) == (2.2, "hook")
+    v = OC.verdict(p, 2.0)
+    assert "2.0 times" in v and "Proof print in PETG" in v and "1.10 now, 1.80" in v
+    cases = F.load_config()["cases"]
+    assert OC.proof_cases({k: c for k, c in cases.items() if c["part"] == "rear_stock"}) == ["proof_hook_tip", "proof_top_hook"]
+
+
 def test_solved_parts_are_kept_and_the_tool_can_come_later(tmp_path, monkeypatch):
     build = tmp_path / "b1"
     build.mkdir()

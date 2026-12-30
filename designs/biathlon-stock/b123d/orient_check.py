@@ -516,6 +516,11 @@ def surroundings(build: Path, part, cfg):
     return m, cases, now, lambda up: supports(m, up, channels, others, known if unit(up) @ now > 0.9999 else (lambda r: False))
 
 
+def proof_cases(cases):
+    """Cases on a test print in another plastic than the part's own (PETG proof load): shown, but they don't choose the position."""
+    return [k for k, c in cases.items() if c.get("material")]
+
+
 def as_way(up, sf, cost, pct=None):
     return {"up": [round(float(x), 5) for x in up], "name": name_up(up), "sf": sf, "cost": cost, "tool": pct}
 
@@ -527,8 +532,9 @@ def compare(build: Path, part, cfg, jobs=1) -> dict:
     fits = np.array([fits_plate(m, u) for u in ups])
     print(f"{build.name} {part}: {len(cases)} cases, {len(ups)} positions, {fits.sum()} fit the plate", flush=True)
     first = solve(build, part, now, cases, jobs=jobs)
-    quick = lambda some: np.array([min(first.estimate(u).values()) for u in some])
-    out = {"now": as_way(now, first.sf, cost_of(now)), "any_tilt": round(float(quick(spread()).max()), 2)}
+    proof = proof_cases(cases)
+    quick = lambda some: np.array([min(v for k, v in first.estimate(u).items() if k not in proof) for u in some])
+    out = {"proof": proof, "now": as_way(now, first.sf, cost_of(now)), "any_tilt": round(float(quick(spread()).max()), 2)}
     sf = quick(ups)
     out["tried"] = [{"name": name_up(u), "up": [round(float(x), 5) for x in u], "fits": bool(f), "estimate": round(float(q), 2)}
                     for u, f, q in zip(ups, fits, sf)]
@@ -563,9 +569,9 @@ def add_tool(build: Path, part, cfg, p, jobs=1) -> dict:
 
 
 # ---------------------------------------------------------------------------------------------------- report
-def _weakest(way):
-    k = min(way["sf"], key=way["sf"].get)
-    return way["sf"][k], k
+def weakest(way, p):
+    """Lowest safety factor of a position of part p in the part's own plastic, and its case."""
+    return min((v, k) for k, v in way["sf"].items() if k not in p.get("proof", []))
 
 
 def _faces(way):
@@ -573,14 +579,18 @@ def _faces(way):
 
 
 def verdict(p, sf_min):
-    (a, case), (b, case_b) = _weakest(p["now"]), _weakest(p["best"])
+    (a, case), (b, case_b) = weakest(p["now"], p), weakest(p["best"], p)
     if p["best"] == p["now"] or b < BETTER * a:
         return f"No position is clearly stronger (best {b:.2f} against {a:.2f} now). Nothing to gain from turning it."
     c = p["best"]["cost"]
     text = (f"**{p['best']['name']} is {b / a:.1f} times as strong** in the weakest case: SF {b:.2f} ({case_b}) against {a:.2f} ({case}) now. "
             f"It costs about {c['cm3']:.0f} cm³ of supports, {c['channel_cm3']:.0f} cm³ of them inside the beam channels, and marks visible "
             f"faces: {_faces(p['best'])}.")
-    return text + (f" Today's position already meets the gate ({sf_min})." if a >= sf_min else f" Today's position is below the gate ({sf_min}).")
+    text += f" Today's position already meets the gate ({sf_min})." if a >= sf_min else f" Today's position is below the gate ({sf_min})."
+    if p.get("proof"):
+        x, y = (min(p[w]["sf"][k] for k in p["proof"]) for w in ("now", "best"))
+        text += f" Proof print in PETG: SF {x:.2f} now, {y:.2f} there."
+    return text
 
 
 def report_md(r, sf_min):
@@ -589,7 +599,8 @@ def report_md(r, sf_min):
     without = [f"{n} {part}" for n, b in r["builds"].items() for part, p in b["parts"].items() if "tool_way" not in p]
     if without:
         L += [f"**print-orientation did not run for {', '.join(without)}**, so its column is empty there. The safety factors don't depend on it.", ""]
-    L += ["- **SF**: CalculiX safety factor in the weakest load case, solved with the layers of that position (`fea_check.py`, loads of `fea_cases.yaml`).",
+    L += ["- **SF**: CalculiX safety factor in the weakest load case, solved with the layers of that position (`fea_check.py`, loads of `fea_cases.yaml`), "
+          "in the part's final plastic. The PETG proof print is listed per case below.",
           "- **Layers**: print-orientation's figure, % of the strongest position that stands and fits the H2S plate, worst load case.",
           "- **Supports**: if every overhang flatter than 45° got one. *Accepted* are overhangs of today's position in `overhang_baseline.json`; the "
           "print guide prints most of them without.",
@@ -608,7 +619,7 @@ def report_md(r, sf_min):
             if p.get("tool_way") and p["tool_way"] not in (p["now"], p["best"]):
                 ways.append(("the tool's pick", p["tool_way"]))
             for what, w in ways:
-                sf, case = _weakest(w)
+                sf, case = weakest(w, p)
                 c = w["cost"]
                 extra = f" (+{c['accepted_cm3']:.0f} accepted)" if c["accepted_cm3"] else ""
                 L.append(f"| {part} | {w['name']} ({what}) | {sf:.2f} | {case} | {'–' if w['tool'] is None else format(w['tool'], '.0f') + ' %'} | "
