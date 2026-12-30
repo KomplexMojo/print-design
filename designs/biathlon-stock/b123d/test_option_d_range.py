@@ -49,3 +49,29 @@ def test_nose_panel_kept_where_it_fits(tmp_path, ag, ah):
     _, f, R = _panels(p)
     assert f.is_valid and not [n for n in R.notes if "left out" in n]
     assert len([n for n in R.notes if "option D fore_nose" in n]) == 2
+
+
+def test_open_mesh_of_a_test_print_uses_its_step_copy(tmp_path, monkeypatch):
+    """Hand stop 345: the harness test print's own mesh was open and stopped the build; its STEP copy meshes closed."""
+    import build123d as bd
+    import stock
+    piece = bd.Solid.make_box(10, 10, 10)
+    real, seen = K.export_stl, []
+
+    def open_once(s, path, *a, **k):
+        seen.append(s)
+        if s is piece:
+            raise RuntimeError(f"{path}: mesh not watertight")
+        return real(s, path, *a, **k)
+    monkeypatch.setattr(K, "export_stl", open_once)
+    stock.export_test_print(piece, tmp_path, "test_harness")
+    assert (tmp_path / "test_harness.stl").exists() and len(seen) == 2
+
+
+def test_closed_mesh_of_a_test_print_is_used_directly(tmp_path, monkeypatch):
+    import build123d as bd
+    import stock
+    piece, seen = bd.Solid.make_box(10, 10, 10), []
+    monkeypatch.setattr(K, "export_stl", lambda s, path: seen.append(s))
+    stock.export_test_print(piece, tmp_path, "test_harness")
+    assert len(seen) == 1 and seen[0] is piece
