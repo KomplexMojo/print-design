@@ -2141,6 +2141,653 @@
       },
       "tool": null
      }
+    },
+    "main_body": {
+     "proof": [],
+     "now": {
+      "up": [
+       0.0,
+       1.0,
+       0.0
+      ],
+      "name": "top up",
+      "sf": {
+       "recoil": 435.99,
+       "grip_torque": 64.37,
+       "rear_socket_hook_up": 1.93,
+       "rear_socket_hook_down": 1.57,
+       "rear_socket_side": 5.59,
+       "front_socket_hand": 4.7,
+       "front_socket_side": 5.82
+      },
+      "cost": {
+       "cm3": 0.0,
+       "channel_cm3": 0.0,
+       "accepted_cm3": 135.8,
+       "visible_support_cm2": 0.0,
+       "visible_plate_cm2": 32.6,
+       "visible": [
+        {
+         "side": "bottom",
+         "touches": "plate",
+         "cm2": 32.6
+        }
+       ]
+      },
+      "tool": null
+     },
+     "any_tilt": 2.01,
+     "tried": [
+      {
+       "name": "top up",
+       "up": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "fits": true,
+       "estimate": 1.57
+      },
+      {
+       "name": "front up",
+       "up": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "fits": false,
+       "estimate": 1.28
+      },
+      {
+       "name": "right up",
+       "up": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "fits": true,
+       "estimate": 1.73,
+       "cost": {
+        "cm3": 274.7,
+        "channel_cm3": 53.7,
+        "accepted_cm3": 0.0,
+        "visible_support_cm2": 185.3,
+        "visible_plate_cm2": 51.0,
+        "visible": [
+         {
+          "side": "left",
+          "touches": "support",
+          "cm2": 166.5
+         },
+         {
+          "side": "left",
+          "touches": "plate",
+          "cm2": 51.0
+         },
+         {
+          "side": "right",
+          "touches": "support standing on it",
+          "cm2": 18.7
+         }
+        ]
+       }
+      },
+      {
+       "name": "back up",
+       "up": [
+        -1.0,
+        -0.0,
+        -0.0
+       ],
+       "fits": false,
+       "estimate": 1.28
+      },
+      {
+       "name": "bottom up",
+       "up": [
+        -0.0,
+        -1.0,
+        -0.0
+       ],
+       "fits": true,
+       "estimate": 1.57
+      },
+      {
+       "name": "left up",
+       "up": [
+        -0.0,
+        -0.0,
+        -1.0
+       ],
+       "fits": true,
+       "estimate": 1.73,
+       "cost": {
+        "cm3": 322.8,
+        "channel_cm3": 43.3,
+        "accepted_cm3": 0.0,
+        "visible_support_cm2": 216.3,
+        "visible_plate_cm2": 37.7,
+        "visible": [
+         {
+          "side": "right",
+          "touches": "support",
+          "cm2": 197.7
+         },
+         {
+          "side": "right",
+          "touches": "plate",
+          "cm2": 37.7
+         },
+         {
+          "side": "left",
+          "touches": "support standing on it",
+          "cm2": 18.6
+         }
+        ]
+       }
+      },
+      {
+       "name": "bottom up, tilted 17\u00b0",
+       "up": [
+        0.0905,
+        -0.95527,
+        -0.28155
+       ],
+       "fits": true,
+       "estimate": 1.66,
+       "cost": {
+        "cm3": 291.5,
+        "channel_cm3": 48.6,
+        "accepted_cm3": 0.0,
+        "visible_support_cm2": 152.5,
+        "visible_plate_cm2": 0.0,
+        "visible": [
+         {
+          "side": "top",
+          "touches": "support",
+          "cm2": 146.4
+         },
+         {
+          "side": "left",
+          "touches": "support standing on it",
+          "cm2": 5.9
+         }
+        ]
+       }
+      }
+     ],
+     "best": {
+      "up": [
+       0.0905,
+       -0.95527,
+       -0.28155
+      ],
+      "name": "bottom up, tilted 17\u00b0",
+      "sf": {
+       "recoil": 465.52,
+       "grip_torque": 69.73,
+       "rear_socket_hook_up": 1.75,
+       "rear_socket_hook_down": 1.67,
+       "rear_socket_side": 5.16,
+       "front_socket_hand": 4.51,
+       "front_socket_side": 6.08
+      },
+      "cost": {
+       "cm3": 291.5,
+       "channel_cm3": 48.6,
+       "accepted_cm3": 0.0,
+       "visible_support_cm2": 152.5,
+       "visible_plate_cm2": 0.0,
+       "visible": [
+        {
+         "side": "top",
+         "touches": "support",
+         "cm2": 146.4
+        },
+        {
+         "side": "left",
+         "touches": "support standing on it",
+         "cm2": 5.9
+        }
+       ]
+      },
+      "tool": null
+     }
+    },
+    "grip_guard": {
+     "proof": [],
+     "now": {
+      "up": [
+       0.0,
+       -1.0,
+       0.0
+      ],
+      "name": "bottom up",
+      "sf": {
+       "grip_pull": 8.56,
+       "guard_side_knock": 6.52
+      },
+      "cost": {
+       "cm3": 0.0,
+       "channel_cm3": 0.0,
+       "accepted_cm3": 47.2,
+       "visible_support_cm2": 0.0,
+       "visible_plate_cm2": 0.0,
+       "visible": []
+      },
+      "tool": null
+     },
+     "any_tilt": 7.14,
+     "tried": [
+      {
+       "name": "bottom up",
+       "up": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "fits": true,
+       "estimate": 6.52
+      },
+      {
+       "name": "front up",
+       "up": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "fits": true,
+       "estimate": 5.1
+      },
+      {
+       "name": "top up",
+       "up": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "fits": true,
+       "estimate": 6.52
+      },
+      {
+       "name": "right up",
+       "up": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "fits": true,
+       "estimate": 5.21
+      },
+      {
+       "name": "back up",
+       "up": [
+        -1.0,
+        -0.0,
+        -0.0
+       ],
+       "fits": true,
+       "estimate": 5.1
+      },
+      {
+       "name": "left up",
+       "up": [
+        -0.0,
+        -0.0,
+        -1.0
+       ],
+       "fits": true,
+       "estimate": 5.21
+      },
+      {
+       "name": "top up, tilted 31\u00b0",
+       "up": [
+        -0.51008,
+        0.86013,
+        0.0
+       ],
+       "fits": true,
+       "estimate": 7.21,
+       "cost": {
+        "cm3": 65.9,
+        "channel_cm3": 0.0,
+        "accepted_cm3": 0.0,
+        "visible_support_cm2": 28.6,
+        "visible_plate_cm2": 0.0,
+        "visible": [
+         {
+          "side": "bottom",
+          "touches": "support",
+          "cm2": 22.9
+         },
+         {
+          "side": "back",
+          "touches": "support standing on it",
+          "cm2": 3.3
+         },
+         {
+          "side": "front",
+          "touches": "support",
+          "cm2": 2.4
+         }
+        ]
+       }
+      },
+      {
+       "name": "left up, tilted 5\u00b0",
+       "up": [
+        0.08963,
+        -0.00996,
+        -0.99593
+       ],
+       "fits": true,
+       "estimate": 5.07
+      },
+      {
+       "name": "right up, tilted 5\u00b0",
+       "up": [
+        0.08963,
+        -0.00996,
+        0.99593
+       ],
+       "fits": true,
+       "estimate": 5.09
+      },
+      {
+       "name": "back up, tilted 9\u00b0",
+       "up": [
+        -0.98719,
+        0.15955,
+        0.0
+       ],
+       "fits": true,
+       "estimate": 5.07
+      }
+     ],
+     "best": {
+      "up": [
+       -0.51008,
+       0.86013,
+       0.0
+      ],
+      "name": "top up, tilted 31\u00b0",
+      "sf": {
+       "grip_pull": 9.36,
+       "guard_side_knock": 8.24
+      },
+      "cost": {
+       "cm3": 65.9,
+       "channel_cm3": 0.0,
+       "accepted_cm3": 0.0,
+       "visible_support_cm2": 28.6,
+       "visible_plate_cm2": 0.0,
+       "visible": [
+        {
+         "side": "bottom",
+         "touches": "support",
+         "cm2": 22.9
+        },
+        {
+         "side": "back",
+         "touches": "support standing on it",
+         "cm2": 3.3
+        },
+        {
+         "side": "front",
+         "touches": "support",
+         "cm2": 2.4
+        }
+       ]
+      },
+      "tool": null
+     }
+    },
+    "standing_block": {
+     "proof": [],
+     "now": {
+      "up": [
+       -0.99846,
+       0.05547,
+       0.0
+      ],
+      "name": "back up, tilted 3\u00b0",
+      "sf": {
+       "block_palm": 146.11,
+       "block_side": 58.82
+      },
+      "cost": {
+       "cm3": 0.0,
+       "channel_cm3": 0.0,
+       "accepted_cm3": 1.3,
+       "visible_support_cm2": 0.0,
+       "visible_plate_cm2": 4.8,
+       "visible": [
+        {
+         "side": "front",
+         "touches": "plate",
+         "cm2": 4.8
+        }
+       ]
+      },
+      "tool": null
+     },
+     "any_tilt": 59.06,
+     "tried": [
+      {
+       "name": "back up, tilted 3\u00b0",
+       "up": [
+        -0.99846,
+        0.05547,
+        0.0
+       ],
+       "fits": true,
+       "estimate": 58.82,
+       "cost": {
+        "cm3": 0.0,
+        "channel_cm3": 0.0,
+        "accepted_cm3": 1.3,
+        "visible_support_cm2": 0.0,
+        "visible_plate_cm2": 4.8,
+        "visible": [
+         {
+          "side": "front",
+          "touches": "plate",
+          "cm2": 4.8
+         }
+        ]
+       }
+      },
+      {
+       "name": "front up",
+       "up": [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "fits": true,
+       "estimate": 58.37,
+       "cost": {
+        "cm3": 12.9,
+        "channel_cm3": 0.0,
+        "accepted_cm3": 0.0,
+        "visible_support_cm2": 3.5,
+        "visible_plate_cm2": 2.6,
+        "visible": [
+         {
+          "side": "back",
+          "touches": "support",
+          "cm2": 3.5
+         },
+         {
+          "side": "back",
+          "touches": "plate",
+          "cm2": 2.6
+         }
+        ]
+       }
+      },
+      {
+       "name": "top up",
+       "up": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "fits": true,
+       "estimate": 29.36
+      },
+      {
+       "name": "right up",
+       "up": [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "fits": true,
+       "estimate": 42.51
+      },
+      {
+       "name": "back up",
+       "up": [
+        -1.0,
+        -0.0,
+        -0.0
+       ],
+       "fits": true,
+       "estimate": 58.37,
+       "cost": {
+        "cm3": 2.1,
+        "channel_cm3": 0.0,
+        "accepted_cm3": 0.0,
+        "visible_support_cm2": 5.5,
+        "visible_plate_cm2": 0.4,
+        "visible": [
+         {
+          "side": "front",
+          "touches": "support",
+          "cm2": 5.5
+         }
+        ]
+       }
+      },
+      {
+       "name": "bottom up",
+       "up": [
+        -0.0,
+        -1.0,
+        -0.0
+       ],
+       "fits": true,
+       "estimate": 29.36
+      },
+      {
+       "name": "left up",
+       "up": [
+        -0.0,
+        -0.0,
+        -1.0
+       ],
+       "fits": true,
+       "estimate": 42.51
+      },
+      {
+       "name": "bottom up, tilted 9\u00b0",
+       "up": [
+        0.14981,
+        -0.98872,
+        -0.0
+       ],
+       "fits": true,
+       "estimate": 31.16
+      },
+      {
+       "name": "right up, tilted 7\u00b0",
+       "up": [
+        0.0,
+        -0.12033,
+        0.99273
+       ],
+       "fits": true,
+       "estimate": 42.75
+      },
+      {
+       "name": "left up, tilted 7\u00b0",
+       "up": [
+        -0.0,
+        -0.12033,
+        -0.99273
+       ],
+       "fits": true,
+       "estimate": 41.2
+      },
+      {
+       "name": "bottom up, tilted 19\u00b0",
+       "up": [
+        -0.33124,
+        -0.94354,
+        -0.0
+       ],
+       "fits": true,
+       "estimate": 29.16
+      },
+      {
+       "name": "right up, tilted 11\u00b0",
+       "up": [
+        0.04011,
+        -0.18051,
+        0.98276
+       ],
+       "fits": true,
+       "estimate": 43.18
+      },
+      {
+       "name": "left up, tilted 11\u00b0",
+       "up": [
+        0.04011,
+        -0.18051,
+        -0.98276
+       ],
+       "fits": true,
+       "estimate": 41.3
+      },
+      {
+       "name": "top up, tilted 42\u00b0",
+       "up": [
+        -0.66621,
+        0.74576,
+        -0.0
+       ],
+       "fits": true,
+       "estimate": 43.3
+      }
+     ],
+     "best": {
+      "up": [
+       -0.99846,
+       0.05547,
+       0.0
+      ],
+      "name": "back up, tilted 3\u00b0",
+      "sf": {
+       "block_palm": 146.11,
+       "block_side": 58.82
+      },
+      "cost": {
+       "cm3": 0.0,
+       "channel_cm3": 0.0,
+       "accepted_cm3": 1.3,
+       "visible_support_cm2": 0.0,
+       "visible_plate_cm2": 4.8,
+       "visible": [
+        {
+         "side": "front",
+         "touches": "plate",
+         "cm2": 4.8
+        }
+       ]
+      },
+      "tool": null
+     }
     }
    }
   }

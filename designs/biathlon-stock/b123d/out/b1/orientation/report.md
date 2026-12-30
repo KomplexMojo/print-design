@@ -7,7 +7,7 @@ directions), and the **breaking load** (it only ranks positions of one part agai
 What the CalculiX comparison does not model is in `STRENGTH_METHOD.md`: bad layer bonding, cold, wet or old nylon, impact, loads acting
 together. Supports are our estimate from the 45 degree rule, not a slice.
 
-**print-orientation did not run for b1 rear_stock, b1 main_body, b1 forestock, b1 hand_stop, b1 grip_guard, b1 standing_block, rh rear_stock, rh forestock, rh hand_stop**, so its column is empty there. The safety factors don't depend on it.
+**print-orientation did not run for b1 rear_stock, b1 main_body, b1 forestock, b1 hand_stop, b1 grip_guard, b1 standing_block, rh rear_stock, rh forestock, rh hand_stop, rh main_body, rh grip_guard, rh standing_block**, so its column is empty there. The safety factors don't depend on it.
 
 - **SF**: CalculiX safety factor in the weakest load case, solved with the layers of that position (`fea_check.py`, loads of `fea_cases.yaml`), in the part's final plastic. The PETG proof print is listed per case below.
 - **Layers**: print-orientation's figure, % of the strongest position that stands and fits the H2S plate, worst load case.
@@ -21,7 +21,7 @@ Geometry: revision r68, parameters `1882d5b0ea9c`.
 | Part | Position | SF | Weakest case | Layers | Supports cm³ | In beam channels cm³ | Visible faces marked |
 |---|---|---|---|---|---|---|---|
 | rear_stock | back up (now) | 2.19 | hook_tip_up | – | 6 (+219 accepted) | 0 | none |
-| rear_stock | left up, tilted 23° (best) | 4.13 | hook_tip_down | – | 504 | 30 | right 183 cm² (support); bottom 0 cm² (support standing on it) |
+| rear_stock | left up, tilted 23° (best) | 4.13 | hook_tip_down | – | 504 | 30 | right 183 cm² (support) |
 | main_body | top up (now) | 1.60 | rear_socket_hook_down | – | 0 (+134 accepted) | 0 | bottom 33 cm² (plate) |
 | main_body | bottom up, tilted 17° (best) | 1.72 | rear_socket_hook_down | – | 292 | 47 | top 147 cm² (support); right 7 cm² (support standing on it) |
 | forestock | front up (now) | 29.76 | front_channel_side | – | 0 (+51 accepted) | 0 | none |
@@ -31,7 +31,7 @@ Geometry: revision r68, parameters `1882d5b0ea9c`.
 | grip_guard | top up, tilted 31° (best) | 8.23 | guard_side_knock | – | 66 | 0 | bottom 23 cm² (support); back 3 cm² (support standing on it); front 2 cm² (support) |
 | standing_block | back up, tilted 3° (now) | 58.88 | block_side | – | 0 (+1 accepted) | 0 | front 5 cm² (plate) |
 
-- **rear_stock**: **left up, tilted 23° is 1.9 times as strong** in the weakest case: SF 4.13 (hook_tip_down) against 2.19 (hook_tip_up) now. It costs about 504 cm³ of supports, 30 cm³ of them inside the beam channels, and marks visible faces: right 183 cm² (support); bottom 0 cm² (support standing on it). Today's position already meets the gate (2.0). Proof print in PETG: SF 1.14 now, 1.77 there. The best of any tilt, plate or not, would reach about 4.30 (estimate).
+- **rear_stock**: **left up, tilted 23° is 1.9 times as strong** in the weakest case: SF 4.13 (hook_tip_down) against 2.19 (hook_tip_up) now. It costs about 504 cm³ of supports, 30 cm³ of them inside the beam channels, and marks visible faces: right 183 cm² (support). Today's position already meets the gate (2.0). Proof print in PETG: SF 1.14 now, 1.77 there. The best of any tilt, plate or not, would reach about 4.30 (estimate).
 - **main_body**: No position is clearly stronger (best 1.72 against 1.60 now). Nothing to gain from turning it. The best of any tilt, plate or not, would reach about 1.98 (estimate).
 
   Positions of the main_body about as strong (SF estimated from the stresses of today's solution):
@@ -68,26 +68,29 @@ Safety factor per case, in the order of the table's positions:
 
 Geometry: revision r68, parameters `5b9f9cf23159`.
 
-**NOT CHECKED: grip_guard, main_body, standing_block**
-
 | Part | Position | SF | Weakest case | Layers | Supports cm³ | In beam channels cm³ | Visible faces marked |
 |---|---|---|---|---|---|---|---|
 | rear_stock | back up (now) | 2.14 | hook_tip_down | – | 6 (+218 accepted) | 0 | none |
-| rear_stock | left up, tilted 23° (best) | 4.23 | hook_tip_down | – | 500 | 28 | right 181 cm² (support); bottom 1 cm² (support standing on it) |
+| rear_stock | left up, tilted 23° (best) | 4.23 | hook_tip_down | – | 500 | 28 | right 181 cm² (support) |
 | forestock | front up (now) | 25.19 | front_channel_side | – | 0 (+51 accepted) | 0 | none |
 | forestock | bottom up (best) | 32.71 | front_channel_side | – | 216 | 97 | top 90 cm² (support); top 39 cm² (plate) |
 | hand_stop | front up (now) | 31.83 | sling_prone | – | 0 (+6 accepted) | 0 | back 1 cm² (plate) |
 | hand_stop | right up (best) | 38.98 | sling_prone | – | 7 | 0 | left 9 cm² (plate); left 6 cm² (support); right 1 cm² (support standing on it) |
+| main_body | top up (now) | 1.57 | rear_socket_hook_down | – | 0 (+136 accepted) | 0 | bottom 33 cm² (plate) |
+| main_body | bottom up, tilted 17° (best) | 1.67 | rear_socket_hook_down | – | 292 | 49 | top 146 cm² (support); left 6 cm² (support standing on it) |
+| grip_guard | bottom up (now) | 6.52 | guard_side_knock | – | 0 (+47 accepted) | 0 | none |
+| grip_guard | top up, tilted 31° (best) | 8.24 | guard_side_knock | – | 66 | 0 | bottom 23 cm² (support); back 3 cm² (support standing on it); front 2 cm² (support) |
+| standing_block | back up, tilted 3° (now) | 58.82 | block_side | – | 0 (+1 accepted) | 0 | front 5 cm² (plate) |
 
-- **rear_stock**: **left up, tilted 23° is 2.0 times as strong** in the weakest case: SF 4.23 (hook_tip_down) against 2.14 (hook_tip_down) now. It costs about 500 cm³ of supports, 28 cm³ of them inside the beam channels, and marks visible faces: right 181 cm² (support); bottom 1 cm² (support standing on it). Today's position already meets the gate (2.0). Proof print in PETG: SF 1.10 now, 1.82 there. The best of any tilt, plate or not, would reach about 4.17 (estimate).
+- **rear_stock**: **left up, tilted 23° is 2.0 times as strong** in the weakest case: SF 4.23 (hook_tip_down) against 2.14 (hook_tip_down) now. It costs about 500 cm³ of supports, 28 cm³ of them inside the beam channels, and marks visible faces: right 181 cm² (support). Today's position already meets the gate (2.0). Proof print in PETG: SF 1.10 now, 1.82 there. The best of any tilt, plate or not, would reach about 4.17 (estimate).
 
   Positions of the rear_stock about as strong (SF estimated from the stresses of today's solution):
 
   | Position | SF, estimate | Supports cm³ | In beam channels cm³ | Visible faces marked |
   |---|---|---|---|---|
-  | left up, tilted 16° | 4.08 | 408 | 32 | right 186 cm² (support); top 0 cm² (support standing on it) |
-  | right up, tilted 23° | 4.17 | 510 | 29 | left 184 cm² (support); bottom 1 cm² (support standing on it) |
-  | left up, tilted 23° | 4.17 | 500 | 28 | right 181 cm² (support); bottom 1 cm² (support standing on it) |
+  | left up, tilted 16° | 4.08 | 408 | 32 | right 186 cm² (support) |
+  | right up, tilted 23° | 4.17 | 510 | 29 | left 184 cm² (support) |
+  | left up, tilted 23° | 4.17 | 500 | 28 | right 181 cm² (support) |
 
 - **forestock**: **bottom up is 1.3 times as strong** in the weakest case: SF 32.71 (front_channel_side) against 25.19 (front_channel_side) now. It costs about 216 cm³ of supports, 97 cm³ of them inside the beam channels, and marks visible faces: top 90 cm² (support); top 39 cm² (plate). Today's position already meets the gate (2.0). The best of any tilt, plate or not, would reach about 31.46 (estimate).
 
@@ -98,8 +101,8 @@ Geometry: revision r68, parameters `5b9f9cf23159`.
   | top up | 29.34 | 256 | 84 | bottom 137 cm² (support); bottom 6 cm² (plate) |
   | bottom up | 29.34 | 216 | 97 | top 90 cm² (support); top 39 cm² (plate) |
   | top up, tilted 3° | 29.21 | 159 | 83 | bottom 142 cm² (support); bottom 2 cm² (plate) |
-  | right up, tilted 32° | 29.52 | 376 | 66 | left 198 cm² (support); left 9 cm² (plate); right 5 cm² (support standing on it); bottom 1 cm² (support standing on it) |
-  | top up, tilted 15° | 28.91 | 194 | 80 | bottom 142 cm² (support); right 4 cm² (support); top 1 cm² (support standing on it); left 1 cm² (support standing on it) |
+  | right up, tilted 32° | 29.52 | 376 | 66 | left 198 cm² (support); left 9 cm² (plate); right 5 cm² (support standing on it) |
+  | top up, tilted 15° | 28.91 | 194 | 80 | bottom 142 cm² (support); right 4 cm² (support) |
 
 - **hand_stop**: No position is clearly stronger (best 38.98 against 31.83 now). Nothing to gain from turning it. The best of any tilt, plate or not, would reach about 34.26 (estimate).
 
@@ -110,9 +113,24 @@ Geometry: revision r68, parameters `5b9f9cf23159`.
   | right up | 34.26 | 7 | 0 | left 9 cm² (plate); left 6 cm² (support); right 1 cm² (support standing on it) |
   | left up | 34.26 | 7 | 0 | right 9 cm² (plate); right 6 cm² (support); left 1 cm² (support standing on it) |
 
+- **main_body**: No position is clearly stronger (best 1.67 against 1.57 now). Nothing to gain from turning it. The best of any tilt, plate or not, would reach about 2.01 (estimate).
+
+  Positions of the main_body about as strong (SF estimated from the stresses of today's solution):
+
+  | Position | SF, estimate | Supports cm³ | In beam channels cm³ | Visible faces marked |
+  |---|---|---|---|---|
+  | right up | 1.73 | 275 | 54 | left 166 cm² (support); left 51 cm² (plate); right 19 cm² (support standing on it) |
+  | left up | 1.73 | 323 | 43 | right 198 cm² (support); right 38 cm² (plate); left 19 cm² (support standing on it) |
+  | bottom up, tilted 17° | 1.66 | 292 | 49 | top 146 cm² (support); left 6 cm² (support standing on it) |
+
+- **grip_guard**: **top up, tilted 31° is 1.3 times as strong** in the weakest case: SF 8.24 (guard_side_knock) against 6.52 (guard_side_knock) now. It costs about 66 cm³ of supports, 0 cm³ of them inside the beam channels, and marks visible faces: bottom 23 cm² (support); back 3 cm² (support standing on it); front 2 cm² (support). Today's position already meets the gate (2.0). The best of any tilt, plate or not, would reach about 7.14 (estimate).
+- **standing_block**: No position is clearly stronger (best 58.82 against 58.82 now). Nothing to gain from turning it. The best of any tilt, plate or not, would reach about 59.06 (estimate).
 
 Safety factor per case, in the order of the table's positions:
 
 - rear_stock (back up / left up, tilted 23°): butt_hook_proof 10.15 / 17.08, shoulder_push 21.69 / 26.33, cheek_press 112.63 / 174.38, hook_tip_up 2.19 / 4.23, hook_tip_down 2.14 / 4.23, proof_hook_tip 1.10 / 1.82, proof_top_hook 3.01 / 3.64, butt_side_knock 4.58 / 6.95, rear_channel_hook 2.19 / 4.23
 - forestock (front up / bottom up): harness_hang 32.81 / 33.36, forend_hand_prone 251.78 / 218.35, forend_side_knock 81.29 / 95.43, front_channel_side 25.19 / 32.71
 - hand_stop (front up / right up): sling_prone 31.83 / 38.98
+- main_body (top up / bottom up, tilted 17°): recoil 435.99 / 465.52, grip_torque 64.37 / 69.73, rear_socket_hook_up 1.93 / 1.75, rear_socket_hook_down 1.57 / 1.67, rear_socket_side 5.59 / 5.16, front_socket_hand 4.70 / 4.51, front_socket_side 5.82 / 6.08
+- grip_guard (bottom up / top up, tilted 31°): grip_pull 8.56 / 9.36, guard_side_knock 6.52 / 8.24
+- standing_block (back up, tilted 3°): block_palm 146.11, block_side 58.82
