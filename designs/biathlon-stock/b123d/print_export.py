@@ -315,9 +315,9 @@ def main(build_dir, images=True):
              "settings, so use Open Project and check the zones in the sliced preview. The .step and .stl files don't "
              "have the zones.", "",
              "Each part is also here as `<part>.step`, the exact CAD solid in the same orientation and place. Import it "
-             "in Bambu Studio the same way (File > Import) for smoother curves than the mesh: Bambu Studio meshes it on "
+             "in Bambu Studio with File > Import for smoother curves than the mesh: Bambu Studio meshes it on "
              "import (lower the linear and angle deflection in its STEP import dialog for finer curves). It needs no "
-             "orientation either. The .3mf and .stl are unchanged.", "",
+             "orientation either.", "",
              "| Part | Orientation | Turned on plate | Size X x Y x Z (mm) | Material | Overhang > 45° (cm²) |",
              "|---|---|---|---|---|---|"]
     for r in rows:

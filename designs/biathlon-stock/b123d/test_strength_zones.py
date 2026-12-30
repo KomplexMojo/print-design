@@ -96,7 +96,7 @@ def test_no_setting_bambu_studio_rejects():
     assert any("infill" in p for p in Z.problems(doc))
 
 
-FITS = [("left", {}), ("right", {}), ("left", {"AG": 346}), ("right", {"AH": 430}), ("left", {"AA": 340}), ("right", {"AA": 358, "P": 25})]
+FITS = [("left", {}), ("right", {}), ("left", {"AG": 346}), ("right", {"AH": 410}), ("left", {"AA": 350}), ("right", {"AA": 358, "P": 25})]
 
 
 @pytest.mark.parametrize("hand, m", FITS)

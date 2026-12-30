@@ -23,6 +23,7 @@ inputs. Workflow: [HANDOFF.md](HANDOFF.md). Design history: [DESIGN_HISTORY.md](
 | `action_template.py` | action + barrel template: cavities, anchors, keep-solid zones, envelope, barrel profile, fit cradle |
 | `fea_check.py` + `fea_cases.yaml` | advisory FEA strength check (CalculiX + Gmsh): safety factor per load case, heat maps, pocket candidates and move-material suggestions by lever, stress-band layers for `view.py --fea` |
 | `weight_estimate.py` | weight and balance estimate of a build (printed parts per print profile, hardware, 1827F rifle parts with sources), IBU 3.5 kg check; `weight.md` / `weight.json`, `"weight"` in the builder's job status |
+| `strength_zones.yaml`, `strength_zones.py` | the one list of zones that print with denser infill, for the print files, the strength check, the weight estimate and the guide |
 | `print_export.py`, `render.py`, `view.py`, `auto_export.py` | print files, views, local viewer, drive export |
 | `disclaimer.py` | academic-use banner for generated READMEs and BUILD.md; copies `DISCLAIMER.md` (repo root) into `print/`, drive exports and builder exports |
 | `make_param_table.py` -> `PARAMETERS.md` | parameter table from the registry |
@@ -182,8 +183,9 @@ python3 print_export.py out/b1         # -> out/b1/print/<part>.3mf (+ .stl, .st
 Each part is turned into its print orientation (Option C print guide: main body bottom down, Darren 2026-12-14; forestock and rear
 stock upright on the joint face; grip guard upside down on its stock face; standing block on its front face; small parts flat, least overhang), centred on the H2S plate with z = 0 at the
 bottom. Open the .3mf files in Bambu Studio and **do not auto-orient**. Each part is also written as `print/<part>.step`, the exact
-CAD solid moved into the same orientation and place (print_export checks it lands on the mesh's bounds). Bambu Studio
-imports STEP the same way (File > Import) and meshes it itself, so curves can come out smoother than the STL: lower the
+CAD solid moved into the same orientation and place (print_export checks it lands on the mesh's bounds). The main body, forestock and rear
+stock .3mf also hold their strength zones (`strength_zones.yaml`): open those with File > Open Project, because an import drops
+the zones' settings, and a .step or .stl has none. Bambu Studio imports STEP (File > Import) and meshes it itself, so curves can come out smoother than the STL: lower the
 linear and angle deflection in its STEP import dialog for finer curves. Also no auto-orient. `print/README.md` lists orientation, size,
 material and overhang area per part. Presets: `printer/profiles/` (printloop) and the stock presets from PR 5;
 supports only where the print guide says (main body: under the wrist and on the bottom edge rounds, plus hidden support in the sockets, inlet and grip guard pocket; grip guard: inside the trigger opening). Support marks are fine on hidden faces; visible faces must print clean (Darren 2026-12-11).
