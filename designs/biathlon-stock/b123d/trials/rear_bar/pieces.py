@@ -20,7 +20,7 @@ import build123d as bd  # noqa: E402
 
 G = 9.81
 # layer_bar, printer frame (Z up), mm
-ARM = dict(w=10.0, h=8.0, neck_z=26.0, hang_z=91.0, top_z=100.0, base=(44.0, 40.0, 10.0), root_r=6.0, screw_d=5.5, screw_x=15.0,
+ARM = dict(w=10.0, h=8.0, neck_z=26.0, hang_z=91.0, top_z=100.0, base=(44.0, 40.0, 10.0), root_r=6.0, screw_d=5.5, screw_x=16.5,
            cord_d=6.0, chamfer=0.4)
 
 

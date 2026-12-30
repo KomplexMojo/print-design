@@ -41,7 +41,8 @@ CANDIDATES = {
     # the butt plate's ends (mm; b1 has 30), and what it is for
     "bar_only": dict(split=-140.0, solid=True, corner_c=0.0, hook_drop=0.0, hook_at=30.0, why="solid bar in b1's own geometry"),
     "split_only": dict(split=-155.0, solid=False, corner_c=0.0, hook_drop=0.0, hook_at=30.0, why="longer socket, slotted bar"),
-    "rb1": dict(split=-155.0, solid=True, corner_c=1.5, hook_drop=17.0, hook_at=5.0, why="solid bar, longer socket, filled corners, deeper hook"),
+    "rb1_square": dict(split=-155.0, solid=True, corner_c=0.0, hook_drop=22.0, hook_at=5.0, why="rb1 without the corner fill: a bar with square edges"),
+    "rb1": dict(split=-155.0, solid=True, corner_c=1.5, hook_drop=22.0, hook_at=5.0, why="solid bar, longer socket, filled corners, deeper hook"),
 }
 
 
@@ -137,9 +138,8 @@ def build(name, right_hand=False):
     p, d, ch = params(name, right_hand)
     O.outline_points = outline_with(d["hook_drop"])
     F = PA.Flags(zero_support=True, fuse_handstop=False, split_lower=True, option_d=ST.DP.OPTION_D)
-    nm, club = ST.SP.marking_inputs()
     try:
-        parts, kit, R, dt, _ = ST.build(p, F, [nm.upper(), f"TEST {name}"])
+        parts, kit, R, dt, _ = ST.build(p, F, ["TEST DESIGN", name.upper()])       # no name on it: these files are public
     finally:
         O.outline_points = O._live_points
     if d["solid"]:
@@ -160,10 +160,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     out = a.out or HERE / "out" / (a.name + ("-rh" if a.right_hand else ""))
     parts, kit, R, p, d, dt = build(a.name, a.right_hand)
-    nm, club = ST.SP.marking_inputs()
-    rep = ST.export(out, parts, kit, p, R, dt, {"tag": out.name, "trial": d, "zero_support": True, "fuse_handstop": False, "split_lower": True, "as_built_code": False,
-                                             "option_d": ST.DP.OPTION_D, "marking": {"athlete_name": nm, "athlete_club": club,
-                                                                       "serial": "", "revision": f"trial {a.name}"}})
+    meta = {"tag": out.name, "trial": d, "zero_support": True, "fuse_handstop": False, "split_lower": True, "as_built_code": False,
+            "option_d": ST.DP.OPTION_D, "marking": {"athlete_name": "", "athlete_club": "", "serial": "", "revision": f"trial {a.name}"}}
+    rep = ST.export(out, parts, kit, p, R, dt, meta)
     bad = [n for n, q in rep["parts"].items() if not q["valid"] or (q["bodies"] != 1 and n != "bolt_caps")]
     print(json.dumps({"out": str(out), "seconds": rep["seconds"], "parts": rep["parts"], "square": R.square}, indent=1))
     if bad:

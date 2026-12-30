@@ -1,0 +1,89 @@
+{
+ "seconds": 187.0,
+ "parts": {
+  "rear_stock": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 455579.5
+  },
+  "main_body": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 574304.9
+  },
+  "forestock": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 461497.1
+  },
+  "bungee_clamp": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 2306.6
+  },
+  "bolt_caps": {
+   "bodies": 15,
+   "valid": true,
+   "volume_mm3": 4599.1
+  },
+  "hand_stop": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 55966.5
+  },
+  "grip_guard": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 216483.6
+  },
+  "standing_block": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 55324.6
+  }
+ },
+ "tag": "rb1",
+ "trial": {
+  "split": -155.0,
+  "solid": true,
+  "corner_c": 1.5,
+  "hook_drop": 22.0,
+  "hook_at": 5.0,
+  "why": "solid bar, longer socket, filled corners, deeper hook"
+ },
+ "zero_support": true,
+ "fuse_handstop": false,
+ "split_lower": true,
+ "as_built_code": false,
+ "option_d": true,
+ "marking": {
+  "athlete_name": "",
+  "athlete_club": "",
+  "serial": "",
+  "revision": "trial rb1"
+ },
+ "rounds_reduced": [
+  "safety_notch_corners: 1 edges took 1/2 of r 2",
+  "guard_round: 2 edges took 1/2 of r 4",
+  "blk_dip_round: 8 edges took 1/2 of r 4",
+  "notch_sweep_round: 2 edges took 1/4 of r 6",
+  "option D fore_side (+Z): 34.8 cm2, 10 mm deep",
+  "option D fore_nose (+Z): 10.8 cm2, 10 mm deep",
+  "option D fore_nose (-Z): 10.8 cm2, 10 mm deep",
+  "hand stop: removed a 15 mm3 sliver left by the nest cut",
+  "rear_joint_round: 24 edges graded 6 -> 4, rest of their chains 4",
+  "rear_round: 2 edges took 1/2 of r 4",
+  "rear_round: 2 edges took 1/4 of r 4",
+  "rear panel 33.8 cm2 per face, 6.25 mm deep each side, web 12.5 mm",
+  "option D main_side (+Z): 103.7 cm2, 1.5 to 4 mm deep",
+  "option D main_side (-Z): 103.7 cm2, 1.5 to 4 mm deep"
+ ],
+ "rounds_left_square": [
+  "notch_front_round z=-21.0: left square",
+  "guard_round: round at (25,-57,-16) stops short of a 10 mm cube at (-26,-79,-13) (-26,-79,13)",
+  "guard_sweep_round: left square (4 edges, r 4)",
+  "rear_round: 6 of 14 edges left square at (-367,-135,-12) (-343,-60,-12) (-367,-135,12) (-343,-60,12) (-367,15,12) (-355,-60,-20)"
+ ],
+ "kernel_crashes_caught": 0,
+ "fuzzy_booleans_mm": []
+}

@@ -1,3 +1,23 @@
-# only the recommended test design is kept; the others rebuild in about 3 minutes each
+# Only the recommended test design is kept, and of it only what differs from b1. The rest rebuilds in about 3 minutes.
 out/*
 !out/rb1/
+out/rb1/*
+!out/rb1/*.md
+!out/rb1/compare.png
+!out/rb1/build_report.json
+!out/rb1/main_body.step
+!out/rb1/rear_stock.step
+!out/rb1/pieces/
+!out/rb1/print/
+out/rb1/print/*
+!out/rb1/print/DISCLAIMER.md
+!out/rb1/print/main_body.3mf
+!out/rb1/print/main_body.png
+!out/rb1/print/rear_stock.3mf
+!out/rb1/print/rear_stock.png
+!out/rb1/fea/
+out/rb1/fea/*
+!out/rb1/fea/results.json
+!out/rb1/fea/hook_tip_down.png
+!out/rb1/fea/proof_hook_tip.png
+!out/rb1/fea/rear_socket_hook_down.png
