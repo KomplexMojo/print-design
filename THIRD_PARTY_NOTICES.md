@@ -26,6 +26,7 @@ build, and each keeps its own licence. Checked against each project's own LICENS
 | CalculiX (ccx) | FEA solver | https://github.com/Dhondtguido/CalculiX | Guido Dhondt and Klaus Wittig | GPL-2.0 | Run as a separate program. Not bundled. |
 | homebrew-calculix | ccx install recipe | https://github.com/costerwi/homebrew-calculix | Carl Osterwisch | MIT | Named in install notes only. |
 | BESO | Optional topology hints | https://github.com/calculix/beso | CalculiX community | LGPL-3.0 | Separate checkout, not copied here. |
+| print-orientation | Optional advice on print positions (`orient_check.py`) | https://github.com/RawMechatronicsOrg/3d-printing-tools | Raw Mechatronics | MIT | Pinned to commit `8fd900e49b0f7b8c14b37d12182806ab6d49b06a`. Fetched on demand into `tools/third_party/` (ignored by git), checked by hash, run as a separate program. Its example parts are not fetched: two of them are CERN-OHL-S-2.0. |
 | Bambu Studio | Slicer CLI | https://github.com/bambulab/BambuStudio | Bambu Lab | AGPL-3.0 | Run as a separate program. Its system profiles are not in this repository: `printloop profiles` merges them from the user's own install into `printer/profiles/` (ignored by git). |
 | uv | Viewer environment | https://github.com/astral-sh/uv | Astral | Apache-2.0 or MIT | |
 
