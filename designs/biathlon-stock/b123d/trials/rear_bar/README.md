@@ -149,6 +149,7 @@ Largest load at the bottom hook's tip with SF 2.0:
 - **The slotted bar's section modulus** (653 mm³). Search results give 683 to 742 mm³ for similar profiles, so 653 is on the safe side.
   The solid bar's 1333 mm³ is plain geometry.
 - **Loads, plastic strengths, friction, torque and wall stiffness** are #107's assumptions, unchanged.
+- **The left/right check fails on one edge round** near the top hook (11 mm³, cosmetic): the CAD kernel left it square on one hand. Fix it if rb1 is adopted.
 - **Drops still fail**, as in #107. A 1 m drop on the hook's tip goes from SF 0.14 to 0.48. This design isn't aimed at drops.
 - **Nothing has been printed, sliced or load-tested.** Creep, cold, wet nylon and fatigue aren't covered.
 - **The 25 kg proof load (#117) stays on hold.**
