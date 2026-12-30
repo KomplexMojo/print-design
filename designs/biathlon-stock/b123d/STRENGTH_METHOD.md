@@ -73,12 +73,14 @@ Tests: `test_joint_checks.py`, `test_fea_check.py`.
 | Solid bar in bending | Cantilever deflection | 3 % |
 | Floating bar, loads that balance | M y / I | 4 % |
 | Solid wall round a soft core | Share by stiffness | Wall 3 %. Core reads 5 to 10 % high, the safe side |
-| Bottom hook in bending, proof load in PETG | M c / I on the hook's real cross-section at X -415: 17.3 MPa, SF 1.04 | FE gives 1.09, averaged over 2 mm |
+| Bottom hook in bending, proof load in PETG | M c / I on the hook's real cross-section at X -415: 17.3 MPa, SF 1.04 | FE gives 1.10, averaged over 2 mm |
 | Pressure on the real sockets | Force and bending moment of the outside load | 0.5 N, 0.3 N·m |
 | Stored energy | Hand values along, across and in shear on the layers; the soft-core bar | 0.1 % |
 | Rear stock mesh, 78k against 217k elements | Same case, older stress averaging on the finer mesh | SF 10.15 against 10.57 |
 
-The weakest socket case (`rear_socket_hook_down`) against its assumptions:
+The weakest socket case (`rear_socket_hook_down`) against its assumptions, before the strength zones counted (#107; with them
+it is 1.57). A zone round the whole mouth, X -141 to -100 at 100 %, would give 1.63: the walls and corners set the limit, not
+the infill (the lowest SF in the infill is 5.6):
 
 | Change | SF |
 |---|---|
