@@ -5,7 +5,10 @@
     python3 fea_check.py out/b1 --material PLA      # prototype material and print settings
     python3 fea_check.py out/b1 --case sling_prone  # one case (repeatable); keeps other results of the same geometry
     python3 fea_check.py out/b1 --solid             # solid plastic instead of walls + infill (the method before 2026-12-30)
-    python3 fea_check.py out/b1 --joints-only       # redo the joint hand checks on the last results (seconds)
+    python3 fea_check.py out/b1 --all --out DIR --layers rear_stock=0,0,1     # another print position: layers stacked
+                                                    # along that direction (stock frame); DIR keeps the real report safe
+    python3 fea_check.py out/b1 --joints-only       # redo the joint hand checks on the last results (seconds), after a
+                                                    # change to joint_checks.py
     python3 fea_check.py out/b1 --check-version     # do the results belong to this geometry? Exit 1 if not
     python3 fea_check.py out/b1 --moves             # move-material suggestions for every part, not only SF < 4
     python3 fea_check.py out/b1 --beso              # also a beso topology density map (needs BESO_DIR; slow:
@@ -91,6 +94,19 @@ def geometry_stamp(build: Path) -> dict:
             "parts": {p.stem: step_hash(p) for p in parts}}
 
 
+def inputs_hash(cfg, name) -> str:
+    """Short hash of everything in the yaml that a case's result depends on: its loads and holds, the strengths, the
+    print settings, the mesh settings and, for a joint case, the joint inputs."""
+    cs = cfg["cases"].get(name)
+    use = [cs, cfg["settings"], cfg["materials"], cfg.get("print")] + ([cfg["joints"]] if cs and "joint" in cs else [])
+    return hashlib.sha256(json.dumps(use, sort_keys=True).encode()).hexdigest()[:12]
+
+
+def outdated_inputs(results: dict, cfg) -> list[str]:
+    """Cases whose loads, strengths or settings changed in the yaml since they ran."""
+    return [k for k, c in results.get("cases", {}).items() if c.get("inputs") != inputs_hash(cfg, k)]
+
+
 def stale(results: dict, stamp: dict) -> list[str]:
     """Why results do not belong to this geometry; empty when they do. Old results without a stamp are stale."""
     old = results.get("geometry")
@@ -126,6 +142,21 @@ def layer_normal(part: str, build: Path) -> np.ndarray:
     R, _ = pe.orientation(part, m)
     n = np.linalg.inv(R[:3, :3]) @ np.array([0.0, 0.0, 1.0])
     return n / np.linalg.norm(n)
+
+
+def parse_layers(items, parts=None) -> dict:
+    """["part=X,Y,Z", ...] -> {part: unit vector across the layers, in the stock's frame}."""
+    out = {}
+    for it in items or []:
+        part, _, vec = it.partition("=")
+        try:
+            v = np.array([float(x) for x in vec.split(",")])
+        except ValueError:
+            v = np.zeros(0)
+        if len(v) != 3 or np.linalg.norm(v) < 1e-9 or (parts is not None and part not in parts):
+            raise SystemExit(f"fea_check: --layers {it}: want part=X,Y,Z, a part of the stock and a direction")
+        out[part] = v / np.linalg.norm(v)
+    return out
 
 
 def orientation_axes(n: np.ndarray):
@@ -572,6 +603,28 @@ def write_view_layers(folder: Path, part, nodes, tris, u_nodes, peak):
 
 
 # ---------------------------------------------------------------------------------------------------- beso (optional)
+def solve_checked(name, attempt, solver, tol):
+    """Solve until the energy in the elements equals the loads' work. SPOOLES returned nonsense without an error twice on
+    2026-12-30 (rear_channel_hook: SF 0.09, then 2.18; front_socket_side: energy off 37 %). A wrong answer usually comes
+    right when solved again, so it gets one more go before the slow iterative solver; running out of memory doesn't.
+    attempt(how) -> (work, stored, solution). Returns solution, work, the share it is off by, and the solver used."""
+    tries, no_memory = ([solver] * 2 if solver == "SPOOLES" else [solver]) + ["ITERATIVE CHOLESKY"], set()
+    for how in tries:
+        if how in no_memory:
+            continue
+        try:
+            work_done, stored, solution = attempt(how)
+        except RuntimeError:
+            print(f"  {name}: {how} failed", flush=True)
+            no_memory.add(how)
+            continue
+        off = abs(stored - work_done) / max(abs(work_done), 1e-12)
+        if off <= tol:                                     # also false for NaN
+            return solution, work_done, off, how
+        print(f"  {name}: {how} gave a wrong solution (energy off by {off:.1%})", flush=True)
+    raise SystemExit(f"fea_check: case {name}: no solver gave a balanced solution")
+
+
 def run_beso(work: Path, inp: Path, design_ids, mat, mass_goal=0.6):
     """beso (github.com/calculix/beso) on one case's deck: DESIGN elements may go, LOCKED stay. Returns the final
     state (1 kept, 0 removed) per element, or None when BESO_DIR is not set."""
@@ -640,12 +693,12 @@ cpu_cores = 0
 class PartMesh:
     """A part's mesh and what every case on it shares."""
 
-    def __init__(self, build, part, size, size_min, refine=(), curvature=12):
+    def __init__(self, build, part, size, size_min, refine=(), curvature=12, layers=None):
         import trimesh
         self.nodes, self.tets, self.tris, self.quality = mesh_part(build / f"{part}.step", size, size_min, refine, curvature)
         self.cent = self.nodes[self.tets[:, :4]].mean(1)
         self.depth = surface_distance(trimesh.load(build / f"{part}.stl"), self.cent)
-        self.n = layer_normal(part, build)
+        self.n = layer_normal(part, build) if layers is None else layers
         self.vol = tet_volumes(self.nodes, self.tets)
         self.surf = np.unique(self.tris)
 
@@ -776,7 +829,7 @@ def pick_cases(cfg, names=None, all_cases=False):
 
 
 def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES, mesh_size=None, keep=False,
-        moves_always=False, all_cases=False, solid=False, jobs=1):
+        moves_always=False, all_cases=False, solid=False, jobs=1, layers=None, out=None):
     import joint_checks as JC
     from concurrent.futures import ThreadPoolExecutor
     from scipy.spatial import cKDTree
@@ -785,17 +838,23 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
     P = Params(build)
     solid = solid or beso                                    # beso swaps materials itself, on a one-material deck
     mat_name = material or cfg["default_material"]
-    work = build / "fea"
-    work.mkdir(exist_ok=True)
+    layers = layers or {}                                    # {part: direction across the layers}, else the print position
+    if layers and out is None:
+        raise SystemExit("fea_check: --layers needs --out, so a what-if never replaces the build's own report")
+    work = Path(out) if out else build / "fea"
+    work.mkdir(parents=True, exist_ok=True)
     cases = pick_cases(cfg, case_names, all_cases)
     stamp = geometry_stamp(build)
     results = {"build": build.name, "geometry": stamp, "material": mat_name, "plastic": "solid" if solid else "walls + infill",
-               "sf_min": st["sf_min"], "cases": {}, "parts": {}}
+               "sf_min": st["sf_min"], "cases": {}, "parts": {},
+               "layers_overridden": {k: np.round(v, 4).tolist() for k, v in layers.items()}}
     old = work / "results.json"
     if case_names and old.exists():                          # a partial run updates the last report of the same geometry
         prev = json.loads(old.read_text())
-        if prev.get("material") == mat_name and prev.get("plastic") == results["plastic"] and not stale(prev, stamp):
-            results["cases"].update({k: v for k, v in prev["cases"].items() if k not in cases})
+        if prev.get("material") == mat_name and prev.get("plastic") == results["plastic"] \
+                and prev.get("layers_overridden", {}) == results["layers_overridden"] and not stale(prev, stamp):
+            gone = set(outdated_inputs(prev, cfg))
+            results["cases"].update({k: v for k, v in prev["cases"].items() if k not in cases and k not in gone})
             results["parts"].update(prev.get("parts", {}))
     solver = st.get("solver", "SPOOLES") if jobs == 1 else "ITERATIVE CHOLESKY"     # SPOOLES needs up to 12 GB a case
     meshes, prep = {}, {}
@@ -805,7 +864,7 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
             size = mesh_size or st.get("mesh_size_part", {}).get(part, st["mesh_size"])
             fine = [(P.box(b), b["size"]) for b in st.get("refine", {}).get(part, [])]
             meshes[part] = PartMesh(build, part, size, min(st["mesh_min"], size / 2), fine,
-                                    st.get("mesh_curvature_part", {}).get(part, 12))
+                                    st.get("mesh_curvature_part", {}).get(part, 12), layers.get(part))
         m = meshes[part]
         c_mat = cs.get("material", mat_name)
         mat = cfg["materials"][c_mat]
@@ -835,26 +894,18 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
                           faces=faces, left=left, locked=locked, deck=deck, profile=profile)
 
     def solve(name):
-        """Solve and prove it: the energy in the elements must equal the loads' work. SPOOLES once returned nonsense
-        without an error (2026-12-30, rear_channel_hook: SF 0.09, 2.18 when solved again)."""
         t0, q, m = time.time(), prep[name], prep[name]["m"]
         threads = None if jobs == 1 else max(1, (os.cpu_count() or 4) // jobs)
-        for how in dict.fromkeys((solver, "ITERATIVE CHOLESKY")):
+
+        def attempt(how):
             q["deck"](how)
-            try:
-                run_ccx(work / f"{name}.inp", threads)
-            except RuntimeError:                           # direct solver out of memory
-                print(f"  {name}: {how} failed", flush=True)
-                continue
+            run_ccx(work / f"{name}.inp", threads)
             U, _ = read_frd(work / f"{name}.frd", len(m.nodes))
             S = read_dat_stress(work / f"{name}.dat", len(m.tets))
             work_done = 0.5 * sum(float(f @ U[k]) for k, f in q["loads"].items())
-            stored = stored_energy(S, m.vol, m.n, q["mat"], np.where(q["core"], q["e_core"], 1.0))
-            off = abs(stored - work_done) / max(abs(work_done), 1e-12)
-            if off <= st["energy_tol"]:
-                return U, S, work_done, off, how, time.time() - t0
-            print(f"  {name}: {how} gave a wrong solution (energy off by {off:.1%})", flush=True)
-        raise SystemExit(f"fea_check: case {name}: no solver gave a balanced solution")
+            return work_done, stored_energy(S, m.vol, m.n, q["mat"], np.where(q["core"], q["e_core"], 1.0)), (U, S)
+        (U, S), work_done, off, how = solve_checked(name, attempt, solver, st["energy_tol"])
+        return U, S, work_done, off, how, time.time() - t0
 
     per_part_util, per_part_hot, per_part_nodes = {}, {}, {}
 
@@ -874,7 +925,7 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
         near = m.cent[(np.linalg.norm(m.cent - worst, axis=1) < st["avg_radius"])]
         in_core = q["core"][np.argmin(np.linalg.norm(m.cent - worst, axis=1))]
         results["cases"][name] = {
-            "part": part, "why": cs.get("why", ""), "force_N": [round(float(f), 1) for f in force], "material": q["mat_name"],
+            "part": part, "why": cs.get("why", ""), "inputs": inputs_hash(cfg, name), "force_N": [round(float(f), 1) for f in force], "material": q["mat_name"],
             "infill": q["profile"]["infill"] if q["profile"] else 1.0, "core_share": round(float(m.vol[q["core"]].sum() / m.vol.sum()), 3),
             "held_nodes": len(q["held"]), "loaded_faces": q["faces"], "elements": int(len(tets)),
             "design_peak_util": round(peak, 4), "raw_max_util": round(float(u_el_max.max()), 4),
@@ -947,6 +998,8 @@ def report_md(r, cfg):
          f"Geometry: revision {g['revision']}, parameters `{g['params']}`, STEP hashes "
          + ", ".join(f"{k} `{v}`" for k, v in g["parts"].items())
          + ". `fea_check.py <build> --check-version` says whether these results still belong to the build.", "",
+         *([f"**What-if, not the real print position.** Layers stacked along: {r['layers_overridden']} (X, Y, Z).", ""]
+           if r.get("layers_overridden") else []),
          f"Below the gate (SF {st['sf_min']}): " + (", ".join(fails + [f"joints/{x}" for x in jf]) or "nothing") + ".",
          "Not run: " + (", ".join(r["not_run"]) + " (use `--all`)" if r.get("not_run") else "nothing, every case ran") + ".", "",
          "## Printed parts", "",
@@ -988,7 +1041,10 @@ def report_md(r, cfg):
                          f"near {m['trim_at']}.")
             L.append("")
         else:
-            L.append(f"- {part}: SF {p.get('sf', '?')}, no reinforcement needed. Hot spots: {hs or 'none'}.")
+            sf = p.get("sf", 0)
+            say = ("no reinforcement needed" if sf >= st["sf_comfort"] else "**below the gate**, and no lever here to move material with"
+                   if sf < st["sf_min"] else "no lever here to move material with")
+            L.append(f"- {part}: SF {p.get('sf', '?')}, {say}. Hot spots: {hs or 'none'}.")
     if not any_move:
         L.append("")
     L += ["## Idle material by lever", ""]
@@ -1013,10 +1069,10 @@ def redo_joints(build: Path) -> dict:
     import joint_checks as JC
     f = build / "fea" / "results.json"
     r = json.loads(f.read_text())
-    why = stale(r, geometry_stamp(build))
+    cfg = load_config()
+    why = stale(r, geometry_stamp(build)) + [f"{k}: inputs changed" for k in outdated_inputs(r, cfg)]
     if why:
         raise SystemExit("fea_check: results are out of date (" + "; ".join(why) + "), run the cases again")
-    cfg = load_config()
     r["joints"] = JC.run(cfg, Params(build), r["material"], r["cases"])
     f.write_text(json.dumps(r, indent=1))
     (build / "fea" / "report.md").write_text(report_md(r, cfg))
@@ -1036,6 +1092,8 @@ def main(argv=None):
     ap.add_argument("--moves", action="store_true", help="move-material suggestions for every part, whatever its SF")
     ap.add_argument("--keep", action="store_true", help="keep the CalculiX deck and results (.inp, .frd) in fea/")
     ap.add_argument("--check-version", action="store_true", help="only say whether the results belong to this geometry")
+    ap.add_argument("--layers", action="append", metavar="PART=X,Y,Z", help="direction across a part's layers, for another print position; needs --out")
+    ap.add_argument("--out", type=Path, help="write here instead of <build>/fea")
     ap.add_argument("--joints-only", action="store_true", help="redo only the joint hand checks on the last results")
     a = ap.parse_args(argv)
     if a.joints_only:
@@ -1043,12 +1101,16 @@ def main(argv=None):
         return 0 if passed(r) else 1
     if a.check_version:
         f = a.build / "fea" / "results.json"
-        why = stale(json.loads(f.read_text()), geometry_stamp(a.build)) if f.exists() else ["no results"]
+        why = ["no results"]
+        if f.exists():
+            r = json.loads(f.read_text())
+            why = stale(r, geometry_stamp(a.build)) + [f"{k}: inputs changed" for k in outdated_inputs(r, load_config())]
         print("strength results: " + ("OUT OF DATE: " + "; ".join(why) if why else "current"))
         return 1 if why else 0
     r = run(a.build, a.case, a.material, a.beso, mesh_size=a.mesh_size, keep=a.keep, moves_always=a.moves, all_cases=a.all,
-            solid=a.solid, jobs=a.jobs)
-    print(f"report: {a.build / 'fea' / 'report.md'}")
+            solid=a.solid, jobs=a.jobs, out=a.out,
+            layers=parse_layers(a.layers, {c["part"] for c in load_config()["cases"].values()}))
+    print(f"report: {(a.out or a.build / 'fea') / 'report.md'}")
     return 0 if passed(r) else 1
 
 

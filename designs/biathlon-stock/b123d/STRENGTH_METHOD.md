@@ -28,9 +28,10 @@ Elements within 3 mm of a held surface are left out, because stress there depend
 strength. Walls and infill are the lower of the values in `PRINT_GUIDE.md` and `print-settings.md`.
 
 **Solver check.** Each solution must store the same energy in its elements as the loads put in, within 2 %. Otherwise it
-is solved again another way, and the run stops if that fails too. This is there because CalculiX's direct solver returned
-a wrong solution without an error once (`rear_channel_hook`, 2026-12-30: SF 0.09, then 2.18 when solved again). Reports
-made before this check existed were not protected against it.
+is solved again, then once more with the iterative solver, and the run stops if that fails too. This is there because
+CalculiX 2.21's direct solver returned a wrong solution without an error twice in about 50 solves on 2026-12-30:
+`rear_channel_hook` (SF 0.09, then 2.18 when solved again) and `front_socket_side` (energy off by 37 %, caught by this
+check). Reports made before the check existed were not protected against it.
 
 **Geometry version.** Results carry the design revision, a hash of the parameter values and a hash of each part's STEP.
 `python3 fea_check.py out/b1 --check-version` fails when they no longer match the build.
@@ -76,7 +77,8 @@ The weakest socket case (`rear_socket_hook_down`) against its assumptions:
 
 | Change | SF |
 |---|---|
-| As reported (1.5 mm mesh at the mouth) | 1.55 |
+| As reported (1.5 mm mesh at the mouth) | 1.56 |
+| Same mesh size at the mouth, finer mesh elsewhere (the base for the rows below) | 1.55 |
 | Mesh 2.5 mm / 0.9 mm | 1.63 / 1.50 |
 | Wall stiffness 0.2 / 1.5 | 1.84 / 1.26 |
 
