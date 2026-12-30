@@ -38,7 +38,12 @@ OPTION_C = os.environ.get("OPTION_C", "1") != "0"
 # below the flute. Name and club come from the fit record (client.name / client.club_nation, stored by the loader as
 # design attributes); a non-empty value here overrides it, like a [manual] parameter. The serial is derived, never typed:
 # stock_params.config_serial(every user parameter, name, club, STOCK_REVISION). DESIGN_HISTORY.md §15.
-STOCK_REVISION = os.environ.get("STOCK_REVISION", "r68")
+# Solid rear bar (Darren 2026-12-30, #132; test design rb1 of #129): a drilled and tapped 20 x 20 bar in 6082-T6 or
+# 6061-T6 in place of the slotted rear beam, the rear joint face 15 mm further back, a deeper root on the bottom hook.
+# ON by default (r69); SOLID_BAR=0 builds r68 exactly as it was.
+SOLID_BAR = os.environ.get("SOLID_BAR", "1") != "0"
+REVISION = "r69" if SOLID_BAR else "r68"
+STOCK_REVISION = os.environ.get("STOCK_REVISION", REVISION)
 MARKING = {"athlete_name": "Darren Ditto", "athlete_club": "CNSC"}   # prototype values; set to "" to use the fit record
 MARK_FONT = "Arial"
 # Standing block (Darren 2026-11-30): the guard and the top blk_mount_t of the block are a FIXED mount point, the same
@@ -82,6 +87,7 @@ _ST = SLING_TYPES[SLING_TYPE]
 #              the spare-mag pad. main_side: the main body's two sides, nearly full
 #              length (2026-12-14). The rear stock keeps its panel (rear_window_type 2): BESO's rear removal falls inside it.
 OPTION_D = os.environ.get("OPTION_D", "1") != "0"
+BUILD_REVISION = REVISION if OPTION_D else "r66"      # written into the serial (stock.py, build_athlete.py)
 OPTION_D_PANELS = {
     # round 2 (Darren 2026-12-13: "deeper", main body too). Depths keep at least 4.5 mm of wall to the barrel channel,
     # the beam channels and the action inlet (measured on b1).
@@ -1098,6 +1104,24 @@ def _ordered(rows):
         put(r)
     return out
 
+
+# r69, the solid rear bar (see SOLID_BAR above). Rows that replace r68's, then the new ones.
+SOLID_BAR_ROWS = [
+    ("rear_split", "mm", "-155 mm", "[manual] r69 (Darren 2026-12-30, #132; was -140): rear joint face 15 mm further back, so the main body grips 87 mm of the rear bar (was 72)"),
+    ("oc_rb_tap_d", "mm", "4.2 mm", "[demo] r69: tapping drill for the M5 threads in the solid rear bar (no T-nuts). This row marks a solid-bar build"),
+    ("oc_rb_tap_depth", "mm", "10 mm", "[demo] r69: depth of the three tapped holes in the rear bar's underside (the screws reach oc_tip, 5 mm, in)"),
+    ("hook_root_drop", "mm", "22 mm", "[demo] r69: the bottom hook's underside runs this much lower at its root; nose, tip width and the armpit side stay"),
+    ("hook_thickness", "mm", "5 mm", "[demo] r69 (was 30): butt face to the hook's underside corner; the deeper root starts further back, so the fork arm's overhang gets no steeper"),
+    ("fork_hook_y", "mm", "hook_tip_y - tip_round - hook_root_drop", "[demo] derived: hook root height"),
+    ("strap_hole_x", "mm", "-lop_heel", "[demo] r69 (was 22 mm ahead): sling-cable tie-off, moved back with the hook's deeper root"),
+    ("strap_hole_y", "mm", "butt_bot_y - 22 mm", "[demo] r69 (was 8 mm): sling-cable tie-off height"),
+    ("chk_strap_hole_low", "mm", "(strap_hole_y - strap_hole_d / 2) - fork_hook_y - 5 mm", "[demo] material under the bungee hole, measured from the hook's real underside"),
+    ("chk_rear_plate", "mm", "330 mm - (-140 mm + lop_heel + hook_reach)", "[demo] option C, USER-FITTED RANGE: length of pull as r68 took it. The r69 rear stock is 15 mm shorter than this and would fit the H2S (340 mm tall less 10 mm) at a longer pull, but a longer pull also loads the rear bar and socket more, and that is not checked"),
+    ("chk_oc_tap_cross", "mm", "min(abs(lu_rs_x - oc_hr_x), abs(oc_r2_x - oc_r1_x)) - oc_rb_tap_d - 3 mm", "[demo] r69: at least 3 mm of metal between crossing holes in the rear bar"),
+    ("chk_oc_tap_joint", "mm", "min(rear_split - oc_r1_x, oc_hr_x - rear_split) - 10 mm", "[demo] r69: no hole in the rear bar within 10 mm of the joint face, where it bends most"),
+]
+if SOLID_BAR:
+    DEMO_PARAMS.extend(SOLID_BAR_ROWS)
 
 DEMO_PARAMS[:] = _ordered(DEMO_PARAMS)
 

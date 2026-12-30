@@ -525,7 +525,19 @@ groups:
     region: {box: {x: [{param: mag_holder_start, plus: 8}, {param: mag_holder_start, plus: 158}], y: [-30, -10], z: [-30.5, -28]}}
   - id: option-c-backbone
     kind: params
+    needs_param: oc_rb_tap_d
+    constraint: Backbone as decided, front beam 330 V-slot, solid rear bar 168, rear joint at X -155, forend tip 495, nominal 20 x 20
+    source: Darren 2026-12-08 (decision card and thread); rear bar and joint Darren 2026-12-30 (#132, r69; was X -140)
+    values:
+      oc_fb_len: 330
+      oc_rb_len: 168
+      oc_w: 20
+      rear_split: -155
+      forend_tip: 495
+  - id: option-c-backbone-r68
+    kind: params
     needs_param: oc_mag_z0
+    absent_param: oc_rb_tap_d      # builds with the slotted rear beam: r68 and before, or SOLID_BAR=0
     constraint: Option C backbone as decided, one cut of a 500 mm V-slot bar at 330, rear joint at X -140, forend tip 495, nominal 20 x 20 profile
     source: Darren 2026-12-08 (decision card and thread)
     values:

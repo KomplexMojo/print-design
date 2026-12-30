@@ -57,7 +57,7 @@ def outline_points():
         ("belly_ramp_x0", "finger_hole_y1"),                                   # 15 ramp top (2026-12-11: at the guard leg, was the opening front)
         (f"{gb('wrist_under_y')} - wrist_ramp", "wrist_under_y"),              # 16 behind the grip
         ("wrist_heel_x", "wrist_heel_y"),                                      # 17
-        (f"-{L_} + hook_thickness", "hook_tip_y - tip_round"),                  # 18
+        (f"-{L_} + hook_thickness", "fork_hook_y"),                             # 18 hook root, underside
         (f"-{L_} - hook_reach", "hook_tip_y - hook_tip_t"),                     # 19 bottom hook nose, bottom
         (f"-{L_} - hook_reach", "hook_tip_y"),                                  # 20 bottom hook tip
         (f"-{L_}", "butt_bot_y"),                                               # 21 toe

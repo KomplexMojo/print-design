@@ -9,6 +9,7 @@ design: zero_support (PR 55's D1-D4, D6) and fuse_handstop (r55 fused hand stop,
 from __future__ import annotations
 
 import math
+from pathlib import Path
 
 import build123d as bd
 from build123d import Pos, Vector
@@ -22,9 +23,10 @@ from kernel import box, cyl_y, cyl_z, face_xy, face_yz_sketch, one, prism_sym, p
 
 
 class Flags:
-    def __init__(self, zero_support=True, fuse_handstop=False, split_lower=False, as_built=False, option_d=False):
+    def __init__(self, zero_support=True, fuse_handstop=False, split_lower=False, as_built=False, option_d=False, solid_bar=False):
         self.zero_support = zero_support
         self.option_d = option_d and not as_built   # Darren 2026-12-14: build style D (design_params.OPTION_D), on by default
+        self.solid_bar = solid_bar and not as_built    # Darren 2026-12-30 (#132): solid tapped rear bar (design_params.SOLID_BAR)
         self.fuse_handstop = fuse_handstop
         self.split_lower = split_lower      # Darren 2026-12-11: guard, block and grip print apart (grip_guard + standing_block)
         self.as_built = as_built            # the oc8 reference: every code change since oc8 (PR 60 onward) is off
@@ -468,13 +470,32 @@ def side(p, kit, s, x, y, length, sg, zc=0.0, out=None, inner=None, cap=True, cu
     return s
 
 
-def beams(p, kit):
-    for pre in ("oc_fb", "oc_rb"):
+def tapped_holes(p):
+    """[(axis, x, side)]: where each rear screw enters the solid rear bar. axis z: from the flank `side`; y: from below."""
+    return [("z", x, sg) for x in (p.oc_hr_x, p.oc_r1_x) for sg in (1, -1)] + [("y", x, -1) for x in (p.lu_rs_x, p.oc_r2_x, p.oc_r3_x)]
+
+
+def solid_bar(p):
+    """r69's rear bar: a plain oc_w square bar with its tapping holes. The two side holes meet in the middle and go
+    right through; the three from below stop at oc_rb_tap_depth."""
+    h, y = p.oc_w / 2, p.oc_rb_y
+    b = box(p.oc_rb_x0, p.oc_rb_x1, y - h, y + h, -h, h)
+    for x in sorted({x for ax, x, _ in tapped_holes(p) if ax == "z"}):
+        b = K.cut(b, cyl_z(x, y, p.oc_rb_tap_d, -h - 1, h + 1))
+    for x in sorted({x for ax, x, _ in tapped_holes(p) if ax == "y"}):
+        b = K.cut(b, cyl_y(x, 0, p.oc_rb_tap_d, y - h + p.oc_rb_tap_depth, p.oc_rb_tap_depth + 1))
+    return b
+
+
+def beams(p, kit, solid=False):
+    for pre in ("oc_fb",) if solid else ("oc_fb", "oc_rb"):
         pts = [(p.ev(u), p.ev(v)) for u, v in OC.beam_points(f"{pre}_y")]
         sec = face_yz_sketch(pts)
         hole = bd.Face(bd.Wire([bd.Edge.make_circle(2.1)])).moved(
             bd.Location(bd.Plane(origin=(0, p[f"{pre}_y"], 0), x_dir=(0, 0, -1), z_dir=(1, 0, 0))))
         kit.beams.append(prism_x(sec - hole, p[f"{pre}_x0"], p[f"{pre}_len"]))
+    if solid:
+        kit.beams.append(solid_bar(p))
 
 
 def option_c_fore(p, R, F, kit, fore, hs):
@@ -862,6 +883,8 @@ def rear_stock(p, R, F):
     r = K.fuse(r, fl)
     r = R.fillet(r, Q.round_faces(r, p.hook_tip_w / 2, zc=cz, skip_x=(p.rear_split,), half_max=p.body_width / 2 + p.comb_cast),
                  p.butt_round, "rear_round")
+    if F.solid_bar:
+        r = same_both_sides(p, R, r)
     r = bungee_slot(p, R, r)
     r = fork_window(p, R, F, r)
     r = spare_rounds(p, r)
@@ -874,6 +897,39 @@ def rear_stock(p, R, F):
             and abs(e.arc_center.X - p.strap_hole_x) < 0.01 and abs(e.arc_center.Y - p.strap_hole_y) < 0.01]
     r = R.fillet(r, rims, p.strap_hole_round, "strap_hole_round", split=False)
     return r
+
+
+def side_extra(s):
+    """(right, left): material (mm3) each side of Z = 0 has and its mirror image lacks, by the left/right gate's own measure."""
+    import tempfile
+
+    import compare_exports
+    import lr_check
+    with tempfile.TemporaryDirectory() as d:
+        K.export_stl(s, Path(d) / "s.stl")
+        mesh, m = compare_exports.solid(Path(d) / "s.stl")
+    more = lr_check.pieces(m - lr_check.mirrored(mesh))
+    return tuple(sum(v for v, lo, hi in more if (lo[2] + hi[2]) * sg > 0) for sg in (1, -1))
+
+
+def same_both_sides(p, R, r):
+    """The rear stock is symmetric up to here (the side features come later), but OCCT may round an edge on one side and
+    leave its twin square. Then the half without the extra material is mirrored, so both sides match and either hand is
+    the other's mirror image (#132: 11 mm3 by the top hook)."""
+    if abs(p.cast_z) > 1e-6:
+        return r
+    right, left = side_extra(r)
+    if max(right, left) < 1.0:
+        return r
+    bb = r.bounding_box()
+    z0, z1 = (bb.min.Z - 1, 0) if right > left else (0, bb.max.Z + 1)
+    keep = one(r & box(bb.min.X - 1, bb.max.X + 1, bb.min.Y - 1, bb.max.Y + 1, z0, z1))
+    out = one(K.fuse(keep, keep.mirror(bd.Plane.XY)).clean())
+    if not out.is_valid or max(side_extra(out)) >= 1.0:
+        R.square.append(f"rear_round: one side has {max(right, left):.1f} mm3 more material, not mirrored")
+        return r
+    R.notes.append(f"rear_round: one side had {max(right, left):.1f} mm3 less rounding, the other side mirrored onto it")
+    return out
 
 
 def tie_off(p, r):
@@ -1176,7 +1232,7 @@ def option_c_rear(p, R, F, kit, r):
     r = R.fillet(r, Q.round_faces(r, p.oc_pad_w / 2, zc=cz, skip=off_core), p.oc_pad_round, "beam_core_round")
     away = "zn" if p.mag_side > 0 else "zp"
     x0 = p.oc_rb_x0 - p.oc_end_gap
-    r = K.cut(r, prism_x(_ch(p, ("yp", away), "oc_rb_y", zc="cast_z"), x0, p.rear_split - x0 + 1))
+    r = K.cut(r, prism_x(_ch(p, () if F.solid_bar else ("yp", away), "oc_rb_y", zc="cast_z"), x0, p.rear_split - x0 + 1))
     if F.zero_support:
         r = K.cut(r, Q.frustum_x(x0, p.oc_rb_y, cz, p.oc_w / 2 + p.oc_fit, p.oc_end_roof_r, -1))
     r = side(p, kit, r, p.oc_r1_x, p.oc_rb_y, p.oc_r1_len, p.mag_side, zc=cz)
