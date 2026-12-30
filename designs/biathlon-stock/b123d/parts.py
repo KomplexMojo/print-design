@@ -94,6 +94,12 @@ def option_d_panels(p, R, f, part):
         tq = math.degrees(q["taper"]) if "taper" in q and q["taper"] < 2 else q.get("taper", t)   # per-panel wall lean
         bl = q.get("blend", p.ev(D["blend"]))
         c = q["corner_r"]
+        w = min(q["x1"] - q["x0"], q["y1"] - q["y0"])
+        if w < 2 * c - 1e-6:
+            # a front harness far forward (AH above 419) leaves no room for the nose panel's corners (#108); that
+            # spot stays solid, as the short rear panel does. Every wider panel is cut as before.
+            R.notes.append(f"option D {name} left out: {w:.1f} mm across (its corner rounds need {2 * c:g})")
+            continue
         fx = face_xy([(q["x0"], q["y0"]), (q["x1"], q["y0"]), (q["x1"], q["y1"]), (q["x0"], q["y1"])])
         fx = bd.offset(bd.offset(fx, -c, kind=bd.Kind.ARC).faces()[0], c, kind=bd.Kind.ARC).faces()[0]
         sides = {"face": (p.face_side,), "mag": (p.mag_side,)}.get(q["sides"], (1, -1))
