@@ -27,11 +27,11 @@ Elements within 3 mm of a held surface are left out, because stress there depend
 **Infill.** Walls count as solid plastic. Behind them, infill of density d counts as d² of the stiffness and d^1.5 of the
 strength. Walls and infill are the lower of the values in `PRINT_GUIDE.md` and `print-settings.md`.
 
-**Solver check.** Each solution must store the same energy in its elements as the loads put in, within 2 %. Otherwise it
+**Solver check.** Each solution must store the same energy in its elements as the loads put in, within 0.1 %. Otherwise it
 is solved again, then once more with the iterative solver, and the run stops if that fails too. This is there because
-CalculiX 2.21's direct solver returned a wrong solution without an error twice in about 50 solves on 2026-12-30:
-`rear_channel_hook` (SF 0.09, then 2.18 when solved again) and `front_socket_side` (energy off by 37 %, caught by this
-check). Reports made before the check existed were not protected against it.
+CalculiX 2.21's direct solver sometimes returns a wrong solution without an error: twice in about 50 solves for this
+issue (`rear_channel_hook`: SF 0.09, then 2.18 when solved again; `front_socket_side`: energy off by 37 %), and 8 times
+in about 110 as reported from issue #124 (off by 3 % to 16000 %). Good solves come within 0.01 %. The cause isn't known. Reports made before the check existed were not protected against it.
 
 **Geometry version.** Results carry the design revision, a hash of the parameter values and a hash of each part's STEP.
 `python3 fea_check.py out/b1 --check-version` fails when they no longer match the build.
