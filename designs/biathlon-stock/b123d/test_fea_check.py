@@ -336,3 +336,24 @@ def test_report_never_calls_a_failing_part_fine():
     md = F.report_md(r, cfg)
     assert "main_body: SF 1.5, **below the gate**" in md and "hand_stop: SF 30.0, no reinforcement needed" in md
     assert "revision r1" in md and "Not run: recoil" in md
+
+
+def test_flat_elements_are_dropped_and_broken_ones_refused():
+    """A tetrahedron with no volume goes, with the surface triangle on a mid-edge node only it used. One with volume but
+    a bad shape value is not quietly thrown away."""
+    corners = np.array([[0, 0, 0], [9, 0, 0], [0, 9, 0], [0, 0, 9], [9, 9, 0]], float)
+
+    def tet(*c):
+        pairs = ((0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3))
+        return list(c) + [mid.setdefault(frozenset((c[a], c[b])), 5 + len(mid)) for a, b in pairs]
+    mid = {}
+    tets = np.array([tet(0, 1, 2, 3), tet(0, 1, 2, 4)])          # the second lies in the plane Z = 0
+    nodes = np.vstack([corners, [corners[sorted(k)].mean(0) for k in mid]])
+    only_flat = mid[frozenset((1, 4))]
+    tris = np.array([tets[0][[0, 1, 2, 4, 5, 6]], [0, 1, 4, 5, only_flat, mid[frozenset((0, 4))]]])
+    n, t, s, q = F.without_flat(nodes, tets, tris, np.array([0.5, 2e-12]))
+    assert len(n) == len(nodes) and t.tolist() == tets[:1].tolist() and s.tolist() == tris[:1].tolist() and q.tolist() == [0.5]
+    same = F.without_flat(nodes, tets, tris, np.array([0.5, 6.5e-4]))
+    assert same[1] is tets and same[2] is tris                   # a poor but real element stays
+    with pytest.raises(SystemExit):
+        F.without_flat(nodes, tets, tris, np.array([2e-12, 0.5]))
