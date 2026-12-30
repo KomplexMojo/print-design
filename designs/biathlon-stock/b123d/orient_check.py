@@ -4,6 +4,7 @@
     python3 orient_check.py out/b1 out/rh            # left- and right-handed build; report in out/b1/orientation/
     python3 orient_check.py out/b1 --part rear_stock # one part (repeatable)
     python3 orient_check.py out/b1 --no-tool         # only our own CalculiX comparison
+    python3 orient_check.py out/b1 --also "rear_stock=left up"   # solve another of the positions tried as well
 
 It is advice. It changes no print position, geometry or gate, and nothing in the build calls it.
 
@@ -50,6 +51,7 @@ TOOL_FILES = {                                               # sha256 at that co
     "voxels.py": "207134f72675b6852df26b8f7a92bd22a2c4602089531ff66e7cbc63ab0b02c5",
     "LICENSE": "d97bac6b896a18f5392d333237f01534a9f77f21280fe0f95ef52382647e3556"}
 
+NO_VOLUME = 1e-6      # an element of lower quality (1 is ideal) is flat; the worst that CalculiX does take here has 6e-4
 FINE = 3.0            # mm: faces are cut this fine to see which of it a case names
 FLAT_SHARE = 0.003    # a flat region is a face of its own from this share of the surface (the tool's rule)
 SMOOTH_DEG = 30.0     # smaller angles join triangles into one smooth face (the tool's rule)
@@ -486,10 +488,38 @@ def _noting_stresses(seen):
             setattr(FC, n, f)
 
 
+def without_flat(nodes, tets, tris, quality):
+    """The mesh without tetrahedra that have no volume, and how many there were. Gmsh makes one in the right-handed main body (2e-12 mm3,
+    at any mesh size) and CalculiX stops on it. Surface triangles on a node that no element has any more go too."""
+    flat = quality < NO_VOLUME
+    if not flat.any():
+        return nodes, tets, tris, quality, 0
+    has = np.zeros(len(nodes), bool)
+    has[tets[~flat]] = True
+    return nodes, tets[~flat], tris[has[tris].all(1)], quality[~flat], int(flat.sum())
+
+
+@contextlib.contextmanager
+def _leaving_out_flat_elements():
+    kept = FC.mesh_part
+
+    def mesh_part(step, *a, **kw):
+        *mesh, n = without_flat(*kept(step, *a, **kw))
+        if n:
+            print(f"  {Path(step).stem}: left out {n} element(s) without volume", flush=True)
+        return tuple(mesh)
+
+    FC.mesh_part = mesh_part
+    try:
+        yield
+    finally:
+        FC.mesh_part = kept
+
+
 def solve(build: Path, part, up, cases, cfg_path=FC.CASES, jobs=1) -> Solved:
     """fea_check on one part with its layers across `up` (its --layers), in a folder of its own: out/<build>/fea is not touched."""
     seen = {}
-    with tempfile.TemporaryDirectory() as tmp, _noting_stresses(seen):
+    with tempfile.TemporaryDirectory() as tmp, _noting_stresses(seen), _leaving_out_flat_elements():
         r = FC.run(build, list(cases), cfg_path=cfg_path, jobs=jobs, layers={part: unit(up)}, out=Path(tmp))
     if set(seen) != set(cases):
         raise SystemExit(f"orient_check: {part}: no result for {', '.join(sorted(set(cases) - set(seen)))}")
@@ -547,19 +577,40 @@ def compare(build: Path, part, cfg, jobs=1) -> dict:
     return dict(out, best=as_way(up, solve(build, part, up, cases, jobs=jobs).sf, cost_of(up)))
 
 
+def find_also(items, part, p):
+    """The positions of `part` that --also names ("part=position"), out of those compare() tried."""
+    out = []
+    for name in (n for q, _, n in (i.partition("=") for i in items) if q == part):
+        t = next((t for t in p.get("tried", []) if t["name"] == name and t["fits"]), None)
+        if not t:
+            fit = ", ".join(t["name"] for t in p.get("tried", []) if t["fits"])
+            raise SystemExit(f"orient_check: --also {part}={name}: not a position that was tried and fits the plate. Those are: {fit}")
+        out.append(t)
+    return out
+
+
+def solve_also(build: Path, part, cfg, t, jobs=1) -> dict:
+    """One more position, solved in CalculiX: the strongest is not always the one worth printing."""
+    _, cases, _, cost_of = surroundings(build, part, cfg)
+    print(f"{build.name} {part}: also solving {t['name']}", flush=True)
+    return as_way(t["up"], solve(build, part, t["up"], cases, jobs=jobs).sf, cost_of(t["up"]))
+
+
 def add_tool(build: Path, part, cfg, p, jobs=1) -> dict:
     """print-orientation's view of the positions compare() found, and its own pick, solved in CalculiX too if it is another one."""
     m, cases, now, cost_of = surroundings(build, part, cfg)
     P = FC.Params(build)
     skipped = {k: why for k, c in cases.items() if (why := not_for_the_tool(c))}
     given = {k: setup(build, k, c, cfg, P, m) for k, c in cases.items() if k not in skipped}
-    ways = [p["now"]["up"], p["best"]["up"]]
+    ways = [w["up"] for w in (p["now"], p["best"], *p.get("also", []))]
     a = ask_tool(build / f"{part}.stl", given, ways)
     a.only(np.array([fits_plate(m, u) for u in a.up]))
     p = dict(p, skipped=skipped, landed={k: round(v, 2) for k, v in a.landed.items()}, voxel_mm=round(float(a.voxel), 2),
              thin_share=round(float(a.thin), 3))
     for k in ("now", "best"):
         p[k] = dict(p[k], tool=round(a.strength(p[k]["up"]), 1))
+    if "also" in p:
+        p["also"] = [dict(w, tool=round(a.strength(w["up"]), 1)) for w in p["also"]]
     up = a.suggested()
     p["tool_way"] = next((p[k] for k in ("now", "best") if unit(p[k]["up"]) @ up > np.cos(np.radians(5))), None)
     if not p["tool_way"]:
@@ -575,7 +626,7 @@ def weakest(way, p):
 
 
 def _faces(way):
-    return "; ".join(f"{v['side']} {v['cm2']:.0f} cm² ({v['touches']})" for v in way["cost"]["visible"]) or "none"
+    return "; ".join(f"{v['side']} {v['cm2']:.0f} cm² ({v['touches']})" for v in way["cost"]["visible"] if v["cm2"] >= 1) or "none"
 
 
 def verdict(p, sf_min):
@@ -618,6 +669,7 @@ def report_md(r, sf_min):
                 ways.append(("best", p["best"]))
             if p.get("tool_way") and p["tool_way"] not in (p["now"], p["best"]):
                 ways.append(("the tool's pick", p["tool_way"]))
+            ways += [("also solved", w) for w in p.get("also", [])]
             for what, w in ways:
                 sf, case = weakest(w, p)
                 c = w["cost"]
@@ -633,9 +685,11 @@ def report_md(r, sf_min):
                       "  | Position | SF, estimate | Supports cm³ | In beam channels cm³ | Visible faces marked |", "  |---|---|---|---|---|"]
                 L += [f"  | {t['name']} | {t['estimate']:.2f} | {t['cost']['cm3']:.0f} | {t['cost']['channel_cm3']:.0f} | {_faces(t)} |" for t in close]
                 L.append("")
-        L += ["", "Safety factor per case, now / best:", ""]
+        L += ["", "Safety factor per case, in the order of the table's positions:", ""]
         for part, p in b["parts"].items():
-            L.append(f"- {part}: " + ", ".join(f"{k} {v:.2f} / {p['best']['sf'][k]:.2f}" for k, v in p["now"]["sf"].items()))
+            ways = [p["now"]] + ([p["best"]] if p["best"] != p["now"] else []) + p.get("also", [])
+            L.append(f"- {part} ({' / '.join(w['name'] for w in ways)}): " + ", ".join(
+                f"{k} " + " / ".join(f"{w['sf'][k]:.2f}" for w in ways) for k in p["now"]["sf"]))
         skipped = {k: why for p in b["parts"].values() for k, why in p.get("skipped", {}).items()}
         if skipped:
             L += ["", f"Judged by CalculiX only, print-orientation can't take them: {', '.join(skipped)} ({next(iter(skipped.values()))})."]
@@ -650,6 +704,7 @@ def main(argv=None):
     ap.add_argument("--no-tool", action="store_true", help="leave print-orientation out")
     ap.add_argument("--get-tool", action="store_true", help="fetch the pinned print-orientation and stop")
     ap.add_argument("--jobs", type=int, default=1, help="CalculiX cases side by side; one at a time uses the faster direct solver")
+    ap.add_argument("--also", action="append", default=[], metavar="PART=POSITION", help="solve this position too, named as in results.json")
     a = ap.parse_args(argv)
     if a.get_tool:
         print(f"print-orientation at {COMMIT[:7]} is in {get_tool(tool_dir())}")
@@ -659,6 +714,10 @@ def main(argv=None):
     if not a.no_tool:
         check_tool(tool_dir())
     cfg = FC.load_config()
+    parts = [p for p in dict.fromkeys(c["part"] for c in cfg["cases"].values()) if not a.part or p in a.part]
+    for item in a.also:
+        if "=" not in item or item.partition("=")[0] not in parts:
+            raise SystemExit(f"orient_check: --also {item}: want PART=POSITION, with a part that has a load case and is checked in this run")
     out = a.builds[0] / "orientation"
     out.mkdir(exist_ok=True)
     f = out / "results.json"
@@ -671,13 +730,16 @@ def main(argv=None):
         b = r["builds"].get(build.name)
         if not b or FC.stale(b, stamp):
             b = r["builds"][build.name] = {"hand": "left" if PE.face_side(build) > 0 else "right", "geometry": stamp, "parts": {}}
-        for part in dict.fromkeys(c["part"] for c in cfg["cases"].values()):
-            if a.part and part not in a.part:
-                continue
-            for step in ("compare", "tool"):
+        for part in parts:
+            for step in ("compare", "also", "tool"):
                 p = b["parts"].get(part)
                 if step == "compare" and not p:
                     b["parts"][part] = compare(build, part, cfg, a.jobs)
+                elif step == "also":
+                    known = {w["name"] for w in (p["now"], p["best"], *p.get("also", []))}
+                    for t in find_also(a.also, part, p):
+                        if t["name"] not in known:
+                            p.setdefault("also", []).append(solve_also(build, part, cfg, t, a.jobs))
                 elif step == "tool" and not a.no_tool and "tool_way" not in p:
                     b["parts"][part] = add_tool(build, part, cfg, p, a.jobs)
                 f.write_text(json.dumps(r, indent=1))

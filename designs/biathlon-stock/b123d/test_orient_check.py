@@ -200,6 +200,18 @@ def test_layers_turned_change_the_safety_factor_as_by_hand(bar):
     assert (PE.orientation, F.element_util, F.heat_map, {p.name for p in bar.iterdir()}) == before     # nothing left behind in the build
 
 
+def test_flat_elements_are_left_out():
+    """Gmsh puts a tetrahedron with no volume in the right-handed main body and CalculiX stops on it. Leaving it out loses no
+    material, but the node only it had goes from the surface too, or a load could land on a node nothing holds."""
+    nodes = np.arange(60.0).reshape(20, 3)
+    tets = np.array([np.arange(10), np.r_[0:4, 10:16]])                      # nodes 10 to 15 belong to the flat one only
+    tris = np.array([[0, 1, 2, 4, 5, 6], [0, 1, 3, 10, 5, 6]])
+    n, t, s, q, left_out = OC.without_flat(nodes, tets, tris, np.array([0.5, 1e-12]))
+    assert left_out == 1 and len(n) == 20 and t.tolist() == [list(range(10))] and s.tolist() == [tris[0].tolist()] and q.tolist() == [0.5]
+    same = OC.without_flat(nodes, tets, tris, np.array([0.5, 6e-4]))         # thin, but CalculiX takes it: the mesh stays as it is
+    assert same[4] == 0 and same[1] is tets and same[2] is tris
+
+
 # ---------------------------------------------------------------------------------------------------- the third-party tool
 def test_missing_tool_says_what_to_do(tmp_path, capsys):
     with pytest.raises(SystemExit) as e:
@@ -289,3 +301,24 @@ def test_solved_parts_are_kept_and_the_tool_can_come_later(tmp_path, monkeypatch
     (build / "params.json").write_text(json.dumps(v))
     OC.main([str(build), "--no-tool", "--part", "hand_stop"])
     assert calls[2:] == [("compare", "hand_stop")]
+
+
+def test_extra_positions_are_solved_once_and_listed(tmp_path, monkeypatch):
+    build = tmp_path / "b1"
+    build.mkdir()
+    shutil.copy(BUILDS[0] / "params.json", build)
+    cost = {"cm3": 0.0, "accepted_cm3": 0.0, "channel_cm3": 0.0, "visible_support_cm2": 0.0, "visible_plate_cm2": 0.0,
+            "visible": [{"side": "left", "touches": "plate", "cm2": 0.3}]}
+    way = {"up": [0, 0, 1], "name": "right up", "sf": {"a": 3.0}, "tool": None, "cost": cost}
+    tried = [{"name": "left up", "up": [0, 0, -1], "fits": True, "estimate": 3.1}, {"name": "top up", "up": [0, 1, 0], "fits": False, "estimate": 9.0}]
+    calls = []
+    monkeypatch.setattr(OC, "compare", lambda *a: {"now": way, "best": way, "any_tilt": 3.0, "tried": tried})
+    monkeypatch.setattr(OC, "solve_also", lambda b, part, cfg, t, *a: calls.append(t["name"]) or dict(way, name=t["name"], sf={"a": 3.2}))
+    for _ in range(2):
+        OC.main([str(build), "--no-tool", "--part", "hand_stop", "--also", "hand_stop=left up"])
+    assert calls == ["left up"]
+    text = (build / "orientation" / "report.md").read_text()
+    assert "| hand_stop | left up (also solved) | 3.20 |" in text and "0 cm²" not in text
+    for wrong in ("hand_stop=top up", "hand_stop=nowhere", "hand_stop", "nothing=left up"):      # doesn't fit, not tried, not a position, no part
+        with pytest.raises(SystemExit, match="--also"):
+            OC.main([str(build), "--no-tool", "--part", "hand_stop", "--also", wrong])
