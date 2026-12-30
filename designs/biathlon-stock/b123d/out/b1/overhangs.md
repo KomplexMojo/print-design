@@ -94,3 +94,22 @@
 | test_bungee | upright, butt end up (as the rear stock) | 0.53 | -272.8..-271.9 / -27.5..-23.5 / -6.5..5.7 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | test_bungee | upright, butt end up (as the rear stock) | 0.33 | -274.1..-274.1 / -27.9..-23.1 / 5.7..12.5 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | test_bungee | upright, butt end up (as the rear stock) | 0.33 | -274.1..-274.1 / -58.9..-54.1 / 5.7..12.5 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| coupon_main_front | bottom down | 3.61 | 130.5..170.5 / -61.8..-57.7 / 15..23.1 | ok: bottom down (Darren card 2026-12-14, "as is"): lower part of the bottom edge rounds ahead of the grip, support or slight droop accepted |
+| coupon_main_front | bottom down | 3.61 | 130.5..170.5 / -61.8..-57.7 / -23.1..-15 | ok: bottom down (Darren card 2026-12-14, "as is"): lower part of the bottom edge rounds ahead of the grip, support or slight droop accepted |
+| coupon_main_front | bottom down | 1.86 | 139.5..170.5 / -20.4..-20.4 / -3..3 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| coupon_main_front | bottom down | 1.8 | 139.5..170.5 / -18.9..-18.9 / -10.3..-4.5 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| coupon_main_front | bottom down | 1.74 | 139.5..170.5 / -18.9..-18.9 / 4.5..10.1 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| coupon_main_front | bottom down | 0.47 | 145.2..154.8 / -54..-54 / -4.7..4.7 | ok: short bridge, 9.5 mm wall to wall (<= 10) |
+| coupon_main_rear | bottom down | 13.08 | -98.5..-58.5 / -48.8..-48.8 / -18.2..18.2 | ok: bottom down (Darren card 2026-12-14, "as is"): wrist underside behind the grip sits 7-11 mm above the plate, printed on support (accepted) |
+| coupon_main_rear | bottom down | 2.29 | -98.5..-58.5 / -55..-52 / -23.3..-14.9 | ok: bottom down (Darren card 2026-12-14, "as is"): wrist underside behind the grip sits 7-11 mm above the plate, printed on support (accepted) |
+| coupon_main_rear | bottom down | 2.28 | -98.5..-58.5 / -55..-52.1 / 14.9..23.2 | ok: bottom down (Darren card 2026-12-14, "as is"): wrist underside behind the grip sits 7-11 mm above the plate, printed on support (accepted) |
+| coupon_main_rear | bottom down | 1.86 | -98.5..-67.5 / -27.4..-27.4 / -3..3 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| coupon_main_rear | bottom down | 1.8 | -98.5..-67.5 / -25.9..-25.9 / -10.3..-4.5 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| coupon_main_rear | bottom down | 1.74 | -98.5..-67.5 / -25.9..-25.9 / 4.5..10.1 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| coupon_rear_end | upright on the joint face | 0.83 | -212..-204.8 / -14..-10 / -11.7..6.4 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| coupon_rear_end | upright on the joint face | 0.81 | -242..-234.8 / -14..-10 / -11.7..6.4 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| coupon_rear_end | upright on the joint face | 0.81 | -232..-224.8 / -14..-10 / -11.7..6.4 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| coupon_rear_end | upright on the joint face | 0.81 | -222..-214.8 / -14..-10 / -11.7..6.4 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| coupon_rear_end | upright on the joint face | 0.71 | -242.5..-242.5 / -40.2..-31.8 / -4.2..4.2 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| coupon_rear_end | upright on the joint face | 0.65 | -228.8..-227.9 / -61..-46.2 / -2..2 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
+| coupon_rear_end | upright on the joint face | 0.33 | -230.8..-229.3 / -65.4..-61 / -3.4..3.4 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
