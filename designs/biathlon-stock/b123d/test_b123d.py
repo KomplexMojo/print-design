@@ -25,13 +25,24 @@ KNOWN = {"act_rel_depth", "block_ramp", "rel_scoop_r", "grip_sc_x0",       # PR 
          "mag_slot_r", "oc_mag_lead", "chk_grip_sc_flute", "mnub_proud", "chk_mark_wall",  # mag slots to caliper size, 2026-12-15
          "mag_slot_len", "mag_slot_h", "chk_oc_mag_floor", "chk_oc_mag_outer", "chk_slots_handstop", "mark_x1",
          }
+# Accepted differences pinned to their value: a further change to one of these fails again (#103).
+ACCEPTED = {
+    "act_pillar_id": 8.0,      # fef316a, 2026-12-13: Amazon.ca has no 10 x 7 tube, Darren picked 10 x 8 (bought part only)
+    "chk_pillar_bolt": 1.5,    # follows act_pillar_id: 8 - 6 mm bolt - 0.5 mm (was 0.5)
+    "bcp_reach": 32.5,         # 96b0f1a, 2026-12-15, test print 1: cords would not pass, 10 mm channel replaced the
+                               # 9.5 mm hole in the reach, tail 4 -> 3.5 mm so it stays put (was 32.75)
+    "bcp_tail": 3.5,           # 96b0f1a (was 4)
+    "chk_bcp_wall": 0.75,      # 96b0f1a: margin over the 2 mm wall, clamp bolt to cord channel (was 1.0)
+    "chk_fork_bungee_win": 0.5,  # follows bcp_reach (was 0.25)
+}
 LEGACY = ("oc_pin_", "oc_pf_x", "oc_pr", "oc_nut_", "chk_oc_pin", "chk_oc_pr", "chk_oc_pf")
 
 
 def test_params_match_oc8_reference():
     p = SP.from_export(EXPORT)
     bad = [d for d in p.check_against(EXPORT / "params.json")
-           if d[0] not in KNOWN and not d[0].startswith(LEGACY)]
+           if d[0] not in KNOWN and not d[0].startswith(LEGACY)
+           and not (d[0] in ACCEPTED and math.isclose(d[1], ACCEPTED[d[0]], abs_tol=1e-9))]
     assert not bad, bad
 
 

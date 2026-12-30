@@ -1,0 +1,54 @@
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tools/ci-constraints.txt
+      - run: sudo apt-get update && sudo apt-get install -y libgl1
+      - run: pip install -c tools/ci-constraints.txt -e . pytest
+      - name: printloop tests
+        run: python -m pytest -q tests
+      - name: Stock tests on the committed build (quick)
+        working-directory: designs/biathlon-stock/b123d
+        run: python -m pytest -q
+      - name: Rebuild the stock
+        working-directory: designs/biathlon-stock/b123d
+        run: python stock.py --out out/b1
+      - name: Invariants
+        working-directory: designs/biathlon-stock/b123d
+        run: python invariants.py --export out/b1 --report out/b1/invariants.md
+      - name: Print files
+        working-directory: designs/biathlon-stock/b123d
+        run: python print_export.py out/b1
+      - name: Overhangs
+        working-directory: designs/biathlon-stock/b123d
+        run: python overhang_check.py out/b1 --report out/b1/overhangs.md
+      - name: Slivers
+        working-directory: designs/biathlon-stock/b123d
+        run: python sliver_check.py out/b1 --report out/b1/slivers.md
+      - name: Clashes
+        working-directory: designs/biathlon-stock/b123d
+        run: python clash_check.py out/b1 --report out/b1/clashes.md
+      - name: Left/right
+        working-directory: designs/biathlon-stock/b123d
+        run: |
+          python stock.py --export samples/right-hand --out out/rh
+          python lr_check.py out/b1 out/rh
+      - name: Stock tests on the rebuilt stock
+        working-directory: designs/biathlon-stock/b123d
+        run: python -m pytest -q

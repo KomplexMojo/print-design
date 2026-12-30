@@ -38,7 +38,7 @@ OPTION_C = os.environ.get("OPTION_C", "1") != "0"
 # below the flute. Name and club come from the fit record (client.name / client.club_nation, stored by the loader as
 # design attributes); a non-empty value here overrides it, like a [manual] parameter. The serial is derived, never typed:
 # stock_params.config_serial(every user parameter, name, club, STOCK_REVISION). DESIGN_HISTORY.md §15.
-STOCK_REVISION = os.environ.get("STOCK_REVISION", "r49")
+STOCK_REVISION = os.environ.get("STOCK_REVISION", "r68")
 MARKING = {"athlete_name": "Darren Ditto", "athlete_club": "CNSC"}   # prototype values; set to "" to use the fit record
 MARK_FONT = "Arial"
 # Standing block (Darren 2026-11-30): the guard and the top blk_mount_t of the block are a FIXED mount point, the same
