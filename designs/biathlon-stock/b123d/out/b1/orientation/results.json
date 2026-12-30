@@ -251,7 +251,136 @@
        ]
       },
       "tool": null
-     }
+     },
+     "also": [
+      {
+       "up": [
+        -0.0,
+        -0.0,
+        -1.0
+       ],
+       "name": "left up",
+       "sf": {
+        "butt_hook_proof": 18.36,
+        "shoulder_push": 27.68,
+        "cheek_press": 156.62,
+        "hook_tip_up": 4.28,
+        "hook_tip_down": 4.28,
+        "proof_hook_tip": 1.83,
+        "proof_top_hook": 3.75,
+        "butt_side_knock": 6.89,
+        "rear_channel_hook": 4.28
+       },
+       "cost": {
+        "cm3": 248.4,
+        "channel_cm3": 36.7,
+        "accepted_cm3": 0.0,
+        "visible_support_cm2": 174.0,
+        "visible_plate_cm2": 1.8,
+        "visible": [
+         {
+          "side": "right",
+          "touches": "support",
+          "cm2": 174.0
+         },
+         {
+          "side": "right",
+          "touches": "plate",
+          "cm2": 1.8
+         }
+        ]
+       },
+       "tool": null
+      },
+      {
+       "up": [
+        -0.0,
+        -1.0,
+        -0.0
+       ],
+       "name": "bottom up",
+       "sf": {
+        "butt_hook_proof": 13.06,
+        "shoulder_push": 18.94,
+        "cheek_press": 144.84,
+        "hook_tip_up": 4.21,
+        "hook_tip_down": 4.21,
+        "proof_hook_tip": 1.81,
+        "proof_top_hook": 3.11,
+        "butt_side_knock": 7.3,
+        "rear_channel_hook": 3.42
+       },
+       "cost": {
+        "cm3": 477.8,
+        "channel_cm3": 35.3,
+        "accepted_cm3": 0.0,
+        "visible_support_cm2": 82.4,
+        "visible_plate_cm2": 6.9,
+        "visible": [
+         {
+          "side": "top",
+          "touches": "support",
+          "cm2": 75.8
+         },
+         {
+          "side": "top",
+          "touches": "plate",
+          "cm2": 6.9
+         },
+         {
+          "side": "bottom",
+          "touches": "support standing on it",
+          "cm2": 6.2
+         }
+        ]
+       },
+       "tool": null
+      },
+      {
+       "up": [
+        -0.43921,
+        0.89838,
+        -0.0
+       ],
+       "name": "top up, tilted 26\u00b0",
+       "sf": {
+        "butt_hook_proof": 15.9,
+        "shoulder_push": 18.32,
+        "cheek_press": 120.7,
+        "hook_tip_up": 3.88,
+        "hook_tip_down": 3.88,
+        "proof_hook_tip": 1.77,
+        "proof_top_hook": 3.45,
+        "butt_side_knock": 6.21,
+        "rear_channel_hook": 3.88
+       },
+       "cost": {
+        "cm3": 235.2,
+        "channel_cm3": 32.5,
+        "accepted_cm3": 0.0,
+        "visible_support_cm2": 97.1,
+        "visible_plate_cm2": 1.0,
+        "visible": [
+         {
+          "side": "bottom",
+          "touches": "support",
+          "cm2": 92.1
+         },
+         {
+          "side": "back",
+          "touches": "support standing on it",
+          "cm2": 4.7
+         },
+         {
+          "side": "bottom",
+          "touches": "plate",
+          "cm2": 1.0
+         }
+        ]
+       },
+       "tool": null
+      }
+     ]
     },
     "main_body": {
      "proof": [],
@@ -1646,7 +1775,136 @@
        ]
       },
       "tool": null
-     }
+     },
+     "also": [
+      {
+       "up": [
+        -0.0,
+        -0.0,
+        -1.0
+       ],
+       "name": "left up",
+       "sf": {
+        "butt_hook_proof": 19.09,
+        "shoulder_push": 26.19,
+        "cheek_press": 154.66,
+        "hook_tip_up": 4.13,
+        "hook_tip_down": 4.13,
+        "proof_hook_tip": 1.77,
+        "proof_top_hook": 3.7,
+        "butt_side_knock": 6.94,
+        "rear_channel_hook": 3.96
+       },
+       "cost": {
+        "cm3": 249.0,
+        "channel_cm3": 31.7,
+        "accepted_cm3": 0.0,
+        "visible_support_cm2": 172.2,
+        "visible_plate_cm2": 1.8,
+        "visible": [
+         {
+          "side": "right",
+          "touches": "support",
+          "cm2": 172.2
+         },
+         {
+          "side": "right",
+          "touches": "plate",
+          "cm2": 1.8
+         }
+        ]
+       },
+       "tool": null
+      },
+      {
+       "up": [
+        -0.0,
+        -1.0,
+        -0.0
+       ],
+       "name": "bottom up",
+       "sf": {
+        "butt_hook_proof": 13.16,
+        "shoulder_push": 18.67,
+        "cheek_press": 125.29,
+        "hook_tip_up": 4.18,
+        "hook_tip_down": 4.18,
+        "proof_hook_tip": 1.8,
+        "proof_top_hook": 3.06,
+        "butt_side_knock": 7.37,
+        "rear_channel_hook": 3.76
+       },
+       "cost": {
+        "cm3": 477.1,
+        "channel_cm3": 35.1,
+        "accepted_cm3": 0.0,
+        "visible_support_cm2": 83.0,
+        "visible_plate_cm2": 6.9,
+        "visible": [
+         {
+          "side": "top",
+          "touches": "support",
+          "cm2": 75.8
+         },
+         {
+          "side": "bottom",
+          "touches": "support standing on it",
+          "cm2": 7.0
+         },
+         {
+          "side": "top",
+          "touches": "plate",
+          "cm2": 6.9
+         }
+        ]
+       },
+       "tool": null
+      },
+      {
+       "up": [
+        -0.43921,
+        0.89838,
+        -0.0
+       ],
+       "name": "top up, tilted 26\u00b0",
+       "sf": {
+        "butt_hook_proof": 15.77,
+        "shoulder_push": 18.4,
+        "cheek_press": 116.95,
+        "hook_tip_up": 3.91,
+        "hook_tip_down": 3.91,
+        "proof_hook_tip": 1.77,
+        "proof_top_hook": 3.37,
+        "butt_side_knock": 5.9,
+        "rear_channel_hook": 3.91
+       },
+       "cost": {
+        "cm3": 231.5,
+        "channel_cm3": 32.6,
+        "accepted_cm3": 0.0,
+        "visible_support_cm2": 96.9,
+        "visible_plate_cm2": 1.0,
+        "visible": [
+         {
+          "side": "bottom",
+          "touches": "support",
+          "cm2": 92.1
+         },
+         {
+          "side": "back",
+          "touches": "support standing on it",
+          "cm2": 4.5
+         },
+         {
+          "side": "bottom",
+          "touches": "plate",
+          "cm2": 1.0
+         }
+        ]
+       },
+       "tool": null
+      }
+     ]
     },
     "forestock": {
      "proof": [],

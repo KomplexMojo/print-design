@@ -615,14 +615,17 @@ def verdict(p, sf_min):
     return text
 
 
-def report_md(r, sf_min):
+def report_md(r, sf_min, advice=False):
     need = sorted({c["part"] for c in FC.load_config()["cases"].values()})
     L = ["# Which way up does each part print strongest?", "", LIMITS, ""]
+    if advice:
+        L += ["What to do with it, written by hand: [recommendation.md](recommendation.md).", ""]
     without = [f"{n} {part}" for n, b in r["builds"].items() for part, p in b["parts"].items() if "tool_way" not in p]
     if without:
         L += [f"**print-orientation did not run for {', '.join(without)}**, so its column is empty there. The safety factors don't depend on it.", ""]
     L += ["- **SF**: CalculiX safety factor in the weakest load case, solved with the layers of that position (`fea_check.py`, loads of `fea_cases.yaml`), "
           "in the part's final plastic. The PETG proof print is listed per case below.",
+          "- **Best by estimate** was picked from the stresses of today's solution and then solved. Another position can solve slightly higher.",
           "- **Layers**: print-orientation's figure, % of the strongest position that stands and fits the H2S plate, worst load case.",
           "- **Supports**: if every overhang flatter than 45° got one. *Accepted* are overhangs of today's position in `overhang_baseline.json`; the "
           "print guide prints most of them without.",
@@ -637,7 +640,7 @@ def report_md(r, sf_min):
         for part, p in b["parts"].items():
             ways = [("now", p["now"])]
             if p["best"] != p["now"]:
-                ways.append(("best", p["best"]))
+                ways.append(("best by estimate", p["best"]))
             if p.get("tool_way") and p["tool_way"] not in (p["now"], p["best"]):
                 ways.append(("the tool's pick", p["tool_way"]))
             ways += [("also solved", w) for w in p.get("also", [])]
@@ -714,7 +717,7 @@ def main(argv=None):
                 elif step == "tool" and not a.no_tool and "tool_way" not in p:
                     b["parts"][part] = add_tool(build, part, cfg, p, a.jobs)
                 f.write_text(json.dumps(r, indent=1))
-                (out / "report.md").write_text(report_md(r, cfg["settings"]["sf_min"]))
+                (out / "report.md").write_text(report_md(r, cfg["settings"]["sf_min"], (out / "recommendation.md").exists()))
     print(f"report: {out / 'report.md'}")
     return 0
 
