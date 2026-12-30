@@ -458,10 +458,9 @@ class Solved:
 
 
 @contextlib.contextmanager
-def _layers_across(up, seen):
-    """fea_check with another layer direction, its stresses noted and its pictures left out. Put back afterwards: this way #124 needs no
-    change in fea_check.py."""
-    names = ("layer_normal", "element_util", "critical_distance_peak", "heat_map", "write_view_layers")
+def _noting_stresses(seen):
+    """Notes the stresses fea_check judges, case by case, and leaves its pictures out. Put back afterwards."""
+    names = ("element_util", "critical_distance_peak", "heat_map", "write_view_layers")
     kept = {n: getattr(FC, n) for n in names}
     now = {}
 
@@ -478,7 +477,7 @@ def _layers_across(up, seen):
             seen[Path(path).stem] = dict(now)
             now.clear()
 
-    FC.layer_normal, FC.heat_map, FC.write_view_layers = (lambda part, build: unit(up)), heat_map, (lambda *a, **kw: None)
+    FC.heat_map, FC.write_view_layers = heat_map, (lambda *a, **kw: None)
     FC.element_util, FC.critical_distance_peak = element_util, critical_distance_peak
     try:
         yield
@@ -488,14 +487,10 @@ def _layers_across(up, seen):
 
 
 def solve(build: Path, part, up, cases, cfg_path=FC.CASES, jobs=1) -> Solved:
-    """fea_check on one part with its layers across `up`, in a folder of its own: out/<build>/fea is not touched."""
+    """fea_check on one part with its layers across `up` (its --layers), in a folder of its own: out/<build>/fea is not touched."""
     seen = {}
-    with tempfile.TemporaryDirectory() as tmp:
-        for f in (f"{part}.step", f"{part}.stl", "params.json", "hardware"):
-            if (build / f).exists():
-                (Path(tmp) / f).symlink_to((build / f).resolve())
-        with _layers_across(up, seen):
-            r = FC.run(Path(tmp), list(cases), cfg_path=cfg_path, jobs=jobs)
+    with tempfile.TemporaryDirectory() as tmp, _noting_stresses(seen):
+        r = FC.run(build, list(cases), cfg_path=cfg_path, jobs=jobs, layers={part: unit(up)}, out=Path(tmp))
     if set(seen) != set(cases):
         raise SystemExit(f"orient_check: {part}: no result for {', '.join(sorted(set(cases) - set(seen)))}")
     return Solved(up, r, seen)
@@ -512,53 +507,57 @@ def choose(ups, sf, fits, cost_of):
     return ups[k], costs[k]
 
 
-def check_part(build: Path, part, cfg, tool=True, jobs=1, cfg_path=FC.CASES) -> dict:
-    P, m = FC.Params(build), part_mesh(build, part)
+def surroundings(build: Path, part, cfg):
+    """A part's mesh, its cases, today's build direction, and what supports() needs: a function of the build direction."""
+    m = part_mesh(build, part)
     cases = {k: c for k, c in cfg["cases"].items() if c["part"] == part}
     others = [part_mesh(build, p) for p in PE.MATERIAL if p not in (part, "bolt_caps") and (build / f"{p}.stl").exists()]
-    channels, now = channel_boxes(cfg, P, part), current_up(part, m)
-    say = lambda text: print(f"{build.name} {part}: {text}", flush=True)
+    channels, now, known = channel_boxes(cfg, FC.Params(build), part), current_up(part, m), accepted_today(build, part)
+    return m, cases, now, lambda up: supports(m, up, channels, others, known if unit(up) @ now > 0.9999 else (lambda r: False))
 
+
+def as_way(up, sf, cost, pct=None):
+    return {"up": [round(float(x), 5) for x in up], "name": name_up(up), "sf": sf, "cost": cost, "tool": pct}
+
+
+def compare(build: Path, part, cfg, jobs=1) -> dict:
+    """Today's position against the best that fits the plate, by CalculiX: each solved with its own layers."""
+    m, cases, now, cost_of = surroundings(build, part, cfg)
     ups = positions(m, now)
     fits = np.array([fits_plate(m, u) for u in ups])
-    say(f"{len(cases)} cases, {len(ups)} positions, {fits.sum()} fit the plate")
-    answer, skipped = None, {k: why for k, c in cases.items() if (why := not_for_the_tool(c))}
-    if tool:
-        given = {k: setup(build, k, c, cfg, P, m) for k, c in cases.items() if k not in skipped}
-        if given:
-            answer = ask_tool(build / f"{part}.stl", given, [now, *ups])
-            answer.only(np.array([fits_plate(m, u) for u in answer.up]))
-    solved = {}
-
-    def cost_of(up):
-        today = up @ now > 0.9999
-        return supports(m, up, channels, others, accepted_today(build, part) if today else (lambda r: False))
-
-    def way(up, cost=None):
-        """All that is known of a position, solved in CalculiX with its layers."""
-        key = tuple(np.round(up, 6))
-        if key not in solved:
-            say(f"solving {name_up(up)}")
-            solved[key] = solve(build, part, up, cases, cfg_path=cfg_path, jobs=jobs)
-        cost = cost or cost_of(up)
-        try:
-            pct = round(answer.strength(up), 1) if answer else None
-        except KeyError:
-            pct = None
-        return {"up": [round(float(x), 4) for x in up], "name": name_up(up), "sf": solved[key].sf, "cost": cost, "tool": pct}
-
-    out = {"skipped": skipped, "now": way(now)}
-    first = solved[tuple(np.round(now, 6))]
+    print(f"{build.name} {part}: {len(cases)} cases, {len(ups)} positions, {fits.sum()} fit the plate", flush=True)
+    first = solve(build, part, now, cases, jobs=jobs)
     quick = lambda some: np.array([min(first.estimate(u).values()) for u in some])
-    out["any_tilt"] = round(float(quick(spread()).max()), 2)
-    up, cost = choose(ups, quick(ups), fits, cost_of)
-    out["best"] = out["now"] if up @ now > 0.9999 else way(up, cost)
-    if answer:
-        up = answer.suggested()
-        out["tool_way"] = next((w for w in (out["now"], out["best"]) if np.dot(w["up"], up) > np.cos(np.radians(5))), None) or way(up)
-        out["landed"] = {k: round(v, 2) for k, v in answer.landed.items()}
-        out["voxel_mm"], out["thin_share"] = round(float(answer.voxel), 2), round(float(answer.thin), 3)
-    return out
+    out = {"now": as_way(now, first.sf, cost_of(now)), "any_tilt": round(float(quick(spread()).max()), 2)}
+    sf = quick(ups)
+    out["tried"] = [{"name": name_up(u), "up": [round(float(x), 5) for x in u], "fits": bool(f), "estimate": round(float(q), 2)}
+                    for u, f, q in zip(ups, fits, sf)]
+    up, cost = choose(ups, sf, fits, cost_of)
+    if up @ now > 0.9999:
+        return dict(out, best=out["now"])
+    print(f"{build.name} {part}: best looks {name_up(up)}, solving it", flush=True)
+    return dict(out, best=as_way(up, solve(build, part, up, cases, jobs=jobs).sf, cost))
+
+
+def add_tool(build: Path, part, cfg, p, jobs=1) -> dict:
+    """print-orientation's view of the positions compare() found, and its own pick, solved in CalculiX too if it is another one."""
+    m, cases, now, cost_of = surroundings(build, part, cfg)
+    P = FC.Params(build)
+    skipped = {k: why for k, c in cases.items() if (why := not_for_the_tool(c))}
+    given = {k: setup(build, k, c, cfg, P, m) for k, c in cases.items() if k not in skipped}
+    ways = [p["now"]["up"], p["best"]["up"]]
+    a = ask_tool(build / f"{part}.stl", given, ways)
+    a.only(np.array([fits_plate(m, u) for u in a.up]))
+    p = dict(p, skipped=skipped, landed={k: round(v, 2) for k, v in a.landed.items()}, voxel_mm=round(float(a.voxel), 2),
+             thin_share=round(float(a.thin), 3))
+    for k in ("now", "best"):
+        p[k] = dict(p[k], tool=round(a.strength(p[k]["up"]), 1))
+    up = a.suggested()
+    p["tool_way"] = next((p[k] for k in ("now", "best") if unit(p[k]["up"]) @ up > np.cos(np.radians(5))), None)
+    if not p["tool_way"]:
+        print(f"{build.name} {part}: print-orientation picks {name_up(up)}, solving it", flush=True)
+        p["tool_way"] = as_way(up, solve(build, part, up, cases, jobs=jobs).sf, cost_of(up), round(a.strength(up), 1))
+    return p
 
 
 # ---------------------------------------------------------------------------------------------------- report
@@ -585,8 +584,9 @@ def verdict(p, sf_min):
 def report_md(r, sf_min):
     need = sorted({c["part"] for c in FC.load_config()["cases"].values()})
     L = ["# Which way up does each part print strongest?", "", LIMITS, ""]
-    if not r["tool"]:
-        L += ["**print-orientation did not run**, so its column is empty. The safety factors below don't depend on it.", ""]
+    without = [f"{n} {part}" for n, b in r["builds"].items() for part, p in b["parts"].items() if "tool_way" not in p]
+    if without:
+        L += [f"**print-orientation did not run for {', '.join(without)}**, so its column is empty there. The safety factors don't depend on it.", ""]
     L += ["- **SF**: CalculiX safety factor in the weakest load case, solved with the layers of that position (`fea_check.py`, loads of `fea_cases.yaml`).",
           "- **Layers**: print-orientation's figure, % of the strongest position that stands and fits the H2S plate, worst load case.",
           "- **Supports**: if every overhang flatter than 45° got one. *Accepted* are overhangs of today's position in `overhang_baseline.json`; the "
@@ -616,8 +616,8 @@ def report_md(r, sf_min):
         L += ["", "Safety factor per case, now / best:", ""]
         for part, p in b["parts"].items():
             L.append(f"- {part}: " + ", ".join(f"{k} {v:.2f} / {p['best']['sf'][k]:.2f}" for k, v in p["now"]["sf"].items()))
-        skipped = {k: why for p in b["parts"].values() for k, why in p["skipped"].items()}
-        if skipped and r["tool"]:
+        skipped = {k: why for p in b["parts"].values() for k, why in p.get("skipped", {}).items()}
+        if skipped:
             L += ["", f"Judged by CalculiX only, print-orientation can't take them: {', '.join(skipped)} ({next(iter(skipped.values()))})."]
         L.append("")
     return "\n".join(L)
@@ -629,7 +629,7 @@ def main(argv=None):
     ap.add_argument("--part", action="append")
     ap.add_argument("--no-tool", action="store_true", help="leave print-orientation out")
     ap.add_argument("--get-tool", action="store_true", help="fetch the pinned print-orientation and stop")
-    ap.add_argument("--jobs", type=int, default=2, help="CalculiX cases side by side")
+    ap.add_argument("--jobs", type=int, default=1, help="CalculiX cases side by side; one at a time uses the faster direct solver")
     a = ap.parse_args(argv)
     if a.get_tool:
         print(f"print-orientation at {COMMIT[:7]} is in {get_tool(tool_dir())}")
@@ -642,10 +642,10 @@ def main(argv=None):
     out = a.builds[0] / "orientation"
     out.mkdir(exist_ok=True)
     f = out / "results.json"
-    r = {"tool": not a.no_tool, "commit": COMMIT, "cases": hashlib.sha256(FC.CASES.read_bytes()).hexdigest()[:12], "builds": {}}
-    if f.exists():                                           # parts already done for the same geometry and method stay
+    r = {"commit": COMMIT, "cases": hashlib.sha256(FC.CASES.read_bytes()).hexdigest()[:12], "builds": {}}
+    if f.exists():                                           # solved parts stay while loads and geometry are the same: delete the file to redo
         old = json.loads(f.read_text())
-        r["builds"] = old["builds"] if all(old.get(k) == r[k] for k in ("tool", "commit", "cases")) else {}
+        r["builds"] = old["builds"] if all(old.get(k) == r[k] for k in ("commit", "cases")) else {}
     for build in a.builds:
         stamp = FC.geometry_stamp(build)
         b = r["builds"].get(build.name)
@@ -654,9 +654,14 @@ def main(argv=None):
         for part in dict.fromkeys(c["part"] for c in cfg["cases"].values()):
             if a.part and part not in a.part:
                 continue
-            b["parts"][part] = check_part(build, part, cfg, not a.no_tool, a.jobs)
-            f.write_text(json.dumps(r, indent=1))
-            (out / "report.md").write_text(report_md(r, cfg["settings"]["sf_min"]))
+            for step in ("compare", "tool"):
+                p = b["parts"].get(part)
+                if step == "compare" and not p:
+                    b["parts"][part] = compare(build, part, cfg, a.jobs)
+                elif step == "tool" and not a.no_tool and "tool_way" not in p:
+                    b["parts"][part] = add_tool(build, part, cfg, p, a.jobs)
+                f.write_text(json.dumps(r, indent=1))
+                (out / "report.md").write_text(report_md(r, cfg["settings"]["sf_min"]))
     print(f"report: {out / 'report.md'}")
     return 0
 

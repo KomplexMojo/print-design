@@ -190,14 +190,14 @@ def bar(tmp_path_factory):
 
 def test_layers_turned_change_the_safety_factor_as_by_hand(bar):
     """1000 N on 100 mm2 is 10 MPa. PAHT-CF: 35 MPa across the layers, 70 along them."""
-    before = PE.orientation, F.layer_normal, {p.name for p in bar.iterdir()}
+    before = PE.orientation, F.element_util, F.heat_map, {p.name for p in bar.iterdir()}
     across = OC.solve(bar, "bar", (1, 0, 0), ["pull"], cfg_path=bar / "cases.yaml")
     along = OC.solve(bar, "bar", (0, 0, 1), ["pull"], cfg_path=bar / "cases.yaml")
     assert across.sf["pull"] == pytest.approx(3.5, rel=0.04) and along.sf["pull"] == pytest.approx(7.0, rel=0.04)
     # the quick estimate from one solution, for the direction it was solved in and for another
     assert across.estimate((1, 0, 0))["pull"] == pytest.approx(across.sf["pull"], rel=0.005)
     assert across.estimate((0, 0, 1))["pull"] == pytest.approx(along.sf["pull"], rel=0.04)
-    assert (PE.orientation, F.layer_normal, {p.name for p in bar.iterdir()}) == before     # nothing left behind in the build
+    assert (PE.orientation, F.element_util, F.heat_map, {p.name for p in bar.iterdir()}) == before     # nothing left behind in the build
 
 
 # ---------------------------------------------------------------------------------------------------- the third-party tool
@@ -242,13 +242,35 @@ def test_report_covers_both_hands_and_every_part_with_a_case():
                 visible_support_cm2=172.0, visible=[{"side": "left", "touches": "support", "cm2": 172.0}]))
     part = {"now": way, "best": side, "tool_way": side, "skipped": {}, "any_tilt": 3.6}
     parts = ("main_body", "forestock", "rear_stock", "hand_stop", "grip_guard", "standing_block")
-    r = {"tool": True, "builds": {n: {"hand": h, "geometry": {"revision": "r68", "params": "x", "parts": {}}, "parts": {p: part for p in parts}}
+    r = {"builds": {n: {"hand": h, "geometry": {"revision": "r68", "params": "x", "parts": {}}, "parts": {p: part for p in parts}}
                                   for n, h in (("b1", "left"), ("rh", "right"))}}
     text = OC.report_md(r, 2.0)
     assert OC.LIMITS in text and text.count("| rear_stock |") >= 2 and "left-handed" in text and "right-handed" in text
     for word in ("1.5", "3.5", "31", "left 172", "11 %", "100 %", "2.3 times", "about 3.60"):
         assert word in text, word
+    assert "did not run" not in text
     del r["builds"]["rh"]["parts"]["hand_stop"]
     assert "NOT CHECKED: hand_stop" in OC.report_md(r, 2.0)
-    r["tool"] = False
-    assert "print-orientation did not run" in OC.report_md(r, 2.0)
+    r["builds"]["rh"]["parts"]["grip_guard"] = {k: v for k, v in part.items() if k not in ("tool_way", "skipped")}
+    assert "print-orientation did not run for rh grip_guard" in OC.report_md(r, 2.0)
+
+
+def test_solved_parts_are_kept_and_the_tool_can_come_later(tmp_path, monkeypatch):
+    build = tmp_path / "b1"
+    build.mkdir()
+    shutil.copy(BUILDS[0] / "params.json", build)
+    calls = []
+    way = {"up": [0, 0, 1], "name": "right up", "sf": {"a": 3.0}, "tool": None, "cost": {"cm3": 0.0, "accepted_cm3": 0.0, "channel_cm3": 0.0,
+           "visible_support_cm2": 0.0, "visible_plate_cm2": 0.0, "visible": []}}
+    monkeypatch.setattr(OC, "compare", lambda b, part, *a: calls.append(("compare", part)) or {"now": way, "best": way, "any_tilt": 3.0})
+    monkeypatch.setattr(OC, "add_tool", lambda b, part, cfg, p, *a: calls.append(("tool", part)) or dict(p, skipped={}, tool_way=way))
+    monkeypatch.setattr(OC, "check_tool", lambda folder: folder)
+    OC.main([str(build), "--no-tool", "--part", "hand_stop"])
+    OC.main([str(build), "--part", "hand_stop"])
+    OC.main([str(build), "--part", "hand_stop"])
+    assert calls == [("compare", "hand_stop"), ("tool", "hand_stop")]
+    v = json.loads((build / "params.json").read_text())                                        # another fit: nothing old is kept
+    v["params"]["lop"]["value_mm"] += 1
+    (build / "params.json").write_text(json.dumps(v))
+    OC.main([str(build), "--no-tool", "--part", "hand_stop"])
+    assert calls[2:] == [("compare", "hand_stop")]
