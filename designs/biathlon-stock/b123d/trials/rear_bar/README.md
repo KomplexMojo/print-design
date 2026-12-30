@@ -28,7 +28,7 @@ Load: 250 N (25 kg) at the bottom hook's tip, or 221 N straight back for sliding
 Two meshes of the same part can differ by about 10 %. Taking that off rb1's lowest values leaves 2.21 at the socket and 2.08 at the PETG hook. Every case, both hands, and the
 socket's sensitivity to its assumptions: [results.md](out/rb1/results.md).
 
-**What limits rb1 now:** the socket's mouth and the action bed over the rear bolt, both at about 2.5. If the wall behind the bar is as stiff
+**What limits rb1 now:** the socket's mouth and the front end of the bolt notch (X 4), both at about 2.5. If the wall behind the bar is as stiff
 as #107's assumed range allows, the mouth drops to 2.14, or 2.05 on a finer mesh (b1: 1.26). That still passes, but without room for scatter.
 
 ### Hand calculations beside them
@@ -45,7 +45,7 @@ The hand socket formula leaves out the inside corner, so it reads high, more so 
 
 ### Dropped after hand calculation
 
-`python3 trials/rear_bar/options.py` prints these.
+`python3 trials/rear_bar/options.py` prints the bar options.
 
 | Idea | Why not |
 |---|---|
@@ -149,7 +149,7 @@ Largest load at the bottom hook's tip with SF 2.0:
 - **The slotted bar's section modulus** (653 mm³). Search results give 683 to 742 mm³ for similar profiles, so 653 is on the safe side.
   The solid bar's 1333 mm³ is plain geometry.
 - **Loads, plastic strengths, friction, torque and wall stiffness** are #107's assumptions, unchanged.
-- **Drops still fail**, as in #107. This design isn't aimed at them.
+- **Drops still fail**, as in #107. A 1 m drop on the hook's tip goes from SF 0.14 to 0.48. This design isn't aimed at drops.
 - **Nothing has been printed, sliced or load-tested.** Creep, cold, wet nylon and fatigue aren't covered.
 - **The 25 kg proof load (#117) stays on hold.**
 

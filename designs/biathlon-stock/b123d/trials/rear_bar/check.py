@@ -98,7 +98,7 @@ def main(argv=None):
     ap.add_argument("--case", action="append")
     ap.add_argument("--wall", type=float, help="wall stiffness behind the bar (fea_cases.yaml joints.foundation.nominal)")
     ap.add_argument("--mesh", type=float, help="mesh size at the socket's mouth, mm")
-    ap.add_argument("--bed", type=float, help="mesh size at the action bed's edge over the rear bolt, mm")
+    ap.add_argument("--bed", type=float, help="mesh size at the bolt notch's front end (X 4), mm")
     ap.add_argument("--tag")
     a = ap.parse_args(argv)
     if (a.wall or a.mesh or a.bed) and not a.tag:

@@ -60,5 +60,5 @@ Thread in the bar: 4.2 mm counted, holds 9005 N. One screw's weakest link is its
 | wall stiffness 1.5 | 2.14 | [-154.4, -45.6, 10.4] |
 | 0.9 mm mesh at the mouth | 2.38 | [-154.7, -45.0, 10.2] |
 | 2.5 mm mesh at the mouth | 2.33 | [-154.7, -45.0, 10.5] |
-| 2 mm mesh at the action bed's edge, the weakest spot | 2.46 | [-154.7, -45.3, 10.4] |
+| 2 mm mesh at the bolt notch's front end | 2.46 | [-154.7, -45.3, 10.4] |
 | wall stiffness 1.5 and a 0.9 mm mesh at the mouth | 2.05 | [-154.8, -44.7, 10.2] |
