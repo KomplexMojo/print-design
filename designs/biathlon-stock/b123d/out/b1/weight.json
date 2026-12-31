@@ -23,14 +23,14 @@
    "count": 43,
    "g": 94.6,
    "material": "steel",
-   "x": 28.1,
+   "x": 28.2,
    "y": -42.8,
    "source": "modelled volume"
   },
   {
    "item": "Bedding pillars (aluminium tube)",
    "count": 2,
-   "g": 3.5,
+   "g": 2.4,
    "material": "aluminium",
    "x": 78.0,
    "y": -23.1,
@@ -46,7 +46,7 @@
    "source": "estimate, 3 g each"
   }
  ],
- "hardware_g": 367,
+ "hardware_g": 366,
  "rifle_parts": [
   {
    "item": "Barrelled action 1827F (receiver, bolt, trigger, barrel)",
@@ -109,33 +109,33 @@
    "printed": [
     {
      "part": "main_body",
-     "g": 341.8,
+     "g": 345.7,
      "material": "PLA",
      "walls": 4,
      "infill": 0.2,
-     "volume_cm3": 629.4,
-     "x": 34.1,
-     "y": -32.6,
-     "z": 0.8
+     "volume_cm3": 554.7,
+     "x": 33.6,
+     "y": -32.0,
+     "z": 1.0
     },
     {
      "part": "forestock",
-     "g": 289.8,
+     "g": 281.3,
      "material": "PLA",
      "walls": 4,
      "infill": 0.2,
-     "volume_cm3": 496.7,
-     "x": 346.9,
+     "volume_cm3": 461.4,
+     "x": 345.9,
      "y": -27.3,
-     "z": -2.5
+     "z": -2.7
     },
     {
      "part": "rear_stock",
-     "g": 494.4,
+     "g": 494.3,
      "material": "PLA",
      "walls": 4,
      "infill": 0.2,
-     "volume_cm3": 460.6,
+     "volume_cm3": 460.5,
      "x": -306.2,
      "y": -57.2,
      "z": 0.1
@@ -153,11 +153,11 @@
     },
     {
      "part": "grip_guard",
-     "g": 100.5,
+     "g": 100.4,
      "material": "PLA",
      "walls": 4,
      "infill": 0.2,
-     "volume_cm3": 216.9,
+     "volume_cm3": 216.4,
      "x": -39.0,
      "y": -90.6,
      "z": 0.0
@@ -196,56 +196,56 @@
      "z": -9.4
     }
    ],
-   "printed_g": 1302,
-   "stock_g": 1669,
+   "printed_g": 1297,
+   "stock_g": 1663,
    "stock_cg": [
-    9.1,
+    7.1,
     -44.8
    ],
-   "rifle_no_mags_g": 3789,
-   "rifle_ready_g": 4037,
+   "rifle_no_mags_g": 3783,
+   "rifle_ready_g": 4031,
    "rifle_cg": [
-    134.5,
-    -19.4
+    133.9,
+    -19.3
    ],
    "cg_vs_factory_mm": -6,
-   "cg_ahead_of_block_mm": 97,
+   "cg_ahead_of_block_mm": 96,
    "ibu_ok": true,
-   "ibu_margin_g": 289,
-   "vs_factory_bionic_g": 329
+   "ibu_margin_g": 283,
+   "vs_factory_bionic_g": 323
   },
   "proto_petg": {
    "label": "Prototype, PETG HF (0.4 nozzle)",
    "printed": [
     {
      "part": "main_body",
-     "g": 344.5,
+     "g": 348.5,
      "material": "PETG",
      "walls": 4,
      "infill": 0.2,
-     "volume_cm3": 629.4,
-     "x": 34.1,
-     "y": -32.6,
-     "z": 0.8
+     "volume_cm3": 554.7,
+     "x": 33.6,
+     "y": -32.0,
+     "z": 1.0
     },
     {
      "part": "forestock",
-     "g": 292.1,
+     "g": 283.5,
      "material": "PETG",
      "walls": 4,
      "infill": 0.2,
-     "volume_cm3": 496.7,
-     "x": 346.9,
+     "volume_cm3": 461.4,
+     "x": 345.9,
      "y": -27.3,
-     "z": -2.5
+     "z": -2.7
     },
     {
      "part": "rear_stock",
-     "g": 498.4,
+     "g": 498.3,
      "material": "PETG",
      "walls": 4,
      "infill": 0.2,
-     "volume_cm3": 460.6,
+     "volume_cm3": 460.5,
      "x": -306.2,
      "y": -57.2,
      "z": 0.1
@@ -267,7 +267,7 @@
      "material": "PETG",
      "walls": 4,
      "infill": 0.2,
-     "volume_cm3": 216.9,
+     "volume_cm3": 216.4,
      "x": -39.0,
      "y": -90.6,
      "z": 0.0
@@ -306,56 +306,56 @@
      "z": -9.4
     }
    ],
-   "printed_g": 1312,
-   "stock_g": 1680,
+   "printed_g": 1308,
+   "stock_g": 1674,
    "stock_cg": [
-    8.9,
+    6.9,
     -44.8
    ],
-   "rifle_no_mags_g": 3800,
-   "rifle_ready_g": 4047,
+   "rifle_no_mags_g": 3794,
+   "rifle_ready_g": 4041,
    "rifle_cg": [
-    134.1,
+    133.5,
     -19.4
    ],
    "cg_vs_factory_mm": -6,
-   "cg_ahead_of_block_mm": 97,
+   "cg_ahead_of_block_mm": 96,
    "ibu_ok": true,
-   "ibu_margin_g": 300,
-   "vs_factory_bionic_g": 340
+   "ibu_margin_g": 294,
+   "vs_factory_bionic_g": 334
   },
   "final": {
    "label": "Final, PAHT-CF (ASA caps, 0.6 nozzle)",
    "printed": [
     {
      "part": "main_body",
-     "g": 514.7,
+     "g": 526.7,
      "material": "PAHT-CF",
      "walls": 8,
      "infill": 0.5,
-     "volume_cm3": 629.4,
-     "x": 51.2,
-     "y": -33.0,
-     "z": 0.5
+     "volume_cm3": 554.7,
+     "x": 50.4,
+     "y": -32.1,
+     "z": 0.8
     },
     {
      "part": "forestock",
-     "g": 443.8,
+     "g": 428.9,
      "material": "PAHT-CF",
      "walls": 6,
      "infill": 0.4,
-     "volume_cm3": 496.7,
-     "x": 347.1,
+     "volume_cm3": 461.4,
+     "x": 346.2,
      "y": -27.4,
-     "z": -2.3
+     "z": -2.6
     },
     {
      "part": "rear_stock",
-     "g": 475.2,
+     "g": 475.1,
      "material": "PAHT-CF",
      "walls": 6,
      "infill": 0.4,
-     "volume_cm3": 460.6,
+     "volume_cm3": 460.5,
      "x": -293.5,
      "y": -54.8,
      "z": 0.1
@@ -373,11 +373,11 @@
     },
     {
      "part": "grip_guard",
-     "g": 191.1,
+     "g": 190.8,
      "material": "PAHT-CF",
      "walls": 8,
      "infill": 0.6,
-     "volume_cm3": 216.9,
+     "volume_cm3": 216.4,
      "x": -40.6,
      "y": -91.6,
      "z": 0.0
@@ -416,23 +416,23 @@
      "z": -9.4
     }
    ],
-   "printed_g": 1737,
-   "stock_g": 2104,
+   "printed_g": 1734,
+   "stock_g": 2100,
    "stock_cg": [
-    47.8,
-    -44.7
+    45.4,
+    -44.5
    ],
-   "rifle_no_mags_g": 4224,
-   "rifle_ready_g": 4472,
+   "rifle_no_mags_g": 4220,
+   "rifle_ready_g": 4467,
    "rifle_cg": [
-    140.6,
-    -21.8
+    139.5,
+    -21.7
    ],
-   "cg_vs_factory_mm": 1,
-   "cg_ahead_of_block_mm": 103,
+   "cg_vs_factory_mm": 0,
+   "cg_ahead_of_block_mm": 102,
    "ibu_ok": true,
-   "ibu_margin_g": 724,
-   "vs_factory_bionic_g": 764
+   "ibu_margin_g": 720,
+   "vs_factory_bionic_g": 760
   }
  },
  "factory_stock_g": {

@@ -4,25 +4,25 @@ Estimate from the build's meshes and PRINT_GUIDE settings; rifle parts from publ
 
 | | Prototype, PLA Basic (0.4 nozzle) | Prototype, PETG HF (0.4 nozzle) | Final, PAHT-CF (ASA caps, 0.6 nozzle) |
 |---|---|---|---|
-| Printed parts | 1302 g | 1312 g | 1737 g |
-| Hardware (beams, screws, pillars, T-nuts) | 367 g | 367 g | 367 g |
-| **Stock, complete** | **1669 g** | **1680 g** | **2104 g** |
-| vs factory Bionic stock (1340 g) | +329 g | +340 g | +764 g |
-| Rifle without magazines (IBU weight) | 3789 g | 3800 g | 4224 g |
-| IBU minimum 3.5 kg | PASS (+289 g) | PASS (+300 g) | PASS (+724 g) |
-| Rifle ready to shoot (5 loaded magazines) | 4037 g | 4047 g | 4472 g |
-| Balance point X, Y (rifle ready) | 134, -19 | 134, -19 | 141, -22 |
-| vs factory balance X 140 | -6 mm | -6 mm | +1 mm |
+| Printed parts | 1297 g | 1308 g | 1734 g |
+| Hardware (beams, screws, pillars, T-nuts) | 366 g | 366 g | 366 g |
+| **Stock, complete** | **1663 g** | **1674 g** | **2100 g** |
+| vs factory Bionic stock (1340 g) | +323 g | +334 g | +760 g |
+| Rifle without magazines (IBU weight) | 3783 g | 3794 g | 4220 g |
+| IBU minimum 3.5 kg | PASS (+283 g) | PASS (+294 g) | PASS (+720 g) |
+| Rifle ready to shoot (5 loaded magazines) | 4031 g | 4041 g | 4467 g |
+| Balance point X, Y (rifle ready) | 134, -19 | 134, -19 | 140, -22 |
+| vs factory balance X 140 | -6 mm | -6 mm | +0 mm |
 
 ## Printed parts
 
 | Part | proto_pla | proto_petg | final | Final settings |
 |---|---|---|---|---|
-| main_body (629.4 cm3) | 342 g | 344 g | 515 g | PAHT-CF, 8 walls, 50 % |
-| forestock (496.7 cm3) | 290 g | 292 g | 444 g | PAHT-CF, 6 walls, 40 % |
-| rear_stock (460.6 cm3) | 494 g | 498 g | 475 g | PAHT-CF, 6 walls, 40 % |
+| main_body (554.7 cm3) | 346 g | 348 g | 527 g | PAHT-CF, 8 walls, 50 % |
+| forestock (461.4 cm3) | 281 g | 284 g | 429 g | PAHT-CF, 6 walls, 40 % |
+| rear_stock (460.5 cm3) | 494 g | 498 g | 475 g | PAHT-CF, 6 walls, 40 % |
 | hand_stop (56.0 cm3) | 37 g | 37 g | 59 g | PAHT-CF, 6 walls, 100 % |
-| grip_guard (216.9 cm3) | 100 g | 101 g | 191 g | PAHT-CF, 8 walls, 60 % |
+| grip_guard (216.4 cm3) | 100 g | 101 g | 191 g | PAHT-CF, 8 walls, 60 % |
 | standing_block (55.3 cm3) | 30 g | 30 g | 46 g | PAHT-CF, 6 walls, 40 % |
 | bolt_caps (4.6 cm3) | 6 g | 6 g | 5 g | ASA, 4 walls, 40 % |
 | bungee_clamp (2.3 cm3) | 3 g | 3 g | 2 g | PAHT-CF, 4 walls, 40 % |
@@ -34,7 +34,7 @@ Estimate from the build's meshes and PRINT_GUIDE settings; rifle parts from publ
 | 20x20 V-slot beam, 330 mm | 150 | 0.456 kg/m catalogue (systeal.com 20x20 V-slot) |
 | 20x20 V-slot beam, 168 mm | 77 | 0.456 kg/m catalogue (systeal.com 20x20 V-slot) |
 | Screws, nuts, washers (A2, modelled) x 43 | 95 | modelled volume |
-| Bedding pillars (aluminium tube) x 2 | 4 | modelled volume |
+| Bedding pillars (aluminium tube) x 2 | 2 | modelled volume |
 | Slide-in T-nuts M5 (not modelled) x 14 | 42 | estimate, 3 g each |
 
 ## Rifle parts

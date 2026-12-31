@@ -158,14 +158,6 @@ for _name, _brim in (("test", 0), ("cradle", 5)):
                                               sparse_infill_density="15%"),
         "Biathlon stock test prints: harness and bungee slices, fit cradles.")
 
-PROCESSES["Stock final TPU pad 0.24 @H2S 0.6"] = (
-    "0.24mm Balanced Quality @BBL H2S 0.6 nozzle", "06", {
-        **COMMON, "enable_support": "0", "wall_loops": "3", "top_shell_layers": "5",
-        "bottom_shell_layers": "4", "sparse_infill_pattern": "gyroid", "sparse_infill_density": "20%",
-        "outer_wall_speed": x3(30), "inner_wall_speed": x3(40), "sparse_infill_speed": x3(50),
-        "initial_layer_speed": x3(20), **brim(0)},
-    "Biathlon stock butt pad in TPU 90A, flat on its mounting face. External spool.")
-
 # ------------------------------------------------------------------ filament
 FILAMENTS = {
     # name: (parent, printer, settings, description)
@@ -182,8 +174,6 @@ FILAMENTS = {
         "chamber_temperatures": ["60"], "nozzle_temperature": ["265"], "fan_max_speed": ["30"], "fan_min_speed": ["10"],
         "overhang_fan_speed": ["60"]},
         "Accessories. AMS 2 Pro, dry 65 C 12 h."),
-    "Stock TPU 90A pad @H2S 0.6": ("Bambu TPU 90A @BBL H2S 0.6 nozzle", "06", {},
-        "Butt pad. External spool only (soft TPU is not AMS-safe). Dry 65 C 8 h."),
 }
 
 

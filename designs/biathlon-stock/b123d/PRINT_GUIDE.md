@@ -207,8 +207,8 @@ Final parts run a 0.6 mm hardened nozzle at 0.24 mm layers; prototypes run a 0.4
 
 | Setting | PAHT-CF | ASA | PETG HF | PLA Basic |
 | --- | --- | --- | --- | --- |
-| Drying | 80 °C, 8 to 12 h in an oven or dryer, then straight into the AMS 2 Pro | 65 °C, 8 h in the AMS | 65 °C, 8 h in the AMS | 50 °C, 8 h if open over a week |
-| Feed | AMS 2 Pro (Bambu PAHT-CF is listed as AMS 2 Pro compatible; its 65 °C heater keeps it dry, it does not fully dry it) | AMS | AMS | AMS |
+| Drying | 80 °C, 8 to 12 h in an oven or dryer, just before printing | 65 °C, 8 h in the AMS | 65 °C, 8 h in the AMS | 50 °C, 8 h if open over a week |
+| Feed | External spool, from the dryer (decided 2026-12-29; the AMS 2 Pro's 65 °C does not dry it) | AMS | AMS | AMS |
 | Nozzle | 290 °C | 265 °C | 250 °C | 220 °C |
 | Plate | Textured PEI or Engineering, 100 °C, PVP glue | 100 °C, glue | 70 °C | 55 °C |
 | Chamber | 60 °C, soak 15 min before start | 60 °C | door closed, no heat | door open or top off |

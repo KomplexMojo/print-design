@@ -133,7 +133,7 @@ def cmd_status(args):
         last = log[-1] if log else None
         built = f"built r{report['revision']} ({report['status']})" if report else "not built"
         print(f"{name}: r{module.REVISION}, {built}, {sliced}, "
-              f"{len(log)} print(s) logged" + (f", last r{last['revision']} {last['result']}" if last else ""))
+              f"{len(log)} print(s) logged" + (f", last r{last.get('revision', '?')} {last['result']}" if last else ""))
 
 
 def cmd_profiles(args):

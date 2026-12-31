@@ -63,8 +63,8 @@ in the same commit.
 | ACT-1 | Receiver bed | Ø30.19, X −105 to 137; nothing above the stock top | scan, calipers; INV `bed-*` |
 | ACT-2 | Barrel channel (free float) | Ø28, action front to tip | INV `barrel-channel-clear` |
 | ACT-3 | Action bedding bolts | 2 × DIN 7984 M6 × 25 from below, 85.1 c-c, explicit positions | INV `*-bolt-*` |
-| ACT-4 | Bedding pillars and hold-down | Al 10 × 1.5 cut 16; ISO 7089 M8 washer (16 × 8.4 × 1.6) under each head on the pillar and a printed shoulder (`act_washer_*`, counterbore 16.5). **No epoxy** | D 2026-12-10 (supersedes F-01) |
-| ACT-5 | Cross key seat | 20.0 × 5.41 (+0.25), X 45, 4.5 deep, rounded ends | INV `cross-key-seat` |
+| ACT-4 | Bedding pillars and hold-down | Al 10 × 1 mm wall (10 × 8) cut 16; ISO 7089 M8 washer (16 × 8.4 × 1.6) under each head on the pillar and a printed shoulder (`act_washer_*`, counterbore 16.5). **No epoxy** | D 2026-12-10 (supersedes F-01) |
+| ACT-5 | Cross key seat | 20.0 × 5.0 (+0.25), X 42.9 (10 c-c ahead of the rear bolt; was 5.41 at X 45), 4.5 deep, rounded ends | INV `cross-key-seat` |
 | ACT-6 | Trigger pocket | X −51 to 20, 26.2 wide, floor Y −44.5 | INV `trigger-pocket-*` |
 | ACT-7 | Trigger slot (`trigger_slot_x0` −26 since the grip moved 18 forward) and finger opening | factory opening X −31 to 27, blade mid-opening for winter gloves | D 2026-12-10, D 2026-12-11; INV `trigger-slot-clear`, `finger-opening-clear` |
 | ACT-8 | Magazine well | X 56 to 116, 15 wide, 45° flared mouth; **the mag drops free, nothing under it** | INV `mag-well-*`, `mag-free-drop` |
@@ -162,7 +162,7 @@ Everything else is a fixed dimension. Rule: flag, never clamp.
 ## 9. Bought-part sizes in use (summary)
 
 See `PARTS.md` for the full list. Option C uses: 2020 V-slot bar (500, cut at 330), M5 slide-in T-nuts, DIN 7984 M5
-screws (8 forestock / rear, 5 heart, 1 grip rear), DIN 7984 M6 × 25 bedding bolts with ISO 7089 M8 washers, Al 10 × 1.5
+screws (8 forestock / rear, 5 heart, 1 grip rear), DIN 7984 M6 × 25 bedding bolts with ISO 7089 M8 washers, Al 10 × 1 mm wall
 pillars cut 16, DIN 7984 M5 × 20 with a DIN 562 square nut in the mount (block lock), bungee clamp M5 × 20 with nuts,
 printed ASA bolt caps.
 

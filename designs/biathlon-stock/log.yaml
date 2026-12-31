@@ -1,1 +1,56 @@
-[]
+# Print results for the stock (b123d/), oldest first, taken from what the repo records (#109). `source` says where.
+# `revision` is left out where the repo does not say which revision was printed; dates are those in the source.
+# Nothing here is from a full stock print: these are fit prints and test pieces.
+- date: '2026-12-10'
+  print: PLA fit print with the 1827F (which pieces is not recorded)
+  result: partial
+  issues:
+  - The stock pulled off the action with the bedding bolts tight.
+  next:
+  - ISO 7089 M8 washer under each bedding bolt head on the pillar; pillars 17 to 16 mm.
+  - Grip and guard opening moved 18 mm forward; finger dip in the standing block.
+  source: commit d3cc3f1
+- date: '2026-12-13'
+  print: PLA fit cradle
+  result: partial
+  issues:
+  - The trigger group could not drop in at the rear.
+  - The trigger slot was too narrow, and its square front corners left a gap round the housing's round lug.
+  next:
+  - Factory 60 mm trigger slot, 23 mm wide with a round front; viewing windows in the cradle.
+  source: commit 522e70c, b123d/HANDOFF.md
+- date: '2026-12-14'
+  print: PLA fit cradle (photo, calipers and printed gauge frame)
+  result: partial
+  issues:
+  - The bed ran about 4 mm past the receiver's front face.
+  - The printed recoil bar was crushed.
+  next:
+  - action_front 137 to 133; front bedding bolt at X 120.71 (85.31 c-c); recoil key 5.0 long, 44.11 by gauge.
+  source: commit 0741a48, b123d/HANDOFF.md
+- date: '2026-12-14'
+  print: PLA fit cradle, second print (short cradle)
+  result: partial
+  issues:
+  - The recoil bar bound and sat about 1 mm forward.
+  next:
+  - Key centre 10 mm ahead of the rear bolt centre; printed bar 4.3 long (was 4.8).
+  source: commit e86e633, b123d/PRINT_GUIDE.md
+- date: '2026-12-15'
+  print: spare-mag holder test print
+  result: fail
+  issues:
+  - Slots too rounded and too wide.
+  next:
+  - Slots 30.76 x 9.68 with 1 mm corners, 0.5 mm mouth round, a second fixed nub.
+  source: commit 86d955d
+- revision: 68
+  date: '2026-12-15'
+  print: harness and bungee test prints (test print 1)
+  result: fail
+  issues:
+  - The 8 mm bungee cords would not pass the angled grooves (7.4 mm across).
+  - The harness connector's collar would not seat at the round neck end.
+  next:
+  - 10 mm cord channel square to each cord's path; neck end square with 1 mm corners. Reprint both.
+  source: commit 96b0f1a, b123d/PRINT_GUIDE.md
