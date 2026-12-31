@@ -94,6 +94,7 @@ To change the design, follow the per-change checklist in
 | `lr_check.py` + `lr_baseline.json` | left/right gate: a right-handed build is the mirror image of the left-handed one (marking text and listed residuals excepted) |
 | `sweep.py` | range sweep: builds the fit range's ends and corners, both hands, through every gate (`out/sweep/SWEEP.md`) |
 | `fea_check.py` + `fea_cases.yaml` | advisory FEA strength check (CalculiX + Gmsh): safety factor per load case, heat maps, pocket candidates and move-material suggestions by lever, stress-band layers for `view.py --fea` |
+| `trials/rear_bar/` | test designs only (#129): a stronger rear bar, socket and hook. Not part of the stock; nothing here uses it |
 | `weight_estimate.py` | weight and balance estimate (printed parts per print profile, hardware, 1827F rifle parts with sources), IBU 3.5 kg check; `weight.md` / `weight.json`, `"weight"` in the builder's job status |
 | `strength_zones.yaml`, `strength_zones.py` | the one list of zones that print with denser infill, for the print files, the strength check, the weight estimate and the guide |
 | **Accuracy against Fusion oc8** | |
