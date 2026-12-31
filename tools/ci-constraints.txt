@@ -1,0 +1,19 @@
+# Versions the committed geometry and baselines were last checked with (#103). Bump together with a rebuild.
+build123d==0.13.0
+cadquery-ocp-novtk==8.0.1.2.0
+cadquery-ocp-proxy==8.0.1.2.0
+lib3mf==2.5.0
+manifold3d==4.0.0
+matplotlib==3.11.2
+numpy==2.6.0
+ocp_gordon==0.3.1
+ocpsvg==0.7.0
+pillow==13.0.0
+pillow_heif==1.9.0
+pytest==9.2.0
+PyYAML==6.0.5
+rtree==1.4.1
+scikit-image==0.26.0
+scipy==1.18.1
+shapely==2.2.0
+trimesh==5.2.6
