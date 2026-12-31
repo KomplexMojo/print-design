@@ -19,10 +19,11 @@ mesh scatter. It has three changes, and the first two are both needed:
 
 ![r68 and r69](r68_r69.png)
 
-### What the overhang and thin-wall checks still flag in r69
+### The four spots Darren accepted for r69
 
-Red marks the flagged surface. Each one was accepted in r68 and moved or grew with the joint and the hook. The accepted lists aren't
-changed: Darren decides.
+Red marks what the overhang and thin-wall checks flagged. Each spot was accepted in r68 and moved or grew with the joint and the hook.
+Darren accepted them on 2026-12-31, at these sizes only: underside behind the grip 50.0 cm², fork arm at the hook 13.5 cm², and the two
+0.5 mm rims round the R1 screw caps. He also accepted the shallow recess at the first spare-round hole. Anything larger or new still fails.
 
 ![Flagged in r69](findings.png)
 

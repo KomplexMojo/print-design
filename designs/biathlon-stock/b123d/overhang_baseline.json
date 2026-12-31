@@ -351,6 +351,22 @@
    ],
    "area_cm2": 0.3,
    "why": "hidden face (internal or facing other material within 40 mm): support OK"
+  },
+  {
+   "box": [
+    [
+     -155.0,
+     -56.1,
+     -23.2
+    ],
+    [
+     43.6,
+     -50.5,
+     23.2
+    ]
+   ],
+   "area_cm2": 49.99,
+   "why": "accepted by Darren 2026-12-31 (#132, PR #134), at this size only: wrist underside behind the grip, 15 mm longer since the rear joint moved to X -155 (r69); printed on support as before"
   }
  ],
  "forestock": [
@@ -1155,6 +1171,22 @@
    ],
    "area_cm2": 0.33,
    "why": "existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE"
+  },
+  {
+   "box": [
+    [
+     -368.1,
+     -171.0,
+     -11.0
+    ],
+    [
+     -331.8,
+     -117.8,
+     11.0
+    ]
+   ],
+   "area_cm2": 13.53,
+   "why": "accepted by Darren 2026-12-31 (#132, PR #134), at this size only: fork arm at the root of the deeper bottom hook (r69)"
   }
  ],
  "hand_stop": [

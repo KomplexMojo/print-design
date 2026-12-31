@@ -1,0 +1,27 @@
+{
+  "design": "camera-skadis-mount",
+  "revision": 1,
+  "variant": "petg",
+  "file": "camera-skadis-mount-r1-petg.gcode.3mf",
+  "profiles": {
+    "machine": "Bambu Lab H2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL H2S",
+    "filament": "Bambu PETG Basic @BBL H2S"
+  },
+  "plates": [
+    {
+      "index": "1",
+      "time_s": 1677,
+      "time": "0h 27m",
+      "weight_g": 9.24,
+      "filaments": [
+        {
+          "type": "PETG",
+          "color": "#00AE42",
+          "used_m": "3.07",
+          "used_g": "9.24"
+        }
+      ]
+    }
+  ]
+}

@@ -22,6 +22,10 @@ Each part is also here as `<part>.step`, the exact CAD solid in the same orienta
 | fit_cradle_short | rim up | 0° | 101.3 x 38.7 x 45.5 | PLA | 4.4 |
 | test_harness | upright, muzzle end up (as the forestock) | 0° | 64.0 x 49.0 x 76.0 | PETG | 13.9 |
 | test_bungee | upright, butt end up (as the rear stock) | 0° | 25.0 x 84.5 x 47.0 | PETG | 11.6 |
+| coupon_main_front | bottom down | 0° | 40.0 x 49.9 x 51.2 | PLA | 13.5 |
+| coupon_main_rear | bottom down | 0° | 40.0 x 50.0 x 37.2 | PLA | 24.0 |
+| coupon_fore_end | upright on the joint face | 0° | 50.0 x 48.2 x 40.0 | PLA | 1.0 |
+| coupon_rear_end | upright on the joint face | 0° | 32.0 x 68.7 x 40.0 | PLA | 5.6 |
 
 Images: `plates.png` (every part on its plate) and `<part>.png` for each part.
 
@@ -37,3 +41,7 @@ Images: `plates.png` (every part on its plate) and `<part>.png` for each part.
 ![fit_cradle_short](fit_cradle_short.png)
 ![test_harness](test_harness.png)
 ![test_bungee](test_bungee.png)
+![coupon_main_front](coupon_main_front.png)
+![coupon_main_rear](coupon_main_rear.png)
+![coupon_fore_end](coupon_fore_end.png)
+![coupon_rear_end](coupon_rear_end.png)

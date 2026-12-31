@@ -68,7 +68,7 @@ Support marks are fine on hidden faces (internal faces, joints, pockets, faces c
 
 | Zone | Where (stock frame) | b1 |
 | --- | --- | --- |
-| Wrist underside behind the grip | X -155 to 44, Y -56 to -50 | Support (enforcer). It stands 6 to 11 mm above the plate. Visible from below; accepted by Darren 2026-12-14 up to X -140, 15 mm longer since r69. |
+| Wrist underside behind the grip | X -155 to 44, Y -56 to -50 | Support (enforcer). It stands 6 to 11 mm above the plate. Visible from below; accepted by Darren 2026-12-14 up to X -140, and 2026-12-31 for r69's 15 mm more (50.0 cm²). |
 | Lower part of the bottom edge rounds ahead of the grip | X 46 to 215, both sides, first 5 mm | Support or let it droop slightly; accepted by Darren 2026-12-14. |
 | Grip guard pocket roof, rear tab slot and front tab slot | X -119 to 54, Y -49 | Support (hidden by the grip guard). |
 | Front and rear beam socket roofs | X 140 to 215 and -155 to -68 | Support inside the socket (hidden by the beam). |
@@ -172,6 +172,19 @@ re-check of the bolts, the recoil bar and the magazine release without reprintin
 PLA, 0.2 mm layers, 3 walls, 15 % infill: a short print, so the action, trigger, magazine well, bolt handle notch and
 safety notch can be checked before the main body is printed. Report a misfit as location + mm (+ photo); it goes
 into the template's parameters, never sanding or shimming.
+
+### Assembly tool set v1 (flat or upright, PETG or PLA)
+
+Issue #89, Darren cards 2026-12-19 ("Assembly core", one comb per slot). `python3 tool_set.py out/b1` writes
+`out/b1/tools/<tool>.3mf` (+ .stl, .step, plate image, README with sizes), each in print orientation, every down-facing
+face 45 degrees or steeper (the script fails otherwise). No supports, 0.2 mm layers, 3 walls, 20 % infill.
+
+| Tool | What it does |
+| --- | --- |
+| A1 T-nut combs (3 sets) | One numbered spacer set per slot of the front beam that holds T-nuts (FB = front beam, B/L/R = bottom/left/right slot, numbered from the beam's heart end). Load spacer 1, nut, spacer 2, nut... from the heart end before the beam goes in; the train stops 0.5 mm short of the far end and stays in the slot for good, holding every nut under its screw. PETG (not PLA): they stay in the stock. Print a short one first to check it slides in the slot's cavity like a T-nut. |
+| A3 Beam cut jig | Open channel for the 20 x 20 bar, stop wall at one end, saw slot at the front beam length (330). One hacksaw cut of the slotted bar. The rest is no longer the rear beam: since r69 that is a separate solid bar, cut and drilled to its drawing ("Rear bar and its test pieces"). 335 mm long, so it lies across the plate. |
+| A4 Pillar cut jig, drift, anvil | Channel for the 10 mm tube with a saw slot at 16 mm (cut 2). The anvil sits in the action bed; the drift goes up the washer counterbore from below (pilot in the tube's bore) and presses each pillar until it stops on the anvil, flush with the bed. |
+| A5 Alignment pin | Its tapered tip goes through a screw hole into the T-nut's thread to line the nut up (front beam only); take it out and fit the screw. |
 
 Set **Max bridge length** to 25 mm so the slicer never adds support under a bridge you meant to print. Where a support remains, use **Support for PA/PET** as the interface only (2 layers, top Z distance 0) and the part material for the support body.
 
@@ -297,7 +310,13 @@ Breaking `layer_bar`:
 The lowest of the three should hold at least 3.3 kg in PETG (18 MPa) or 6.5 kg in PAHT-CF (35 MPa), the values the strength check
 assumes. If it breaks earlier, don't print the full part yet: the hook is weaker than calculated in the same ratio.
 
-First print to run: a 40 mm long coupon of each socket and channel end (cut from the b1 export), PLA, to check bridge sag against the 0.1 and 0.2 mm fits before a full part.
+First print to run: the four beam-fit coupons, PLA, to check bridge sag against the 0.1 and 0.2 mm fits before a full part. Each is 40 mm of a b1 part across the closed end of a beam socket or channel, printed the same way up as its parent, with no supports; the main body's two are cut off 8 mm above the beam. Test: the real 20 x 20 bar slides in by hand.
+
+| Coupon | From | Slice it |
+| --- | --- | --- |
+| `coupon_main_front`, `coupon_main_rear` | main body's front and rear beam sockets | `printloop slice biathlon-stock coupon_main_front` (and `_rear`) |
+| `coupon_fore_end` | forestock channel's closed end | `printloop slice biathlon-stock coupon_fore_end` |
+| `coupon_rear_end` | rear stock channel's closed end | `printloop slice biathlon-stock coupon_rear_end` |
 
 ## Design changes for printing
 

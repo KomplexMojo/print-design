@@ -1331,4 +1331,20 @@ def test_prints(p, parts):
         if not piece.is_valid:
             raise RuntimeError(f"{name}: the slice of the {src} is not a valid solid")
         out[name] = piece
+    # beam-fit coupons (#106): 40 mm across each socket and channel closed end. The main body's two are also cut off
+    # 8 mm above the beam (its full section would be a print of hours); its underside stays, so they sit as it does.
+    for name, src, x0, top in (("coupon_main_front", "main_body", p.tp_cp_main_front_x0, p.tp_cp_main_front_top),
+                               ("coupon_main_rear", "main_body", p.tp_cp_main_rear_x0, p.tp_cp_main_rear_top),
+                               ("coupon_fore_end", "forestock", p.tp_cp_fore_x0, None),
+                               ("coupon_rear_end", "rear_stock", p.tp_cp_rear_x0, None)):
+        s = parts.get(src)
+        if s is None:
+            continue
+        lo, hi = s.bounding_box().min, s.bounding_box().max
+        piece = one(s & box(x0, x0 + p.tp_cp_len, lo.Y - 1, hi.Y + 1 if top is None else top, lo.Z - 1, hi.Z + 1))
+        if not piece.is_valid:
+            piece = one(piece.clean())
+        if not piece.is_valid:
+            raise RuntimeError(f"{name}: the slice of the {src} is not a valid solid")
+        out[name] = piece
     return out
