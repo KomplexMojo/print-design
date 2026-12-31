@@ -522,7 +522,7 @@ def report_md(r, cfg):
     stops = {k: s["stop"] for k, s in r["slip"].items() if "stop" in s}
     if stops:
         L += ["", "Threads in the rear bar: after the first slip the part moves by the hole's play at most, then the screws stand in the way. "
-              "Their Slide-off SF above is for one screw taking the whole pull.", "",
+              "Their Slide-off SF above is for one screw taking the whole pull; the torque needed is for friction alone, and they don't depend on it.", "",
               "| Group | Print wall against the screw (mm) | Play (mm) | Bearing (MPa) | Screw bending (MPa) | SF, one screw | SF, all screws |", "|---|---|---|---|---|---|---|"]
         L += [f"| {k} | {t['wall_mm']} | {t['play_mm']} | {t['bearing_MPa']} | {t['bending_MPa']} | {t['sf_one']} | {t['sf_all']} |" for k, t in stops.items()]
     d = r["dovetail"]

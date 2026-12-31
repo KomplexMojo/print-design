@@ -1116,6 +1116,7 @@ SOLID_BAR_ROWS = [
     ("fork_core_y", "mm", "-70.1 mm", "[demo] r69 (was -70): the core's underside 0.1 mm lower, so the wall under the bungee slot stays as thick as in r68 beside the wider arm, and a 51 mm cheek height still fits"),
     ("strap_hole_x", "mm", "-lop_heel", "[demo] r69 (was 22 mm ahead): sling-cable tie-off, moved back with the hook's deeper root"),
     ("strap_hole_y", "mm", "butt_bot_y - 22 mm", "[demo] r69 (was 8 mm): sling-cable tie-off height"),
+    ("chk_fork_arm_sweep", "mm", "fork_arm_r - 155 mm", "[demo] USER-FITTED RANGE: the lower arm's sweep (r69 r 166) may tighten to r 155 (length of pull 349, as in r68, where that was r 123); tighter, its underside needs support in the upright print (range sweep 2026-12-31: at length of pull 328 it did)"),
     ("chk_strap_hole_low", "mm", "(strap_hole_y - strap_hole_d / 2) - fork_hook_y - 5 mm", "[demo] material under the bungee hole, measured from the hook's real underside"),
     ("chk_rear_plate", "mm", "330 mm - (-140 mm + lop_heel + hook_reach)", "[demo] option C, USER-FITTED RANGE: length of pull as r68 took it. The r69 rear stock is 15 mm shorter than this and would fit the H2S (340 mm tall less 10 mm) at a longer pull, but a longer pull also loads the rear bar and socket more, and that is not checked"),
     ("chk_oc_tap_cross", "mm", "min(abs(lu_rs_x - oc_hr_x), abs(oc_r2_x - oc_r1_x)) - oc_rb_tap_d - 3 mm", "[demo] r69: at least 3 mm of metal between crossing holes in the rear bar"),

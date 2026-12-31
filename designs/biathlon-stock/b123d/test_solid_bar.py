@@ -74,19 +74,18 @@ def test_only_the_approved_rows_change():
     p = SP.from_export(OC8)
     changed = {r[0] for r in DP.SOLID_BAR_ROWS}
     assert changed == {"rear_split", "oc_rb_tap_d", "oc_rb_tap_depth", "hook_root_drop", "hook_thickness", "fork_hook_y", "fork_core_y", "strap_hole_x",
-                       "strap_hole_y", "chk_strap_hole_low", "chk_rear_plate", "chk_oc_tap_cross", "chk_oc_tap_joint"}
+                       "strap_hole_y", "chk_strap_hole_low", "chk_fork_arm_sweep", "chk_rear_plate", "chk_oc_tap_cross", "chk_oc_tap_joint"}
     assert not any("fit" in n for n in changed)
     assert all(p[n] >= 0 for n in changed if n.startswith("chk_"))
 
 
-def test_no_fit_that_built_before_is_refused():
-    """Each measurement's range takes in r68's (fit_range.py --envelope with SOLID_BAR=0)."""
+def test_the_fit_range_is_r68s():
+    """Each measurement's range as r68 had it (fit_range.py --envelope with SOLID_BAR=0): no fit lost, none let in unchecked."""
     import fit_range
     env = fit_range.envelope()
     for k, (lo, hi) in {"G": (40, 180), "J": (55, 85), "M": (33, 46), "P": (17, 51), "AA": (349, 369), "AG": (345, 363),
                         "AH": (387, 411), "AI": (30, 500)}.items():
-        assert env[k][0] <= lo and env[k][1] >= hi, k
-    assert env["AA"][1] == 369                                       # a longer pull isn't checked for strength
+        assert env[k] == (lo, hi), k
 
 
 def test_both_sides_get_the_better_rounded_half():
