@@ -2,9 +2,9 @@
 
 **Estimates for a qualified person to review, not a rating. Not for live ammunition** (epic #102).
 
-Geometry: revision r68, parameters `1882d5b0ea9c`, STEP hashes bungee_clamp `5668de5a790d`, forestock `2c4ed310b2e0`, grip_guard `2dc266b6f274`, hand_stop `32925b9716c1`, main_body `8105803b6338`, rear_stock `3903d0614c09`, standing_block `9f71cfc8b07c`. `fea_check.py <build> --check-version` says whether these results still belong to the build.
+Geometry: revision r69, parameters `c5c9e0f59af4`, STEP hashes bungee_clamp `5668de5a790d`, forestock `8c171e70d5fb`, grip_guard `af071fe46093`, hand_stop `3c6924544414`, main_body `d971af730e75`, rear_stock `2c1e097f64fe`, standing_block `9f71cfc8b07c`. `fea_check.py <build> --check-version` says whether these results still belong to the build.
 
-Below the gate (SF 2.0): proof_hook_tip, rear_socket_hook_up, rear_socket_hook_down, joints/systems: forend_side_knock, joints/systems: butt_hook_proof, joints/systems: hook_tip_hang, joints/systems: proof_hook_tip, joints/systems: proof_hook_tip_free20, joints/systems: proof_top_hook, joints/slip: rear_main_body, joints/drops: butt_flat, joints/drops: hook_tip, joints/drops: nose_side, joints/drops: butt_side, joints/drops: block_down.
+Below the gate (SF 2.0): joints/systems: forend_side_knock, joints/drops: butt_flat, joints/drops: hook_tip, joints/drops: nose_side, joints/drops: butt_side, joints/drops: block_down.
 Not run: nothing, every case ran.
 
 ## Printed parts
@@ -15,31 +15,31 @@ Strength zones counted as solid, read back from the print files: forestock: hand
 
 | Case | Part | Why | Load (N) | Plastic | Design SF | Result | Worst at (X, Y, Z) | Infill SF | Max disp (mm) |
 |---|---|---|---|---|---|---|---|---|---|
-| harness_hang | forestock | rifle (~4 kg) carried on the back, muzzle up, 5 g ski shock on the harness boss, plus a side pull | [200.0, 0.0, 100.0] | PAHT-CF, 40% | 33.22 | pass | [404.9, -24.1, 32.3] (walls) | 134.75 | 0.013 |
+| harness_hang | forestock | rifle (~4 kg) carried on the back, muzzle up, 5 g ski shock on the harness boss, plus a side pull | [200.0, 0.0, 100.0] | PAHT-CF, 40% | 34.5 | pass | [407.9, -28.9, 24.3] (walls) | 151.88 | 0.012 |
 | sling_prone | hand_stop | prone sling pull on the hand stop slot, toward the shooter and down | [-230.0, -95.0, 0.0] | PAHT-CF, 100% | 31.83 | pass | [363.0, -63.6, -20.6] (walls) | - | 0.01 |
-| butt_hook_proof | rear_stock | 250 N proof load up into the lower butt hook (armpit) | [0.0, 250.0, 0.0] | PAHT-CF, 40% | 10.15 | pass | [-395.3, -159.8, 4.1] (walls) | 39.86 | 1.123 |
-| recoil | main_body | .22 LR recoil through the action bed (small; checks the bed and the backbone seats) | [-50.0, -20.0, 0.0] | PAHT-CF, 50% | 456.65 | pass | [7.0, -17.0, -20.3] (walls) | 821.49 | 0.003 |
-| forend_hand_prone | forestock | prone, the support hand presses up behind the hand stop | [0.0, 250.0, 0.0] | PAHT-CF, 40% | 259.22 | pass | [312.7, -44.2, -12.3] (infill) | 259.22 | 0.002 |
-| forend_side_knock | forestock | knocked sideways at the nose | [0.0, 0.0, -150.0] | PAHT-CF, 40% | 71.58 | pass | [472.9, -17.0, 7.0] (walls) | 81.41 | 0.01 |
-| shoulder_push | rear_stock | butt plate pushed into the shoulder | [300.0, 0.0, 0.0] | PAHT-CF, 40% | 21.28 | pass | [-335.6, 0.2, 3.8] (walls) | 116.09 | 0.248 |
-| cheek_press | rear_stock | cheek on the comb, down and toward the face side | [0.0, -80.0, -40.0] | PAHT-CF, 40% | 106.67 | pass | [-276.9, -23.6, 11.8] (walls) | 557.73 | 0.047 |
-| grip_torque | main_body | trigger hand twists and pulls the grip (the grip is its own part now; this is its load arriving on the main body's underside) | [-150.0, -100.0, 60.0] | PAHT-CF, 50% | 64.94 | pass | [-74.4, -50.5, 18.3] (walls) | 112.2 | 0.009 |
-| hook_tip_up | rear_stock | 250 N up at the bottom hook's tip (JNT-9), the last 15 mm only | [0.0, 250.0, 0.0] | PAHT-CF, 40% | 2.22 | pass | [-412.8, -160.7, -1.1] (walls) | 4.45 | 4.074 |
-| hook_tip_down | rear_stock | 25 kg hung from the bottom hook's tip, final plastic | [0.0, -250.0, 0.0] | PAHT-CF, 40% | 2.15 | pass | [-415.9, -149.3, -3.2] (walls) | 6.97 | 4.074 |
-| proof_hook_tip | rear_stock | proof load D5, 25 kg hung from the bottom hook's tip, PETG | [0.0, -250.0, 0.0] | PETG, 40% | 1.1 | **FAIL** | [-415.9, -149.3, -3.2] (walls) | 3.48 | 6.658 |
-| proof_top_hook | rear_stock | proof load D5, 25 kg hung from the top hook's tip, PETG | [0.0, -250.0, 0.0] | PETG, 40% | 3.06 | pass | [-374.7, 14.7, 8.9] (walls) | 4.34 | 1.948 |
-| butt_side_knock | rear_stock | knocked sideways at the butt, same force as at the nose | [0.0, 0.0, -150.0] | PAHT-CF, 40% | 3.97 | pass | [-251.5, -19.0, 11.6] (walls) | 8.11 | 2.658 |
-| rear_channel_hook | rear_stock | the beam prying in the rear stock's channel, 250 N up at the bottom hook's tip | [0.0, 250.0, 0.0] | PAHT-CF, 40% | 2.22 | pass | [-412.8, -160.7, -1.1] (walls) | 6.27 | 3.105 |
-| front_channel_side | forestock | the beam prying in the forestock's channel, 150 N sideways at the nose | [0.0, 0.0, -150.0] | PAHT-CF, 40% | 29.75 | pass | [351.1, -40.7, 23.0] (walls) | 35.51 | 0.129 |
-| rear_socket_hook_up | main_body | the rear beam prying in the main body's socket, 250 N up at the bottom hook's tip | [0.0, 250.0, 0.0] | PAHT-CF, 50% | 1.95 | **FAIL** | [-139.4, -25.6, 9.6] (walls) | 5.61 | 3.205 |
-| rear_socket_hook_down | main_body | the same, 25 kg hung from the hook's tip | [0.0, -250.0, 0.0] | PAHT-CF, 50% | 1.57 | **FAIL** | [-139.4, -45.7, 10.4] (walls) | 5.58 | 3.3 |
-| rear_socket_side | main_body | the rear beam prying in its socket, 150 N sideways at the butt | [0.0, 0.0, -150.0] | PAHT-CF, 50% | 5.46 | pass | [3.9, -17.9, -21.9] (walls) | 10.76 | 1.364 |
-| front_socket_hand | main_body | the front beam prying in its socket, support hand 250 N up | [0.0, 250.0, 0.0] | PAHT-CF, 50% | 4.5 | pass | [214.7, -18.5, 9.2] (walls) | 17.14 | 0.301 |
-| front_socket_side | main_body | the front beam prying in its socket, 150 N sideways at the nose | [0.0, 0.0, -150.0] | PAHT-CF, 50% | 5.86 | pass | [214.7, -19.9, -10.7] (walls) | 13.2 | 0.407 |
+| butt_hook_proof | rear_stock | 250 N proof load up into the lower butt hook (armpit) | [0.0, 250.0, 0.0] | PAHT-CF, 40% | 9.37 | pass | [-374.7, -134.8, 8.1] (walls) | 40.83 | 1.006 |
+| recoil | main_body | .22 LR recoil through the action bed (small; checks the bed and the backbone seats) | [-50.0, -20.0, 0.0] | PAHT-CF, 50% | 467.26 | pass | [8.7, -16.2, -20.3] (walls) | 862.01 | 0.003 |
+| forend_hand_prone | forestock | prone, the support hand presses up behind the hand stop | [0.0, 250.0, 0.0] | PAHT-CF, 40% | 255.25 | pass | [323.7, -44.8, -11.6] (infill) | 255.25 | 0.002 |
+| forend_side_knock | forestock | knocked sideways at the nose | [0.0, 0.0, -150.0] | PAHT-CF, 40% | 78.62 | pass | [472.7, -18.9, -1.3] (walls) | 89.16 | 0.01 |
+| shoulder_push | rear_stock | butt plate pushed into the shoulder | [300.0, 0.0, 0.0] | PAHT-CF, 40% | 20.87 | pass | [-338.1, 2.6, -2.4] (walls) | 126.04 | 0.25 |
+| cheek_press | rear_stock | cheek on the comb, down and toward the face side | [0.0, -80.0, -40.0] | PAHT-CF, 40% | 109.86 | pass | [-277.2, -22.2, 10.2] (walls) | 612.06 | 0.047 |
+| grip_torque | main_body | trigger hand twists and pulls the grip (the grip is its own part now; this is its load arriving on the main body's underside) | [-150.0, -100.0, 60.0] | PAHT-CF, 50% | 63.46 | pass | [-76.3, -50.3, 17.9] (walls) | 106.62 | 0.009 |
+| hook_tip_up | rear_stock | 250 N up at the bottom hook's tip (JNT-9), the last 15 mm only | [0.0, 250.0, 0.0] | PAHT-CF, 40% | 4.45 | pass | [-374.7, -134.8, 8.1] (walls) | 4.76 | 2.6 |
+| hook_tip_down | rear_stock | 25 kg hung from the bottom hook's tip, final plastic | [0.0, -250.0, 0.0] | PAHT-CF, 40% | 4.45 | pass | [-374.7, -134.8, 8.1] (walls) | 9.6 | 2.6 |
+| proof_hook_tip | rear_stock | proof load D5, 25 kg hung from the bottom hook's tip, PETG | [0.0, -250.0, 0.0] | PETG, 40% | 2.26 | pass | [-374.7, -134.8, 8.1] (walls) | 4.27 | 4.479 |
+| proof_top_hook | rear_stock | proof load D5, 25 kg hung from the top hook's tip, PETG | [0.0, -250.0, 0.0] | PETG, 40% | 3.09 | pass | [-379.6, 32.1, 6.5] (walls) | 5.34 | 1.933 |
+| butt_side_knock | rear_stock | knocked sideways at the butt, same force as at the nose | [0.0, 0.0, -150.0] | PAHT-CF, 40% | 4.14 | pass | [-251.5, -19.0, 11.6] (walls) | 9.06 | 2.653 |
+| rear_channel_hook | rear_stock | the beam prying in the rear stock's channel, 250 N up at the bottom hook's tip | [0.0, 250.0, 0.0] | PAHT-CF, 40% | 3.79 | pass | [-226.0, -66.8, 4.8] (walls) | 5.97 | 1.6 |
+| front_channel_side | forestock | the beam prying in the forestock's channel, 150 N sideways at the nose | [0.0, 0.0, -150.0] | PAHT-CF, 40% | 29.28 | pass | [349.1, -41.3, 23.6] (walls) | 34.49 | 0.13 |
+| rear_socket_hook_up | main_body | the rear beam prying in the main body's socket, 250 N up at the bottom hook's tip | [0.0, 250.0, 0.0] | PAHT-CF, 50% | 2.52 | pass | [4.4, -17.7, -19.7] (walls) | 5.4 | 3.626 |
+| rear_socket_hook_down | main_body | the same, 25 kg hung from the hook's tip | [0.0, -250.0, 0.0] | PAHT-CF, 50% | 2.51 | pass | [4.4, -17.7, -19.7] (walls) | 5.39 | 3.684 |
+| rear_socket_side | main_body | the rear beam prying in its socket, 150 N sideways at the butt | [0.0, 0.0, -150.0] | PAHT-CF, 50% | 5.42 | pass | [4.1, -17.9, -22.8] (walls) | 11.65 | 1.504 |
+| front_socket_hand | main_body | the front beam prying in its socket, support hand 250 N up | [0.0, 250.0, 0.0] | PAHT-CF, 50% | 4.7 | pass | [214.7, -18.5, 9.2] (walls) | 14.59 | 0.301 |
+| front_socket_side | main_body | the front beam prying in its socket, 150 N sideways at the nose | [0.0, 0.0, -150.0] | PAHT-CF, 50% | 5.61 | pass | [214.7, -19.9, -10.7] (walls) | 13.44 | 0.405 |
 | grip_pull | grip_guard | trigger hand pulls down, forward and sideways on the grip (grip_torque's force, worst signs) | [150.0, -100.0, 60.0] | PAHT-CF, 60% | 8.59 | pass | [-90.9, -56.4, -2.5] (walls) | 18.76 | 0.82 |
 | guard_side_knock | grip_guard | trigger guard bar knocked sideways | [0.0, 0.0, -150.0] | PAHT-CF, 60% | 6.53 | pass | [49.5, -49.6, -7.0] (walls) | 20.05 | 0.847 |
-| block_palm | standing_block | standing, the rifle's weight on the palm with a 5 g jolt (4.5 kg x 9.81 x 5 = 221 N, rounded up) | [0.0, 250.0, 0.0] | PAHT-CF, 40% | 146.41 | pass | [41.1, -104.7, 7.5] (infill) | 146.41 | 0.003 |
-| block_side | standing_block | block knocked sideways at its bottom edge | [0.0, 0.0, -150.0] | PAHT-CF, 40% | 58.83 | pass | [43.5, -100.7, 15.8] (walls) | 73.1 | 0.016 |
+| block_palm | standing_block | standing, the rifle's weight on the palm with a 5 g jolt (4.5 kg x 9.81 x 5 = 221 N, rounded up) | [0.0, 250.0, 0.0] | PAHT-CF, 40% | 146.17 | pass | [41.1, -104.7, 7.5] (infill) | 146.17 | 0.003 |
+| block_side | standing_block | block knocked sideways at its bottom edge | [0.0, 0.0, -150.0] | PAHT-CF, 40% | 58.78 | pass | [43.5, -100.7, 15.8] (walls) | 72.74 | 0.016 |
 
 ## Joints (PAHT-CF)
 
@@ -47,45 +47,56 @@ Hand calculations (`joint_checks.py`), gate SF 2.0. Loads, sizes, friction and s
 
 ### Beams and sockets
 
-Bar yield 110 MPa (6063-T5 minimum, unconfirmed: from memory, and the bar's temper is not known). The T6 column uses 170 MPa, also unconfirmed, and is not gated on. Section modulus 653 mm³, unconfirmed. The beam is taken to carry the whole moment. Worst of three wall stiffnesses. Movement is at the load point from the joint alone; the play part goes away while the screws hold.
+Slotted bar: yield 110 MPa (6063-T5 minimum, unconfirmed: from memory, and the bar's temper is not known). The T6 column uses 170 MPa, also unconfirmed, and is not gated on. Section modulus 653 mm³, unconfirmed.
+Rear bar: yield 240 MPa (solid 6061-T6 or 6082-T6 bar, minimum, rounded down; from web search results, the certificate must confirm it). Section modulus 1333 mm³, plain geometry.
+The bar is taken to carry the whole moment. Worst of three wall stiffnesses. Movement is at the load point from the joint alone; the play part goes away while the screws hold.
 
-| Load | Joint | Force (N) | Moment (N·m) | Beam stress (MPa) | Beam SF (T5) | Beam SF if T6 | Socket pressure (MPa) | Pressure SF | Movement (mm) | of it play (mm) | Result |
+| Load | Joint | Force (N) | Moment (N·m) | Bar stress (MPa) | Bar SF | Bar SF if T6 | Socket pressure (MPa) | Pressure SF | Movement (mm) | of it play (mm) | Result |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | harness_hang | front | [200.0, 0.0, 100.0] | 12.6 | 20.5 | 5.36 | 8.28 | 8.12 | 8.62 | 1.42 (up to 1.6) | 0.78 | pass |
 | sling_prone | front | [-230.0, -95.0, 0.0] | 23.3 | 35.7 | 3.08 | 4.76 | 11.03 | 6.35 | 1.69 (up to 1.93) | 0.66 | pass |
 | forend_hand_prone | front | [0.0, 250.0, 0.0] | 24.9 | 38.3 | 2.87 | 4.44 | 13.41 | 5.22 | 1.12 (up to 1.33) | 0.42 | pass |
 | forend_side_knock | front | [0.0, 0.0, -150.0] | 39.1 | 59.9 | 1.84 | 2.84 | 15.85 | 4.42 | 3.72 (up to 4.31) | 1.1 | **FAIL** |
-| butt_hook_proof | rear | [0.0, 250.0, 0.0] | 77.7 | 119.0 | 0.92 | 1.43 | 27.29 | 2.57 | 6.82 (up to 8.53) | 2.15 | **FAIL** |
-| hook_tip_hang | rear | [0.0, -250.0, 0.0] | 77.7 | 119.0 | 0.92 | 1.43 | 27.29 | 2.57 | 6.82 (up to 8.53) | 2.15 | **FAIL** |
-| shoulder_push | rear | [300.0, 0.0, 0.0] | 7.2 | 11.0 | 9.98 | 15.42 | 4.79 | 14.61 | 2.03 (up to 2.23) | 1.63 | pass |
-| cheek_press | rear | [0.0, -80.0, -40.0] | 13.0 | 26.8 | 4.11 | 6.35 | 7.8 | 8.98 | 1.81 (up to 2.03) | 1.01 | pass |
-| butt_side_knock | rear | [0.0, 0.0, -150.0] | 35.4 | 54.2 | 2.03 | 3.14 | 15.3 | 4.57 | 3.36 (up to 4.04) | 1.63 | pass |
-| rear_harness_pull | rear | [-221.0, 0.0, 0.0] | 1.1 | 3.0 | 36.67 | 56.67 | 1.63 | 43.07 | 0.74 (up to 0.77) | 0.78 | pass |
-| proof_hook_tip | rear | [0.0, -250.0, 0.0] | 77.5 | 118.7 | 0.93 | 1.43 | 15.82 | 1.9 | 4.06 (up to 4.64) | 1.29 | **FAIL** |
-| proof_hook_tip_free20 | rear | [0.0, -250.0, 0.0] | 82.5 | 126.4 | 0.87 | 1.35 | 15.82 | 1.9 | 5.28 (up to 5.86) | 1.29 | **FAIL** |
-| proof_top_hook | rear | [0.0, -250.0, 0.0] | 67.8 | 103.8 | 1.06 | 1.64 | 13.71 | 2.19 | 3.2 (up to 3.63) | 1.13 | **FAIL** |
+| butt_hook_proof | rear | [0.0, 250.0, 0.0] | 74.0 | 55.6 | 4.32 | as given | 10.87 | 6.44 | 4.84 (up to 6.15) | 2.14 | pass |
+| hook_tip_hang | rear | [0.0, -250.0, 0.0] | 74.0 | 55.6 | 4.32 | as given | 10.87 | 6.44 | 4.84 (up to 6.15) | 2.14 | pass |
+| shoulder_push | rear | [300.0, 0.0, 0.0] | 7.2 | 5.4 | 44.43 | as given | 3.01 | 23.29 | 1.84 (up to 2.02) | 1.59 | pass |
+| cheek_press | rear | [0.0, -80.0, -40.0] | 11.7 | 11.8 | 20.33 | as given | 3.41 | 20.51 | 1.5 (up to 1.66) | 0.94 | pass |
+| butt_side_knock | rear | [0.0, 0.0, -150.0] | 33.1 | 24.9 | 9.63 | as given | 6.32 | 11.08 | 2.58 (up to 3.1) | 1.59 | pass |
+| rear_harness_pull | rear | [-221.0, 0.0, 0.0] | 1.1 | 1.4 | 173.73 | as given | 0.91 | 76.97 | 0.65 (up to 0.67) | 0.7 | pass |
+| proof_hook_tip | rear | [0.0, -250.0, 0.0] | 73.8 | 55.3 | 4.34 | as given | 8.46 | 3.55 | 3.16 (up to 4.0) | 1.46 | pass |
+| proof_hook_tip_free20 | rear | [0.0, -250.0, 0.0] | 78.8 | 59.1 | 4.06 | as given | 8.46 | 3.55 | 3.71 (up to 4.55) | 1.46 | pass |
+| proof_top_hook | rear | [0.0, -250.0, 0.0] | 64.0 | 48.0 | 5.0 | as given | 7.43 | 4.04 | 2.5 (up to 3.12) | 1.26 | pass |
 
 ### T-nut grip
 
 Screw thread in the nut: 3.2 mm of 4.2 mm, 2.4 mm counted. One screw lets go at: nut thread 7917 N, screw thread 9818 N, screw shank 5112 N, slot lips 1467 N. Weakest: slot lips.
 The design gives no tightening torque. 1.0 N·m is assumed: 1000 N of clamp, 500 N kept after the plastic settles, 30.3 MPa under the head (SF 2.31). Above 1.15 N·m the head pressure SF drops below 2.0.
 
+Rear bar, no nuts: 5.0 mm of screw in the bar's own thread, 4.2 mm counted. One screw lets go at: bar thread 9005 N, screw thread 17182 N, screw shank 5112 N.
+
 | Screw | Pull (N) | Weakest | Holds (N) | SF | Result |
 |---|---|---|---|---|---|
 | sling_bolt | 261 | slot lips | 1467 | 5.62 | pass |
-| grip_screw | 339 | slot lips | 1467 | 4.32 | pass |
+| grip_screw | 339 | head on print | 2309 | 6.81 | pass |
 | block_lock | 244 | head on print | 2309 | 9.47 | pass |
 
 ### Slip along the beams
 
-Only screw friction stops a part from sliding off its beam. SF is on sliding off; first slip is the start of play.
+With T-nuts only screw friction stops a part from sliding off its bar. SF is on sliding off; first slip is the start of play.
 
 | Group | Screws | Pull (N) | From | First slip SF | Slide-off SF | Torque needed for SF 2 (N·m) | Torque limit (N·m) | Result |
 |---|---|---|---|---|---|---|---|---|
 | front_forestock | 4 | 200 | harness_hang | 2.0 | 4.0 | 0.5 | 1.15 | pass |
 | front_main_body | 3 | 200 | harness_hang | 1.5 | 3.0 | 0.67 | 1.15 | pass |
-| rear_rear_stock | 4 | 221 | rear_harness_pull | 1.81 | 3.62 | 0.55 | 1.15 | pass |
-| rear_main_body | 2 | 221 | rear_harness_pull | 0.9 | 1.81 | 1.1 | 1.15 | **FAIL** |
+| rear_rear_stock | 4 | 221 | rear_harness_pull | 1.81 | 3.8 | 1.1 | 1.15 | pass |
+| rear_main_body | 2 | 221 | rear_harness_pull | 0.9 | 3.98 | 2.21 | 1.15 | pass |
+
+Threads in the rear bar: after the first slip the part moves by the hole's play at most, then the screws stand in the way. Their Slide-off SF above is for one screw taking the whole pull.
+
+| Group | Print wall against the screw (mm) | Play (mm) | Bearing (MPa) | Screw bending (MPa) | SF, one screw | SF, all screws |
+|---|---|---|---|---|---|---|
+| rear_rear_stock | 4.8 | 0.5 | 9.2 | 83 | 3.8 | 15.2 |
+| rear_main_body | 6.9 | 0.5 | 6.4 | 113 | 3.98 | 7.96 |
 
 ### Standing block dovetail
 
@@ -97,9 +108,9 @@ For comparison with the reading in issue #117. Tight: the screws hold the play o
 
 | Load | Part flex (mm) | Beam and walls (mm) | Play (mm) | Total, tight (mm) | Total, loose (mm) | Part SF | Beam SF |
 |---|---|---|---|---|---|---|---|
-| hook_tip: bottom hook, vice at the joint face, 250 N | 5.76 | 2.77 | 1.29 | 8.5 | 10.4 | 1.1 | 0.93 (**past yield: it may stay bent**) |
-| hook_tip_free20: bottom hook, 20 mm of bare beam, 250 N | 5.76 | 3.99 | 1.29 | 9.7 | 11.6 | 1.1 | 0.87 (**past yield: it may stay bent**) |
-| top_hook: top hook, vice at the joint face, 250 N | 1.66 | 2.07 | 1.13 | 3.7 | 5.3 | 3.06 | 1.06 |
+| hook_tip: bottom hook, vice at the joint face, 250 N | 3.9 | 1.7 | 1.46 | 5.6 | 7.9 | 2.26 | 4.34 |
+| hook_tip_free20: bottom hook, 20 mm of bare beam, 250 N | 3.9 | 2.25 | 1.46 | 6.2 | 8.5 | 2.26 | 4.06 |
+| top_hook: top hook, vice at the joint face, 250 N | 1.64 | 1.24 | 1.26 | 2.9 | 4.8 | 3.09 | 5.0 |
 
 ### Drops
 
@@ -107,11 +118,11 @@ Whole rifle (4.5 kg), rigid floor, all the energy into the part named (and the b
 
 | Landing | Limit | Height at SF 1 (mm) | Height at SF 2 (mm) | Target (mm) | Peak force there (N) | SF there | Result |
 |---|---|---|---|---|---|---|---|
-| butt_flat: straight down on the butt plate | rear_stock | 141.0 | 35.3 | 1000 | 17044 | 0.37 | **FAIL** |
-| hook_tip: down on the bottom hook's tip | beam | 19.6 | 4.9 | 1000 | 1686 | 0.14 | **FAIL** |
+| butt_flat: straight down on the butt plate | rear_stock | 137.8 | 34.5 | 1000 | 16908 | 0.37 | **FAIL** |
+| hook_tip: down on the bottom hook's tip | beam | 262.3 | 65.6 | 1000 | 2154 | 0.5 | **FAIL** |
 | nose_side: falls over sideways onto the nose | beam | 15.1 | 3.8 | 500 | 1633 | 0.17 | **FAIL** |
-| butt_side: falls over sideways onto the butt | beam | 26.4 | 6.6 | 500 | 1369 | 0.22 | **FAIL** |
-| block_down: down on the standing block | standing_block | 105.4 | 26.3 | 500 | 79777 | 0.46 | **FAIL** |
+| butt_side: falls over sideways onto the butt | rear_stock | 88.4 | 22.1 | 500 | 1522 | 0.41 | **FAIL** |
+| block_down: down on the standing block | standing_block | 105.0 | 26.3 | 500 | 79777 | 0.46 | **FAIL** |
 
 
 ## Suggestions (advice only)
@@ -122,34 +133,35 @@ Regions below 5% utilisation in every case, deeper than 2.0 mm, outside locked z
 
 Parts below SF 4.0 get suggestions to thicken their hot spots (utilisation at least 50% of the part's peak) with material taken from idle regions, so weight stays the same. Volumes are a starting size, not a calculation: rerun the check after the change.
 
-- forestock: SF 29.75, no reinforcement needed. Hot spots: harness boss walls and lip (peak 0.05), forend depth / belly (peak 0.04), forend nose (peak 0.03).
+- forestock: SF 29.28, no reinforcement needed. Hot spots: harness boss walls and lip (peak 0.05), forend depth / belly (peak 0.04), forend nose (peak 0.03).
 - hand_stop: SF 31.83, no reinforcement needed. Hot spots: sling slot floor (peak 0.05).
-### rear_stock (SF 2.15)
-- Add about 6.5 cm³ at the lower butt hook section (hook_thickness, hook_tip_t, hook_sweep_r) near [-404.1, -153.0, -0.1]; remove the same from the rear stock teardrop windows (fork_drop_r, fork_drops_r) near [-286.1, -35.3, 0.0].
+### rear_stock (SF 3.79)
+- Add about 3.5 cm³ at the rear stock teardrop windows (fork_drop_r, fork_drops_r) near [-240.4, -49.4, 4.0]; remove the same from the rear stock body width (butt_w) near [-189.3, -31.4, -0.3].
+- Add about 3.9 cm³ at the lower butt hook section (hook_thickness, hook_tip_t, hook_sweep_r) near [-387.6, -145.4, 0.0]; remove the same from the fork lower arm into the hook root (fork_arm_t, fork_arm_r) near [-322.2, -69.1, 0.1].
 
-- main_body: SF 1.57, **below the gate**, and no lever here to move material with. Hot spots: wrist behind the action (peak 1.34), action bed (peak 0.67).
+- main_body: SF 2.51, no lever here to move material with. Hot spots: wrist behind the action (peak 0.79), action bed (peak 0.47).
 - grip_guard: SF 6.53, no reinforcement needed. Hot spots: no lever (peak 0.27).
-- standing_block: SF 58.83, no reinforcement needed. Hot spots: no lever (peak 0.02).
+- standing_block: SF 58.78, no reinforcement needed. Hot spots: no lever (peak 0.02).
 ## Idle material by lever
 
-### forestock: 143.2 of 461.7 cm³ below threshold
-- 67.0 cm³ around [287.5, -32.7, 6.8] (X 235.0..374.4), nearest lever: forend depth / belly (forend_fore_depth, belly_h)
-- 56.3 cm³ around [461.4, -25.8, -2.5] (X 415.4..491.5), nearest lever: forend nose (forend_tip, tip_rake)
-- 19.9 cm³ around [395.6, -28.8, 4.1] (X 358.8..434.4), nearest lever: harness boss walls and lip (mini_wall, mini_boss_h, mini_lip_t)
+### forestock: 143.3 of 461.7 cm³ below threshold
+- 66.8 cm³ around [287.9, -32.6, 7.0] (X 235.0..374.4), nearest lever: forend depth / belly (forend_fore_depth, belly_h)
+- 56.5 cm³ around [461.9, -25.9, -2.1] (X 416.0..491.6), nearest lever: forend nose (forend_tip, tip_rake)
+- 20.0 cm³ around [395.4, -29.1, 4.6] (X 358.8..433.5), nearest lever: harness boss walls and lip (mini_wall, mini_boss_h, mini_lip_t)
 
 ### hand_stop: 0.0 of 55.9 cm³ below threshold
 Nothing large enough to matter.
 
-### rear_stock: 110.8 of 459.1 cm³ below threshold
-- 52.1 cm³ around [-286.1, -35.3, 0.0] (X -334.9..-220.1), nearest lever: rear stock teardrop windows (fork_drop_r, fork_drops_r)
-- 37.3 cm³ around [-318.7, -71.8, -0.1] (X -335.1..-284.5), nearest lever: fork lower arm into the hook root (fork_arm_t, fork_arm_r)
-- 21.4 cm³ around [-194.2, -26.6, 0.4] (X -248.6..-160.0), nearest lever: rear stock body width (butt_w)
+### rear_stock: 115.5 of 454.2 cm³ below threshold
+- 55.8 cm³ around [-287.9, -37.4, 0.1] (X -333.5..-219.1), nearest lever: rear stock teardrop windows (fork_drop_r, fork_drops_r)
+- 31.6 cm³ around [-189.3, -31.4, -0.3] (X -248.4..-160.0), nearest lever: rear stock body width (butt_w)
+- 28.1 cm³ around [-322.2, -69.1, 0.1] (X -335.1..-294.7), nearest lever: fork lower arm into the hook root (fork_arm_t, fork_arm_r)
 
-### main_body: 14.2 of 554.8 cm³ below threshold
-- 12.5 cm³ around [132.6, -45.6, -0.1] (X -37.6..156.3), nearest lever: action bed (act_bed_w)
+### main_body: 14.5 of 573.9 cm³ below threshold
+- 12.8 cm³ around [133.5, -45.9, -0.8] (X -37.9..161.9), nearest lever: action bed (act_bed_w)
 
-### grip_guard: 156.2 of 216.0 cm³ below threshold
-- 156.2 cm³ around [-36.0, -90.7, 0.2] (X -116.9..47.7), nearest lever: none defined
+### grip_guard: 156.3 of 216.0 cm³ below threshold
+- 156.3 cm³ around [-36.0, -90.7, 0.2] (X -116.9..47.7), nearest lever: none defined
 
 ### standing_block: 34.6 of 55.3 cm³ below threshold
 - 34.6 cm³ around [46.9, -105.2, 0.1] (X 4.5..70.4), nearest lever: none defined
