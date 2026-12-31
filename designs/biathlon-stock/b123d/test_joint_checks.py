@@ -166,11 +166,15 @@ def test_every_joint_case_evaluates_on_the_committed_build():
 def test_weaker_beam_or_bigger_load_lowers_the_factor():
     build = Path(__file__).parent / "out" / "b1"
     cfg, P = F.load_config(), F.Params(build)
-    base = J.run(cfg, P, "PAHT-CF")["systems"]["butt_hook_proof"]["beam_sf"]
+    before = J.run(cfg, P, "PAHT-CF")["systems"]
+    base = before["butt_hook_proof"]["beam_sf"]
     import copy
-    weak = copy.deepcopy(cfg)
-    weak["joints"]["beam"]["Rp02"] /= 2
-    assert J.run(weak, P, "PAHT-CF")["systems"]["butt_hook_proof"]["beam_sf"] == pytest.approx(base / 2, rel=0.01)
+    for bar, system, other in (("solid_bar", "butt_hook_proof", "forend_hand_prone"), ("beam", "forend_hand_prone", "butt_hook_proof")):
+        weak = copy.deepcopy(cfg)                    # r69: a solid bar at the rear, the slotted one at the front
+        weak["joints"][bar]["Rp02"] /= 2
+        after = J.run(weak, P, "PAHT-CF")["systems"]
+        assert after[system]["beam_sf"] == pytest.approx(before[system]["beam_sf"] / 2, rel=0.01), bar
+        assert after[other]["beam_sf"] == before[other]["beam_sf"], bar
     big = copy.deepcopy(cfg)
     big["joints"]["systems"]["butt_hook_proof"]["force"] = [0, 500, 0]
     assert J.run(big, P, "PAHT-CF")["systems"]["butt_hook_proof"]["beam_sf"] < base * 0.55

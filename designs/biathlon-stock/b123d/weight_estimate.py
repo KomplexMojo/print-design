@@ -46,7 +46,8 @@ DENSITY = {
 }
 VSLOT_G_PER_M = 456.0        # 20x20 V-slot, 6 mm slot: 0.456 kg/m, 169 mm2 (systeal.com catalogue)
 TNUT_G = 3.0                 # M5 slide-in T-nut for 2020, 15 x 10 x 4.2 steel: estimate (not modelled in the build)
-TNUT_COUNT = 14              # PARTS.md items 19 (8), 22 (5), 26 (1)
+TNUT_COUNT = 14              # PARTS.md items 19 (8), 22 (5), 26 (1), both bars slotted (r68 and before)
+REAR_TNUTS = 7               # of those, the ones the solid rear bar's threads replace (r69)
 
 # --------------------------------------------------------------------------- print settings (PRINT_GUIDE.md tables)
 # part: final (material, walls, infill, top, bottom). Prototypes: any part 4 walls, 20 % grid, 4 / 4 layers.
@@ -165,6 +166,10 @@ def hardware(build: Path) -> list[dict]:
         c = m.center_mass
         if ext.max() > 100:                            # a V-slot beam: catalogue mass per metre
             length = float(ext.max())
+            if m.volume > 0.8 * float(np.prod(ext)):   # r69's solid rear bar: its own volume, holes and all
+                rows.append({"item": f"20x20 solid bar, {length:.0f} mm", "g": round(m.volume * DENSITY["aluminium"][0] / 1000, 1),
+                             "material": "aluminium", "x": round(float(c[0]), 1), "y": round(float(c[1]), 1), "source": "modelled volume"})
+                continue
             rows.append({"item": f"20x20 V-slot beam, {length:.0f} mm", "g": round(VSLOT_G_PER_M * length / 1000, 1),
                          "material": "aluminium", "x": round(float(c[0]), 1), "y": round(float(c[1]), 1),
                          "source": "0.456 kg/m catalogue (systeal.com 20x20 V-slot)"})
@@ -186,11 +191,13 @@ def hardware(build: Path) -> list[dict]:
                         "count": len(grp), "g": round(g, 1), "material": mat,
                         "x": round(sum(r["g"] * r["x"] for r in grp) / g, 1),
                         "y": round(sum(r["g"] * r["y"] for r in grp) / g, 1), "source": "modelled volume"})
-    # T-nuts sit with the beam screws: put them at the mean of the beams
-    if beams:
-        bx = sum(r["g"] * r["x"] for r in beams) / sum(r["g"] for r in beams)
-        by = sum(r["g"] * r["y"] for r in beams) / sum(r["g"] for r in beams)
-        out.append({"item": "Slide-in T-nuts M5 (not modelled)", "count": TNUT_COUNT, "g": TNUT_COUNT * TNUT_G,
+    # T-nuts sit with the beam screws: put them at the mean of the slotted beams
+    slotted = [r for r in beams if "V-slot" in r["item"]]
+    if slotted:
+        bx = sum(r["g"] * r["x"] for r in slotted) / sum(r["g"] for r in slotted)
+        by = sum(r["g"] * r["y"] for r in slotted) / sum(r["g"] for r in slotted)
+        count = TNUT_COUNT - (REAR_TNUTS if len(slotted) < len(beams) else 0)
+        out.append({"item": "Slide-in T-nuts M5 (not modelled)", "count": count, "g": count * TNUT_G,
                     "material": "steel", "x": round(bx, 1), "y": round(by, 1), "source": "estimate, 3 g each"})
     return out
 

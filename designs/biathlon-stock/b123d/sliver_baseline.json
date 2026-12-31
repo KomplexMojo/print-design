@@ -291,6 +291,38 @@
    ],
    "area_mm2": 13.7,
    "why": "accepted by Darren 2026-12-12 (card): printed via Arachne walls + Detect thin walls, no geometry change"
+  },
+  {
+   "box": [
+    [
+     -177.1,
+     -41.0,
+     -21.3
+    ],
+    [
+     -166.9,
+     -31.0,
+     -20.2
+    ]
+   ],
+   "area_mm2": 13.7,
+   "why": "accepted by Darren 2026-12-31 (#132, PR #134), at this size only: 0.5 mm rim round the R1 screw cap's bead groove, where the side skin steps in (r69)"
+  },
+  {
+   "box": [
+    [
+     -177.1,
+     -41.0,
+     20.2
+    ],
+    [
+     -166.9,
+     -31.0,
+     21.3
+    ]
+   ],
+   "area_mm2": 13.7,
+   "why": "accepted by Darren 2026-12-31 (#132, PR #134), at this size only: 0.5 mm rim round the R1 screw cap's bead groove, where the side skin steps in (r69)"
   }
  ],
  "hand_stop": [

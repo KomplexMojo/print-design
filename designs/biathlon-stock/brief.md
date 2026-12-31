@@ -8,16 +8,16 @@ A parametric, 3D-printed biathlon rifle stock fitted to one athlete, around an A
 (the athlete's measurements) drives the CAD parameters, so the same model re-fits another athlete. It must stay legal
 under the IBU Material Catalogue and survive racing at -30 °C to +30 °C.
 
-The current design is **r68**, build `b1`, made by build123d code in [b123d/](b123d/README.md). `part.py` in this
+The current design is **r69**, build `b1`, made by build123d code in [b123d/](b123d/README.md). `part.py` in this
 folder is the r1 rough model, kept as history: it is not built on and cannot be sliced.
 
 ## Layout (Option C: aluminium backbone)
-The printed bodies slide over two 20 x 20 V-slot beams (front 330 mm, rear about 168 mm) and are held by DIN 7984 M5
-screws into slide-in T-nuts. No dovetail joints between the bodies, no joint bolts, no epoxy.
+The printed bodies slide over two 20 x 20 aluminium bars and are held by DIN 7984 M5 screws. The front one is a 330 mm
+V-slot beam with slide-in T-nuts; the rear one is a solid 168 mm bar in 6082-T6 or 6061-T6 with tapped holes (r69). No dovetail joints between the bodies, no joint bolts, no epoxy.
 
 | Part | Holds | Printed |
 |---|---|---|
-| `main_body` | action cradle, beam sockets, trigger and magazine wells, IBU marking panel | bottom down, 28.5 degrees on the plate |
+| `main_body` | action cradle, beam sockets, trigger and magazine wells, IBU marking panel | bottom down, 34 degrees on the plate |
 | `forestock` | barrel channel, 4 spare-mag slots (name, club and serial on their pad), harness T-slot, hand stop seat | upright on its joint face |
 | `rear_stock` | swept-fork butt and hooks, comb, spare rounds, bungee slot | upright on its joint face |
 | `hand_stop` | sling slot; held by the sling bolt and a printed key | upright on its stop face |
@@ -82,3 +82,4 @@ The pistol grip is exempt from the 140 mm depth. The full constraint list is
 | r66 | S-curve wrist step and bolt notch; then, within r66, zero-support changes, grip guard and standing block printed apart | fit and supports |
 | r67 | Build style D: recessed panels on the forestock | weight and look |
 | r68 | Panels on the main body; main body prints bottom down | same layer look on both sides |
+| r69 | Solid, tapped rear bar; rear joint 15 mm further back (X -155); deeper root on the bottom hook | strength: the slotted rear bar, its socket and the PETG hook were below SF 2.0 (#129, #132) |

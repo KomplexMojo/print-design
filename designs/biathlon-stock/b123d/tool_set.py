@@ -9,7 +9,7 @@ v1 = "Assembly core":
       and stays in the slot for good (Darren 2026-12-14 / 2026-12-19, supersedes one rod per screw). Spacers count
       from the beam's heart end; the train ends TN["end_gap"] short of the far end.
   A3  Beam cut jig: open channel for the 20 x 20 bar, stop wall, saw slot at the front beam length (one cut of the
-      bought bar; the rest is the rear beam).
+      bought bar; up to r68 the rest is the rear beam, since r69 that is a separate solid bar with no T-nuts).
   A4  Pillar cut jig (the same channel for the 10 mm tube, saw slot at the pillar length), press drift (pushes each
       bedding pillar up from the washer seat, pilot in its bore) and bed anvil (sits in the action bed so the pillar
       stops flush with it).
@@ -61,14 +61,25 @@ def slots(p: dict) -> dict[str, dict]:
     mag, far = (left, right)
     fb = (p["oc_fb_x0"], p["oc_fb_x1"])                              # heart end X 140 first
     rb = (p["oc_rb_x1"], p["oc_rb_x0"])                              # heart end X -68 first
-    return {
+    out = {
         "FB-B": {"beam": fb, "nuts": [p["oc_tf_x"], p["oc_f1_x"], p["oc_f3_x"], p["sling_hole_x"]], "what": "front beam, bottom slot"},
         f"FB-{mag}": {"beam": fb, "nuts": [p["oc_hf_x"]], "what": "front beam, mag-side slot"},
         f"FB-{far}": {"beam": fb, "nuts": [p["oc_hf_x"], p["harness_front_position"]], "what": "front beam, harness-side slot"},
+    }
+    if p.get("oc_rb_tap_d"):                                         # a solid rear bar (r69): tapped, no slots, no T-nuts
+        return out
+    return out | {
         "RB-B": {"beam": rb, "nuts": [p["lu_rs_x"], p["oc_r2_x"], p["oc_r3_x"]], "what": "rear beam, bottom slot"},
         f"RB-{mag}": {"beam": rb, "nuts": [p["oc_hr_x"], p["oc_r1_x"]], "what": "rear beam, mag-side slot"},
         f"RB-{far}": {"beam": rb, "nuts": [p["oc_hr_x"], p["oc_r1_x"]], "what": "rear beam, far-side slot"},
     }
+
+
+def beam_jig_note(p: dict) -> str:
+    """What the beam cut jig is for: the rear beam is the offcut only while both beams are the same slotted bar."""
+    rest = ("the rear bar is a separate solid bar, cut and drilled to rear_bar/rear_bar.png" if p.get("oc_rb_tap_d")
+            else "the rest is the rear beam")
+    return f"20 x 20 bar: stop wall, saw slot at {p['oc_fb_len']:g} mm (front beam); {rest}"
 
 
 def spacer_lengths(beam: tuple[float, float], nuts: list[float]) -> list[float]:
@@ -200,7 +211,7 @@ def build_tools(p: dict, doc: str) -> dict[str, tuple[bd.Part, str, str]]:
                                  + "; spacers " + ", ".join(f"{sid}{i} {g - TN['len_fit']:.1f}" for i, g in enumerate(gaps, 1)
                                                            if g - TN["len_fit"] >= TN["min_len"]) + " mm, from the heart end")
     out["A3_beam_cut_jig"] = (cut_jig(p["oc_w"], p["oc_fb_len"], f"A3 {tag}"), "PETG",
-                              f"20 x 20 bar: stop wall, saw slot at {p['oc_fb_len']:g} mm (front beam); the rest is the rear beam")
+                              beam_jig_note(p))
     out["A4_pillar_cut_jig"] = (cut_jig(p["act_pillar_d"], p["act_pillar_len"], f"A4 {tag}"), "PETG",
                                 f"10 mm tube: saw slot at {p['act_pillar_len']:g} mm (bedding pillars, cut 2)")
     out["A4_pillar_drift"] = (drift(p, "A4"), "PETG", "pushes each bedding pillar up from the washer seat; pilot in its bore")

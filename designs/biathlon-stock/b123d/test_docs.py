@@ -1,4 +1,4 @@
-"""The documents say what r68 is (#109)."""
+"""The documents say what the current design, r69, is (#109, #132)."""
 
 import re
 from pathlib import Path
@@ -17,7 +17,7 @@ def read(name):
 
 
 def test_revision_default():
-    assert DP.STOCK_REVISION == "r68"
+    assert DP.STOCK_REVISION == "r69"
 
 
 def test_weight_report_matches_the_committed_build(tmp_path):
@@ -45,9 +45,9 @@ def test_no_tpu_or_cross_dowels_in_the_print_settings():
     assert "tpu" not in text and "dowel" not in text
 
 
-def test_brief_describes_r68():
+def test_brief_describes_the_current_revision():
     text = read("brief.md")
-    for word in ("r68", "b123d", "Option C", "1827F", "Not for live ammunition"):
+    for word in ("r69", "b123d", "Option C", "1827F", "Not for live ammunition"):
         assert word in text, word
     assert "cross-dowel" not in text and "dovetail, each with steel bolts" not in text
 
@@ -66,3 +66,18 @@ def test_design_constraints_match_the_model():
     assert "10 × 1.5" not in text
     pillars = next(r for r in text.splitlines() if r.startswith("| ACT-4 |"))
     assert "10 × 1 mm wall" in pillars and "cut 16" in pillars
+
+
+def test_rear_bar_can_be_bought_and_drilled_from_the_documents():
+    import stock_params_eval as SP
+    p = SP.from_export(STOCK / "exports" / "oc8")
+    bar = next(r for r in read("PARTS.md").splitlines() if r.startswith("| 31 |"))
+    for word in ("solid square bar, 20 x 20 mm", "6082-T6", "6061-T6", "certificate", f"cut to {p.oc_rb_len:g} mm", f"drilled {p.oc_rb_tap_d:g} mm", "M5 x 0.8"):
+        assert word in bar, word
+    side = next(r for r in read("PARTS.md").splitlines() if r.startswith("| 21 | Low-head"))
+    assert f"X {p.oc_hr_x:g} both sides" in side
+    rear = next(r for r in read("PARTS.md").splitlines() if r.startswith("| 20 |"))
+    assert f"X {p.oc_r1_x:g}, one each side" in rear
+    guide = read("b123d/PRINT_GUIDE.md")
+    assert f"X {p.rear_split:g} to 44" in guide and "rear_bar.png" in guide
+    assert (B123D / "out/b1/rear_bar/rear_bar.png").exists()

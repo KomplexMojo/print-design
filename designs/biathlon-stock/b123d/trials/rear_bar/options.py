@@ -2,7 +2,8 @@
 
     python3 trials/rear_bar/options.py          # prints the tables
 
-Load: 250 N (25 kg) at the bottom hook's tip, the case that governs. The beam model is the live joint_checks.solve_beam.
+Load: 250 N (25 kg) at the bottom hook's tip, the case that governs. The beam model is the live joint_checks.solve_beam. "Slotted" is
+the r68 bar; the last lines are r69's.
 """
 from __future__ import annotations
 
@@ -11,10 +12,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIVE = HERE.parent.parent
-sys.path[:0] = [str(LIVE), str(HERE)]
+sys.path.insert(0, str(LIVE))
 
-import check as C  # noqa: E402
 import joint_checks as J  # noqa: E402
+
+SOLID_RP02 = 240.0                        # fea_cases.yaml solid_bar
 
 LOAD_N, LOAD_X = 250.0, -450.1            # fea_cases.yaml hook_tip_hang, on b1's fit
 BAR_X0, BAR_X1 = -236.0, -68.0
@@ -73,7 +75,7 @@ def table():
     I, W = sq(19.05)
     add("solid 3/4 inch, 6061-T6", E_AL, I, W, 241, RHO_AL * 19.05 ** 2 * L, note="0.5 mm loose per side: needs its own socket size")
     I, W = sq(20.0)
-    add("solid 20 x 20, 6061-T6, joint face -155 (rb1)", E_AL, I, W, C.SOLID_RP02, RHO_AL * 400 * L, split=-155.0)
+    add("solid 20 x 20, 6061-T6, joint face -155 (rb1)", E_AL, I, W, SOLID_RP02, RHO_AL * 400 * L, split=-155.0)
     add("slotted 6063-T6, joint face -155", E_AL, vI, vW, 170, vm * L, split=-155.0, note="shorter lever")
     return out
 

@@ -291,7 +291,14 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
 - Option C (Darren 2026-12-08, branch claude/option-c-backbone, DESIGN_HISTORY §22): two 20 x 20 slot-6 aluminium beams (one
   500 mm bar cut once at 330) held in the one-piece main body by M5 screws from outside into T-nuts (Darren 2026-12-09: no epoxy, nothing drilled through the extrusion, snap-in caps over every exposed head; DESIGN_HISTORY §22); forestock and rear stock slide on and screw to the
   beams with M5 into T-nuts. No dovetails, joint bolts, grip bolt, tubes or halves; top-loading spare mags; rear joint
-  at X -140; forend tip 495. OPTION_C is the default.
+  at X -140 (r69: -155); forend tip 495. OPTION_C is the default.
+- **Solid rear bar (Darren 2026-12-30 "Build stronger stock", #129 and #132; design revision r69).** Supersedes the slotted rear beam and
+  "nothing drilled through the extrusion" at the rear only. `design_params.SOLID_BAR_ROWS`: solid 20 x 20 x 168 bar in 6082-T6 or 6061-T6
+  with M5 threads (`oc_rb_tap_*`, `parts.solid_bar`), no ribs in its socket and channel; rear joint X -155 (`rear_split`); bottom hook root
+  22 mm deeper on its underside (`hook_root_drop`, `hook_thickness`), nose, tip width and armpit side unchanged; sling-cable tie-off moved
+  with it. `parts.same_both_sides` mirrors the rear stock's better rounded half, because OCCT left one edge square on one side.
+  Longest length of pull kept at r68's 369 (`chk_rear_plate`): longer would fit the plate but hasn't been checked for strength.
+  `SOLID_BAR=0 python3 stock.py --out out/r68` rebuilds r68 exactly. Front beam unchanged.
 
 - Zero supports (Darren 2026-12-10, print guide "Option C print guide (Bambu H2S)", DESIGN_HISTORY §22): goal is a design that
   prints with no support. D1 45 degree roofs past both channel ends (`oc_end_roof_f`, `oc_end_roof_r`); D2 +0.2 mm on the

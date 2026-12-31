@@ -1,6 +1,6 @@
 # biathlon-stock: print settings
 
-How to slice the r68 stock (build b1). Orientation, supports, strength modifiers, seams, annealing and assembly are in
+How to slice the r69 stock (build b1). Orientation, supports, strength modifiers, seams, annealing and assembly are in
 [b123d/PRINT_GUIDE.md](b123d/PRINT_GUIDE.md), which wins over this file.
 
 **Not for live ammunition** until the fit, load and cold tests and a gunsmith's review are done.

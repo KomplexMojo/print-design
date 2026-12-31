@@ -424,19 +424,20 @@ def _side_like(e, s):
 
 
 # ------------------------------------------------------------------------------------------------ option C heart
-def heart_option_c(p, R, h, zero_support=False):
+def heart_option_c(p, R, h, zero_support=False, solid_bar=False):
     """Beam sockets (profile + oc_sock_fit per side, printed ribs in the top, bottom and plate-side slots) and the heart's
-    screws into slide-in T-nuts: X oc_hf_x both flanks (front beam), X oc_hr_x both flanks (rear beam), oc_tf_x from below."""
+    screws into slide-in T-nuts: X oc_hf_x both flanks (front beam), X oc_hr_x both flanks (rear beam), oc_tf_x from below.
+    solid_bar (r69): the rear bar has no slots, so its socket has no ribs and its screws go into threads in the bar."""
     plate = "zp" if p.bolt_dir < 0 else "zn"
     ribs = ("yp", "yn", plate)
     # zero-support D2 (PR 55): the face that is up in print (the open bolt side) stands oc_roof_gap further out
     roof = ("zn" if plate == "zp" else "zp", "oc_roof_gap") if zero_support else None
 
-    def channel(x_plane, length, yc_expr):
+    def channel(x_plane, length, yc_expr, ribs=ribs):
         pts = [(p.ev(u), p.ev(v)) for u, v in OC.channel_points(yc_expr, ribs, "0 mm", "oc_sock_fit", roof)]
         return prism_x(face_yz_sketch(pts), x_plane, length)
     h = K.cut(h, channel(p.oc_fb_x0 - p.oc_end_gap, p.front_split - p.oc_fb_x0 + p.oc_end_gap + 1, "oc_fb_y"))
-    h = K.cut(h, channel(p.rear_split - 1, p.oc_rb_x1 + p.oc_end_gap - p.rear_split + 1, "oc_rb_y"))
+    h = K.cut(h, channel(p.rear_split - 1, p.oc_rb_x1 + p.oc_end_gap - p.rear_split + 1, "oc_rb_y", () if solid_bar else ribs))
 
     rib_in = p.oc_w / 2 - p.oc_rib_h - 1
     seat = p.oc_w / 2 - p.oc_tip + p.oc_hs_len
@@ -493,7 +494,7 @@ def notch_sweep(p):
     return AT.template_for(p).notch_sweep(s_curve)
 
 
-def build(p, zero_support=False, split=False, as_built=False):
+def build(p, zero_support=False, split=False, as_built=False, solid_bar=False):
     """(heart solid, Rounder report). The cradle and lower unit are fused into the main body, as printed.
     split=True (Darren 2026-12-11): (main body, lower unit, Rounder): guard, standing block and grip print apart,
     the lower unit cut off at the main body's underside, same outside shape; parts.lower_joint() adds the key, tongue
@@ -515,8 +516,8 @@ def build(p, zero_support=False, split=False, as_built=False):
         lu = K.cut(K.cut(lu, mc), cyl_y(p.act_screw_rear_x, 0, p.act_cbore_d + 1, -20, -20 - p.wrist_under_y))
         if card_e:
             mc, lu = countersink(p, mc, lu)
-        return finish(p, R, mc, zero_support), lu, R
-    return finish(p, R, K.fuse(mc, lu), zero_support), R
+        return finish(p, R, mc, zero_support, solid_bar), lu, R
+    return finish(p, R, K.fuse(mc, lu), zero_support, solid_bar), R
 
 
 
@@ -580,8 +581,8 @@ def countersink(p, mc, lu):
     return mc.clean(), lu.clean()
 
 
-def finish(p, R, h, zero_support):
-    h = heart_option_c(p, R, h, zero_support)
+def finish(p, R, h, zero_support, solid_bar=False):
+    h = heart_option_c(p, R, h, zero_support, solid_bar)
     if zero_support and "notch_sweep" in p.rows:      # r66 builds; oc8 keeps the square notch end
         h = K.cut(h, notch_sweep(p))
         zh = p.body_width / 2

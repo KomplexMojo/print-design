@@ -9,8 +9,8 @@ inputs. Workflow and per-change checklist: [HANDOFF.md](HANDOFF.md). Design hist
 [DESIGN_HISTORY.md](DESIGN_HISTORY.md). Constraints every change and review is checked against:
 [DESIGN_CONSTRAINTS.md](DESIGN_CONSTRAINTS.md). Printing: [PRINT_GUIDE.md](PRINT_GUIDE.md).
 
-**Current design: r68** (build style D with main-body panels). `out/b1` is its committed build; its invariants report
-says **111 of 111 pass** ([out/b1/invariants.md](out/b1/invariants.md)).
+**Current design: r69** (r68 with a solid rear bar and a deeper bottom hook). `out/b1` is its committed build; its invariants report
+says **112 of 112 pass** ([out/b1/invariants.md](out/b1/invariants.md)).
 
 ## Contents
 
@@ -54,13 +54,13 @@ To change the design, follow the per-change checklist in
 | Term | Meaning |
 |---|---|
 | **oc8** | The last Fusion 360 build, frozen on 2026-12-10. Its export in `../exports/oc8` is the accuracy reference, and its athlete (Darren) is the reference athlete whose fit inputs `stock.py` uses by default. |
-| **Option C** | The stock's layout: main body, forestock and rear stock joined on a 20 × 20 mm aluminium beam (backbone), fixed with M5 screws into T-nuts. |
+| **Option C** | The stock's layout: main body, forestock and rear stock joined on 20 × 20 mm aluminium beams (backbone), fixed with M5 screws: into T-nuts in the slotted front beam, into tapped holes in the solid rear bar (since r69). |
 | **Option D**, **build style D** | Recessed panels on the forestock and main body (design revision r67, main body r68). `OPTION_D=0` builds the earlier style (r66). |
 | **heart** | The main body around the action (`heart.py`): cradle, beam sockets and the lower unit (grip guard and standing block). |
 | **lower unit** | Grip guard plus standing block, under the main body. |
 | **1827F** | The Anschütz 1827 Fortner action. Its action and barrel interfaces are fixed and must fit exactly. |
 | **IBU** | International Biathlon Union. Its rules set the weight, depth and marking checks (`chk_*` and IBU rows in `stock_params.py`). |
-| **r-numbers** (r66, r67, r68) | Design revisions, written into each build's serial (`stock.py --revision`, default r68 with build style D). |
+| **r-numbers** (r66 to r69) | Design revisions, written into each build's serial (`stock.py --revision`, default r69; r68 with `SOLID_BAR=0`). |
 | **PR N**, **card A**, **D3/D4** | Pull requests in this repo, and Darren's decision cards and design items they came from. HANDOFF.md "Decided" has each. |
 | **`m_*`, `r_*`, `chk_*`, `lu_*`, `blk_*`, `tp_*`** | Parameter-name prefixes: measurements, fitted rows, check margins (mm, negative = broken), lower unit, standing block, test prints. See [PARAMETERS.md](PARAMETERS.md). |
 | **X, Y, Z** | Design frame: X forward along the bore (0 at the trigger), Y up, Z to the shooter's right. |
@@ -94,7 +94,8 @@ To change the design, follow the per-change checklist in
 | `lr_check.py` + `lr_baseline.json` | left/right gate: a right-handed build is the mirror image of the left-handed one (marking text and listed residuals excepted) |
 | `sweep.py` | range sweep: builds the fit range's ends and corners, both hands, through every gate (`out/sweep/SWEEP.md`) |
 | `fea_check.py` + `fea_cases.yaml` | advisory FEA strength check (CalculiX + Gmsh): safety factor per load case, heat maps, pocket candidates and move-material suggestions by lever, stress-band layers for `view.py --fea` |
-| `trials/rear_bar/` | test designs only (#129): a stronger rear bar, socket and hook. Not part of the stock; nothing here uses it |
+| `rear_bar.py` | the solid rear bar's drilling drawing, and the break and fit test pieces |
+| `trials/rear_bar/` | how the rear bar design was chosen (#129): options, hand calculations, results of the test design |
 | `weight_estimate.py` | weight and balance estimate (printed parts per print profile, hardware, 1827F rifle parts with sources), IBU 3.5 kg check; `weight.md` / `weight.json`, `"weight"` in the builder's job status |
 | `strength_zones.yaml`, `strength_zones.py` | the one list of zones that print with denser infill, for the print files, the strength check, the weight estimate and the guide |
 | **Accuracy against Fusion oc8** | |
@@ -121,7 +122,7 @@ To change the design, follow the per-change checklist in
     upside down on that face.
   - *Front fixing:* a hooked tab on the leg sits in a slot by the magazine well (`lu_tab_*`). Hook it in and swing
     the grip up.
-  - *Rear fixing:* a DIN 7984 M5 × 12 goes up from a capped counterbore in the rear tab into a T-nut in the rear beam
+  - *Rear fixing:* a DIN 7984 M5 × 12 goes up from a capped counterbore in the rear tab into the tapped rear bar
     (`lu_rs_*`). The rear bedding bolt's washer hole is filled by a printed plug (in `bolt_caps`, `lu_bp_gap`).
   - *Standing block:* splits from the guard on the mount line and a seam 30° off vertical from the leg's foot (no
     sliver). It slides on a 45° dovetail (`lu_dv_*`) and is locked by a DIN 7984 M5 × 20 going up from a capped
@@ -130,6 +131,9 @@ To change the design, follow the per-change checklist in
     `blk_dip_edge_r`), a semicircle seen from the front. The front's print bevel stays.
 - **forestock**: front region, belly, barrel channel, mag pad with 4 slots, harness boss and T-slot, beam channel,
   hand stop nest, IBU marking deboss, build style D recessed panels (face side + nose).
+- **Solid rear bar** (Darren 2026-12-30, design revision r69, `design_params.SOLID_BAR`): a drilled and tapped 20 x 20 bar in place of the
+  slotted rear beam, the rear joint at X -155, a deeper root on the bottom hook. `SOLID_BAR=0 python3 stock.py --out out/r68` builds r68
+  to compare; `rear_bar.py` writes the drilling drawing and two test prints to `out/b1/rear_bar/`.
 - **Build style D** (Darren 2026-12-14, r67): topology-led recessed panels (`design_params.OPTION_D_PANELS`,
   `parts.option_d_panels`). Forestock face side and nose 10 mm deep. Main body both sides (r68) from X 201 back to
   X -88, 4 mm deep from X 50 forward (the IBU sticker sits on that flat floor) easing to 1.5 mm at the rear end,
@@ -329,7 +333,7 @@ Run every gate after `print_export.py` on every change:
 ### Assembly tool set
 
 `python3 tool_set.py out/b1` (issue #89, v1 "Assembly core") writes the printable assembly tools for a build to
-`out/b1/tools/`: one T-nut comb (numbered spacer set) per beam slot that holds nuts, the beam and pillar cut jigs,
+`out/b1/tools/`: one T-nut comb (numbered spacer set) per front-beam slot that holds nuts, the beam and pillar cut jigs,
 the pillar press drift and bed anvil, and the T-nut alignment pin. Every comb length is read from `params.json`, so
 it follows the fit (harness position), the action template and handedness. `test_tool_set.py` checks each train
 fills its slot and centres every nut on its screw. See PRINT_GUIDE "Assembly tool set v1".
@@ -345,9 +349,9 @@ so `invariants.py` reads either) and `build_report.json` (validity, timing, ever
 
 ## Verification
 
-### Current design r68 (out/b1)
+### Current design r69 (out/b1)
 
-**Invariants: 111 of 111 pass** ([out/b1/invariants.md](out/b1/invariants.md)). How the current parts differ from
+**Invariants: 112 of 112 pass** ([out/b1/invariants.md](out/b1/invariants.md)). How the current parts differ from
 oc8 is in [out/b1/diff_vs_oc8.md](out/b1/diff_vs_oc8.md); each change and its reason is in HANDOFF.md "Decided".
 
 ### oc8 as built vs Fusion oc8 (out/oc8/verify.md)

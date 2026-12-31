@@ -6,9 +6,9 @@ Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49
 
 ## Fasteners and hardware to buy
 
-**What r68 (Option C) uses:** item 1; item 8, the two M5 x 20 only; item 9, two nuts; item 10, the two 16 mm
-pillars; both item 21s (the bedding washers and the beam screws); items 18 to 20, 22 to 26, 29 and 30. Items 2 to 7,
-11 to 17, 27 and 28 belong to earlier builds and are not used. DIN 7984 M5 heads take a 3 mm key; M6, 4 mm.
+**What r69 (Option C, solid rear bar) uses:** item 1; item 8, the two M5 x 20 only; item 9, two nuts; item 10, the two 16 mm
+pillars; both item 21s (the bedding washers and the beam screws); items 18 to 20, 22 to 25, 29, 30 and 31. Items 2 to 7,
+11 to 17, 26, 27 and 28 belong to earlier builds and are not used. DIN 7984 M5 heads take a 3 mm key; M6, 4 mm.
 
 | # | Item | Standard | Size | Qty | Where it goes | Set by |
 |---|---|---|---|---|---|---|
@@ -30,33 +30,38 @@ pillars; both item 21s (the bedding washers and the beam screws); items 18 to 20
 | 15 | Structural epoxy (option B) | 2-part, for nylon/CF (e.g. 3M DP8005 or Loctite EA 9466 after a primer test) | about 10 ml | 1 | Cut faces of the three halves pairs and the four tube bores | |
 | 16 | ~~Structural epoxy (all builds)~~ | removed 2026-12-10 | | 0 | Darren: no epoxy on the action pillars. Item 21 (washer on a printed shoulder) holds the stock instead. The pillars are a plain press fit | |
 | 17 | Hand reamers (option B, tool) | 12 H7 and 8 H7 | | 1 each | Ream the face-side tube bores in the forestock and butt halves after printing (printed `ob_ream` 0.3 mm undersize, F-06) | `ob_ream`, `ob_tube_play` |
-| 18 | Aluminium V-slot profile (option C) | 20 x 20 V-slot (2020), nominal sizes: slot 6.2 at the throat, 9.2 at the face, 1.8 lips, 6 deep, 4.2 centre bore; Darren has it (measured 19.85 across, 2026-12-08) | one 500 mm bar, ONE cut at 330 mm: front beam 330, rear beam the rest (about 168; its channel takes 167 to 169) | 1 | Backbone: front beam X 140 to 470 at Y -29, rear beam X -236 to -68 at Y -36; each bonded into the main body and screwed into the forestock / rear stock | `oc_fb_len`, `oc_rb_len`, `oc_w`, `oc_slot_w` |
-| 19 | Slide-in T-nut (option C) | M5, 2020 V-slot, 15 x 10 x 4.2 (Darren has them, measured 2026-12-08) | | 8 | One per beam screw. They do not pass the slot opening: slide them in from the beam's free end before the forestock or rear stock goes on, and line each up through its screw hole | `oc_tip` |
-| 20 | Low-head socket cap screw (option C) | DIN 7984, M5 x 10 (3), M5 x 12 (1), M5 x 16 (1), M5 x 20 (2), M5 x 35 (1), A2 | head 8.5 x 3.5 mm, 3 mm key | 8 | Forestock: F1 x 20 (X 228, underside), F3 x 10 (X 300, underside), sling bolt x 35 (up through the hand stop), F4 x 16 (through the harness track's floor). Rear stock: R1 x 10 (2: X -157, one each side; x 12 before the caps), R2 x 12 (X -190, underside), R3 x 20 (X -226, underside). All heads recessed | `oc_f1_len` ... `oc_r3_len`, `sling_bolt_len` |
-| 21 | Low-head socket cap screw (option C) | DIN 7984, M5 x 12 (4), M5 x 20 (1), A2 | head 8.5 x 3.5 mm, 3 mm key | 5 | Hold both beams in the heart (Darren 2026-12-09: no epoxy, nothing through the extrusion; each screw comes in from outside into a T-nut). Side screws x 12: X 207 both sides (front beam), X -104 both sides (rear beam); every side screw has a twin at the same X on the other side (Darren 2026-12-09). Underside x 20: X 150, front beam's bottom slot | `oc_hs_len`, `oc_hf_x`, `oc_hr1_x`, `oc_hr2_x`, `oc_tf_len` |
-| 22 | Slide-in T-nut (option C) | as item 19 | | 5 | For item 21; slide them into the beams' ends that go into the heart before fitting each beam | |
+| 18 | Aluminium V-slot profile (option C) | 20 x 20 V-slot (2020), nominal sizes: slot 6.2 at the throat, 9.2 at the face, 1.8 lips, 6 deep, 4.2 centre bore; Darren has it (measured 19.85 across, 2026-12-08) | cut to 330 mm | 1 | Front beam, X 140 to 470 at Y -29, screwed into the main body and the forestock. **Since r69 the rear beam is item 31, not the rest of this bar** (r68: rear beam about 168 from the same 500 mm bar). Its temper is unknown; whether to replace it with a certified one is still open (#129) | `oc_fb_len`, `oc_w`, `oc_slot_w` |
+| 19 | Slide-in T-nut (option C) | M5, 2020 V-slot, 15 x 10 x 4.2 (Darren has them, measured 2026-12-08) | | 4 (r68: 8) | One per forestock screw into the front beam: F1, F3, sling bolt, F4. The rear stock's screws go into the threads in item 31. They do not pass the slot opening: slide them in from the beam's free end before the forestock or rear stock goes on, and line each up through its screw hole | `oc_tip` |
+| 20 | Low-head socket cap screw (option C) | DIN 7984, M5 x 10 (3), M5 x 12 (1), M5 x 16 (1), M5 x 20 (2), M5 x 35 (1), A2 | head 8.5 x 3.5 mm, 3 mm key | 8 | Forestock: F1 x 20 (X 228, underside), F3 x 10 (X 300, underside), sling bolt x 35 (up through the hand stop), F4 x 16 (through the harness track's floor). Rear stock, into the threads in item 31: R1 x 10 (2: X -172, one each side, r68 X -157; x 12 before the caps), R2 x 12 (X -190, underside), R3 x 20 (X -226, underside). All heads recessed | `oc_f1_len` ... `oc_r3_len`, `sling_bolt_len` |
+| 21 | Low-head socket cap screw (option C) | DIN 7984, M5 x 12 (4), M5 x 20 (1), A2 | head 8.5 x 3.5 mm, 3 mm key | 5 | Hold both beams in the heart (Darren 2026-12-09: no epoxy, nothing through the front extrusion; each screw comes in from outside). Side screws x 12: X 207 both sides (front beam, T-nuts), X -111.5 both sides (rear bar, its own threads since r69; r68 X -104); every side screw has a twin at the same X on the other side (Darren 2026-12-09). Underside x 20: X 150, front beam's bottom slot | `oc_hs_len`, `oc_hf_x`, `oc_hr1_x`, `oc_hr2_x`, `oc_tf_len` |
+| 22 | Slide-in T-nut (option C) | as item 19 | | 3 (r68: 5) | For item 21's three screws into the front beam; slide them into its heart end before fitting it | |
 | 23 | Threadlocker (option C) | Loctite 243 (medium strength, oil tolerant) | a drop | 1 | Items 20 and 21 | |
 | 24 | Bolt cap (option C, printed) | ASA, 9.3 mm disc x 2 mm with a 0.3 mm snap bead, one per exposed screw head | | 15 | Darren 2026-12-09: snaps into each counterbore 0.3 mm past the head (heart 5, forestock F1, F3, sling bolt, rear stock R1 both sides, R2, R3, grip guard rear screw, standing block lock); pry out with a pick for service. Component `bolt_caps`, print as a batch | `oc_cap_*` |
-| 25 | Low-head socket cap screw (grip guard rear) | DIN 7984, M5 x 12, A2 | head 8.5 x 3.5 mm, 3 mm key | 1 | Darren 2026-12-11: up from a capped counterbore in the grip's rear tab at X -95 (not through the grip) into item 26 in the rear beam's bottom slot. Capped with one item 24 cap | `lu_rs_x`, `lu_rs_len` |
-| 26 | Slide-in T-nut (grip guard rear) | as item 19 | | 1 | For item 25: slide it into the rear beam's front end (bottom slot) with the item 22 nuts before the beam goes in | `lu_rs_x` |
+| 25 | Low-head socket cap screw (grip guard rear) | DIN 7984, M5 x 12, A2 | head 8.5 x 3.5 mm, 3 mm key | 1 | Darren 2026-12-11: up from a capped counterbore in the grip's rear tab at X -95 (not through the grip) into the thread in the rear bar's underside (r68: into item 26). Capped with one item 24 cap | `lu_rs_x`, `lu_rs_len` |
+| 26 | ~~Slide-in T-nut (grip guard rear)~~ | removed in r69 | | 0 | Item 25 goes into the rear bar's own thread | |
 | 27 | ~~Low-head socket cap screw (grip guard front)~~ | removed 2026-12-11 | | 0 | Darren (card): a hooked tab on the guard's front leg, in a slot in the main body, holds the front instead | |
 | 28 | ~~Hex nut (grip guard front)~~ | removed 2026-12-11 | | 0 | With item 27 | |
 | 29 | Low-head socket cap screw (standing block lock) | DIN 7984, M5 x 20, A2 | head 8.5 x 3.5 mm, 3 mm key | 1 | Darren 2026-12-12: up from a capped recess in the standing block's underside, through the dovetail tail into item 30 in the mount. Capped with one item 24 cap | `lu_ss_x`, `lu_ss_len` |
 | 30 | Square nut (standing block lock) | DIN 562, M5, A2 | 8 mm square, 2.5 mm thick | 1 | Darren 2026-12-12: slides into a slot in the block mount from the mount's rear face (under the trigger guard) before the block goes on; it bears on the mount's own plastic | `lu_tb_nut_s`, `lu_tb_nut_m`, `lu_lk_skin` |
+| 31 | **Solid rear bar** (r69, Darren 2026-12-30) | Buy by these words: "solid square bar, 20 x 20 mm, aluminium 6082-T6 (EN AW-6082 T6) or 6061-T6 / 6061-T6511, with a material certificate (EN 10204 type 3.1 or a mill test report)" | 20 x 20 mm, cut to 168 mm; drilled 4.2 mm and tapped M5 x 0.8 to the drawing `b123d/out/b1/rear_bar/rear_bar.png` | 1 | X -236 to -68 at Y -36: 87 mm in the main body, 81 mm in the rear stock. Replaces the slotted rear beam and its 7 T-nuts | `oc_rb_len`, `oc_w`, `oc_rb_tap_d`, `oc_rb_tap_depth` |
+| 32 | Tools for item 31 | – | 4.2 mm drill, M5 x 0.8 tap, tapping fluid | 1 each | PRINT_GUIDE.md, "Rear bar and its test pieces" | |
 
 Notes:
+- **Buying item 31.** It must say T6, T651 or T6511: not "aluminium" alone, not 6063, not without a temper. It must measure
+  19.8 to 20.0 mm across, so not 3/4 inch (19.05). One listing found in a web search, not opened: RS PRO square bar 6082-T6,
+  20 x 20 mm, 1 m, RS stock number 136-8736.
 - **Grip guard and standing block (Darren 2026-12-11).** Grip, trigger guard and standing block form one lower
   assembly. The grip keeps its original shape; a small sweep at its back runs into a rear tab under the wrist (up to 5 mm
   proud of the underside) and the grip guard's top plugs 6 mm into a pocket in the main body (the pocket walls locate it and hide the seam).
   It clips in at the front by a hooked tab in a slot by the magazine well and is held at the rear by one capped
   screw (item 25) up through the rear tab into the rear beam. The standing block slides onto the guard's front on a
   45 degree dovetail and is locked by a cap screw (item 29) up from its underside into a square nut (item 30) held in the mount.
-  Fit order: T-nut (item 26) into the rear beam with the others, beams in, action in with both bedding bolts, push
+  Fit order: beams in, action in with both bedding bolts, push
   the printed bore plug (in `bolt_caps`) up into the rear bolt's washer hole, slide item 30 into the mount's slot from its
   rear face, slide the block on and fit item 29 and its cap, hook the guard's front tab into its slot, swing the grip up into its pocket, then
   item 25 and its cap. Loctite 243 on all.
 - **Option C beams are screwed, not bonded (Darren 2026-12-09).** Items 21 to 24 replace the beam epoxy. Nothing is
-  drilled through the extrusion: slide the five T-nuts (item 22) into each beam's heart end, push the beam into its socket,
+  drilled through the front extrusion; the solid rear bar has its own threads (r69). Slide the three T-nuts (item 22) into the front beam's heart end, push the beam into its socket,
   line the nuts up through the holes and fit the screws with Loctite 243. Then snap a cap (item 24) over every exposed
   head. Item 16 (pillar epoxy) was removed on 2026-12-10 (item 21).
 - **Option C (Darren 2026-12-08, README §22).** Items 18 to 24 replace items 2 to 7 (joint bolts, nuts, disc springs,
@@ -132,7 +137,7 @@ No bought tools: a hacksaw and a 4 mm hex key do the rest. Generated per build b
 
 | Tool | Count | Material | Driven by |
 |---|---|---|---|
-| A1 T-nut comb spacers (stay in the beam slots for good, one numbered set per slot with nuts) | 6 sets, 20 spacers in b1 (14 T-nuts, one per beam screw) | PETG | `oc_fb_x0/x1`, `oc_rb_x0/x1`, `oc_tf_x`, `oc_f1_x`, `oc_f3_x`, `sling_hole_x`, `harness_front_position`, `oc_hf_x`, `oc_hr_x`, `oc_r1_x`..`oc_r3_x`, `lu_rs_x`, `mag_side`; T-nut item 19 |
+| A1 T-nut comb spacers (stay in the beam slots for good, one numbered set per slot with nuts) | 3 sets, 10 spacers in b1 (7 T-nuts, one per front beam screw; the solid rear bar needs none) | PETG | `oc_fb_x0/x1`, `oc_tf_x`, `oc_f1_x`, `oc_f3_x`, `sling_hole_x`, `harness_front_position`, `oc_hf_x`, `mag_side`; T-nut item 19 |
 | A3 Beam cut jig (saw slot at the front beam length) | 1 | PETG or PLA | `oc_fb_len`, `oc_w` |
 | A4 Pillar cut jig, press drift, bed anvil | 1 each | PETG or PLA | `act_pillar_len`, `act_pillar_d`, `act_pillar_id`, `act_cbore`, `act_cbore_d`, `act_bed_r` |
 | A5 T-nut alignment pin | 1 | PETG | `cap_screw_d` |

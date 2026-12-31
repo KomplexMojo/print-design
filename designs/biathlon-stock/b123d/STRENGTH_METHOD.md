@@ -15,8 +15,8 @@ All inputs are in `fea_cases.yaml`; the gate is a safety factor (SF) of 2.0 (`se
 | Each printed part under each load | Linear finite elements: CalculiX, 10-node tetrahedra | `fea_check.py` |
 | Aluminium beams, socket pressure | Bending beam on one-way springs with the fit's play | `joint_checks.py` `solve_beam` |
 | Socket and channel walls | Finite elements, loaded with the pressure from that beam model | `fea_check.py` `beam_loads` |
-| Screws, T-nuts, slot lips, head seats | Shear area, cantilever and bearing formulas | `joint_checks.py` |
-| Slip along the beams | Screw clamp x friction | `joint_checks.py` `slip` |
+| Screws, T-nuts, slot lips, threads in the rear bar, head seats | Shear area, cantilever and bearing formulas | `joint_checks.py` |
+| Slip along the beams | Screw clamp x friction. At the solid rear bar the screws then stand in the way: bearing on the print, bending of the screw, one screw taking it all | `joint_checks.py` `slip` |
 | Standing block dovetail | Bending and tension at the neck, shear of the lips, plus two finite element cases | both |
 | Drops | Elastic energy: weight x height = energy stored at the strength limit | `joint_checks.py` `drop_height` |
 
@@ -46,8 +46,9 @@ in 163 as reported from issue #124 (off by 3 % to 16000 %), where one more was o
 | Input | Value | Where it comes from |
 |---|---|---|
 | Every load | see `why` in `fea_cases.yaml` | Estimates. 250 N hook and 221 N harness are the project's own figures (JNT-9). None is measured |
-| Bar yield | 110 MPa, 170 if T6 | **Unconfirmed.** Minimums for 6063-T5 and T6 from memory. The drawings name 6063 but no temper; the gate uses T5 |
-| Bar section modulus | 653 mm³ | **Unconfirmed.** Lowest of three makers' figures seen in a search summary. The CAD bar gives 875, without the cavity behind the slot lips; with it about 704 |
+| Front bar yield | 110 MPa, 170 if T6 | **Unconfirmed.** Minimums for 6063-T5 and T6 from memory; web search results agree. The drawings name 6063 but no temper; the gate uses T5. At T4 (65 MPa) the front bar would give 1.09 for the side knock |
+| Rear bar yield (r69, solid) | 240 MPa | **Unconfirmed.** 6061-T6 (241) and 6082-T6 bar (250) minimums from web search results; the pages were not opened. The bar's own certificate settles it |
+| Front bar section modulus | 653 mm³ | **Unconfirmed.** Lowest of three makers' figures seen in a search summary. The CAD bar gives 875, without the cavity behind the slot lips; with it about 704 |
 | PAHT-CF, PETG, PLA strengths | `materials:` | Already in the repo, "data sheet, dry, rounded down". Not re-checked against the sheets |
 | Layer shear strength `T_z` | 22 MPa PAHT-CF | In the repo without a source; data sheets do not give it |
 | Infill law | d², d^1.5 | General cellular-solid scaling. Not measured for these prints |
@@ -78,6 +79,11 @@ Tests: `test_joint_checks.py`, `test_fea_check.py`.
 | Stored energy | Hand values along, across and in shear on the layers; the soft-core bar | 0.1 % |
 | Right-handed stock's main body, all 7 cases | The left-handed one, a mirror image meshed apart | About 5 %: 1.57 against 1.56 at the socket, 1.88 against 1.95 |
 | Rear stock mesh, 78k against 217k elements | Same case, older stress averaging on the finer mesh | SF 10.15 against 10.57 |
+
+**The rows above and the table below are r68's.** r69 was solved twice for each hand, meshed afresh each time: the socket
+case gave 2.41 to 2.51 and the hook in the PETG proof load 2.26 to 2.42. Take the lower ends. The same case on the test design r69 follows (rb1, #129; same socket) gave 2.55 with the softest assumed wall, 2.14
+with the stiffest, 2.05 with the stiffest and a 0.9 mm mesh, and 2.33 to 2.46 across mesh sizes. The rear bar by hand: 250 N x 295 mm /
+1333 mm³ = 55 MPa in the rear bar, SF 4.3.
 
 The weakest socket case (`rear_socket_hook_down`) against its assumptions, before the strength zones counted (#107; with them
 it is 1.51 to 1.58, depending on the mesh). A zone round the whole mouth, X -141 to -100 at 100 %, gave 1.63: the walls and

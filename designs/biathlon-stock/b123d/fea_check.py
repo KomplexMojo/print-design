@@ -779,7 +779,8 @@ def beam_loads(m: PartMesh, cs, cfg, P, mat, own):
     else:
         load = J["systems"][j["system"]]
     jd, _, _, res, _, _ = JC.solve_system(cfg, P, mat, None, load=load)
-    half, slot = J["half_w"], J["beam"]["mouth"] / 2
+    bar = JC.bar_of(cfg, P, j["name"])
+    half, slot = J["half_w"], bar["mouth"] / 2
     x_in = jd["face_x"] - jd["out"] * jd["socket_len"]                # the beam's inner end
     out, left = {}, 0.0
     for ax, b in res.items():
@@ -799,7 +800,7 @@ def beam_loads(m: PartMesh, cs, cfg, P, mat, own):
             c = m.nodes[m.tris]                                         # (F, 6, 3)
             face = np.all((np.abs(c[:, :, i] - (c_i + sg * half)) < 0.45) & (np.abs(c[:, :, o] - c_o) < half + 0.6)
                           & (c[:, :, 0] > lo - 0.6) & (c[:, :, 0] < hi + 0.6), axis=1)
-            fn = lambda pts: np.where(np.abs(pts[:, o] - c_o) >= slot, np.interp(pts[:, 0], X, on), 0.0) / J["beam"]["bearing_w"]
+            fn = lambda pts: np.where(np.abs(pts[:, o] - c_o) >= slot, np.interp(pts[:, 0], X, on), 0.0) / bar["bearing_w"]
             sh = pressure_shares(m.nodes, m.tris[face], fn) if face.any() else {}
             tot = sum(sh.values())
             if tot <= 0:

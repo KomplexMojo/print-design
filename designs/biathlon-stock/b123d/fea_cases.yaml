@@ -295,6 +295,18 @@ joints:
     mouth: 9.2            # MODEL oc_v_w
     cavity: 11.0          # MODEL (oc_slot_d note)
     bearing_w: 10.8       # mm of each 20 mm face that can press on the print: the slot's 9.2 mm mouth carries nothing
+  solid_bar:              # r69's rear bar (#132): solid 20 x 20 in 6082-T6 or 6061-T6, drilled and tapped. What differs from `beam`
+    threaded: true        # the screws go into the bar, no T-nuts
+    I: 13333              # mm4, 20^4 / 12
+    W: 1333               # mm3, 20^3 / 6. The holes near the joint sit on the neutral axis; the lower ones are where the moment is small
+    A: 400
+    Rp02: 240             # MPa. WEB: 6061-T6 241 (Aluminum Association table 11.1), 6082-T6 bar up to 20 mm 250 (EN 755-2), rounded
+                          # down. Pages not opened. The bar's own certificate settles it
+    Rp02_T6: 240
+    Rp02_source: "solid 6061-T6 or 6082-T6 bar, minimum, rounded down; from web search results, the certificate must confirm it"
+    Rm: 260               # MPa, 6061-T6, WEB (38 ksi = 262)
+    mouth: 0.0            # no slot: the whole face presses
+    bearing_w: 20.0
   foundation:             # wall stiffness, N/mm per mm of beam, as a fraction of the part's lower E. ASSUMED range
     low: 0.2              # infill close behind a thin wall
     nominal: 0.5          # strip on a deep solid, usual 0.5 to 1
@@ -324,7 +336,7 @@ joints:
   defs:                   # face_x: the joint face; yc, zc: beam centre; gaps per side
     front: {part: forestock, out: 1, face_x: front_split, yc: oc_fb_y, zc: 0, socket_len: front_split - oc_fb_x0,
             channel_len: oc_fb_x1 - front_split, socket_gap: oc_sock_fit, channel_gap: oc_fit}
-    rear: {part: rear_stock, out: -1, face_x: rear_split, yc: oc_rb_y, zc: 0, socket_len: oc_rb_x1 - rear_split,
+    rear: {part: rear_stock, bar: {use: solid_bar, needs_param: oc_rb_tap_d}, out: -1, face_x: rear_split, yc: oc_rb_y, zc: 0, socket_len: oc_rb_x1 - rear_split,
            channel_len: rear_split - oc_rb_x0, socket_gap: oc_sock_fit, channel_gap: oc_fit}
   systems:                # force (N) at a point; forces are those of the load case of the same name
     harness_hang: {joint: front, force: [200, 0, "100 * face_side"], at: [harness_front_position, mini_y, "face_side * 30"],
@@ -352,15 +364,16 @@ joints:
     grip_screw:           # grip pulled down 100, pushed forward 150, sideways 60 at mid grip; the front tab is the pivot,
                           # the guard's 32 mm width resists the roll. Worst signs of grip_torque's force
       {pull: "(100 * (guard_front_x + 2 + 57) + 150 * 54) / (guard_front_x + 2 - lu_rs_x) + 60 * 56 / (guard_width / 2)",
-       seat_t: "-49 - (oc_rb_bot + oc_tip - lu_rs_len)", why: "grip_pull on the grip guard's M5 x 12"}
+       seat_t: "-49 - (oc_rb_bot + oc_tip - lu_rs_len)", bar: rear, why: "grip_pull on the grip guard's M5 x 12"}
     block_lock:           # the block rocking sideways, all of it on the lock screw (the dovetail would share)
       {pull: "150 * (block_height - blk_mount_y) / (guard_width / 2)", seat_t: "lu_ss_len - 2.5 - lu_lk_skin - lu_dv_h", nut: square,
        why: "block_side on the block's M5 x 20 and square nut"}
   slip_groups:            # screws that hold each part on its beam against the largest pull that opens the joint
     front_forestock: {joint: front, n: 4, why: "F1, F3, sling bolt, F4"}
     front_main_body: {joint: front, n: 3, why: "two side screws and the underside screw"}
-    rear_rear_stock: {joint: rear, n: 4, why: "R1 both sides, R2, R3"}
-    rear_main_body: {joint: rear, n: 2, why: "two side screws (the grip guard's screw is not counted)"}
+    # wall: how much of the hole's length stands against the screw, from the bar's face to under the head (used with a solid bar)
+    rear_rear_stock: {joint: rear, n: 4, wall: "oc_r1_len - oc_tip - oc_fit", gap: oc_fit, why: "R1 both sides, R2, R3"}
+    rear_main_body: {joint: rear, n: 2, wall: "oc_hs_len - oc_tip - oc_sock_fit", gap: oc_sock_fit, why: "two side screws (the grip guard's screw is not counted)"}
   dovetail:
     side: 150             # N at the block's lowest edge. ASSUMED, as the other knocks
     pull: 45              # N, the rifle's weight hanging on the block

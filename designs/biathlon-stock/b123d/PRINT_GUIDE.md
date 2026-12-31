@@ -40,16 +40,16 @@ Pictures of each part on its plate, in print orientation: `out/b1/print/plates.p
 
 | Plate | Part | Position | Turn on the plate | Size on the plate (mm) | Overhang area |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Main body (heart) | Bottom down, the underside ahead of the grip on the plate (the same for either hand; Darren 2026-12-14) | 28.5 degrees | 335.8 x 213.3, 61 tall | 160 cm² (about 75 cm² of it on visible faces, accepted: see below) |
+| 1 | Main body (heart) | Bottom down, the underside ahead of the grip on the plate (the same for either hand; Darren 2026-12-14) | 34 degrees | 334.7 x 248.4, 61 tall | 172 cm² (about 82 cm² of it on visible faces, accepted: see below) |
 | 2 | Forestock | Upright on its joint face, beam channel open at the bottom | none | 64 x 61, 279 tall | 25 cm² |
-| 3 | Rear stock | Upright on its joint face, butt at the top | none | 50 x 197, 315 tall | 46 cm² |
+| 3 | Rear stock | Upright on its joint face, butt at the top | none | 50 x 210, 300 tall | 43 cm² |
 | 4 | Hand stop | Upright, stop face on the plate (least overhang) | none | 45 x 29, 80 tall | 8.5 cm² |
 | 6 | Grip guard (grip, trigger guard, mount plate, rear tab) | Upside down on its stock face, grip base at the top | none | 173 x 36, 106 tall | 20 cm² (17 of it the trigger opening floor, inside the guard) |
 | 6 | Standing block | On its front face, palm saddle to the side | none | 39 x 34, 70 tall | 2.6 cm² (1.4 of it on hidden faces in the lock recess) |
 | 4 | Bungee clamp bar | Flat | none | 12 x 43, 6 tall | 0 |
 | 5 | 15 bolt caps and the bedding-bolt bore plug (ASA) | Flat, outer face down, 20 mm grid | none | 110 x 53, 15 tall (the plug; caps 2 tall) | 1.3 cm² |
 
-The main body at 28.5 degrees leaves only about 2 mm a side along the plate's X edge (336 of 340 mm). Only a 34 cm² strip of its underside (X 50 to 212) touches the plate and the wrist behind the grip stands on support, so watch the first layers: use no brim or 2 mm at most, add mouse ears (brim ears) at both ends, glue the plate and soak the chamber the full 15 min. The caps are ASA, so they run on their own plate or with other ASA parts.
+The main body at 34 degrees leaves only about 2.5 mm a side along the plate's X edge (335 of 340 mm). Only a 34 cm² strip of its underside (X 50 to 212) touches the plate and the wrist behind the grip stands on support, so watch the first layers: use no brim or 2 mm at most, add mouse ears (brim ears) at both ends, glue the plate and soak the chamber the full 15 min. The caps are ASA, so they run on their own plate or with other ASA parts.
 
 Why these positions:
 
@@ -68,12 +68,12 @@ Support marks are fine on hidden faces (internal faces, joints, pockets, faces c
 
 | Zone | Where (stock frame) | b1 |
 | --- | --- | --- |
-| Wrist underside behind the grip | X -140 to 44, Y -55 to -50 | Support (enforcer). It stands 7 to 11 mm above the plate. Visible from below; accepted by Darren 2026-12-14. |
+| Wrist underside behind the grip | X -155 to 44, Y -56 to -50 | Support (enforcer). It stands 6 to 11 mm above the plate. Visible from below; accepted by Darren 2026-12-14 up to X -140, and 2026-12-31 for r69's 15 mm more (50.0 cm²). |
 | Lower part of the bottom edge rounds ahead of the grip | X 46 to 215, both sides, first 5 mm | Support or let it droop slightly; accepted by Darren 2026-12-14. |
 | Grip guard pocket roof, rear tab slot and front tab slot | X -119 to 54, Y -49 | Support (hidden by the grip guard). |
-| Front and rear beam socket roofs | X 140 to 215 and -140 to -68 | Support inside the socket (hidden by the beam). |
+| Front and rear beam socket roofs | X 140 to 215 and -155 to -68 | Support inside the socket (hidden by the beam). |
 | Action inlet and mag well roofs | X 27 to 129, Y -31 | Support, hidden under the action. |
-| Side screw counterbores (horizontal in this position) | X 207, -104 | Support inside (hidden by the caps). |
+| Side screw counterbores (horizontal in this position) | X 207, -111.5 | Support inside (hidden by the caps). |
 | Option D side panels, both sides (Darren 2026-12-14) | X 201 back to X -88 | None: the floor is a wall, the top wall leans 45 degrees, the bottom and end walls stand square. 4 mm deep from X 50 forward (the IBU sticker goes on that flat floor, X 150 to 200), easing to 1.5 mm at the rear end. |
 
 ### Forestock (upright)
@@ -181,10 +181,10 @@ face 45 degrees or steeper (the script fails otherwise). No supports, 0.2 mm lay
 
 | Tool | What it does |
 | --- | --- |
-| A1 T-nut combs (6 sets) | One numbered spacer set per beam slot that holds T-nuts (FB/RB = front/rear beam, B/L/R = bottom/left/right slot, numbered from the beam's heart end). Load spacer 1, nut, spacer 2, nut... from the heart end before the beam goes in; the train stops 0.5 mm short of the far end and stays in the slot for good, holding every nut under its screw. PETG (not PLA): they stay in the stock. Print a short one first to check it slides in the slot's cavity like a T-nut. |
-| A3 Beam cut jig | Open channel for the 20 x 20 bar, stop wall at one end, saw slot at the front beam length (330). One hacksaw cut of the 500 mm bar; the rest is the rear beam. 335 mm long, so it lies across the plate. |
+| A1 T-nut combs (3 sets) | One numbered spacer set per slot of the front beam that holds T-nuts (FB = front beam, B/L/R = bottom/left/right slot, numbered from the beam's heart end). Load spacer 1, nut, spacer 2, nut... from the heart end before the beam goes in; the train stops 0.5 mm short of the far end and stays in the slot for good, holding every nut under its screw. PETG (not PLA): they stay in the stock. Print a short one first to check it slides in the slot's cavity like a T-nut. |
+| A3 Beam cut jig | Open channel for the 20 x 20 bar, stop wall at one end, saw slot at the front beam length (330). One hacksaw cut of the slotted bar. The rest is no longer the rear beam: since r69 that is a separate solid bar, cut and drilled to its drawing ("Rear bar and its test pieces"). 335 mm long, so it lies across the plate. |
 | A4 Pillar cut jig, drift, anvil | Channel for the 10 mm tube with a saw slot at 16 mm (cut 2). The anvil sits in the action bed; the drift goes up the washer counterbore from below (pilot in the tube's bore) and presses each pillar until it stops on the anvil, flush with the bed. |
-| A5 Alignment pin | Its tapered tip goes through a screw hole into the T-nut's thread to line the nut up; take it out and fit the screw. |
+| A5 Alignment pin | Its tapered tip goes through a screw hole into the T-nut's thread to line the nut up (front beam only); take it out and fit the screw. |
 
 Set **Max bridge length** to 25 mm so the slicer never adds support under a bridge you meant to print. Where a support remains, use **Support for PA/PET** as the interface only (2 layers, top Z distance 0) and the part material for the support body.
 
@@ -243,8 +243,8 @@ The print files of these parts already hold these zones as modifiers, for the pr
 | Main body | Wrist and grip root | box, X -105 to -30 | 60 % gyroid |
 | Main body | Front side screw, right | cylinder 20 mm across at X 207, Y -29, Z 10 to 26 | 100 % rectilinear |
 | Main body | Front side screw, left | cylinder 20 mm across at X 207, Y -29, Z -26 to -10 | 100 % rectilinear |
-| Main body | Rear side screw, right | cylinder 20 mm across at X -104, Y -36, Z 10 to 26 | 100 % rectilinear |
-| Main body | Rear side screw, left | cylinder 20 mm across at X -104, Y -36, Z -26 to -10 | 100 % rectilinear |
+| Main body | Rear side screw, right | cylinder 20 mm across at X -112, Y -36, Z 10 to 26 | 100 % rectilinear |
+| Main body | Rear side screw, left | cylinder 20 mm across at X -112, Y -36, Z -26 to -10 | 100 % rectilinear |
 | Main body | Underside screw | cylinder 20 mm across at X 150, Z 0, Y -63 to -39 | 100 % rectilinear |
 | Forestock | Hand stop key pocket and sling bolt | box, X 350 to 393, Y -51 to -39, Z -12 to 12 | 100 % rectilinear |
 | Forestock | Harness boss | box, X 360 to 416, Y -41 to -15, Z 18 to 34 | 100 % rectilinear |
@@ -279,7 +279,36 @@ After printing (PAHT-CF):
 2. Remove brim and supports (main body: under the wrist, the bottom edge rounds and inside the sockets and pockets; inside the grip guard's trigger opening). Support for PA/PET peels off by hand; do not pry inside channels.
 3. Anneal at 100 °C for 8 h, part lying on its side on a flat tray, slow ramp both ways.
 4. Check each beam slides in by hand, the hand stop key seats, the grip guard's top plugs into its pocket in the main body and its front tab hooks into its slot and the standing block slides onto its dovetail. If a roof bridge sagged, report the spot and the amount (no sanding: the fix goes into the CAD).
-5. Fit T-nuts (one more in the rear beam's bottom slot for the grip guard), beams, the action and both bedding bolts, then: push the printed bore plug up into the rear bolt's washer hole; slide the square nut into the mount's slot from its rear face, slide the block onto the guard from the front and fit the M5 x 20 up from the block's underside, then its cap; hook the guard's front tab into its slot by the magazine well, swing the grip up into its pocket and fit the M5 x 12 up through the rear tab, then its cap. Then the snap caps. Take the grip guard off before pulling the action.
+5. Slide the T-nuts into the front beam, fit it and the drilled rear bar (next section), the action and both bedding bolts, then: push the printed bore plug up into the rear bolt's washer hole; slide the square nut into the mount's slot from its rear face, slide the block onto the guard from the front and fit the M5 x 20 up from the block's underside, then its cap; hook the guard's front tab into its slot by the magazine well, swing the grip up into its pocket and fit the M5 x 12 up through the rear tab, then its cap. Then the snap caps. Take the grip guard off before pulling the action.
+
+### Rear bar and its test pieces
+
+The rear bar is a solid 20 x 20 mm bar (PARTS.md item 31 has the words to buy it by). Print these first, in the plastic and with the
+settings of the part they stand for. Both are in `out/b1/rear_bar/`, already in print position:
+
+- **`mouth_gauge`:** the first 15 mm of the main body's rear socket. The bar must slide in by hand.
+- **`layer_bar`, three of them:** an arm with its layers across it, like the hook. It shows how well your layers hold.
+
+![Rear bar drawing](out/b1/rear_bar/rear_bar.png)
+
+Making the bar:
+
+1. Cut it to 168 mm and check it slides into `mouth_gauge`.
+2. Put it into the printed main body and rear stock with the joint faces closed. Mark each hole through its printed screw hole, then take the bar out.
+3. Check the marks against the drawing. Drill 4.2 mm, then tap M5. The two side holes go right through and take a screw from each side.
+4. Tighten the screws to 1.0 N·m, no more than 1.15. No T-nuts at the rear.
+
+Breaking `layer_bar`:
+
+1. Wear eye protection. Keep hands, feet, people and pets away from under and beside the load.
+2. Screw the base to the edge of a solid bench so the arm sticks straight out, its thin (8 mm) side upright.
+3. Hang an empty bucket from the hole on a short cord, its bottom no more than 5 cm above a bare floor.
+4. Add water a quarter litre at a time. Step back and wait 10 seconds after each.
+5. Stop when it breaks, cracks or stays bent, or at 6 kg for PETG and 10 kg for PAHT-CF even if it holds.
+6. Weigh the bucket. Strength between layers in MPa = 5.4 x kilograms.
+
+The lowest of the three should hold at least 3.3 kg in PETG (18 MPa) or 6.5 kg in PAHT-CF (35 MPa), the values the strength check
+assumes. If it breaks earlier, don't print the full part yet: the hook is weaker than calculated in the same ratio.
 
 First print to run: the four beam-fit coupons, PLA, to check bridge sag against the 0.1 and 0.2 mm fits before a full part. Each is 40 mm of a b1 part across the closed end of a beam socket or channel, printed the same way up as its parent, with no supports; the main body's two are cut off 8 mm above the beam. Test: the real 20 x 20 bar slides in by hand.
 
@@ -301,14 +330,16 @@ D1 to D4 and D6 are built in b1 ([PR 57](https://github.com/KomplexMojo/print-de
 | D4 | Hand stop printed as its own part, held by the M5 sling bolt plus a printed key (30 x 12 x 4 mm, 0.15 mm a side) into the forestock underside | The 135 mm support under the stop face | Key takes the shear | Fine joint line round the hand-stop root | Built in b1 (reverses r55 fused hand stop) |
 | D5 | Rear stock strength upright: behind the beam, layers run across the struts and hook (PAHT-CF across layers 64 against 88 MPa tensile, 13 against 58 kJ/m² impact) | (strength item) | 100 % modifier and a 250 N hook proof load | None | Decided: upright, proof-load first |
 | D6 | Rear stock echo fork window: rear edge parallel to the butt plate with a 45-degree gable roof, lower edge parallel to the arm; top hook falls to the comb at 45 degrees (35 mm) | The window and comb supports | Neutral | Window echoes the butt plate | Built in b1 |
-| D8 | Grip, trigger guard and standing block as one lower assembly printed in two parts (Darren 2026-12-11, cards E + markup): original grip with a small sweep into a rear tab (Darren 22:22), top countersunk 6 mm into the main body (seam hidden), hooked front tab in a slot by the magazine well, one capped DIN 7984 M5 x 12 up through the rear tab into a rear-beam T-nut; block on a 45 degree dovetail locked by an M5 x 20 up into a nut in the mount; round finger dish in the block top; printed plug fills the rear bedding bolt's washer hole. Grip guard printed upside down on its flat top, trigger opening normal (support inside). | The main body's grip and block flank supports | Rear screw into the rear beam; front tab carries the front | Pocket mouth along the main body's underside; block flare line | Built in b1 (draft PR 63) |
+| D8 | Grip, trigger guard and standing block as one lower assembly printed in two parts (Darren 2026-12-11, cards E + markup): original grip with a small sweep into a rear tab (Darren 22:22), top countersunk 6 mm into the main body (seam hidden), hooked front tab in a slot by the magazine well, one capped DIN 7984 M5 x 12 up through the rear tab into the rear bar (a T-nut until r68); block on a 45 degree dovetail locked by an M5 x 20 up into a nut in the mount; round finger dish in the block top; printed plug fills the rear bedding bolt's washer hole. Grip guard printed upside down on its flat top, trigger opening normal (support inside). | The main body's grip and block flank supports | Rear screw into the rear beam; front tab carries the front | Pocket mouth along the main body's underside; block flare line | Built in b1 (draft PR 63) |
 | D7 | Barrel channel left lip as a 45-degree flat | One hidden support strip | None | Hidden | Rejected: barrel interface is locked |
 
 Result in b1: forestock, rear stock, hand stop, clamp bar and caps print with **zero supports** (watch the 1 cm² rear hook tip); the main body prints bottom down (2026-12-14) with support under the wrist and on the bottom edge rounds (visible, accepted) plus hidden support in the sockets, inlet and grip guard pocket; the grip guard needs support only inside the trigger opening (a less visible face, accepted by Darren 2026-12-11), and the standing block almost none.
 
 ### Rear stock proof load (D5)
 
+**On hold (#117).** Don't do this yet: a qualified person has to review the strength check first.
+
 1. Print the rear stock in PETG at the final walls and infill (100 % behind the beam).
-2. Mount it on the rear beam with the R1 to R3 screws and clamp the beam's front end.
+2. Mount it on the solid rear bar with the R1 to R3 screws and clamp the bar's front end.
 3. Hang 25 kg (250 N) from the hook tip for 1 minute, then from the top hook tip.
 4. Pass: no crack and no permanent set over 1 mm at the tip. Then print in PAHT-CF; otherwise the longer rear beam comes back.

@@ -72,17 +72,32 @@ def beam_screws():
     return out
 
 
-def test_every_beam_screw_has_a_nut():
-    screws, slots = beam_screws(), T.slots(P)
-    assert len(screws) == 14
+def nut_screws():
+    """The beam screws that go into T-nuts: all of them, or only the front beam's when the rear bar is solid and tapped."""
+    return [(sid, x) for sid, x in beam_screws() if sid.startswith("FB") or not P.get("oc_rb_tap_d")]
+
+
+def test_every_beam_screw_has_a_nut_or_a_thread():
+    screws, slots = nut_screws(), T.slots(P)
+    assert len(beam_screws()) == 14                         # 7 in the front beam, 7 in the rear one
+    assert len(screws) == (7 if P.get("oc_rb_tap_d") else 14)
     missing = [(sid, x) for sid, x in screws if not any(abs(n - x) < 0.5 for n in slots[sid]["nuts"])]
     assert not missing, f"screws with no T-nut in the combs: {missing}"
     assert sum(len(s["nuts"]) for s in slots.values()) == len(screws)
 
 
+def test_a_solid_rear_bar_has_no_combs_and_no_offcut():
+    r69 = dict(P, oc_rb_tap_d=4.2)
+    r68 = {k: v for k, v in P.items() if k != "oc_rb_tap_d"}
+    assert sorted(T.slots(r69)) == ["FB-B", "FB-L", "FB-R"]
+    assert sorted(T.slots(r68)) == ["FB-B", "FB-L", "FB-R", "RB-B", "RB-L", "RB-R"]
+    assert "the rest is the rear beam" in T.beam_jig_note(r68)
+    assert "rest is the rear beam" not in T.beam_jig_note(r69) and "solid" in T.beam_jig_note(r69)
+
+
 def test_spacers_clear_every_screw():
     slots = T.slots(P)
-    for sid, x in beam_screws():
+    for sid, x in nut_screws():
         x0, x1 = slots[sid]["beam"]
         d, pos = abs(x - x0), 0.0
         nuts = sorted(abs(n - x0) for n in slots[sid]["nuts"])

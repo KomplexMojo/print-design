@@ -51,7 +51,11 @@ def test_a_zone_adds_its_core_only():
 def test_hardware(res):
     items = {r["item"]: r for r in res["hardware"]}
     beams = [r for r in res["hardware"] if r["item"].startswith("20x20")]
-    assert len(beams) == 2 and sum(r["g"] for r in beams) == pytest.approx(W.VSLOT_G_PER_M * 0.498, abs=2)
+    assert len(beams) == 2
+    slotted, solid = (next(r for r in beams if w in r["item"]) for w in ("V-slot", "solid"))     # r69: slotted front, solid rear
+    assert slotted["g"] == pytest.approx(W.VSLOT_G_PER_M * 0.330, abs=1)
+    assert solid["g"] == pytest.approx(168 * 400 * 2.70e-3, rel=0.03) and solid["g"] < 168 * 400 * 2.70e-3
+    assert items["Slide-in T-nuts M5 (not modelled)"]["count"] == 7
     assert items["Bedding pillars (aluminium tube)"]["count"] == 2
     assert 250 < res["hardware_g"] < 500
 

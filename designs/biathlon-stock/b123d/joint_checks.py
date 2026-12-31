@@ -244,8 +244,16 @@ def joint_loads(jd, force, at):
 
 def joint_def(cfg, P, name):
     jd = cfg["joints"]["defs"][name]
-    d = {k: P.ev(v) for k, v in jd.items() if k not in ("part",)}
+    d = {k: P.ev(v) for k, v in jd.items() if k not in ("part", "bar")}
     return dict(d, part=jd["part"], name=name)
+
+
+def bar_of(cfg, P, end):
+    """The bar at one end of the stock: the slotted beam, or what its joint names under `bar` when the build has that
+    parameter (the solid, tapped rear bar since r69)."""
+    J = cfg["joints"]
+    b = J["defs"][end].get("bar")
+    return dict(J["beam"], **J[b["use"]]) if b and b["needs_param"] in P.values else J["beam"]
 
 
 def solve_system(cfg, P, mat, name, found="nominal", load=None):
@@ -256,13 +264,14 @@ def solve_system(cfg, P, mat, name, found="nominal", load=None):
     force, at = [P.ev(v) for v in sy["force"]], [P.ev(v) for v in sy["at"]]
     planes, pull, twist = joint_loads(jd, force, at)
     k = J["foundation"][found] * min(mat["E_xy"], mat["E_z"])
+    bm = bar_of(cfg, P, sy["joint"])
     clamp = sy.get("clamp")                                  # proof load: the beam's end in a vice, not in the socket
     res = {}
     for ax, (V, a, M) in planes.items():
         if V == 0 and M == 0:
             continue
         L_s = jd["socket_len"]
-        kw = dict(EI=J["beam"]["E"] * J["beam"]["I"], L_socket=L_s, L_free=0.0, L_channel=jd["channel_len"],
+        kw = dict(EI=bm["E"] * bm["I"], L_socket=L_s, L_free=0.0, L_channel=jd["channel_len"],
                   k_socket=k, k_channel=k, V=V, a=a, M=M, gap_socket=jd["socket_gap"], gap_channel=jd["channel_gap"])
         if clamp:
             free = P.ev(clamp["free"])
@@ -274,12 +283,13 @@ def solve_system(cfg, P, mat, name, found="nominal", load=None):
 def run(cfg, P, mat_name, cases=None):
     """Every joint check. cases: fea_check results (for the drops), if any. Plain dict, ready for JSON."""
     J, mat = cfg["joints"], cfg["materials"][mat_name]
-    bm, sf_min = J["beam"], cfg["settings"]["sf_min"]
+    sf_min = cfg["settings"]["sf_min"]
     out = {"material": mat_name, "systems": {}, "fasteners": {}, "slip": {}, "drops": {}, "sf_min": sf_min}
     pulls = {}
     for name, sy in J["systems"].items():
         m_name = sy.get("material", mat_name)
         m = cfg["materials"][m_name]
+        bm = bar_of(cfg, P, sy["joint"])
         worst = None
         for found in ("low", "nominal", "high"):
             jd, force, at, res, pull, twist = solve_system(cfg, P, m, name, found)
@@ -288,7 +298,7 @@ def run(cfg, P, mat_name, cases=None):
                  # in a vice the inner end presses on steel jaws, not on print
                  "bearing": max((max(0.0 if "clamp" in sy else abs(b.p_socket).max(), abs(b.p_channel).max())
                                  for b in res.values()), default=0.0)
-                 / J["beam"]["bearing_w"], "ok": all(b.converged for b in res.values()),
+                 / bm["bearing_w"], "ok": all(b.converged for b in res.values()),
                  "M": (Mv, Mh), "move": {ax: (b.body_y + b.body_slope * jd["out"] * (at[0] - jd["face_x"]))
                                          for ax, b in res.items()}}
             if found == "nominal":
@@ -315,10 +325,13 @@ def run(cfg, P, mat_name, cases=None):
         if "clamp" not in sy:
             pulls[sy["joint"]] = max(pulls.get(sy["joint"], (0.0, "")), (pull, name))
     out["tnut"] = tnut(cfg, mat)
+    grip = {end: tapped(cfg, mat, b) if b.get("threaded") else out["tnut"] for end in J["defs"] for b in [bar_of(cfg, P, end)]}
+    if grip["rear"] is not out["tnut"]:
+        out["tapped"] = grip["rear"]
     for name, fd in J["fasteners"].items():
-        out["fasteners"][name] = fastener(cfg, P, mat, fd, out["tnut"])
+        out["fasteners"][name] = fastener(cfg, P, mat, fd, grip[fd.get("bar", "front")])
     for name, g in J["slip_groups"].items():
-        out["slip"][name] = slip_group(cfg, g, *pulls[g["joint"]], out["tnut"])
+        out["slip"][name] = slip_group(cfg, P, mat, g, *pulls[g["joint"]], grip[g["joint"]])
     dv = J["dovetail"]
     r = dovetail(**{k: P.ev(v) for k, v in dv["sizes"].items()}, side=dv["side"], pull=dv["pull"])
     util = max((r["neck_bending_MPa"] + r["neck_tension_MPa"]) / mat["S_z"], r["lip_shear_MPa"] / mat["T_z"])
@@ -358,6 +371,26 @@ def tnut(cfg, mat):
             "max_torque_Nm": round(head / cfg["settings"]["sf_min"] * sc["K"] * sc["d"] / 1000, 2)}
 
 
+def tapped(cfg, mat, bar):
+    """tnut() for a screw straight into the bar's own thread: no nut to strip, no slot lips to open."""
+    t, sc = cfg["joints"]["tnut"], cfg["joints"]["screw"]
+    counted = max(0.0, t["tip"] - t["lead_loss"])
+    bar_a, scr_a = thread_shear_areas(sc["d"], sc["pitch"], counted)
+    cap = {"bar_thread": bar_a * 0.6 * bar["Rm"], "screw_thread": scr_a * 0.6 * sc["Rm"],
+           "screw_shank": sc["area"] * sc["Rp02"] * sc["head_factor"]}
+    return dict(tnut(cfg, mat), engagement_mm=round(t["tip"], 2), counted_mm=round(counted, 2),
+                capacity_N={k: round(v) for k, v in cap.items()}, weakest=min(cap, key=cap.get), weakest_N=round(min(cap.values())))
+
+
+def screw_stop(pull, n, d, pitch, wall, gap, S_bear, Rp02):
+    """n screws threaded into the bar, standing in the print's holes: the part can only slide on by crushing the print or
+    bending the screws. Each is a cantilever from the bar's face, loaded evenly over the print's wall."""
+    f = pull / n
+    core = d - 1.082532 * pitch
+    bearing, bending = f / (d * wall), f * (gap + wall / 2) / (math.pi * core ** 3 / 32)
+    return {"bearing_MPa": bearing, "bending_MPa": bending, "sf": min(S_bear / bearing, Rp02 / bending)}
+
+
 def fastener(cfg, P, mat, fd, tn):
     """A screw pulled by an outside load: pull / what holds it (threads, lips, head pressing on and punching the print)."""
     sc = cfg["joints"]["screw"]
@@ -377,15 +410,27 @@ def fastener(cfg, P, mat, fd, tn):
             "pass": bool(sf >= cfg["settings"]["sf_min"])}
 
 
-def slip_group(cfg, g, pull, system, tn):
+def slip_group(cfg, P, mat, g, pull, system, tn):
+    """Screws that hold a part on its bar against a pull along it. T-nuts: friction only, on the print and under the lips.
+    Threads in the bar: friction on the print's face, then the screws themselves stand in the way; the gate is on one
+    screw taking it all, because the holes are drilled by hand and won't share evenly."""
     sc, mu, sf_min = cfg["joints"]["screw"], cfg["joints"]["friction"], cfg["settings"]["sf_min"]
-    r = slip(g["n"], tn["clamp_N"] * sc["kept"], mu["print_on_beam"], mu["nut_on_lip"], pull)
-    need = sf_min * pull / (g["n"] * (mu["print_on_beam"] + mu["nut_on_lip"])) / sc["kept"]
-    return {"why": g["why"], "screws": g["n"], "pull_N": round(pull), "from": system,
-            "first_slip_N": round(r["first_slip_N"]), "slide_off_N": round(r["slide_off_N"]),
-            "sf_first_slip": round(r["sf_first_slip"], 2), "sf": round(r["sf_slide_off"], 2),
-            "torque_needed_Nm": round(need * sc["K"] * sc["d"] / 1000, 2), "torque_limit_Nm": tn["max_torque_Nm"],
-            "pass": bool(r["sf_slide_off"] >= sf_min)}
+    threaded = "bar_thread" in tn["capacity_N"]
+    mu_nut = 0.0 if threaded else mu["nut_on_lip"]
+    r = slip(g["n"], tn["clamp_N"] * sc["kept"], mu["print_on_beam"], mu_nut, pull)
+    need = sf_min * pull / (g["n"] * (mu["print_on_beam"] + mu_nut)) / sc["kept"]
+    out = {"why": g["why"], "screws": g["n"], "pull_N": round(pull), "from": system,
+           "first_slip_N": round(r["first_slip_N"]), "slide_off_N": round(r["slide_off_N"]),
+           "sf_first_slip": round(r["sf_first_slip"], 2), "sf": round(r["sf_slide_off"], 2),
+           "torque_needed_Nm": round(need * sc["K"] * sc["d"] / 1000, 2), "torque_limit_Nm": tn["max_torque_Nm"]}
+    if threaded:
+        wall, gap = P.ev(g["wall"]), P.ev(g["gap"])
+        a, o = (screw_stop(pull, n, sc["d"], sc["pitch"], wall, gap, min(mat["S_xy"], mat["S_z"]), sc["Rp02"])
+                for n in (g["n"], 1))
+        out["stop"] = {"wall_mm": round(wall, 2), "play_mm": round(sc["hole_d"] - sc["d"], 2), "bearing_MPa": round(o["bearing_MPa"], 1),
+                       "bending_MPa": round(o["bending_MPa"]), "sf_all": round(a["sf"], 2), "sf_one": round(o["sf"], 2)}
+        out["sf"] = max(out["sf"], out["stop"]["sf_one"])
+    return dict(out, **{"pass": bool(out["sf"] >= sf_min)})
 
 
 def proof(cfg, cases, systems):
@@ -442,14 +487,17 @@ def report_md(r, cfg):
          "Hand calculations (`joint_checks.py`), gate SF " f"{r['sf_min']}. Loads, sizes, friction and strengths are "
          "assumptions listed in `fea_cases.yaml` under `joints:`.", "",
          "### Beams and sockets", "",
-         f"Bar yield {J['beam']['Rp02']} MPa ({J['beam']['Rp02_source']}). The T6 column uses {J['beam']['Rp02_T6']} MPa, also "
-         f"unconfirmed, and is not gated on. Section modulus {J['beam']['W']} mm³, unconfirmed. The beam is taken to carry the whole moment. "
+         f"Slotted bar: yield {J['beam']['Rp02']} MPa ({J['beam']['Rp02_source']}). The T6 column uses {J['beam']['Rp02_T6']} MPa, also "
+         f"unconfirmed, and is not gated on. Section modulus {J['beam']['W']} mm³, unconfirmed.",
+         *([f"Rear bar: yield {J['solid_bar']['Rp02']} MPa ({J['solid_bar']['Rp02_source']}). Section modulus {J['solid_bar']['W']} mm³, plain geometry."]
+           if "tapped" in r else []),
+         "The bar is taken to carry the whole moment. "
          "Worst of three wall stiffnesses. Movement is at the load point from the joint alone; the play part goes away "
          "while the screws hold.", "",
-         "| Load | Joint | Force (N) | Moment (N·m) | Beam stress (MPa) | Beam SF (T5) | Beam SF if T6 | Socket pressure (MPa) | Pressure SF | "
+         "| Load | Joint | Force (N) | Moment (N·m) | Bar stress (MPa) | Bar SF | Bar SF if T6 | Socket pressure (MPa) | Pressure SF | "
          "Movement (mm) | of it play (mm) | Result |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for k, s in r["systems"].items():
-        L.append(f"| {k} | {s['joint']} | {s['force_N']} | {s['moment_Nm']} | {s['beam_MPa']} | {s['beam_sf']} | {s['beam_sf_T6']} | {s['bearing_MPa']} | "
+        L.append(f"| {k} | {s['joint']} | {s['force_N']} | {s['moment_Nm']} | {s['beam_MPa']} | {s['beam_sf']} | {'as given' if 'tapped' in r and s['joint'] == 'rear' else s['beam_sf_T6']} | {s['bearing_MPa']} | "
                  f"{s['bearing_sf']} | {s['move_mm']} (up to {s['move_max_mm']}) | {s['of_which_play_mm']} | {ok(s)} |")
     L += ["", "### T-nut grip", "",
           f"Screw thread in the nut: {t['engagement_mm']} mm of {J['tnut']['thick']} mm, {t['counted_mm']} mm counted. One screw "
@@ -458,17 +506,25 @@ def report_md(r, cfg):
           f"The design gives no tightening torque. {t['assumed_torque_Nm']} N·m is assumed: {t['clamp_N']} N of clamp, "
           f"{t['kept_clamp_N']} N kept after the plastic settles, {t['head_pressure_MPa']} MPa under the head "
           f"(SF {t['sf_head_pressure']}). Above {t['max_torque_Nm']} N·m the head pressure SF drops below {r['sf_min']}.", "",
+          *([f"Rear bar, no nuts: {r['tapped']['engagement_mm']} mm of screw in the bar's own thread, {r['tapped']['counted_mm']} mm counted. One screw lets go at: "
+             + ", ".join(f"{k.replace('_', ' ')} {v} N" for k, v in r["tapped"]["capacity_N"].items()) + ".", ""] if "tapped" in r else []),
           "| Screw | Pull (N) | Weakest | Holds (N) | SF | Result |", "|---|---|---|---|---|---|"]
     for k, s in r["fasteners"].items():
         L.append(f"| {k} | {s['pull_N']} | {s['weakest'].replace('_', ' ')} | {s['capacity_N']} | {s['sf']} | {ok(s)} |")
     L += ["", "### Slip along the beams", "",
-          "Only screw friction stops a part from sliding off its beam. SF is on sliding off; first slip is the start of "
+          "With T-nuts only screw friction stops a part from sliding off its bar. SF is on sliding off; first slip is the start of "
           "play.", "",
           "| Group | Screws | Pull (N) | From | First slip SF | Slide-off SF | Torque needed for SF 2 (N·m) | Torque limit (N·m) | Result |",
           "|---|---|---|---|---|---|---|---|---|"]
     for k, s in r["slip"].items():
         L.append(f"| {k} | {s['screws']} | {s['pull_N']} | {s['from']} | {s['sf_first_slip']} | {s['sf']} | {s['torque_needed_Nm']} | "
                  f"{s['torque_limit_Nm']} | {ok(s)} |")
+    stops = {k: s["stop"] for k, s in r["slip"].items() if "stop" in s}
+    if stops:
+        L += ["", "Threads in the rear bar: after the first slip the part moves by the hole's play at most, then the screws stand in the way. "
+              "Their Slide-off SF above is for one screw taking the whole pull; the torque needed is for friction alone, and they don't depend on it.", "",
+              "| Group | Print wall against the screw (mm) | Play (mm) | Bearing (MPa) | Screw bending (MPa) | SF, one screw | SF, all screws |", "|---|---|---|---|---|---|---|"]
+        L += [f"| {k} | {t['wall_mm']} | {t['play_mm']} | {t['bearing_MPa']} | {t['bending_MPa']} | {t['sf_one']} | {t['sf_all']} |" for k, t in stops.items()]
     d = r["dovetail"]
     L += ["", "### Standing block dovetail", "",
           f"{d['why']}. Neck bending {d['neck_bending_MPa']} MPa, tail pull {d['tail_pull_N']} N, lip shear "

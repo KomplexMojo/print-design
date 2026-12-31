@@ -63,7 +63,7 @@ def build(p, F, mark_lines):
     kit = PA.Kit()
     lower = None
     if F.split_lower:
-        heart, lower, RH = H.build(p, zero_support=F.zero_support, split=True)
+        heart, lower, RH = H.build(p, zero_support=F.zero_support, split=True, solid_bar=F.solid_bar)
     else:
         heart, RH = H.build(p, zero_support=F.zero_support, as_built=F.as_built)
     R.notes += RH.notes
@@ -80,7 +80,7 @@ def build(p, F, mark_lines):
         for x in pieces[1:]:
             R.notes.append(f"hand stop: removed a {x.volume:.0f} mm3 sliver left by the nest cut")
     rear = PA.rear_stock(p, R, F)
-    PA.beams(p, kit)
+    PA.beams(p, kit, F.solid_bar)
     fore, hs = PA.option_c_fore(p, R, F, kit, fore, hs)
     rear = PA.option_c_rear(p, R, F, kit, rear)
     PA.option_c_heart_hw(p, kit)
@@ -183,7 +183,7 @@ def main(argv=None):
     ap.add_argument("--fit", help="fit record JSON from the fit app: build that athlete (measurements, block, butt, "
                     "sling, mag side, name and club from the record)")
     ap.add_argument("--as-built", action="store_true", help="rebuild that export exactly (oc8 reference)")
-    ap.add_argument("--revision", default="r68" if DP.OPTION_D else "r66", help="design revision for the serial (current builds)")
+    ap.add_argument("--revision", default=DP.BUILD_REVISION, help="design revision for the serial (current builds)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     if a.fit and a.as_built:
@@ -204,14 +204,14 @@ def main(argv=None):
         mk = dict(pj.get("marking", {}))
         rev, ser = mk.get("revision", "r65"), mk.get("serial", "")
     else:
-        F = PA.Flags(zero_support=True, fuse_handstop=False, split_lower=True, option_d=DP.OPTION_D)
+        F = PA.Flags(zero_support=True, fuse_handstop=False, split_lower=True, option_d=DP.OPTION_D, solid_bar=DP.SOLID_BAR)
         rev = a.revision
         ser = serial(p, name, club, rev)
     lines = [name.upper(), "  ·  ".join(t for t in (club.upper(), ser) if t)]
     parts, kit, R, dt, fit = build(p, F, lines)
     meta = {"tag": Path(a.out).name, "as_built": a.as_built, "pinned_params": pinned,
             "zero_support": F.zero_support, "fuse_handstop": F.fuse_handstop, "split_lower": F.split_lower, "as_built_code": F.as_built,
-            "option_d": F.option_d,
+            "option_d": F.option_d, "solid_bar": F.solid_bar,
             "marking": {"athlete_name": name, "athlete_club": club, "serial": ser, "revision": rev},
             "params_source": str(Path(a.fit).resolve()) if a.fit else f"{export_dir.name}/params.json fit inputs + design_params.py",
             "choices": choices}
