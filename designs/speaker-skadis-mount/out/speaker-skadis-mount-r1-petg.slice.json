@@ -1,0 +1,27 @@
+{
+  "design": "speaker-skadis-mount",
+  "revision": 1,
+  "variant": "petg",
+  "file": "speaker-skadis-mount-r1-petg.gcode.3mf",
+  "profiles": {
+    "machine": "Bambu Lab H2S 0.4 nozzle",
+    "process": "0.20mm Standard @BBL H2S",
+    "filament": "Bambu PETG Basic @BBL H2S"
+  },
+  "plates": [
+    {
+      "index": "1",
+      "time_s": 3681,
+      "time": "1h 1m",
+      "weight_g": 30.3,
+      "filaments": [
+        {
+          "type": "PETG",
+          "color": "#00AE42",
+          "used_m": "10.08",
+          "used_g": "30.30"
+        }
+      ]
+    }
+  ]
+}

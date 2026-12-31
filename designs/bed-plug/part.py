@@ -9,11 +9,14 @@ Frame (stock design frame): X forward along the bore with 0 at the FRONT BEDDING
 Each piece is returned turned for printing: deck / flange down on the plate (design +Y -> print -Z).
 """
 
+import json
+from pathlib import Path
+
 from build123d import *
 
 from printloop import fits
 
-REVISION = 1
+REVISION = 2
 MATERIAL = "PETG"
 SLICE_PROFILE = None
 
@@ -33,19 +36,13 @@ PARAMS = {
     "hole_d": 6.8, "bolt_spacing": 84.7, "spacing_tol": 0.4, "pin_len": 5.0,
     # recoil bar: 5.24 x 20.47, 3.5 proud; centre 74.83 (calipers, front bolt) or 75.83 (by eye, rear bolt)
     "bar_t": 5.24, "bar_len": 20.47, "bar_proud": 3.5, "bar_d_min": 74.83, "bar_d_max": 75.83,
-    # magazine well
-    "mag_w": 16.08,            # putty cast
-    "mag_d0": 3.0, "mag_d1": 65.0, "mag_r": 4.0,    # upper well (scan ~3; rear 65)
-    "mag_ledge_d1": 10.0, "mag_ledge_depth": 11.2,  # front ledge ~7 long, 11.2 below the bed
-    "mag_depth": 16.0,         # plug depth below the bed through the opening (engages, not through)
-    "bulge_side": 1,           # +1 = shooter's right (scan), -1 = bolt side
-    "bulge_d1": 70.0, "bulge_w": 11.45, "bulge_depth": 9.5, "bulge_z_in": -4.0, "bulge_r": 3.0,
-    # trigger pocket (1.2 toward the bolt side, scan)
-    "trig_d0": 102.5, "trig_len": 65.0, "trig_w": 26.07, "trig_off": 1.2, "trig_r": 5.0,
-    "shelf_len": 6.0, "shelf_depth": 17.0,          # front shelf
-    "ledge_depth": 31.0,                            # side ledge
-    "tongue_w": 20.0, "tongue_len": 5.0, "tongue_r": 4.0,   # lower opening (~59 x 20), plug goes 5 into it
-    "nose_tlen": 10.26, "nose_w": 13.84, "nose_depth": 14.9,  # nose (depth from scan); round rear end
+    # r2 (Darren card 2026-12-31): mag and trigger plugs follow the November scan's outlines (scan/outlines.json,
+    # cut by scan/make_outlines.py). Each band is (top, bottom) in mm below the bed bottom; bottoms stop short of the
+    # wood's ledges and of the two unknowns (lower mag opening below ~15, trigger nose floor 14.9 or ~28).
+    "mag_bands": {"mag_A0": (0.0, 4.5), "mag_A": (4.5, 10.9), "mag_B": (10.9, 14.0)},
+    "trig_bands": {"trig_A": (0.0, 14.0), "trig_B": (14.0, 16.5), "trig_C": (16.5, 25.5), "trig_D": (25.5, 33.0)},
+    "band_overlap": 0.5,       # each lower band runs this far up into the one above so the stack fuses
+    "trig_flange_z_bolt": 1.3, # trigger flange margin on the bolt side (clears the safety tab flange)
     # safety notch, bolt side: 23 long, 12 deep from the wall top (~Y -1); front 95.5 (calipers) or 100 (scan)
     "saf_len": 17.0, "saf_front_d": 100.75, "saf_slide": 3.0,
     "saf_floor_y": -13.0, "saf_z_in": 16.25, "saf_z_out": 19.35,
@@ -66,6 +63,36 @@ def _half_disc_prism(r, x0, x1):
     """The bed's round bottom: a disc of radius r clipped at Y 0, along X from x0 to x1."""
     cyl = Pos(min(x0, x1), 0, 0) * Rot(0, 90, 0) * Cylinder(r, abs(x1 - x0), align=(Align.CENTER, Align.CENTER, Align.MIN))
     return cyl & _box(x0, x1, -r - 1, 0, -r - 1, r + 1)
+
+
+OUTLINES = json.loads((Path(__file__).parent / "scan" / "outlines.json").read_text())
+
+
+def _outline_face(name, y, grow):
+    """Scan outline `name` as a horizontal face at height y, offset outward by grow (negative = inward)."""
+    pts = OUTLINES[name][:-1]
+    face = Face(Wire.make_polygon([Vector(-d, y, z) for d, z in pts], close=True))
+    return offset(face, amount=grow) if grow else face
+
+
+def _band_solid(name, y_top, y_bot, grow):
+    return extrude(_outline_face(name, y_bot, grow), amount=y_top - y_bot, dir=(0, 1, 0))
+
+
+def _bounds(names):
+    pts = [pt for n in names for pt in OUTLINES[n]]
+    ds, zs = [pt[0] for pt in pts], [pt[1] for pt in pts]
+    return -max(ds), -min(ds), min(zs), max(zs)    # x0, x1, z0, z1
+
+
+def _plug(p, bands, y_top, yb):
+    """Stack the bands of one plug: the top band runs up to y_top (through the deck), each band inset by clear."""
+    solid = None
+    for i, (name, (t, b)) in enumerate(bands.items()):
+        top = y_top if i == 0 else yb - t + p["band_overlap"]
+        s = _band_solid(name, top, yb - b + p["clear"], -p["clear"])
+        solid = s if solid is None else solid + s
+    return solid
 
 
 def _print(shape):
@@ -101,44 +128,24 @@ def build(p: dict = PARAMS):
     bz = p["bar_len"] / 2 + c
     bed -= _box(bx0, bx1, yb - 5, yb + p["bar_proud"] + c, -bz, bz)
 
-    # ---------------------------------------------------------------- mag plug
-    mw = p["mag_w"] / 2 - c
-    mx0, mx1 = X(p["mag_d1"] - c), X(p["mag_d0"] + c)
-    bs = p["bulge_side"]
-    bz0, bz1 = sorted((bs * (p["bulge_z_in"] + c), bs * (p["bulge_z_in"] + p["bulge_w"] - c)))
-    bgx0 = X(p["bulge_d1"] - c)
-    col = _box(mx0, mx1, yb - p["mag_depth"], deck1, -mw, mw, p["mag_r"])
-    col -= _box(X(p["mag_ledge_d1"]), mx1 + 1, yb - p["mag_depth"] - 1, yb - p["mag_ledge_depth"] + c, -mw - 1, mw + 1)
-    bulge = _box(bgx0, mx0 + 4, yb - p["bulge_depth"] + c, deck1, bz0, bz1, p["bulge_r"])
-    mag = col + bulge
+    # ---------------------------------------------------------------- mag plug (scan outlines)
     m = p["flange_m"]
-    mag += _box(bgx0 - m, mx1 + m, deck1, fl1, min(-mw, bz0) - m, max(mw, bz1) + m, p["deck_r"])
-    # its window in the bed and deck
-    bed -= _box(mx0 - win, mx1 + win, yb - 10, deck1 + 1, -mw - win, mw + win, p["mag_r"] + win)
-    bed -= _box(bgx0 - win, mx0 + 4, yb - 10, deck1 + 1, bz0 - win, bz1 + win, p["bulge_r"] + win)
+    mag = _plug(p, p["mag_bands"], deck1, yb)
+    mx0, mx1, mz0, mz1 = _bounds(p["mag_bands"])
+    mag += _box(mx0 - m, mx1 + m, deck1, fl1, mz0 - m, mz1 + m, p["deck_r"])
+    top_mag = next(iter(p["mag_bands"]))           # widest band: its window through the bed and deck
+    bed -= _band_solid(top_mag, deck1 + 1, yb - 10, win - p["clear"])
 
-    # ---------------------------------------------------------------- trigger plug
-    zt = -p["trig_off"]                           # toward the bolt side
-    tw = p["trig_w"] / 2 - c
-    tx1 = X(p["trig_d0"] + c)
-    tx0 = X(p["trig_d0"] + p["trig_len"] - c)
-    tshelf = X(p["trig_d0"] + p["shelf_len"])
-    trig = _box(tx0, tx1, yb - p["shelf_depth"] + c, deck1, zt - tw, zt + tw, p["trig_r"])
-    trig += _box(tx0, tshelf, yb - p["ledge_depth"] + c, deck1, zt - tw, zt + tw, p["trig_r"])
-    gw = p["tongue_w"] / 2 - c
-    trig += _box(tx0, tshelf - c, yb - p["ledge_depth"] - p["tongue_len"], yb - p["ledge_depth"] + c + 1,
-                 zt - gw, zt + gw, p["tongue_r"])
-    nw = p["nose_w"] / 2 - c
-    nx0 = X(p["trig_d0"] + p["trig_len"] + p["nose_tlen"] - c)
-    nose = _box(nx0, tx0 + 2 * nw, yb - p["nose_depth"] + c, deck1, -nw, nw, nw)   # full round rear end
-    trig += nose
-    tz0, tz1 = zt - tw - 1.3, zt + tw + m
-    trig += _box(nx0 - m, tx1 + m, deck1, fl1, tz0, tz1, p["deck_r"])
+    # ---------------------------------------------------------------- trigger plug (scan outlines)
+    trig = _plug(p, p["trig_bands"], deck1, yb)
+    tx0, tx1, tz0_, tz1 = _bounds(p["trig_bands"])
+    tz0 = tz0_ - p["trig_flange_z_bolt"]
+    trig += _box(tx0 - m, tx1 + m, deck1, fl1, tz0, tz1 + m, p["deck_r"])
     # the bed's shell is open over the whole pocket (the wood pocket runs up through the bed walls); the deck keeps
     # a window round the plug
-    bed -= _box(nx0 - win, tx1 + win, yb - 10, deck0, -p["bed_d"], p["bed_d"])
-    bed -= _box(tx0 - win, tx1 + win, deck0 - 1, deck1 + 1, zt - tw - win, zt + tw + win, p["trig_r"] + win)
-    bed -= _box(nx0 - win, tx0 + 2 * nw, deck0 - 1, deck1 + 1, -nw - win, nw + win, nw + win)
+    bed -= _box(tx0 - win, tx1 + win, yb - 10, deck0, -p["bed_d"], p["bed_d"])
+    top_trig = next(iter(p["trig_bands"]))
+    bed -= _band_solid(top_trig, deck1 + 1, deck0 - 1, win - p["clear"])
 
     # ---------------------------------------------------------------- safety tab (bolt side), slides on a scale
     sx1 = X(p["saf_front_d"])

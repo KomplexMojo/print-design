@@ -32,7 +32,8 @@ PLATE = (340.0, 320.0, 340.0)          # H2S build volume X, Y, Z
 MATERIAL = {"main_body": "PAHT-CF", "forestock": "PAHT-CF", "rear_stock": "PAHT-CF", "hand_stop": "PAHT-CF", "grip_guard": "PAHT-CF", "standing_block": "PAHT-CF",
             "bungee_clamp": "PAHT-CF", "bolt_caps": "ASA",
             "fit_cradle": "PLA", "fit_cradle_short": "PLA",      # quick fit test prints from the action template (out/<build>/fit/)
-            "test_harness": "PETG", "test_bungee": "PETG"}   # harness / bungee test prints (fit/, Darren 2026-12-14)
+            "test_harness": "PETG", "test_bungee": "PETG",
+            "coupon_main_front": "PLA", "coupon_main_rear": "PLA", "coupon_fore_end": "PLA", "coupon_rear_end": "PLA"}   # beam-fit coupons (#106)   # harness / bungee test prints (fit/, Darren 2026-12-14)
 
 
 def source(build, name):
@@ -57,7 +58,9 @@ FIXED = {
     "fit_cradle_short": rot([1, 0, 0], 90),            # the same, cut to the bedding bolts (Darren 2026-12-14)
 }
 # test prints are slices of these parts: their overhang and sliver regions are the parent's (gates look them up there)
-PARENT = {"test_harness": "forestock", "test_bungee": "rear_stock"}
+PARENT = {"test_harness": "forestock", "test_bungee": "rear_stock",
+          "coupon_main_front": "main_body", "coupon_main_rear": "main_body",
+          "coupon_fore_end": "forestock", "coupon_rear_end": "rear_stock"}
 HOW = {"forestock": "upright on the joint face", "rear_stock": "upright on the joint face",
        "grip_guard": "upside down on its stock face", "standing_block": "on its front face", "fit_cradle": "rim up", "fit_cradle_short": "rim up",
        "test_harness": "upright, muzzle end up (as the forestock)", "test_bungee": "upright, butt end up (as the rear stock)"}
@@ -68,6 +71,8 @@ def orientation(name, m, face_side=1):
     with like from build to build. The main body prints bottom down (Darren card 2026-12-14), so both sides are
     walls with the same layer look and the bed texture only marks the underside; that is the same for either hand
     (face_side is kept for callers)."""
+    if PARENT.get(name, name) != name and name.startswith("coupon_"):
+        return orientation(PARENT[name], m, face_side)        # a coupon prints the same way up as its parent
     if name == "main_body":
         return _main_body(), "bottom down"
     if name in FIXED:
