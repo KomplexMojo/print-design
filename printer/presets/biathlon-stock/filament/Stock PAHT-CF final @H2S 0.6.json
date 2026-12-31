@@ -1,6 +1,6 @@
 {
     "chamber_temperatures": [
-        "65"
+        "60"
     ],
     "compatible_printers": [
         "Bambu Lab H2S 0.6 nozzle",
@@ -21,8 +21,11 @@
     "instantiation": "true",
     "is_custom_defined": "0",
     "name": "Stock PAHT-CF final @H2S 0.6",
+    "nozzle_temperature": [
+        "290"
+    ],
     "overhang_fan_speed": [
-        "40"
+        "50"
     ],
     "type": "filament",
     "version": "2.0.0.0"
