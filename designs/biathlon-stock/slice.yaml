@@ -1,0 +1,70 @@
+# The stock's only slicing route (#104): `printloop slice biathlon-stock PART [--set final] [--material petg]`.
+# Files are the b1 print files, already turned and placed (b123d/print_export.py): sliced as they are.
+# Settings follow b123d/PRINT_GUIDE.md. part.py is the old r1 model and is never sliced.
+build: b123d/out/b1/print
+default_set: proto
+
+sets:
+  proto:
+    machine: "H2S 0.4 hardened - Stock proto"
+    filaments:
+      pla: "Stock PLA Basic proto @H2S 0.4"
+      petg: "Stock PETG HF outdoor @H2S 0.4"
+  final:
+    machine: "H2S 0.6 hardened - Stock final"
+    filaments:
+      paht-cf: "Stock PAHT-CF final @H2S 0.6"
+      asa: "Stock ASA final @H2S 0.6"
+
+# by_hand: what Bambu Studio's command line cannot do; printed after every slice of that part.
+parts:
+  main_body:
+    proto: {process: "Stock proto main 0.24 @H2S 0.4", material: pla}
+    final: {process: "Stock final main 0.24 @H2S 0.6", material: paht-cf}
+    by_hand:
+      - "NO SUPPORTS in this slice: paint enforcers and blockers (PRINT_GUIDE 'Main body') before printing."
+      - "Set the support interface filament (Support for PA/PET or PLA/PETG); top Z distance is 0."
+      - "Add mouse ears at both ends and the strength modifiers."
+  forestock:
+    proto: {process: "Stock proto fore 0.24 @H2S 0.4", material: pla}
+    final: {process: "Stock final fore 0.24 @H2S 0.6", material: paht-cf}
+    by_hand: ["Add the 100 % modifiers: hand stop pocket, sling bolt hole, harness boss."]
+  rear_stock:
+    proto: {process: "Stock proto rear 0.24 @H2S 0.4", material: pla}
+    final: {process: "Stock final rear 0.24 @H2S 0.6", material: paht-cf}
+    by_hand: ["Add the modifier from X -240 to the butt: 100 % gyroid, 8 walls. Glue the whole footprint."]
+  hand_stop:
+    proto: {process: "Stock proto hand stop 0.24 @H2S 0.4", material: pla}
+    final: {process: "Stock final hand stop 0.24 @H2S 0.6", material: paht-cf}
+  grip_guard:
+    proto: {process: "Stock proto grip guard 0.24 @H2S 0.4", material: pla}
+    final: {process: "Stock final grip guard 0.24 @H2S 0.6", material: paht-cf}
+    by_hand:
+      - "NO SUPPORTS in this slice: paint the trigger opening floor before printing."
+      - "Set the support interface filament (Support for PA/PET or PLA/PETG); top Z distance is 0."
+  standing_block:
+    proto: {process: "Stock proto block 0.24 @H2S 0.4", material: pla}
+    final: {process: "Stock final block 0.24 @H2S 0.6", material: paht-cf}
+  bungee_clamp:
+    proto: {process: "Stock proto small 0.24 @H2S 0.4", material: pla}
+    final: {process: "Stock final small 0.24 @H2S 0.6", material: paht-cf}
+  bolt_caps:
+    proto: {process: "Stock proto small 0.24 @H2S 0.4", material: pla}
+    final: {process: "Stock final small 0.24 @H2S 0.6", material: asa}
+  test_harness:
+    proto: {process: "Stock test 0.20 @H2S 0.4", material: petg}
+  test_bungee:
+    proto: {process: "Stock test 0.20 @H2S 0.4", material: petg}
+  fit_cradle:
+    proto: {process: "Stock cradle 0.20 @H2S 0.4", material: pla}
+  fit_cradle_short:
+    proto: {process: "Stock cradle 0.20 @H2S 0.4", material: pla}
+  # beam-fit coupons (#106): the parents' prototype layers, walls and infill (no brim or tower), so the roofs bridge as they will on the part
+  coupon_main_front:
+    proto: {process: "Stock proto small 0.24 @H2S 0.4", material: pla}
+  coupon_main_rear:
+    proto: {process: "Stock proto small 0.24 @H2S 0.4", material: pla}
+  coupon_fore_end:
+    proto: {process: "Stock proto small 0.24 @H2S 0.4", material: pla}
+  coupon_rear_end:
+    proto: {process: "Stock proto small 0.24 @H2S 0.4", material: pla}

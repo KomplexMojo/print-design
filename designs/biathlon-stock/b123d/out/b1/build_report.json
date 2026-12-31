@@ -1,5 +1,5 @@
 {
- "seconds": 174.9,
+ "seconds": 206.8,
  "parts": {
   "rear_stock": {
    "bodies": 1,
@@ -78,6 +78,26 @@
    "bodies": 1,
    "valid": true,
    "volume_mm3": 70987.6
+  },
+  "coupon_main_front": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 72336.9
+  },
+  "coupon_main_rear": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 50351.7
+  },
+  "coupon_fore_end": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 54637.4
+  },
+  "coupon_rear_end": {
+   "bodies": 1,
+   "valid": true,
+   "volume_mm3": 53465.5
   }
  },
  "rounds_reduced": [

@@ -48,3 +48,6 @@ top face down. The bed prints deck down, with the curve on top. The plugs print 
 | Rev | Change | Why |
 |---|---|---|
 | 1 | First version | Check the wooden stock readings |
+| 2 | Mag and trigger plugs follow the November scan's outlines (scan/outlines.json), stacked in depth bands with 0.3 mm a side; mag plug stops 14 down, trigger nose 14 down, lower trigger tongue to 33; screw pocket left out; deck windows follow the outlines | r1 didn't seat: the wood's ends are round, the trigger pocket narrows ~10 mm sooner, and the mag well has a ledge at its front (Darren card 2026-12-31) |
+
+Open for r2 (needs the stock, Darren away): the narrow opening at the bottom of the mag well (below ~15, not in the scan) and the trigger nose floor (14.9 by calipers or ~28 by scan). Both plugs stop short of them. The scan's front bolt hole sits at scan X 123.5; outlines are measured from it.

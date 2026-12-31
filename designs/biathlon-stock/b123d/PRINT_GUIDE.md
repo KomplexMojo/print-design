@@ -173,6 +173,19 @@ PLA, 0.2 mm layers, 3 walls, 15 % infill: a short print, so the action, trigger,
 safety notch can be checked before the main body is printed. Report a misfit as location + mm (+ photo); it goes
 into the template's parameters, never sanding or shimming.
 
+### Assembly tool set v1 (flat or upright, PETG or PLA)
+
+Issue #89, Darren cards 2026-12-19 ("Assembly core", one comb per slot). `python3 tool_set.py out/b1` writes
+`out/b1/tools/<tool>.3mf` (+ .stl, .step, plate image, README with sizes), each in print orientation, every down-facing
+face 45 degrees or steeper (the script fails otherwise). No supports, 0.2 mm layers, 3 walls, 20 % infill.
+
+| Tool | What it does |
+| --- | --- |
+| A1 T-nut combs (6 sets) | One numbered spacer set per beam slot that holds T-nuts (FB/RB = front/rear beam, B/L/R = bottom/left/right slot, numbered from the beam's heart end). Load spacer 1, nut, spacer 2, nut... from the heart end before the beam goes in; the train stops 0.5 mm short of the far end and stays in the slot for good, holding every nut under its screw. PETG (not PLA): they stay in the stock. Print a short one first to check it slides in the slot's cavity like a T-nut. |
+| A3 Beam cut jig | Open channel for the 20 x 20 bar, stop wall at one end, saw slot at the front beam length (330). One hacksaw cut of the 500 mm bar; the rest is the rear beam. 335 mm long, so it lies across the plate. |
+| A4 Pillar cut jig, drift, anvil | Channel for the 10 mm tube with a saw slot at 16 mm (cut 2). The anvil sits in the action bed; the drift goes up the washer counterbore from below (pilot in the tube's bore) and presses each pillar until it stops on the anvil, flush with the bed. |
+| A5 Alignment pin | Its tapered tip goes through a screw hole into the T-nut's thread to line the nut up; take it out and fit the screw. |
+
 Set **Max bridge length** to 25 mm so the slicer never adds support under a bridge you meant to print. Where a support remains, use **Support for PA/PET** as the interface only (2 layers, top Z distance 0) and the part material for the support body.
 
 ## Settings
@@ -194,8 +207,8 @@ Final parts run a 0.6 mm hardened nozzle at 0.24 mm layers; prototypes run a 0.4
 
 | Setting | PAHT-CF | ASA | PETG HF | PLA Basic |
 | --- | --- | --- | --- | --- |
-| Drying | 80 °C, 8 to 12 h in an oven or dryer, then straight into the AMS 2 Pro | 65 °C, 8 h in the AMS | 65 °C, 8 h in the AMS | 50 °C, 8 h if open over a week |
-| Feed | AMS 2 Pro (Bambu PAHT-CF is listed as AMS 2 Pro compatible; its 65 °C heater keeps it dry, it does not fully dry it) | AMS | AMS | AMS |
+| Drying | 80 °C, 8 to 12 h in an oven or dryer, just before printing | 65 °C, 8 h in the AMS | 65 °C, 8 h in the AMS | 50 °C, 8 h if open over a week |
+| Feed | External spool, from the dryer (decided 2026-12-29; the AMS 2 Pro's 65 °C does not dry it) | AMS | AMS | AMS |
 | Nozzle | 290 °C | 265 °C | 250 °C | 220 °C |
 | Plate | Textured PEI or Engineering, 100 °C, PVP glue | 100 °C, glue | 70 °C | 55 °C |
 | Chamber | 60 °C, soak 15 min before start | 60 °C | door closed, no heat | door open or top off |
@@ -258,7 +271,13 @@ After printing (PAHT-CF):
 4. Check each beam slides in by hand, the hand stop key seats, the grip guard's top plugs into its pocket in the main body and its front tab hooks into its slot and the standing block slides onto its dovetail. If a roof bridge sagged, report the spot and the amount (no sanding: the fix goes into the CAD).
 5. Fit T-nuts (one more in the rear beam's bottom slot for the grip guard), beams, the action and both bedding bolts, then: push the printed bore plug up into the rear bolt's washer hole; slide the square nut into the mount's slot from its rear face, slide the block onto the guard from the front and fit the M5 x 20 up from the block's underside, then its cap; hook the guard's front tab into its slot by the magazine well, swing the grip up into its pocket and fit the M5 x 12 up through the rear tab, then its cap. Then the snap caps. Take the grip guard off before pulling the action.
 
-First print to run: a 40 mm long coupon of each socket and channel end (cut from the b1 export), PLA, to check bridge sag against the 0.1 and 0.2 mm fits before a full part.
+First print to run: the four beam-fit coupons, PLA, to check bridge sag against the 0.1 and 0.2 mm fits before a full part. Each is 40 mm of a b1 part across the closed end of a beam socket or channel, printed the same way up as its parent, with no supports; the main body's two are cut off 8 mm above the beam. Test: the real 20 x 20 bar slides in by hand.
+
+| Coupon | From | Slice it |
+| --- | --- | --- |
+| `coupon_main_front`, `coupon_main_rear` | main body's front and rear beam sockets | `printloop slice biathlon-stock coupon_main_front` (and `_rear`) |
+| `coupon_fore_end` | forestock channel's closed end | `printloop slice biathlon-stock coupon_fore_end` |
+| `coupon_rear_end` | rear stock channel's closed end | `printloop slice biathlon-stock coupon_rear_end` |
 
 ## Design changes for printing
 
