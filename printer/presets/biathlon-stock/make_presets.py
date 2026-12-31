@@ -43,39 +43,47 @@ PRINTERS = {
 }
 
 # ------------------------------------------------------------------ process
-# Shared by every process preset: supports only where painted (inlet ceiling, mag well,
-# joint sockets), no prime tower for single-material plates, aligned seam on the back edge.
+# Values follow designs/biathlon-stock/b123d/PRINT_GUIDE.md ("Material and part", "Supports, bridges and
+# first layer"); tests/test_stock_slice.py holds the guide's table. designs/biathlon-stock/slice.yaml says
+# which part takes which preset.
+# Shared by every process preset: supports only where painted, Support for PA/PET (or PLA/PETG) as the
+# interface filament (set by hand), aligned seam, Arachne walls for the thin rims.
 COMMON = {
     "enable_support": "1",
     "support_type": "tree(manual)",       # only painted enforcers get support
     "support_threshold_angle": "30",
     "support_on_build_plate_only": "0",   # inlet/mag-well ceilings rise from the part itself
-    "support_interface_top_layers": "3",
+    "support_interface_top_layers": "2",
     "support_interface_bottom_layers": "2",
     "support_interface_pattern": "rectilinear",
+    "support_interface_spacing": "0",
+    "support_top_z_distance": "0",        # 0 only with the separate interface filament
+    "support_object_xy_distance": "0.4",
+    "max_bridge_length": "25",
+    "bridge_flow": "1",
+    "bridge_speed": x3(30),
     "enable_prime_tower": "0",
     "seam_position": "aligned",
-    "wall_generator": "classic",
+    "wall_generator": "arachne",
+    "detect_thin_wall": "1",
     "xy_hole_compensation": "0",          # hole sizes come from printloop.fits in the CAD
     "xy_contour_compensation": "0",
     "print_sequence": "by layer",
 }
 
-PROTO = {   # 0.4 nozzle, 0.24 mm, PLA (indoor fit) or PETG HF (outdoor dry-fire)
+PROTO = {   # 0.4 nozzle, 0.24 mm, PLA (indoor fit) or PETG HF (outdoor dry-fire): 4 walls, 20 % grid, 4 / 4
     **COMMON,
     "layer_height": "0.24",
+    "wall_loops": "4",
+    "sparse_infill_density": "20%",
+    "sparse_infill_pattern": "grid",
     "top_shell_layers": "4",
     "bottom_shell_layers": "4",
     "top_shell_thickness": "0.8",
-    "sparse_infill_pattern": "grid",
-    "support_top_z_distance": "0.2",
-    "support_bottom_z_distance": "0.2",
-    "support_object_xy_distance": "0.35",
-    "brim_type": "auto_brim",
     "elefant_foot_compensation": "0.15",
 }
 
-FINAL = {   # 0.6 hardened nozzle, 0.24 mm, PAHT-CF, strength first
+FINAL = {   # 0.6 hardened nozzle, 0.24 mm, strength first
     **COMMON,
     "layer_height": "0.24",
     "top_shell_layers": "7",
@@ -91,47 +99,72 @@ FINAL = {   # 0.6 hardened nozzle, 0.24 mm, PAHT-CF, strength first
     "top_surface_speed": x3(80),
     "initial_layer_speed": x3(30),
     "initial_layer_infill_speed": x3(50),
-    "support_top_z_distance": "0.24",
-    "support_bottom_z_distance": "0.24",
-    "support_object_xy_distance": "0.5",
-    "brim_type": "outer_only",
-    "brim_object_gap": "0",
     "elefant_foot_compensation": "0.2",
 }
 
-PROCESSES = {
-    # name: (parent, printer, settings, description)
-    "Stock proto rear 0.24 @H2S 0.4": ("0.24mm Standard @BBL H2S", "04", {
-        **PROTO, "wall_loops": "3", "sparse_infill_density": "15%", "brim_width": "5"},
-        "Biathlon stock rear: prototype. On its side, away side down. PLA or PETG HF."),
-    "Stock proto main 0.24 @H2S 0.4": ("0.24mm Standard @BBL H2S", "04", {
-        **PROTO, "wall_loops": "4", "sparse_infill_density": "20%",
-        "brim_type": "outer_only", "brim_width": "5"},
-        "Biathlon stock main body: prototype. Diagonal, on its side. Paint supports in inlet, mag well, joint sockets."),
-    "Stock proto fore 0.24 @H2S 0.4": ("0.24mm Standard @BBL H2S", "04", {
-        **PROTO, "wall_loops": "3", "sparse_infill_density": "15%", "brim_width": "5"},
-        "Biathlon stock forestock: prototype. On its side, face side down."),
-    "Stock final rear 0.24 @H2S 0.6": ("0.24mm Balanced Quality @BBL H2S 0.6 nozzle", "06", {
-        **FINAL, "wall_loops": "6", "sparse_infill_density": "35%", "brim_width": "8"},
-        "Biathlon stock rear: final PAHT-CF. Add 100% modifiers at the tongue, hook root and pad inserts."),
-    "Stock final main 0.24 @H2S 0.6": ("0.24mm Balanced Quality @BBL H2S 0.6 nozzle", "06", {
-        **FINAL, "wall_loops": "8", "sparse_infill_density": "50%", "brim_width": "10"},
-        "Biathlon stock main body: final PAHT-CF. Add 100% modifiers at both joints, pillars and the wrist."),
-    "Stock final fore 0.24 @H2S 0.6": ("0.24mm Balanced Quality @BBL H2S 0.6 nozzle", "06", {
-        **FINAL, "wall_loops": "6", "sparse_infill_density": "40%", "brim_width": "8"},
-        "Biathlon stock forestock: final PAHT-CF. Add 100% modifiers at the dovetail, hand stop and rail inserts."),
-    "Stock final ASA accessory 0.24 @H2S 0.6": ("0.24mm Balanced Quality @BBL H2S 0.6 nozzle", "06", {
-        **COMMON, "support_type": "tree(auto)", "wall_loops": "4", "top_shell_layers": "5",
-        "bottom_shell_layers": "5", "sparse_infill_pattern": "gyroid", "sparse_infill_density": "40%",
-        "brim_type": "outer_only", "brim_width": "5"},
-        "Biathlon stock accessories in ASA (spacers, covers, cheek shims)."),
-    "Stock final TPU pad 0.24 @H2S 0.6": ("0.24mm Balanced Quality @BBL H2S 0.6 nozzle", "06", {
+# The interface filament swap needs a prime tower (main body, grip guard only).
+TOWER = {"enable_prime_tower": "1", "flush_into_infill": "1", "flush_into_support": "1"}
+
+
+def brim(mm):
+    if not mm:
+        return {"brim_type": "no_brim", "brim_width": "0"}
+    return {"brim_type": "outer_only", "brim_width": str(mm), "brim_object_gap": "0"}
+
+
+def final(walls, infill, brim_mm, top=7, bottom=6, **extra):
+    return {**FINAL, "wall_loops": str(walls), "sparse_infill_density": f"{infill}%",
+            "top_shell_layers": str(top), "bottom_shell_layers": str(bottom), **brim(brim_mm), **extra}
+
+
+def proto(brim_mm, **extra):
+    return {**PROTO, **brim(brim_mm), **extra}
+
+
+# part name in the preset: (brim mm, extra settings)
+_PARTS = {
+    "main": (0, TOWER),        # no brim: the part is 335.8 mm on a 340 mm plate
+    "fore": (8, {"elefant_foot_compensation": "0.15"}),
+    "rear": (12, {"elefant_foot_compensation": "0.15"}),
+    "hand stop": (5, {}),
+    "grip guard": (8, TOWER),
+    "block": (5, {}),
+    "small": (0, {}),          # bolt caps, bore plug, bungee clamp bar
+}
+# final: walls, infill %, top, bottom
+_FINAL = {"main": (8, 50, 7, 6), "fore": (6, 40, 7, 6), "rear": (6, 40, 7, 6), "hand stop": (6, 100, 7, 6),
+          "grip guard": (8, 60, 7, 6), "block": (6, 40, 6, 6), "small": (4, 40, 5, 5)}
+_NOTE = {"main": "Paint supports; add mouse ears and the 100% modifiers (PRINT_GUIDE).",
+         "fore": "Add the 100% modifiers (PRINT_GUIDE).",
+         "rear": "Add the 100% modifier from X -240 to the butt (PRINT_GUIDE).",
+         "grip guard": "Paint support on the trigger opening floor only."}
+
+PROCESSES = {}
+for _part, (_brim, _extra) in _PARTS.items():
+    _walls, _infill, _top, _bottom = _FINAL[_part]
+    _more = dict(_extra)
+    if _infill == 100:
+        _more["sparse_infill_pattern"] = "zig-zag"     # gyroid is not offered at 100 %
+    PROCESSES[f"Stock final {_part} 0.24 @H2S 0.6"] = (
+        "0.24mm Balanced Quality @BBL H2S 0.6 nozzle", "06", final(_walls, _infill, _brim, _top, _bottom, **_more),
+        f"Biathlon stock {_part}: final. {_NOTE.get(_part, '')}".strip())
+    PROCESSES[f"Stock proto {_part} 0.24 @H2S 0.4"] = (
+        "0.24mm Standard @BBL H2S", "04", proto(_brim, **_extra),
+        f"Biathlon stock {_part}: prototype, PLA or PETG HF. {_NOTE.get(_part, '')}".strip())
+
+for _name, _brim in (("test", 0), ("cradle", 5)):
+    PROCESSES[f"Stock {_name} 0.20 @H2S 0.4"] = (
+        "0.20mm Standard @BBL H2S", "04", proto(_brim, layer_height="0.2", wall_loops="3",
+                                              sparse_infill_density="15%"),
+        "Biathlon stock test prints: harness and bungee slices, fit cradles.")
+
+PROCESSES["Stock final TPU pad 0.24 @H2S 0.6"] = (
+    "0.24mm Balanced Quality @BBL H2S 0.6 nozzle", "06", {
         **COMMON, "enable_support": "0", "wall_loops": "3", "top_shell_layers": "5",
         "bottom_shell_layers": "4", "sparse_infill_pattern": "gyroid", "sparse_infill_density": "20%",
         "outer_wall_speed": x3(30), "inner_wall_speed": x3(40), "sparse_infill_speed": x3(50),
-        "initial_layer_speed": x3(20), "brim_type": "no_brim"},
-        "Biathlon stock butt pad in TPU 90A, flat on its mounting face. External spool."),
-}
+        "initial_layer_speed": x3(20), **brim(0)},
+    "Biathlon stock butt pad in TPU 90A, flat on its mounting face. External spool.")
 
 # ------------------------------------------------------------------ filament
 FILAMENTS = {
@@ -139,14 +172,15 @@ FILAMENTS = {
     "Stock PLA Basic proto @H2S 0.4": ("Bambu PLA Basic @BBL H2S", "04", {},
         "Prototype fit parts, indoors only. AMS 2 Pro, dry 50 C 8 h if opened > 1 week."),
     "Stock PETG HF outdoor @H2S 0.4": ("Bambu PETG HF @BBL H2S", "04", {
-        "fan_max_speed": ["40"], "fan_min_speed": ["10"]},
+        "nozzle_temperature": ["250"], "fan_max_speed": ["40"], "fan_min_speed": ["10"], "overhang_fan_speed": ["80"]},
         "Outdoor dry-fire prototypes. AMS 2 Pro, dry 65 C 8 h. Less fan for layer bond."),
     "Stock PAHT-CF final @H2S 0.6": ("Bambu PAHT-CF @BBL H2S 0.6 nozzle", "06", {
-        "chamber_temperatures": ["65"], "fan_max_speed": ["20"], "fan_min_speed": ["0"],
-        "overhang_fan_speed": ["40"]},
+        "chamber_temperatures": ["60"], "nozzle_temperature": ["290"], "fan_max_speed": ["20"], "fan_min_speed": ["0"],
+        "overhang_fan_speed": ["50"]},
         "Final structural parts. Dry 80 C 12 h in a dryer, print from it via external spool. Glue on plate."),
     "Stock ASA final @H2S 0.6": ("Bambu ASA @BBL H2S 0.6 nozzle", "06", {
-        "chamber_temperatures": ["65"], "fan_max_speed": ["25"]},
+        "chamber_temperatures": ["60"], "nozzle_temperature": ["265"], "fan_max_speed": ["30"], "fan_min_speed": ["10"],
+        "overhang_fan_speed": ["60"]},
         "Accessories. AMS 2 Pro, dry 65 C 12 h."),
     "Stock TPU 90A pad @H2S 0.6": ("Bambu TPU 90A @BBL H2S 0.6 nozzle", "06", {},
         "Butt pad. External spool only (soft TPU is not AMS-safe). Dry 65 C 8 h."),
@@ -164,6 +198,8 @@ def main() -> None:
     for name, (parent, p, s, desc) in FILAMENTS.items():
         out[f"filament/{name}.json"] = user_preset("filament", name, parent,
             {**s, "description": desc, "compatible_printers": printer_names[p]})
+    for stale in set(HERE.glob("*/*.json")) - {HERE / rel for rel in out}:
+        stale.unlink()
     for rel, data in out.items():
         path = HERE / rel
         path.parent.mkdir(parents=True, exist_ok=True)
