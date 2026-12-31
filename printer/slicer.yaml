@@ -21,9 +21,8 @@ variants:
     filament: "Bambu PETG Basic @BBL H2S"
     # the default Cool Plate rejects PETG
     overrides: {curr_bed_type: "Textured PEI Plate"}
-  # biathlon-stock user presets (import printer/presets/biathlon-stock first).
-  # printloop slices all parts with one variant, so these use the main-body process;
-  # per-part presets are listed in designs/biathlon-stock/print-settings.md.
+  # The stock presets, for one-off prints of other designs. The biathlon stock itself is sliced per part
+  # from designs/biathlon-stock/slice.yaml, not with these.
   stock-proto:
     machine: "H2S 0.4 hardened - Stock proto"
     process: "Stock proto main 0.24 @H2S 0.4"
