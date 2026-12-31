@@ -5,7 +5,8 @@ For each printed part, casts a ray inward from every triangle (along the reverse
 through material: the local wall thickness. Triangles thinner than THIN_MM are grouped into connected regions; a
 region whose area is over MIN_MM2 is a sliver. A region passes only if it lies inside a known exception listed in
 sliver_baseline.json (a functional thin skin, e.g. a cap's snap bead), with no more area than listed (+25 %, +2 mm2).
-Anything else new fails the gate.
+Anything else new fails the gate. One exception (Darren 2026-12-31): a thin edge at the cut face of the harness or
+bungee test print (at_cut_face); every stock part and the coupons stay strict.
 
     python3 sliver_check.py out/b1                     # gate: exit 1 on a new sliver
     python3 sliver_check.py out/b1 --report out/b1/slivers.md
@@ -99,6 +100,17 @@ def is_lettering(r, band):
     return (x0 <= lo[0] and hi[0] <= x1 and hi[2] - lo[2] <= depth + 0.05 and lo[2] * side > 25)
 
 
+CUT_PARTS = {"test_harness": ("tp_harness_x0", "tp_harness_x1"), "test_bungee": ("tp_bungee_x0", "tp_bungee_x1")}
+CUT_MM = 2.0       # a cut edge lies wholly this close to the cut; a thin wall running further into the piece is not one
+
+
+def at_cut_face(r, name, v):
+    """A thin edge left where the harness or bungee test print is cut out of the stock (Darren 2026-12-31, #108:
+    accepted on these two test prints only; it may print rough). The parent part itself is still checked in full."""
+    cuts = [v[k] for k in CUT_PARTS.get(name, ()) if v and k in v]
+    return any(all(abs(corner[0] - c) <= CUT_MM for corner in r["box"]) for c in cuts)
+
+
 def check(build: Path, baseline: dict):
     rows, ok = [], True
     band = lettering(build)
@@ -117,6 +129,8 @@ def check(build: Path, baseline: dict):
                     break
             if hit is None and base == "forestock" and is_lettering(r, band):
                 hit = {"why": "marking lettering (deboss rims, Arachne; Darren 2026-12-12)"}
+            if hit is None and at_cut_face(r, name, fitted):
+                hit = {"why": "cut face of a test print, may print rough (Darren 2026-12-31)"}
             rows.append(dict(r, part=name, ok=hit is not None, why=hit["why"] if hit else "NEW: not in the baseline"))
             ok &= hit is not None
     return ok, rows
