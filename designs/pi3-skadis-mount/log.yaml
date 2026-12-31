@@ -1,1 +1,42 @@
-[]
+- revision: 1
+  date: '2026-12-30'
+  commit: 86b4b3e-dirty
+  params:
+    board_t: 5.0
+    slot_w: 5.0
+    slot_h: 15.0
+    slot_pitch: 40.0
+    clip_w: 4.6
+    plate_t: 4.0
+    shank_h: 6.0
+    tab_h: 7.0
+    tab_t: 3.0
+    board_play: 0.4
+    head_t: 3.0
+    head_h: 18.0
+    slot_clear: 0.3
+    pi_w: 85.0
+    pi_h: 56.0
+    hole_inset: 3.5
+    hole_dx: 58.0
+    hole_dy: 49.0
+    standoff_d: 6.0
+    standoff_h: 6.0
+    pilot_d: 2.2
+    pilot_depth: 8.0
+    margin: 1.0
+    ear_h: 21.0
+    corner_r: 3.0
+    window_w: 42.0
+    window_h: 30.0
+    foot_chamfer: 0.4
+  slice:
+    file: pi3-skadis-mount-r1-petg.gcode.3mf
+    variant: petg
+    profiles:
+      machine: Bambu Lab H2S 0.4 nozzle
+      process: 0.20mm Standard @BBL H2S
+      filament: Bambu PETG Basic @BBL H2S
+    time: 0h 36m
+    weight_g: 16.21
+  result: success
