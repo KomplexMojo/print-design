@@ -8,6 +8,7 @@ import pytest
 
 import fea_check as F
 
+B1 = Path(__file__).resolve().parent / "out" / "b1"
 MAT = dict(E_xy=2000, E_z=1000, nu=0.3, S_xy=30, S_z=20, T_z=10, density=1.2)
 
 
@@ -341,6 +342,68 @@ def test_report_never_calls_a_failing_part_fine():
     md = F.report_md(r, cfg)
     assert "main_body: SF 1.5, **below the gate**" in md and "hand_stop: SF 30.0, no reinforcement needed" in md
     assert "revision r1" in md and "Not run: recoil" in md
+
+
+# ---- #125: the strength zones come from the print files' own list
+def test_print_settings_are_the_guides():
+    """Infill as the weight estimate and the guide have it, walls no thicker than theirs."""
+    import weight_estimate as W
+    sets = F.load_config()["print"]["sets"]
+    for part, p in sets["final"].items():
+        _, walls, infill, _, _ = W.FINAL[part]
+        assert p["infill"] == infill and p["walls_mm"] == pytest.approx(walls * 0.62, abs=0.05), part
+    for part, p in sets["proto"].items():
+        assert p["infill"] == W.PROTO["infill"] and p["walls_mm"] == pytest.approx(W.PROTO["walls"] * 0.42, abs=0.05), part
+    assert not any("solid" in p for s in sets.values() for p in s.values())
+
+
+def test_solid_zones_are_the_ones_in_the_print_file(tmp_path):
+    """The check reads each zone back from the exported file. A file without it, or with it elsewhere, counts as infill."""
+    import shutil
+    import zipfile
+    import print_export as PE
+    for part, n in (("main_body", 6), ("forestock", 2), ("rear_stock", 1), ("hand_stop", 0)):
+        assert len(PE.exported_zones(B1, part)) == n, part
+    b = tmp_path / "b1"
+    (b / "print").mkdir(parents=True)
+    for f in ("rear_stock.stl", "params.json"):
+        shutil.copy(B1 / f, b / f)
+    assert PE.exported_zones(b, "rear_stock") == []                         # never exported
+    old = zipfile.ZipFile(B1 / "print" / "rear_stock.3mf")
+
+    def write(change, drop=()):
+        with zipfile.ZipFile(b / "print" / "rear_stock.3mf", "w") as z:
+            for n in old.namelist():
+                if n not in drop:
+                    z.writestr(n, change(old.read(n).decode()))
+        return PE.exported_zones(b, "rear_stock")
+    assert len(write(lambda s: s)) == 1
+    assert write(lambda s: s, drop=["Metadata/model_settings.config"]) == []
+    assert write(lambda s: s.replace('"100%"', '"40%"')) == []
+    assert write(lambda s: s.replace("modifier_part", "normal_part")) == []
+    assert write(lambda s: s.replace('type="other"><mesh><vertices><vertex x="', 'type="other"><mesh><vertices><vertex x="9')) == []
+
+
+def test_core_leaves_out_solid_zones_and_keeps_the_wrist_as_infill():
+    import strength_zones as Z
+    m = F.PartMesh.__new__(F.PartMesh)
+    m.cent = np.array([[-104.0, -36.0, 15.0], [-60.0, -30.0, 20.0], [0.0, -30.0, 20.0], [207.0, -29.0, 11.0]])
+    m.depth, m.tets = np.array([9.0, 9.0, 9.0, 1.0]), np.zeros((4, 10), int)
+    zs = Z.zones("main_body", Z.values(B1))
+    assert m.core({"walls_mm": 5.0, "infill": 0.5}, zs).tolist() == [False, True, True, False]
+    assert m.core({"walls_mm": 5.0, "infill": 0.5}, []).tolist() == [True, True, True, False]
+
+
+def test_a_changed_zone_makes_its_parts_results_out_of_date(monkeypatch):
+    import copy
+    import strength_zones as Z
+    cfg, doc = F.load_config(), Z.load()
+    before = {k: F.inputs_hash(cfg, k) for k in cfg["cases"]}
+    new = copy.deepcopy(doc)
+    new["rear_stock"][0]["box"]["x"][1] = -250
+    monkeypatch.setattr(Z, "load", lambda *a: new)
+    changed = {k for k in before if F.inputs_hash(cfg, k) != before[k]}
+    assert changed == {k for k, c in cfg["cases"].items() if c["part"] == "rear_stock"}
 
 
 def test_flat_elements_are_dropped_and_broken_ones_refused():

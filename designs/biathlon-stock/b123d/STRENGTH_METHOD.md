@@ -25,7 +25,12 @@ across the layers / layer strength and shear on the layer plane / layer shear st
 Elements within 3 mm of a held surface are left out, because stress there depends on the mesh.
 
 **Infill.** Walls count as solid plastic. Behind them, infill of density d counts as d² of the stiffness and d^1.5 of the
-strength. Walls and infill are the lower of the values in `PRINT_GUIDE.md` and `print-settings.md`.
+strength. Walls and infill are the values in `PRINT_GUIDE.md` and `print-settings.md`, which agree.
+
+**Strength zones** (`strength_zones.yaml`, #125). A 100 % zone counts as solid only if the exported print file holds it: the
+check reads each zone's place and settings back from `out/<build>/print/<part>.3mf`, so run `print_export.py` first. The
+wrist's 60 % zone counts at the main body's own 50 %, the safe side. No slicer has read these zones yet, so whether they
+print solid still has to be seen in a sliced preview.
 
 **Solver check.** Each solution must store the same energy in its elements as the loads put in, within 0.1 %. Otherwise it
 is solved again, then once more with the iterative solver, and the run stops if that fails too. This is there because
@@ -68,13 +73,15 @@ Tests: `test_joint_checks.py`, `test_fea_check.py`.
 | Solid bar in bending | Cantilever deflection | 3 % |
 | Floating bar, loads that balance | M y / I | 4 % |
 | Solid wall round a soft core | Share by stiffness | Wall 3 %. Core reads 5 to 10 % high, the safe side |
-| Bottom hook in bending, proof load in PETG | M c / I on the hook's real cross-section at X -415: 17.3 MPa, SF 1.04 | FE gives 1.09, averaged over 2 mm |
+| Bottom hook in bending, proof load in PETG | M c / I on the hook's real cross-section at X -415: 17.3 MPa, SF 1.04 | FE gives 1.10, averaged over 2 mm |
 | Pressure on the real sockets | Force and bending moment of the outside load | 0.5 N, 0.3 N·m |
 | Stored energy | Hand values along, across and in shear on the layers; the soft-core bar | 0.1 % |
 | Right-handed stock's main body, all 7 cases | The left-handed one, a mirror image meshed apart | About 5 %: 1.57 against 1.56 at the socket, 1.88 against 1.95 |
 | Rear stock mesh, 78k against 217k elements | Same case, older stress averaging on the finer mesh | SF 10.15 against 10.57 |
 
-The weakest socket case (`rear_socket_hook_down`) against its assumptions:
+The weakest socket case (`rear_socket_hook_down`) against its assumptions, before the strength zones counted (#107; with them
+it is 1.51 to 1.58, depending on the mesh). A zone round the whole mouth, X -141 to -100 at 100 %, gave 1.63: the walls and
+corners set the limit, not the infill (the lowest SF in the infill is 5.8):
 
 | Change | SF |
 |---|---|

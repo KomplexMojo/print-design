@@ -2,9 +2,11 @@
 
 from pathlib import Path
 
+import numpy as np
 import pytest
 import trimesh
 
+import strength_zones as Z
 import weight_estimate as W
 
 B1 = Path(__file__).resolve().parent / "out" / "b1"
@@ -16,12 +18,34 @@ def res():
     return W.estimate(B1)
 
 
-def test_zone_volumes_add_up():
-    m = trimesh.load(B1 / "rear_stock.stl", force="mesh")
-    a = W._zone(m, -1e4, -240.0)[0]
-    b = W._zone(m, -240.0, 1e4)[0]
-    assert a > 0 and b > 0
-    assert a + b == pytest.approx(m.volume, rel=1e-6)
+def test_zones_split_the_part_without_overlap():
+    """The zones' own solids and the rest add up to the part; overlapping zones aren't counted twice."""
+    m = trimesh.load(B1 / "main_body.stl", force="mesh")
+    zs = Z.zones("main_body", Z.values(B1))
+    parts = Z.pieces(m, zs)
+    rest = trimesh.boolean.difference([m] + [z.mesh for z in zs], engine="manifold")
+    assert len(parts) == len(zs)
+    assert sum(s.volume for _, s, _ in parts) + rest.volume == pytest.approx(m.volume, rel=1e-5)
+    skin = sum(s.area_faces[k].sum() for _, s, k in parts)
+    cut = trimesh.boolean.union([z.mesh for z in zs], engine="manifold")
+    assert skin + rest.area_faces[~_on(rest, cut)].sum() == pytest.approx(m.area, rel=1e-3)
+
+
+def _on(s, tool):
+    """Faces of s that lie on the surface of tool."""
+    return abs(trimesh.proximity.signed_distance(tool, s.triangles_center)) < 1e-3
+
+
+def test_a_zone_adds_its_core_only():
+    """A 40 mm cube with a full-height zone over one half: only that half's core goes from 20 % to 100 %."""
+    m = trimesh.creation.box((40.0, 40.0, 40.0))
+    zone = Z.Zone("half", 1.0, "zig-zag", trimesh.creation.box(bounds=[[-50, -50, -50], [0, 50, 50]]))
+    up = np.array([0.0, 0.0, 1.0])
+    a, b = (W.printed_part(m, "main_body", up, "proto_pla", z) for z in ([], [zone]))
+    wall, flat = 4 * 0.42, 4 * 0.24
+    shell = 20 * 40 * (2 * wall + 2 * flat) + 40 * 40 * wall        # two sides, top, bottom and the end
+    assert b["g"] - a["g"] == pytest.approx(0.8 * 1.24e-3 * (20 * 40 * 40 - shell), abs=0.11)
+    assert b["x"] < 0 == a["x"]
 
 
 def test_hardware(res):

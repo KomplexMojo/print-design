@@ -95,6 +95,7 @@ To change the design, follow the per-change checklist in
 | `sweep.py` | range sweep: builds the fit range's ends and corners, both hands, through every gate (`out/sweep/SWEEP.md`) |
 | `fea_check.py` + `fea_cases.yaml` | advisory FEA strength check (CalculiX + Gmsh): safety factor per load case, heat maps, pocket candidates and move-material suggestions by lever, stress-band layers for `view.py --fea` |
 | `weight_estimate.py` | weight and balance estimate (printed parts per print profile, hardware, 1827F rifle parts with sources), IBU 3.5 kg check; `weight.md` / `weight.json`, `"weight"` in the builder's job status |
+| `strength_zones.yaml`, `strength_zones.py` | the one list of zones that print with denser infill, for the print files, the strength check, the weight estimate and the guide |
 | **Accuracy against Fusion oc8** | |
 | `compare_exports.py` | same-geometry check between two builds, part by part (refactors) |
 | `verify.py`, `devtool.py` | part-by-part deviation of a build from a reference export |
@@ -293,8 +294,10 @@ Each part is turned into its print orientation and centred on the H2S plate with
 - small parts: flat, least overhang.
 
 Open the .3mf files in Bambu Studio and **do not auto-orient**. Each part is also written as `print/<part>.step`, the
-exact CAD solid moved into the same orientation and place (print_export checks it lands on the mesh's bounds). Bambu
-Studio imports STEP the same way (File > Import) and meshes it itself, so curves can come out smoother than the STL:
+exact CAD solid moved into the same orientation and place (print_export checks it lands on the mesh's bounds). The
+main body, forestock and rear stock .3mf also hold their strength zones (`strength_zones.yaml`): open those with File >
+Open Project, because an import drops the zones' settings, and a .step or .stl has none. Bambu
+Studio imports STEP (File > Import) and meshes it itself, so curves can come out smoother than the STL:
 lower the linear and angle deflection in its STEP import dialog for finer curves. Also no auto-orient.
 
 `print/README.md` lists orientation, size, material

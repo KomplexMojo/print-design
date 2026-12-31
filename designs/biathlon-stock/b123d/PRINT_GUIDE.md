@@ -31,7 +31,7 @@ Print each large part on its own plate, so a failed print costs one part. The pr
 
 ### STEP or mesh
 
-Each part comes three ways, all in the same print orientation and place on the plate: `.3mf`, `.stl` and `.step` (drive export: `front.step`, `mid.step`, `butt.step`, `handstop.step`, `grip.step`, `block.step`, `clamp.step`, `caps.step`; build folder: `out/b1/print/<part>.step`). The `.step` is the exact CAD solid rather than a triangle mesh. Import it in Bambu Studio like the others (File > Import, or drag it in); Bambu Studio meshes it on import and shows a STEP import dialog where a lower linear and angle deflection gives finer, smoother curves (larger file, slower slice). Do not auto-orient a STEP either. The STL and 3MF are unchanged, so use whichever you prefer; supports, presets and settings in this guide are the same for all three.
+Each part comes three ways, all in the same print orientation and place on the plate: `.3mf`, `.stl` and `.step` (drive export: `front.step`, `mid.step`, `butt.step`, `handstop.step`, `grip.step`, `block.step`, `clamp.step`, `caps.step`; build folder: `out/b1/print/<part>.step`). The `.step` is the exact CAD solid rather than a triangle mesh. Import it in Bambu Studio (File > Import, or drag it in); Bambu Studio meshes it on import and shows a STEP import dialog where a lower linear and angle deflection gives finer, smoother curves (larger file, slower slice). Do not auto-orient a STEP either. For the main body, forestock and rear stock use the `.3mf` (File > Open Project): only it holds the strength zones ("Strength modifiers" below). The other parts have none, so there any of the three will do; supports, presets and settings are the same for all three.
 
 Pictures of each part on its plate, in print orientation: `out/b1/print/plates.png` (all parts on one sheet) and
 `out/b1/print/<part>.png`. In the drive export they are `print_plates.png` and `<front|mid|butt|handstop|grip|block|clamp|caps>_print_orientation.png`.
@@ -53,7 +53,7 @@ The main body at 28.5 degrees leaves only about 2 mm a side along the plate's X 
 
 Why these positions:
 
-- **Main body bottom down** (Darren card 2026-12-14, "bottom down as is"; was right side down). Both sides print as walls with the same layer look, and the bed texture only marks the underside ahead of the grip, not the whole cheek side. Layers stack up the part: vertical bending still runs along them; side knocks now run along them too, while the bedding bolts' pull runs across them (the aluminium pillars carry that clamp). The backbone carries the harness and sling loads (main body recoil SF 572). The cost, accepted: about 44 cm² of support under the wrist behind the grip (it sits 7 to 11 mm above the front underside), the lower lips of the bottom edge rounds ahead of the grip (about 31 cm², support or a slight droop), and a fifth of the old plate contact. It also lets both sides take the Option D panel (its top wall leans 45 degrees).
+- **Main body bottom down** (Darren card 2026-12-14, "bottom down as is"; was right side down). Both sides print as walls with the same layer look, and the bed texture only marks the underside ahead of the grip, not the whole cheek side. Layers stack up the part: vertical bending still runs along them; side knocks now run along them too, while the bedding bolts' pull runs across them (the aluminium pillars carry that clamp). The backbone carries the harness and sling loads (main body recoil SF 447). The cost, accepted: about 44 cm² of support under the wrist behind the grip (it sits 7 to 11 mm above the front underside), the lower lips of the bottom edge rounds ahead of the grip (about 31 cm², support or a slight droop), and a fifth of the old plate contact. It also lets both sides take the Option D panel (its top wall leans 45 degrees).
 - **Forestock upright.** No outside face touches the plate or a support. Layers run across the bore, which is fine here because the front beam carries the bending. Harness loads run along the layers.
 - **Rear stock upright.** Its sides are rounded, so on its side a large show face would sit on supports. Upright needs none. The trade-off is strength: see D5 and the proof load below.
 - **Grip guard upside down on its stock face** (Darren 2026-12-11, replaces upright on the grip's base). The stock face, mount plate and dovetail sit flat on the plate. The trigger opening keeps its normal rounded shape; its floor is a roof in this position and takes support inside the opening (Darren 2026-12-11: support marks are fine on internal or less visible faces, so the earlier 45 degree V floor is gone). Layers cross the grip; it is short and stout (36 x 40 mm).
@@ -198,7 +198,7 @@ Final parts run a 0.6 mm hardened nozzle at 0.24 mm layers; prototypes run a 0.4
 | --- | --- | --- | --- | --- | --- |
 | Main body | PAHT-CF | 8 (about 5 mm) | 50 % gyroid | 7 / 6 | none or 2 mm max, mouse ears at both ends (2 mm to the plate edge) |
 | Forestock | PAHT-CF, or ASA (its loads land on the beam) | 6 | 40 % gyroid | 7 / 6 | 8 mm, outer only |
-| Rear stock | PAHT-CF | 6 | 40 % gyroid, 100 % in a modifier from X -240 to the butt | 7 / 6 | 12 mm, outer only |
+| Rear stock | PAHT-CF | 6 | 40 % gyroid, 100 % rectilinear in a modifier from X -240 to the butt | 7 / 6 | 12 mm, outer only |
 | Hand stop | PAHT-CF | 6 | 100 % | 7 / 6 | 5 mm, outer only |
 | Grip guard | PAHT-CF | 8 | 60 % gyroid | 7 / 6 | 8 mm, outer only |
 | Standing block | PAHT-CF | 6 | 40 % gyroid | 6 / 6 | 5 mm |
@@ -236,13 +236,23 @@ Sources: [Bambu PAHT-CF data sheet](https://cdn.shopify.com/s/files/1/0380/5149/
 
 ### Strength modifiers
 
-| Part | Zone | Modifier |
-| --- | --- | --- |
-| Main body | Wrist and grip root, X -105 to -30 | 10 walls, 60 % gyroid |
-| Main body | Round each side screw and the underside screw (X 207, 150, -104) | cylinder 20 mm, 100 % |
-| Forestock | Hand stop key pocket and sling bolt hole | box, 100 % |
-| Forestock | Harness boss | box over the boss, 100 % |
-| Rear stock | Hook, comb arm and both struts, X -240 to the butt | 100 % gyroid, 8 walls |
+The print files of these parts already hold these zones as modifiers, for the prototype and the final print (`strength_zones.yaml`, the only list; the strength check and the weight estimate use it too). They follow the athlete's fit and either hand; the places below are b1's, X forward from the trigger, Y up from the bore, Z to the shooter's right. They change the infill only: a modifier adds no plastic, so holes stay open, and the walls stay the part's own, so no line shows on the outside.
+
+| Part | Zone | Shape and place (b1) | Infill |
+| --- | --- | --- | --- |
+| Main body | Wrist and grip root | box, X -105 to -30 | 60 % gyroid |
+| Main body | Front side screw, right | cylinder 20 mm across at X 207, Y -29, Z 10 to 26 | 100 % rectilinear |
+| Main body | Front side screw, left | cylinder 20 mm across at X 207, Y -29, Z -26 to -10 | 100 % rectilinear |
+| Main body | Rear side screw, right | cylinder 20 mm across at X -104, Y -36, Z 10 to 26 | 100 % rectilinear |
+| Main body | Rear side screw, left | cylinder 20 mm across at X -104, Y -36, Z -26 to -10 | 100 % rectilinear |
+| Main body | Underside screw | cylinder 20 mm across at X 150, Z 0, Y -63 to -39 | 100 % rectilinear |
+| Forestock | Hand stop key pocket and sling bolt | box, X 350 to 393, Y -51 to -39, Z -12 to 12 | 100 % rectilinear |
+| Forestock | Harness boss | box, X 360 to 416, Y -41 to -15, Z 18 to 34 | 100 % rectilinear |
+| Rear stock | Hook, comb arm and struts | box, X the end to -240 | 100 % rectilinear |
+
+- Open the `.3mf` with **File > Open Project**. Import, or "import geometry only", keeps the shapes but drops their settings.
+- Not yet sliced in Bambu Studio. Until one part has been checked, look at the sliced preview: the zones must be solid (the wrist denser) and every hole open. If a zone is missing, add it by hand.
+- 100 % is rectilinear, because Bambu Studio refuses gyroid at 100 %.
 
 ## Seams, finish and post-processing
 

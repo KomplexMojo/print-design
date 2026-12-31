@@ -14,7 +14,8 @@
     python3 fea_check.py out/b1 --beso              # also a beso topology density map (needs BESO_DIR; slow:
                                                     # ~25 CalculiX runs per case, use --mesh-size 8-10; solid plastic)
 
-Runs after the invariants, overhang and sliver gates and before print_export. Per load case it meshes the loaded
+Runs after the invariants, overhang and sliver gates and after print_export, because it reads the strength zones back
+from the print files. Per load case it meshes the loaded
 part's STEP with Gmsh (tet10), gives it a transversely isotropic printed material aligned to that part's print
 orientation (print_export.orientation), solid in the walls and weaker in the infill core, holds the surfaces the case
 names, applies the load and solves it in CalculiX. The joints between the parts are hand calculations in
@@ -96,12 +97,14 @@ def geometry_stamp(build: Path) -> dict:
 
 def inputs_hash(cfg, name) -> str:
     """Short hash of everything in the yaml that a case's result depends on: its loads and holds, the strengths, the
-    print settings, the mesh settings and, for a joint case, the joint inputs."""
+    print settings, the part's strength zones, the mesh settings and, for a joint case, the joint inputs."""
+    import strength_zones as SZ
     cs = cfg["cases"].get(name)
     # the energy limit accepts or refuses a solve, it doesn't change one: held at its first value here, so tightening it
     # doesn't outdate sound results (outdated_inputs checks each result's own error against the limit instead)
     st = dict(cfg["settings"], energy_tol=0.02)
-    use = [cs, st, cfg["materials"], cfg.get("print")] + ([cfg["joints"]] if cs and "joint" in cs else [])
+    use = [cs, st, cfg["materials"], cfg.get("print"), SZ.load().get(cs["part"]) if cs else None] \
+         + ([cfg["joints"]] if cs and "joint" in cs else [])
     return hashlib.sha256(json.dumps(use, sort_keys=True).encode()).hexdigest()[:12]
 
 
@@ -125,7 +128,7 @@ def stale(results: dict, stamp: dict) -> list[str]:
 
 # ---------------------------------------------------------------------------------------------------- print settings
 def print_profile(cfg, part, mat_name, set_name=None):
-    """Walls and infill of a part: {walls_mm, infill, solid: [boxes]}, or None for solid plastic."""
+    """Walls and infill of a part: {walls_mm, infill}, or None for solid plastic."""
     pr = cfg.get("print")
     if not pr or set_name == "solid":
         return None
@@ -729,14 +732,13 @@ class PartMesh:
         self.vol = tet_volumes(self.nodes, self.tets)
         self.surf = np.unique(self.tris)
 
-    def core(self, profile, P):
-        """Infill elements: deeper than the walls and outside the 100 % zones."""
+    def core(self, profile, zones):
+        """Infill elements: deeper than the walls and outside the 100 % strength zones. A denser zone below 100 % (the
+        wrist) stays at the part's own infill, the safe side."""
+        import strength_zones as SZ
         if not profile or profile["infill"] >= 1:
             return np.zeros(len(self.tets), bool)
-        c = self.depth > profile["walls_mm"]
-        for b in profile.get("solid", []):
-            c &= ~in_box(self.cent, P.box(b))
-        return c
+        return (self.depth > profile["walls_mm"]) & (SZ.infill_at(zones, self.cent, profile["infill"]) < 1)
 
 
 def box_loads(m: PartMesh, cs, P, is_held, name):
@@ -857,6 +859,8 @@ def pick_cases(cfg, names=None, all_cases=False):
 
 def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES, mesh_size=None, keep=False,
         moves_always=False, all_cases=False, solid=False, jobs=1, layers=None, out=None):
+    import print_export as PE
+    import strength_zones as SZ
     import joint_checks as JC
     from concurrent.futures import ThreadPoolExecutor
     from scipy.spatial import cKDTree
@@ -884,7 +888,7 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
             results["cases"].update({k: v for k, v in prev["cases"].items() if k not in cases and k not in gone})
             results["parts"].update(prev.get("parts", {}))
     solver = st.get("solver", "SPOOLES") if jobs == 1 else "ITERATIVE CHOLESKY"     # SPOOLES needs up to 12 GB a case
-    meshes, prep = {}, {}
+    meshes, prep, zones = {}, {}, {}
     for name, cs in cases.items():
         part = cs["part"]
         if part not in meshes:
@@ -897,7 +901,12 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
         mat = cfg["materials"][c_mat]
         profile = None if solid else print_profile(cfg, part, c_mat, cs.get("print_set"))
         e_core, s_core = core_factors(profile, cfg["print"]["infill_law"]) if profile else (1.0, 1.0)
-        core = m.core(profile, P)
+        if part not in zones:
+            zones[part] = PE.exported_zones(build, part)
+            gone = len(SZ.load().get(part, [])) - len(zones[part])
+            if gone:
+                print(f"  {part}: {gone} strength zone(s) not in print/{part}.3mf, counted as infill (run print_export.py)")
+        core = m.core(profile, zones[part])
         held = supports(m, cs, build, P, st, name)
         is_held = np.zeros(len(m.nodes), bool)
         if not cs["support"].get("free"):
@@ -951,13 +960,17 @@ def run(build: Path, case_names=None, material=None, beso=False, cfg_path=CASES,
                  f"(design SF {sf:.1f})", m.cent, u_el, vmax=max(0.5, min(1.0, 2 * peak)))
         near = m.cent[(np.linalg.norm(m.cent - worst, axis=1) < st["avg_radius"])]
         in_core = q["core"][np.argmin(np.linalg.norm(m.cent - worst, axis=1))]
+        fill, fill_at = critical_distance_peak(m.cent, u_el, m.vol, away & q["core"], st["avg_radius"])
         results["cases"][name] = {
             "part": part, "why": cs.get("why", ""), "inputs": inputs_hash(cfg, name), "force_N": [round(float(f), 1) for f in force], "material": q["mat_name"],
-            "infill": q["profile"]["infill"] if q["profile"] else 1.0, "core_share": round(float(m.vol[q["core"]].sum() / m.vol.sum()), 3),
+            "infill": q["profile"]["infill"] if q["profile"] else 1.0,
+            "solid_zones": [z.name for z in zones[part] if z.infill >= 1] if q["profile"] else [], "core_share": round(float(m.vol[q["core"]].sum() / m.vol.sum()), 3),
             "held_nodes": len(q["held"]), "loaded_faces": q["faces"], "elements": int(len(tets)),
             "design_peak_util": round(peak, 4), "raw_max_util": round(float(u_el_max.max()), 4),
             "safety_factor": round(sf, 2), "pass": bool(sf >= st["sf_min"]), "worst_at": worst.round(1).tolist(),
-            "worst_in": "infill" if in_core else "walls", "elements_averaged": int(len(near)),
+            "worst_in": "infill" if in_core else "walls",
+            "infill_safety_factor": round(1 / fill, 2) if fill > 0 else None,      # the same peak, over infill elements only
+            "infill_worst_at": fill_at.round(1).tolist() if fill > 0 else None, "elements_averaged": int(len(near)),
             "max_disp_mm": round(float(np.linalg.norm(U, axis=1).max()), 3),
             "energy_Nmm": round(work_done, 3), "energy_error": round(off, 5), "solver": how, "seconds": round(seconds, 1)}
         if "joint" in cs:
@@ -1036,11 +1049,14 @@ def report_md(r, cfg):
          f"for elements more than {st['bc_margin']} mm from the held surfaces, where stress is singular; the raw max "
          "is in results.json). Walls are solid plastic; behind them infill of density d counts as d^"
          f"{cfg['print']['infill_law']['E_exp']} of the stiffness and d^{cfg['print']['infill_law']['S_exp']} of the strength.", "",
-         "| Case | Part | Why | Load (N) | Plastic | Design SF | Result | Worst at (X, Y, Z) | Max disp (mm) |",
-         "|---|---|---|---|---|---|---|---|---|"]
+         "Strength zones counted as solid, read back from the print files: " + ("; ".join(
+             f"{p}: {', '.join(z)}" for p, z in sorted({c["part"]: c.get("solid_zones", []) for c in r["cases"].values()}.items()) if z)
+             or "none") + ".", "",
+         "| Case | Part | Why | Load (N) | Plastic | Design SF | Result | Worst at (X, Y, Z) | Infill SF | Max disp (mm) |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
     for k, c in r["cases"].items():
         L.append(f"| {k} | {c['part']} | {c['why']} | {c['force_N']} | {c['material']}, {c['infill']:.0%} | {c['safety_factor']} | "
-                 f"{'pass' if c['pass'] else '**FAIL**'} | {c['worst_at']} ({c['worst_in']}) | {c['max_disp_mm']} |")
+                 f"{'pass' if c['pass'] else '**FAIL**'} | {c['worst_at']} ({c['worst_in']}) | {c.get('infill_safety_factor') or '-'} | {c['max_disp_mm']} |")
     if jr:
         import joint_checks as JC
         L += ["", JC.report_md(jr, cfg)]

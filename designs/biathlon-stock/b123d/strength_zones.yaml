@@ -1,0 +1,69 @@
+# Strength zones (#125): where a printed part gets denser infill than its preset. This is the only list.
+# print_export.py writes them into print/<part>.3mf as Bambu Studio modifier shapes; fea_check.py, weight_estimate.py
+# and the table in PRINT_GUIDE.md ("Strength modifiers") use the same ones.
+#
+# Coordinates: design frame, mm (X forward along the bore from the trigger, Y up from the bore, Z to the shooter's
+# right). A number may be an expression of build parameters (out/<build>/params.json), so zones follow the athlete's fit
+# and either hand. An axis left out, or an end given as null, runs past the part.
+#   box:       {x: [from, to], y: [...], z: [...]}
+#   cylinder:  {axis: y or z, at: {the two other axes}, d: diameter, span: [from, to]}
+# infill in percent. pattern: Bambu Studio's own name; at 100 % gyroid is refused, rectilinear is stored as "zig-zag".
+# prints: a part has one print file for the prototype and the final print, so every zone is in both for now.
+# Where zones overlap, the later one wins (as in Bambu Studio).
+# Infill only: with another wall count Bambu Studio draws the zone's walls apart from the part's, a line on show faces.
+
+main_body:
+  - name: wrist and grip root
+    why: the wrist is the thinnest stretch between the hand and the rear beam's socket
+    prints: [final, proto]
+    infill: 60
+    pattern: gyroid
+    box: {x: [-105, -30]}
+  - &side_screw
+    name: front side screw, right
+    why: the screw head pulls on the plastic round its hole
+    prints: [final, proto]
+    infill: 100
+    pattern: zig-zag
+    cylinder: {axis: z, at: {x: oc_hf_x, y: oc_fb_y}, d: 20, span: [oc_w / 2, body_width / 2 + 1]}
+  - <<: *side_screw
+    name: front side screw, left
+    cylinder: {axis: z, at: {x: oc_hf_x, y: oc_fb_y}, d: 20, span: [-body_width / 2 - 1, -oc_w / 2]}
+  - <<: *side_screw
+    name: rear side screw, right
+    cylinder: {axis: z, at: {x: oc_hr_x, y: oc_rb_y}, d: 20, span: [oc_w / 2, body_width / 2 + 1]}
+  - <<: *side_screw
+    name: rear side screw, left
+    cylinder: {axis: z, at: {x: oc_hr_x, y: oc_rb_y}, d: 20, span: [-body_width / 2 - 1, -oc_w / 2]}
+  - <<: *side_screw
+    name: underside screw
+    cylinder: {axis: y, at: {x: oc_tf_x, z: 0}, d: 20, span: [-forend_depth - 1, oc_fb_bot]}
+
+forestock:
+  - name: hand stop key pocket and sling bolt
+    why: the key takes the sling's shear and the bolt its pull
+    prints: [final, proto]
+    infill: 100
+    pattern: zig-zag
+    box:                    # 6 mm round the key pocket, from the underside up to the beam's channel
+      x: [sling_hole_x - hs_key_l / 2 - hs_key_fit - 6, sling_hole_x + hs_key_l / 2 + hs_key_fit + 6]
+      y: [-forend_fore_depth - 1, oc_fb_bot]
+      z: [-hs_key_w / 2 - hs_key_fit - 6, hs_key_w / 2 + hs_key_fit + 6]
+  - name: harness boss
+    why: the harness pulls on the T-slot's lips, a 5 g jolt on the back
+    prints: [final, proto]
+    infill: 100
+    pattern: zig-zag
+    box:                    # the whole boss and one wall depth (mini_wall) into the side it stands on
+      x: [harness_front_position - mini_block_len / 2 - mini_entry_len - mini_rear_wall - mini_boss_h,
+          harness_front_position + mini_block_len / 2 + 0.5 + mini_wall]
+      y: [mini_y - mini_track_w / 2 - oc_boss_low, mini_y + mini_track_w / 2 + mini_wall]
+      z: [-mag_side * (body_width / 2 - mini_wall), -mag_side * (body_width / 2 + mini_boss_h + 1)]
+
+rear_stock:
+  - name: hook, comb arm and struts
+    why: slender behind the beam, and the layers run across the struts and the hook (print guide D5)
+    prints: [final, proto]
+    infill: 100
+    pattern: zig-zag
+    box: {x: [null, fork_core_x]}

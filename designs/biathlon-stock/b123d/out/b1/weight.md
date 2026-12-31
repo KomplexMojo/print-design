@@ -4,22 +4,22 @@ Estimate from the build's meshes and PRINT_GUIDE settings; rifle parts from publ
 
 | | Prototype, PLA Basic (0.4 nozzle) | Prototype, PETG HF (0.4 nozzle) | Final, PAHT-CF (ASA caps, 0.6 nozzle) |
 |---|---|---|---|
-| Printed parts | 1297 g | 1308 g | 1734 g |
+| Printed parts | 1310 g | 1320 g | 1734 g |
 | Hardware (beams, screws, pillars, T-nuts) | 366 g | 366 g | 366 g |
-| **Stock, complete** | **1663 g** | **1674 g** | **2100 g** |
-| vs factory Bionic stock (1340 g) | +323 g | +334 g | +760 g |
-| Rifle without magazines (IBU weight) | 3783 g | 3794 g | 4220 g |
-| IBU minimum 3.5 kg | PASS (+283 g) | PASS (+294 g) | PASS (+720 g) |
-| Rifle ready to shoot (5 loaded magazines) | 4031 g | 4041 g | 4467 g |
-| Balance point X, Y (rifle ready) | 134, -19 | 134, -19 | 140, -22 |
-| vs factory balance X 140 | -6 mm | -6 mm | +0 mm |
+| **Stock, complete** | **1676 g** | **1686 g** | **2100 g** |
+| vs factory Bionic stock (1340 g) | +336 g | +346 g | +760 g |
+| Rifle without magazines (IBU weight) | 3796 g | 3806 g | 4220 g |
+| IBU minimum 3.5 kg | PASS (+296 g) | PASS (+306 g) | PASS (+720 g) |
+| Rifle ready to shoot (5 loaded magazines) | 4043 g | 4054 g | 4467 g |
+| Balance point X, Y (rifle ready) | 136, -19 | 135, -19 | 140, -22 |
+| vs factory balance X 140 | -4 mm | -5 mm | +0 mm |
 
 ## Printed parts
 
 | Part | proto_pla | proto_petg | final | Final settings |
 |---|---|---|---|---|
-| main_body (554.7 cm3) | 346 g | 348 g | 527 g | PAHT-CF, 8 walls, 50 % |
-| forestock (461.4 cm3) | 281 g | 284 g | 429 g | PAHT-CF, 6 walls, 40 % |
+| main_body (554.7 cm3) | 341 g | 344 g | 522 g | PAHT-CF, 8 walls, 50 % |
+| forestock (461.4 cm3) | 298 g | 301 g | 434 g | PAHT-CF, 6 walls, 40 % |
 | rear_stock (460.5 cm3) | 494 g | 498 g | 475 g | PAHT-CF, 6 walls, 40 % |
 | hand_stop (56.0 cm3) | 37 g | 37 g | 59 g | PAHT-CF, 6 walls, 100 % |
 | grip_guard (216.4 cm3) | 100 g | 101 g | 191 g | PAHT-CF, 8 walls, 60 % |
@@ -54,4 +54,4 @@ Estimate from the build's meshes and PRINT_GUIDE settings; rifle parts from publ
 - Sights, rounds and the action's balance point are estimates; action and magazine weights are published.
 - Harness not included (Anschütz Harness Light 230 g, Feedback 280 g, brochure p.24).
 - Densities: PAHT-CF 1.06 (Bambu PAHT-CF technical data sheet (ISO 1183)); PLA 1.24 (Bambu PLA Basic technical data sheet (ISO 1183)); PETG 1.25 (typical PETG (estimate; Bambu PETG HF sheet not read)); ASA 1.05 (typical ASA (estimate)); steel 7.93 (A2 stainless); aluminium 2.7 (6061 / 6063 aluminium).
-- Not modelled: the small strength modifiers (20 mm cylinders round the heart screws, forestock boxes), supports, glue, paint, the butt pad.
+- Printed weights include the strength zones in the print files (strength_zones.yaml). Not modelled: supports, glue, paint, the butt pad.
