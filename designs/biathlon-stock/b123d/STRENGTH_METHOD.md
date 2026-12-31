@@ -80,8 +80,8 @@ Tests: `test_joint_checks.py`, `test_fea_check.py`.
 | Rear stock mesh, 78k against 217k elements | Same case, older stress averaging on the finer mesh | SF 10.15 against 10.57 |
 
 The weakest socket case (`rear_socket_hook_down`) against its assumptions, before the strength zones counted (#107; with them
-it is 1.57). A zone round the whole mouth, X -141 to -100 at 100 %, would give 1.63: the walls and corners set the limit, not
-the infill (the lowest SF in the infill is 5.6):
+it is 1.51 to 1.58, depending on the mesh). A zone round the whole mouth, X -141 to -100 at 100 %, gave 1.63: the walls and
+corners set the limit, not the infill (the lowest SF in the infill is 5.8):
 
 | Change | SF |
 |---|---|
