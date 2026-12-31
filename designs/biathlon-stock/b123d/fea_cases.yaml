@@ -14,7 +14,8 @@ settings:
   mesh_size_part: {hand_stop: 2.0, grip_guard: 4.0, standing_block: 3.0, rear_stock: 4.5}   # small parts with thin walls
   mesh_curvature_part: {rear_stock: 6, forestock: 8, main_body: 8}   # elements round a circle, 12 elsewhere: at 12 the rear
                           # stock needs over 15 GB
-  energy_tol: 0.02        # a solve counts only if the elements' energy matches the loads' work this closely
+  energy_tol: 0.001       # a solve counts only if the elements' energy matches the loads' work this closely; good solves
+                          # come within 0.0001, bad ones have been off by 0.46 % and up
   refine:                 # finer boxes: the mouths of both sockets, and the rear one's 3 mm floor over the grip guard's pocket
     main_body:
       - {x: ["rear_split", "rear_split + 15"], y: ["oc_rb_bot - 3", "oc_rb_bot + oc_w + 3"], z: [-13, 13], size: 1.5}

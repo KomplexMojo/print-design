@@ -19,6 +19,8 @@ variants:
     overrides: {wall_loops: "4", sparse_infill_density: "40%"}
   petg:
     filament: "Bambu PETG Basic @BBL H2S"
+    # the default Cool Plate rejects PETG
+    overrides: {curr_bed_type: "Textured PEI Plate"}
   # The stock presets, for one-off prints of other designs. The biathlon stock itself is sliced per part
   # from designs/biathlon-stock/slice.yaml, not with these.
   stock-proto:
