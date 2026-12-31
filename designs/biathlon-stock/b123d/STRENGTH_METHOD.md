@@ -86,8 +86,8 @@ with the stiffest, 2.05 with the stiffest and a 0.9 mm mesh, and 2.33 to 2.46 ac
 1333 mm³ = 55 MPa in the rear bar, SF 4.3.
 
 The weakest socket case (`rear_socket_hook_down`) against its assumptions, before the strength zones counted (#107; with them
-it is 1.57). A zone round the whole mouth, X -141 to -100 at 100 %, would give 1.63: the walls and corners set the limit, not
-the infill (the lowest SF in the infill is 5.6):
+it is 1.51 to 1.58, depending on the mesh). A zone round the whole mouth, X -141 to -100 at 100 %, gave 1.63: the walls and
+corners set the limit, not the infill (the lowest SF in the infill is 5.8):
 
 | Change | SF |
 |---|---|

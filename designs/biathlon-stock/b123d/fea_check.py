@@ -103,7 +103,8 @@ def inputs_hash(cfg, name) -> str:
     # the energy limit accepts or refuses a solve, it doesn't change one: held at its first value here, so tightening it
     # doesn't outdate sound results (outdated_inputs checks each result's own error against the limit instead)
     st = dict(cfg["settings"], energy_tol=0.02)
-    use = [cs, st, cfg["materials"], cfg.get("print"), SZ.load().get(cs["part"]) if cs else None] + ([cfg["joints"]] if cs and "joint" in cs else [])
+    use = [cs, st, cfg["materials"], cfg.get("print"), SZ.load().get(cs["part"]) if cs else None] \
+         + ([cfg["joints"]] if cs and "joint" in cs else [])
     return hashlib.sha256(json.dumps(use, sort_keys=True).encode()).hexdigest()[:12]
 
 

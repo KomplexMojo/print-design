@@ -299,12 +299,11 @@ Each part is turned into its print orientation and centred on the H2S plate with
 - small parts: flat, least overhang.
 
 Open the .3mf files in Bambu Studio and **do not auto-orient**. Each part is also written as `print/<part>.step`, the
-exact CAD solid moved into the same orientation and place (print_export checks it lands on the mesh's bounds). Bambu
-Studio imports STEP the same way (File > Import) and meshes it itself, so curves can come out smoother than the STL:
+exact CAD solid moved into the same orientation and place (print_export checks it lands on the mesh's bounds). The
+main body, forestock and rear stock .3mf also hold their strength zones (`strength_zones.yaml`): open those with File >
+Open Project, because an import drops the zones' settings, and a .step or .stl has none. Bambu
+Studio imports STEP (File > Import) and meshes it itself, so curves can come out smoother than the STL:
 lower the linear and angle deflection in its STEP import dialog for finer curves. Also no auto-orient.
-
-The main body, forestock and rear stock .3mf also hold their strength zones (`strength_zones.yaml`). Open those with
-**File > Open Project**: an import drops the zones' settings, and a .step or .stl has none.
 
 `print/README.md` lists orientation, size, material
 and overhang area per part. Presets: `printer/profiles/` (printloop) and the stock presets from PR 5. Supports only
