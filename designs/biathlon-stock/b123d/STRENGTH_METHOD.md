@@ -41,12 +41,13 @@ in 163 as reported from issue #124 (off by 3 % to 16000 %), where one more was o
 | Input | Value | Where it comes from |
 |---|---|---|
 | Every load | see `why` in `fea_cases.yaml` | Estimates. 250 N hook and 221 N harness are the project's own figures (JNT-9). None is measured |
-| Bar yield | 110 MPa, 170 if T6 | **Unconfirmed.** Minimums for 6063-T5 and T6 from memory. The drawings name 6063 but no temper; the gate uses T5 |
+| Bar yield | 65 MPa (6063-T4) | Minimum for extruded profiles up to 25 mm, [Hydro data sheet EN AW-6063](https://hydro.com/globalassets/08-about-hydro/hydro-worldwide/austria/nenzing/alloy-data-sheets/hydro-en-aw-6063.pdf), to EN 755-2:2016. [Hydro North America's sheet](https://www.hydro.com/globalassets/01-products--services/extruded-profiles/americas/ena-resources/alloy-data-sheets/hydro_2026_data_sheet_6063-rev-062026.pdf) gives 70 MPa. **Read as a search tool's extract; the PDFs were not opened, so check the row** |
+| Bar temper | T4 assumed | **Not known.** The drawings name 6063 only, and T4 can't be ruled out. The gate stays on T4 until a bar's temper is confirmed. T5 (110 MPa, [Aluminum Association Table 11.1](https://www.aluminum.org/sites/default/files/2022-12/Table_11.1.pdf), same caveat) and T6 (170 MPa, from memory) are shown beside it |
 | Bar section modulus | 653 mm³ | **Unconfirmed.** Lowest of three makers' figures seen in a search summary. The CAD bar gives 875, without the cavity behind the slot lips; with it about 704 |
 | PAHT-CF, PETG, PLA strengths | `materials:` | Already in the repo, "data sheet, dry, rounded down". Not re-checked against the sheets |
 | Layer shear strength `T_z` | 22 MPa PAHT-CF | In the repo without a source; data sheets do not give it |
 | Infill law | d², d^1.5 | General cellular-solid scaling. Not measured for these prints |
-| Tightening torque | 1.0 N·m | **The design states none.** Assumed |
+| Tightening torque | 1.0 N·m | **The design states none.** Assumed. The limit is the weaker of the print under the head and the slot lips at first yield; the lip model spreads the nut's pull evenly, which is cautious |
 | Clamp kept after the plastic settles | 50 % | Assumed |
 | Friction, print and nut on aluminium | 0.2 | Assumed; no figure found for this pair |
 | T-nut strength | 400 MPa | Assumed mild steel, grade not known |

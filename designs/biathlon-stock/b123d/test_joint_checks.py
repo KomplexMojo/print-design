@@ -170,7 +170,7 @@ def test_weaker_beam_or_bigger_load_lowers_the_factor():
     import copy
     weak = copy.deepcopy(cfg)
     weak["joints"]["beam"]["Rp02"] /= 2
-    assert J.run(weak, P, "PAHT-CF")["systems"]["butt_hook_proof"]["beam_sf"] == pytest.approx(base / 2, rel=0.01)
+    assert J.run(weak, P, "PAHT-CF")["systems"]["butt_hook_proof"]["beam_sf"] == pytest.approx(base / 2, abs=0.0076)     # both are rounded to 0.01
     big = copy.deepcopy(cfg)
     big["joints"]["systems"]["butt_hook_proof"]["force"] = [0, 500, 0]
     assert J.run(big, P, "PAHT-CF")["systems"]["butt_hook_proof"]["beam_sf"] < base * 0.55
@@ -212,3 +212,28 @@ def test_catalogue_section_modulus_against_the_cad_bar():
     assert real == pytest.approx(704, abs=5)
     assert g.area * 2.7e-3 == pytest.approx(0.456, rel=0.05)      # kg/m, the catalogue weight in weight.json
     assert 0.85 * real < used <= real
+
+
+def test_the_gate_uses_the_softest_temper_the_bar_could_be():
+    """The bar's temper is not known, so the gated yield must be the lowest of the listed ones, with a source."""
+    bm = F.load_config()["joints"]["beam"]
+    assert bm["Rp02"] <= 65 and bm["Rp02"] < bm["Rp02_T5"] < bm["Rp02_T6"]
+    assert "T4" in bm["Rp02_source"] and "data sheet" in bm["Rp02_source"]
+    r = J.run(F.load_config(), F.Params(Path(__file__).parent / "out" / "b1"), "PAHT-CF")
+    s = r["systems"]["butt_hook_proof"]
+    # hand: 250 N x 310.1 mm / 653 mm3 = 118.7 MPa; 65 / 118.7 = 0.55
+    assert s["beam_sf"] == pytest.approx(0.55, abs=0.01) and s["beam_sf"] < s["beam_sf_T5"] < s["beam_sf_T6"]
+
+
+def test_torque_limit_counts_the_slot_lips_too():
+    """Tightening pulls the T-nut on the lips as hard as it presses the head on the print; the weaker sets the limit.
+    T = K d F / SF: with lips at 867 N, 0.2 x 5 mm x 867 / 2 = 0.43 N m."""
+    import copy
+    cfg = F.load_config()
+    mat = cfg["materials"]["PAHT-CF"]
+    t = J.tnut(cfg, mat)
+    assert t["torque_limited_by"] == "the slot lips"
+    assert t["max_torque_Nm"] == pytest.approx(0.2 * 5 * t["capacity_N"]["slot_lips"] / 2 / 1000, abs=0.006)
+    strong = copy.deepcopy(cfg)
+    strong["joints"]["beam"]["Rp02"] = 500
+    assert J.tnut(strong, mat)["torque_limited_by"] == "the print under the head"

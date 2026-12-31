@@ -304,6 +304,7 @@ def run(cfg, P, mat_name, cases=None):
              "material": m_name, "converged": bool(worst["ok"]),
              "moment_Nm": round(math.hypot(*nom["M"]) / 1000, 1), "beam_MPa": round(worst["beam_MPa"], 1),
              "beam_sf": round(bm["Rp02"] / worst["beam_MPa"], 2) if worst["beam_MPa"] else 1e9,
+             "beam_sf_T5": round(bm["Rp02_T5"] / worst["beam_MPa"], 2) if worst["beam_MPa"] else 1e9,
              "beam_sf_T6": round(bm["Rp02_T6"] / worst["beam_MPa"], 2) if worst["beam_MPa"] else 1e9,
              "bearing_MPa": round(worst["bearing"], 2),
              "bearing_sf": round(m["S_xy"] / worst["bearing"], 2) if worst["bearing"] else 1e9,
@@ -351,11 +352,14 @@ def tnut(cfg, mat):
     ring = ring_area(sc["head_d"], sc["hole_d"])
     head = ring * mat["S_xy"]
     clamp0 = clamp_force(sc["torque"], sc["K"], sc["d"])
+    hold = {"the print under the head": head, "the slot lips": cap["slot_lips"]}      # tightening loads both
+    first = min(hold, key=hold.get)
     return {"engagement_mm": round(e, 2), "counted_mm": round(counted, 2), "capacity_N": {k: round(v) for k, v in cap.items()},
             "weakest": min(cap, key=cap.get), "weakest_N": round(min(cap.values())), "head_on_print_N": round(head),
             "assumed_torque_Nm": sc["torque"], "clamp_N": round(clamp0), "kept_clamp_N": round(clamp0 * sc["kept"]),
             "head_pressure_MPa": round(clamp0 / ring, 1), "sf_head_pressure": round(head / clamp0, 2),
-            "max_torque_Nm": round(head / cfg["settings"]["sf_min"] * sc["K"] * sc["d"] / 1000, 2)}
+            "sf_lips_clamp": round(cap["slot_lips"] / clamp0, 2), "torque_limited_by": first,
+            "max_torque_Nm": round(hold[first] / cfg["settings"]["sf_min"] * sc["K"] * sc["d"] / 1000, 2)}
 
 
 def fastener(cfg, P, mat, fd, tn):
@@ -385,6 +389,7 @@ def slip_group(cfg, g, pull, system, tn):
             "first_slip_N": round(r["first_slip_N"]), "slide_off_N": round(r["slide_off_N"]),
             "sf_first_slip": round(r["sf_first_slip"], 2), "sf": round(r["sf_slide_off"], 2),
             "torque_needed_Nm": round(need * sc["K"] * sc["d"] / 1000, 2), "torque_limit_Nm": tn["max_torque_Nm"],
+            "torque_fits": bool(need * sc["K"] * sc["d"] / 1000 <= tn["max_torque_Nm"]),
             "pass": bool(r["sf_slide_off"] >= sf_min)}
 
 
@@ -442,14 +447,14 @@ def report_md(r, cfg):
          "Hand calculations (`joint_checks.py`), gate SF " f"{r['sf_min']}. Loads, sizes, friction and strengths are "
          "assumptions listed in `fea_cases.yaml` under `joints:`.", "",
          "### Beams and sockets", "",
-         f"Bar yield {J['beam']['Rp02']} MPa ({J['beam']['Rp02_source']}). The T6 column uses {J['beam']['Rp02_T6']} MPa, also "
-         f"unconfirmed, and is not gated on. Section modulus {J['beam']['W']} mm³, unconfirmed. The beam is taken to carry the whole moment. "
+         f"Bar yield {J['beam']['Rp02']} MPa ({J['beam']['Rp02_source']}). Shown for comparison, not gated on: T5 at "
+         f"{J['beam']['Rp02_T5']} MPa and T6 at {J['beam']['Rp02_T6']} MPa (T6 unconfirmed). Section modulus {J['beam']['W']} mm³, unconfirmed. The beam is taken to carry the whole moment. "
          "Worst of three wall stiffnesses. Movement is at the load point from the joint alone; the play part goes away "
          "while the screws hold.", "",
-         "| Load | Joint | Force (N) | Moment (N·m) | Beam stress (MPa) | Beam SF (T5) | Beam SF if T6 | Socket pressure (MPa) | Pressure SF | "
-         "Movement (mm) | of it play (mm) | Result |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+         "| Load | Joint | Force (N) | Moment (N·m) | Beam stress (MPa) | Beam SF (T4) | If T5 | If T6 | Socket pressure (MPa) | Pressure SF | "
+         "Movement (mm) | of it play (mm) | Result |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for k, s in r["systems"].items():
-        L.append(f"| {k} | {s['joint']} | {s['force_N']} | {s['moment_Nm']} | {s['beam_MPa']} | {s['beam_sf']} | {s['beam_sf_T6']} | {s['bearing_MPa']} | "
+        L.append(f"| {k} | {s['joint']} | {s['force_N']} | {s['moment_Nm']} | {s['beam_MPa']} | {s['beam_sf']} | {s['beam_sf_T5']} | {s['beam_sf_T6']} | {s['bearing_MPa']} | "
                  f"{s['bearing_sf']} | {s['move_mm']} (up to {s['move_max_mm']}) | {s['of_which_play_mm']} | {ok(s)} |")
     L += ["", "### T-nut grip", "",
           f"Screw thread in the nut: {t['engagement_mm']} mm of {J['tnut']['thick']} mm, {t['counted_mm']} mm counted. One screw "
@@ -457,7 +462,9 @@ def report_md(r, cfg):
           + f". Weakest: {t['weakest'].replace('_', ' ')}.",
           f"The design gives no tightening torque. {t['assumed_torque_Nm']} N·m is assumed: {t['clamp_N']} N of clamp, "
           f"{t['kept_clamp_N']} N kept after the plastic settles, {t['head_pressure_MPa']} MPa under the head "
-          f"(SF {t['sf_head_pressure']}). Above {t['max_torque_Nm']} N·m the head pressure SF drops below {r['sf_min']}.", "",
+          f"(SF {t['sf_head_pressure']}) and an SF of {t['sf_lips_clamp']} on the slot lips"
+          + (" (**the lips would start to yield, by this cautious model**)" if t["sf_lips_clamp"] < 1 else "") + ". "
+          f"Above {t['max_torque_Nm']} N·m the SF drops below {r['sf_min']}, limited by {t['torque_limited_by']}.", "",
           "| Screw | Pull (N) | Weakest | Holds (N) | SF | Result |", "|---|---|---|---|---|---|"]
     for k, s in r["fasteners"].items():
         L.append(f"| {k} | {s['pull_N']} | {s['weakest'].replace('_', ' ')} | {s['capacity_N']} | {s['sf']} | {ok(s)} |")
@@ -469,6 +476,10 @@ def report_md(r, cfg):
     for k, s in r["slip"].items():
         L.append(f"| {k} | {s['screws']} | {s['pull_N']} | {s['from']} | {s['sf_first_slip']} | {s['sf']} | {s['torque_needed_Nm']} | "
                  f"{s['torque_limit_Nm']} | {ok(s)} |")
+    over = [k for k, s in r["slip"].items() if not s["torque_fits"]]
+    if over:
+        L += ["", f"**No torque gives SF {r['sf_min']} both ways** for " + ", ".join(over) + ": holding against the pull needs "
+              "more than the torque limit allows."]
     d = r["dovetail"]
     L += ["", "### Standing block dovetail", "",
           f"{d['why']}. Neck bending {d['neck_bending_MPa']} MPa, tail pull {d['tail_pull_N']} N, lip shear "

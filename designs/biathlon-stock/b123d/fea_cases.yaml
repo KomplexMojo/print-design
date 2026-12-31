@@ -286,9 +286,14 @@ joints:
     W: 653                # mm3, I / 10, UNCONFIRMED. The CAD bar gives 875, but it has no undercut behind the lips; with
                           # one added about 704 at 0.47 kg/m (catalogue 0.456), see test_joint_checks.py
     A: 169                # mm2, WEB
-    Rp02: 110             # MPa, yield, UNCONFIRMED. RECALL: ASTM B221 6063-T5 minimum. The drawings say 6063, no temper
-    Rp02_T6: 170          # MPa, UNCONFIRMED. RECALL: EN 755-2 6063-T6 minimum. Shown beside the gate value, never gated on
-    Rp02_source: "6063-T5 minimum, unconfirmed: from memory, and the bar's temper is not known"
+    # The gate uses T4, the softest temper the bar could be: the drawings say 6063 without a temper, and Darren can't tell
+    # T4 from T5 (2026-12-31). Change it only for a bar whose temper is confirmed. Sources read as a search tool's extract
+    # of the documents on 2026-12-31; the PDFs themselves were not opened.
+    Rp02: 65              # MPa, 6063-T4 minimum, extruded profile up to 25 mm: Hydro data sheet EN AW-6063 (EN 755-2:2016).
+                          # Hydro North America's 6063 data sheet: 10.0 ksi (70 MPa) up to 0.500 in. The lower one is used
+    Rp02_T5: 110          # MPa, 6063-T5 minimum, 16.0 ksi up to 0.500 in: Aluminum Association Table 11.1. Shown, never gated on
+    Rp02_T6: 170          # MPa, 6063-T6 minimum, UNCONFIRMED, from memory (EN 755-2). Shown, never gated on
+    Rp02_source: "6063-T4 minimum, Hydro data sheet EN AW-6063 to EN 755-2:2016; the bar's temper is not known"
     lip: 1.8              # mm, MODEL (oc_tip note, measured)
     throat: 6.2           # MODEL oc_slot_w
     mouth: 9.2            # MODEL oc_v_w
