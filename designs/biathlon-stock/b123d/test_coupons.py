@@ -45,9 +45,20 @@ def test_the_beam_fits_the_slot(name):
     _, beam, _ = COUPONS[name]
     hit = trimesh.boolean.intersection([mesh(name), trimesh.load(B1 / "hardware" / f"{beam}.stl")], engine="manifold")
     assert abs(hit.volume) < 1.0
-    near = trimesh.boolean.intersection(                    # and the slot really is round the beam
-        [mesh(name), trimesh.load(B1 / "hardware" / f"{beam}.stl").bounding_box.to_mesh()], engine="manifold")
-    assert near.volume > 50.0                               # the ribs that reach into the V-slots
+    box = trimesh.load(B1 / "hardware" / f"{beam}.stl").bounding_box.to_mesh()     # and the slot really is round the beam
+    near = trimesh.boolean.intersection([mesh(name), box], engine="manifold")
+    if beam == "hardware_beams_02" and P.get("oc_rb_tap_d"):                       # r69's solid rear bar: no slots, no ribs,
+        assert abs(near.volume) < 1.0                                              # so its whole 20 x 20 section is clear
+        for axis in (1, 2):                                                        # and a wall on both sides of it, close by
+            for sign in (1, -1):
+                off = np.zeros(3)
+                off[axis] = sign * (P["oc_fit"] + P["oc_roof_gap"] + 0.1)
+                moved = box.copy()
+                moved.apply_translation(off)
+                wall = trimesh.boolean.intersection([mesh(name), moved], engine="manifold")
+                assert wall.volume > 10.0, (axis, sign)
+    else:
+        assert near.volume > 50.0                                                  # the ribs that reach into the V-slots
 
 
 def test_overhang_and_sliver_gates_cover_the_coupons():
