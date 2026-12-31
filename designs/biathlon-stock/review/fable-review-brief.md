@@ -1,6 +1,7 @@
 # Brief for the Fable design review
 
-Give this file to the review thread as its task. Model: Fable 5.2 (`claude-fable-5-2`).
+**Finished.** The review is in `fable-review-findings.md`. This brief is kept as the record of what was asked. The
+`fusion/` folder and `views-ob3/` it names have since been removed, so don't run it again as written.
 
 ## Your job
 
