@@ -264,3 +264,31 @@ def test_fea_panel_parts_decisions_and_focus(full):
 
 def test_verdicts():
     assert [BS.verdict(s) for s in (1.5, 3.0, 10.5, 34.0)] == ["weak", "tight", "good", "overbuilt"]
+
+
+def test_status_waits_out_a_slow_write(tmp_path, monkeypatch):
+    """Seen once under load: status.json still half written 0.1 s after the first read."""
+    monkeypatch.setattr(BS, "SUPPORT", tmp_path / "support")
+    b = BS.Builder(tmp_path / "src", tmp_path / "builds", update=False)
+    f = b.jobs_dir / "0123456789" / "status.json"
+    f.parent.mkdir(parents=True)
+    whole = json.dumps({"state": "failed", "ok": False, "problems": ["LOP 410"]})
+    f.write_text(whole[:20])
+    t = threading.Timer(0.5, f.write_text, [whole])
+    t.start()
+    try:
+        assert b.status("0123456789")["problems"] == ["LOP 410"]
+    finally:
+        t.join()
+
+
+def test_status_gives_up_on_a_broken_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(BS, "SUPPORT", tmp_path / "support")
+    b = BS.Builder(tmp_path / "src", tmp_path / "builds", update=False)
+    f = b.jobs_dir / "0123456789" / "status.json"
+    f.parent.mkdir(parents=True)
+    f.write_text('{"state": ')
+    t0 = time.time()
+    with pytest.raises(ValueError):
+        b.status("0123456789")
+    assert time.time() - t0 < 5

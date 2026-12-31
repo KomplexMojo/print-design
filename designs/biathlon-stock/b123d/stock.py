@@ -127,6 +127,20 @@ def assembly_step(out_dir: Path, parts, kit):
     bd.export_step(bd.Compound(children=kids, label="biathlon_stock"), str(out_dir / "stock_assembly.step"))
 
 
+def export_test_print(s, out_dir: Path, name):
+    """STEP + STL of one test print. OCCT can mesh a freshly cut slice open where the same shape read back from its STEP
+    meshes closed (harness test print at hand stop 345, #108); the stock's own parts are always meshed from the STEP."""
+    step = out_dir / f"{name}.step"
+    bd.export_step(s, str(step))
+    try:
+        K.export_stl(s, out_dir / f"{name}.stl")
+    except RuntimeError:
+        sols = bd.import_step(str(step)).solids()
+        if len(sols) != 1:
+            raise
+        K.export_stl(sols[0], out_dir / f"{name}.stl")
+
+
 def export(out_dir: Path, parts, kit, p, R, seconds, meta, keep_rows=None, fit=None):
     """keep_rows: write only these parameter rows (--as-built: the reference's own rows, so a row added since, and the
     invariants keyed on it with needs_param / absent_param, reads as absent, like the reference)"""
@@ -160,8 +174,7 @@ def export(out_dir: Path, parts, kit, p, R, seconds, meta, keep_rows=None, fit=N
         (out_dir / "fit").mkdir(exist_ok=True)
         rep["fit"] = {}
         for name, s in fit.items():
-            bd.export_step(s, str(out_dir / "fit" / f"{name}.step"))
-            K.export_stl(s, out_dir / "fit" / f"{name}.stl")
+            export_test_print(s, out_dir / "fit", name)
             rep["fit"][name] = {"bodies": len(s.solids()), "valid": all(x.is_valid for x in s.solids()),
                                 "volume_mm3": round(sum(x.volume for x in s.solids()), 1)}
     params = {n: {"expression": expr, "unit": unit, "value_mm": round(p[n], 4)} for n, (unit, expr) in p.rows.items()

@@ -219,7 +219,8 @@ that works with the other measurements, and the limit. At the reference athlete
 | grip diameter | 33 to 46 |
 
 `sweep.py --run` builds the range's ends and corners, both hands, into `out/sweep/` (`SWEEP.md`); every in-range
-case must pass every check.
+case must pass every check. With the front harness above 419 mm the nose has no room for its Option D panel and
+stays solid (`build_report.json` notes it).
 
 `build_athlete.py` writes `out/athletes/<serial>/` (local, not committed; `--out-root` elsewhere): the build,
 `invariants.md`, `print/` (3MF + STL + STEP per part in print orientation, plate images), `overhangs.md`, `slivers.md`,

@@ -121,11 +121,14 @@ class Builder:
         f = self.jobs_dir / job / "status.json"
         if not re.fullmatch(r"[0-9a-f]{10}", job) or not f.exists():
             return None
-        try:
-            st = json.loads(f.read_text())
-        except ValueError:          # mid-write; the runner replaces it atomically, so retry once
-            time.sleep(0.1)
-            st = json.loads(f.read_text())
+        for left in range(10, -1, -1):      # mid-write: keep trying for about a second (0.1 s was too short under load)
+            try:
+                st = json.loads(f.read_text())
+                break
+            except ValueError:
+                if not left:
+                    raise
+                time.sleep(0.1)
         st["job"] = job
         st["viewer"] = VIEWER
         if job == self.busy and st.get("state") in ("done", "failed"):
