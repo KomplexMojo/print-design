@@ -2362,9 +2362,9 @@
    "value_mm": -233.9714
   },
   "chk_fork_arm_sweep": {
-   "expression": "fork_arm_r - 123 mm",
+   "expression": "fork_arm_r - 155 mm",
    "unit": "mm",
-   "value_mm": 43.075
+   "value_mm": 11.075
   },
   "fork_arm_t": {
    "expression": "20 mm",

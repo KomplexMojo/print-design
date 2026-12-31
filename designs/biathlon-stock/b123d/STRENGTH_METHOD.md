@@ -80,8 +80,8 @@ Tests: `test_joint_checks.py`, `test_fea_check.py`.
 | Right-handed stock's main body, all 7 cases | The left-handed one, a mirror image meshed apart | About 5 %: 1.57 against 1.56 at the socket, 1.88 against 1.95 |
 | Rear stock mesh, 78k against 217k elements | Same case, older stress averaging on the finer mesh | SF 10.15 against 10.57 |
 
-**The rows above and the table below are r68's.** For r69 the socket case gives 2.51 (left) and 2.45 (right), and the hook in the PETG
-proof load 2.26. The same case on the test design r69 follows (rb1, #129; same socket) gave 2.55 with the softest assumed wall, 2.14
+**The rows above and the table below are r68's.** r69 was solved twice for each hand, meshed afresh each time: the socket
+case gave 2.41 to 2.51 and the hook in the PETG proof load 2.26 to 2.42. Take the lower ends. The same case on the test design r69 follows (rb1, #129; same socket) gave 2.55 with the softest assumed wall, 2.14
 with the stiffest, 2.05 with the stiffest and a 0.9 mm mesh, and 2.33 to 2.46 across mesh sizes. The rear bar by hand: 250 N x 295 mm /
 1333 mm³ = 55 MPa in the rear bar, SF 4.3.
 

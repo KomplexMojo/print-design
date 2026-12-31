@@ -15,6 +15,17 @@ mesh scatter. It has three changes, and the first two are both needed:
 
 ![b1 and rb1](compare.png)
 
+### r68 and r69 side by side
+
+![r68 and r69](r68_r69.png)
+
+### What the overhang and thin-wall checks still flag in r69
+
+Red marks the flagged surface. Each one was accepted in r68 and moved or grew with the joint and the hook. The accepted lists aren't
+changed: Darren decides.
+
+![Flagged in r69](findings.png)
+
 ## SF at each weak point
 
 Load: 250 N (25 kg) at the bottom hook's tip, or 221 N straight back for sliding. The gate is 2.0.
