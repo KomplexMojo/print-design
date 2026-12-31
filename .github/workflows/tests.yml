@@ -12,6 +12,8 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      REQUIRE_FEA: "1"   # the strength tests fail, not skip, when Gmsh or CalculiX is missing
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,7 +22,11 @@ jobs:
           cache: pip
           cache-dependency-path: tools/ci-constraints.txt
       - run: sudo apt-get update && sudo apt-get install -y libgl1
-      - run: pip install -c tools/ci-constraints.txt -e . pytest
+      # CalculiX solves the strength tests; the libraries are the ones Gmsh's wheel loads. Gmsh is pinned in
+      # ci-constraints.txt. Only the tests run here, never the full fea_check.py --all (about 30 minutes)
+      - name: Strength tools
+        run: sudo apt-get install -y calculix-ccx=2.21-1 libglu1-mesa libxcursor1 libxft2 libxinerama1
+      - run: pip install -c tools/ci-constraints.txt -e ".[fea]" pytest
       - name: printloop tests
         run: python -m pytest -q tests
       - name: Stock tests on the committed build (quick)

@@ -1,12 +1,21 @@
 """Tests for fea_check.py: the material maths always; the Gmsh + CalculiX chain on a cantilever when ccx is installed."""
 
-import shutil
+import os
 from pathlib import Path
 
 import numpy as np
 import pytest
 
 import fea_check as F
+
+# CI sets this: there a missing Gmsh or CalculiX is a failure, not a skip, so these tests can't drop out unnoticed
+REQUIRE_FEA = os.environ.get("REQUIRE_FEA") == "1"
+needs_ccx = pytest.mark.skipif(not F.find_ccx() and not REQUIRE_FEA, reason="CalculiX not installed")
+
+
+def need_gmsh():
+    return __import__("gmsh") if REQUIRE_FEA else pytest.importorskip("gmsh")
+
 
 MAT = dict(E_xy=2000, E_z=1000, nu=0.3, S_xy=30, S_z=20, T_z=10, density=1.2)
 
@@ -55,9 +64,9 @@ def test_cases_and_locks_evaluate_on_the_committed_build():
         assert not missing, f"lever {lv['what']}: unknown params {missing}"
 
 
-@pytest.mark.skipif(not F.find_ccx(), reason="CalculiX not installed")
+@needs_ccx
 def test_cantilever_matches_beam_theory_and_softer_layers(tmp_path):
-    pytest.importorskip("gmsh")
+    need_gmsh()
     from build123d import Box, Pos, export_step
     L, b, h, P_ = 100.0, 10.0, 10.0, 100.0
     export_step(Pos(L / 2, 0, 0) * Box(L, b, h), str(tmp_path / "beam.step"))
@@ -183,12 +192,12 @@ def _bar(tmp_path, size=2.5, L=100.0, b=10.0):
     return F.mesh_part(tmp_path / "bar.step", size, 0.5)
 
 
-@pytest.mark.skipif(not F.find_ccx(), reason="CalculiX not installed")
+@needs_ccx
 def test_infill_core_bar_matches_sandwich_theory(tmp_path):
     """Bar 10 x 10 pulled along its length, outer 2.5 mm solid, core 1/4 as stiff: stress in the wall and the core
     follow the stiffness, sigma_w = P / (A_w + e A_c). The core's edge is a staircase of tets, so its mean stress reads
     5 to 10 % high at any mesh size tried (2.5, 1.5, 1.0 mm): the safe side, and it must not read low."""
-    pytest.importorskip("gmsh")
+    need_gmsh()
     nodes, tets, tris, _ = _bar(tmp_path)
     cent = nodes[tets[:, :4]].mean(1)
     core = np.maximum(np.abs(cent[:, 1]), np.abs(cent[:, 2])) < 2.5
@@ -218,11 +227,11 @@ def test_infill_core_bar_matches_sandwich_theory(tmp_path):
     assert 0.99 < mean(mid & core) / (wall * 0.25) < 1.12
 
 
-@pytest.mark.skipif(not F.find_ccx(), reason="CalculiX not installed")
+@needs_ccx
 def test_floating_bar_in_four_point_bending(tmp_path):
     """Loads that balance, held only by the 3-2-1 nodes: the middle carries M = 100 N x 30 mm, sigma = 6 M / b^3 =
     18 MPa at the skin. The element nearest the skin sits a little inside, so compare with M y / I there."""
-    pytest.importorskip("gmsh")
+    need_gmsh()
     nodes, tets, tris, _ = _bar(tmp_path)
     m = F.PartMesh.__new__(F.PartMesh)
     m.nodes, m.tets, m.tris, m.surf = nodes, tets, tris, np.unique(tris)
@@ -249,7 +258,7 @@ def test_floating_bar_in_four_point_bending(tmp_path):
 def test_beam_pressure_on_the_real_sockets_carries_the_whole_load():
     """The pressure put on the main body's sockets adds up to the outside load: same force and same bending moments
     about the origin. The twist about the bore is left out (STRENGTH_METHOD.md), so X is not compared."""
-    pytest.importorskip("gmsh")
+    need_gmsh()
     build = Path(__file__).parent / "out" / "b1"
     cfg, P = F.load_config(), F.Params(build)
     m = F.PartMesh.__new__(F.PartMesh)
