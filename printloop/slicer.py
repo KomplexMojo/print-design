@@ -12,6 +12,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
+import yaml
+
 from . import config, profiles
 
 
@@ -51,7 +53,19 @@ def read_slice_info(path: Path) -> dict:
     return info
 
 
-def slice_design(name: str, variant: str | None = None, extra_args: list[str] | None = None) -> dict:
+def manifest(name: str) -> dict | None:
+    """designs/<name>/slice.yaml: a design sliced from finished print files, one preset per part."""
+    path = config.DESIGNS / name / "slice.yaml"
+    return yaml.safe_load(path.read_text()) if path.exists() else None
+
+
+def slice_design(name: str, variant: str | None = None, extra_args: list[str] | None = None,
+                 part: str | None = None, set_name: str | None = None, material: str | None = None) -> dict:
+    listed = manifest(name)
+    if listed:
+        return _slice_part(name, listed, part, set_name, material, variant, extra_args)
+    if part or set_name or material:
+        raise SystemExit(f"{name} has no slice.yaml: it takes no part, --set or --material (use --profile)")
     out = config.out_dir(name)
     report_path = out / "report.json"
     if not report_path.exists():
@@ -66,12 +80,52 @@ def slice_design(name: str, variant: str | None = None, extra_args: list[str] | 
     variant = variant or getattr(module, "SLICE_PROFILE", None)
     paths = profiles.profile_paths(variant)
     stem = config.stem(name, report["revision"]) + (f"-{variant}" if variant else "")
-    target = out / f"{stem}.gcode.3mf"
     stls = [str(out / p["stl"]) for p in report["parts"].values()]
+    result = {"design": name, "revision": report["revision"], "variant": variant or "default"}
+    return _run(out, stem, paths, stls, ["--arrange", "1"], extra_args, result)
 
+
+def _slice_part(name, listed, part, set_name, material, variant, extra_args) -> dict:
+    parts = listed["parts"]
+    usage = f"printloop slice {name} PART [--set {'|'.join(listed['sets'])}] [--material ...]\nparts: {', '.join(parts)}"
+    if variant:
+        raise SystemExit(f"{name} takes no --profile: its presets are listed per part in slice.yaml\n{usage}")
+    if part not in parts:
+        raise SystemExit((f"No part '{part}'. " if part else "Name the part to slice. ") + usage)
+    spec = parts[part]
+    set_name = set_name or listed["default_set"]
+    if set_name not in spec:
+        raise SystemExit(f"{part} has no '{set_name}' preset; it has: {', '.join(k for k in listed['sets'] if k in spec)}")
+    preset_set = listed["sets"][set_name]
+    material = material or spec[set_name]["material"]
+    if material not in preset_set["filaments"]:
+        raise SystemExit(f"material '{material}' is not offered on the {set_name} set: {', '.join(preset_set['filaments'])}")
+    source = config.DESIGNS / name / listed["build"] / f"{part}.3mf"
+    if not source.exists():
+        raise SystemExit(f"Missing print file {source}: build the stock and run print_export.py first")
+
+    out = config.out_dir(name)
+    presets = profiles.index_presets(profiles.search_dirs())
+    chosen = {"machine": preset_set["machine"], "process": spec[set_name]["process"],
+              "filament": preset_set["filaments"][material]}
+    paths = {}
+    (out / "profiles").mkdir(exist_ok=True)
+    for kind, preset in chosen.items():
+        paths[kind] = out / "profiles" / f"{kind}.json"
+        paths[kind].write_text(json.dumps(profiles.flatten(preset, presets), indent=2, sort_keys=True))
+    build = Path(listed["build"]).parent.name
+    stem = f"{name}-{build}-{part}-{set_name}-{material}"
+    result = {"design": name, "build": build, "part": part, "set": set_name, "material": material,
+              "by_hand": spec.get("by_hand", [])}
+    # --arrange 0 --orient 0: the print files are already turned and placed (the main body only just fits).
+    return _run(out, stem, paths, [str(source)], ["--arrange", "0", "--orient", "0"], extra_args, result)
+
+
+def _run(out, stem, paths, inputs, placement, extra_args, result) -> dict:
+    target = out / f"{stem}.gcode.3mf"
     cmd = [
         find_bambu_studio(),
-        "--arrange", "1",
+        *placement,
         "--load-settings", f"{paths['machine']};{paths['process']}",
         "--load-filaments", str(paths["filament"]),
         "--slice", "0",
@@ -79,15 +133,16 @@ def slice_design(name: str, variant: str | None = None, extra_args: list[str] | 
         "--outputdir", str(out),
         "--export-3mf", target.name,
         *(extra_args or []),
-        *stls,
+        *inputs,
     ]
     print(" ".join(f'"{c}"' if " " in c else c for c in cmd))
+    target.unlink(missing_ok=True)      # never report a file left by an earlier run
     proc = subprocess.run(cmd, capture_output=True, text=True)
     (out / "slice.log").write_text(proc.stdout + "\n--- stderr ---\n" + proc.stderr)
     if not target.exists() and (config.ROOT / target.name).exists():
         shutil.move(config.ROOT / target.name, target)
     if proc.returncode != 0 or not target.exists():
-        raise SystemExit(f"Bambu Studio exited with {proc.returncode}; see {(out / 'slice.log').relative_to(config.ROOT)}")
+        raise SystemExit(f"Bambu Studio exited with {proc.returncode}; see {out / 'slice.log'}")
 
     # Startup G-code gate (Darren 2026-12-15): refuse the slice unless its machine G-code is Bambu's exact one.
     from . import startcheck
@@ -98,14 +153,9 @@ def slice_design(name: str, variant: str | None = None, extra_args: list[str] | 
         raise SystemExit("STARTUP G-CODE CHECK FAILED; renamed to " + bad.name + ", do not print:\n  - "
                          + "\n  - ".join(fails))
 
-    result = {
-        "design": name,
-        "revision": report["revision"],
-        "variant": variant or "default",
-        "file": target.name,
-        "profiles": {k: json.loads(p.read_text()).get("name") for k, p in paths.items()},
-        **read_slice_info(target),
-    }
+    result = {**result, "file": target.name,
+              "profiles": {k: json.loads(p.read_text()).get("name") for k, p in paths.items()},
+              **read_slice_info(target)}
     (out / f"{stem}.slice.json").write_text(json.dumps(result, indent=2))
     return result
 

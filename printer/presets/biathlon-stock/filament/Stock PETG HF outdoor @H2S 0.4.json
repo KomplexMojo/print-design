@@ -18,6 +18,12 @@
     "instantiation": "true",
     "is_custom_defined": "0",
     "name": "Stock PETG HF outdoor @H2S 0.4",
+    "nozzle_temperature": [
+        "250"
+    ],
+    "overhang_fan_speed": [
+        "80"
+    ],
     "type": "filament",
     "version": "2.0.0.0"
 }

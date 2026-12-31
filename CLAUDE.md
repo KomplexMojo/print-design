@@ -32,6 +32,7 @@ printloop new <name>             # copy designs/_template
 printloop photo <name> FILE... [--kind ref|print] --caption "..."
 printloop build <name> [--set key=value]
 printloop slice <name> [--profile strong]   # Darren's machine only
+printloop slice biathlon-stock <part> [--set final] [--material petg]   # the stock: b1 print files, see slice.yaml
 printloop print <name>           # opens the sliced file in Bambu Studio
 printloop log <name> --result success|partial|fail --measure feat=exp:meas --issue ... --next ...
 printloop status
