@@ -29,7 +29,8 @@ import print_export as PE  # noqa: E402
 HERE = Path(__file__).resolve().parent
 BASELINE = HERE / "sliver_baseline.json"
 PARTS = ["main_body", "forestock", "rear_stock", "grip_guard", "standing_block", "hand_stop", "bungee_clamp", "fit_cradle", "fit_cradle_short",
-         "test_harness", "test_bungee"]          # test prints (fit/): checked against their parent part (print_export.PARENT)
+         "test_harness", "test_bungee",
+         "coupon_main_front", "coupon_main_rear", "coupon_fore_end", "coupon_rear_end"]          # test prints (fit/): checked against their parent part (print_export.PARENT)
 THIN_MM = 0.8      # thinner than two 0.4 mm perimeters
 MIN_MM2 = 4.0      # smaller regions are the last fraction of a mm at an ordinary acute edge
 BAND_MM = 1.2      # narrower (area / length) is the thin rim along an ordinary edge of 35 degrees or more (0.8 / tan 35), not a blade

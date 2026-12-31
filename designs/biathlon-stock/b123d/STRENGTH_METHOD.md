@@ -32,11 +32,11 @@ check reads each zone's place and settings back from `out/<build>/print/<part>.3
 wrist's 60 % zone counts at the main body's own 50 %, the safe side. No slicer has read these zones yet, so whether they
 print solid still has to be seen in a sliced preview.
 
-**Solver check.** Each solution must store the same energy in its elements as the loads put in, within 2 %. Otherwise it
+**Solver check.** Each solution must store the same energy in its elements as the loads put in, within 0.1 %. Otherwise it
 is solved again, then once more with the iterative solver, and the run stops if that fails too. This is there because
-CalculiX 2.21's direct solver returned a wrong solution without an error twice in about 50 solves on 2026-12-30:
-`rear_channel_hook` (SF 0.09, then 2.18 when solved again) and `front_socket_side` (energy off by 37 %, caught by this
-check). Reports made before the check existed were not protected against it.
+CalculiX 2.21's direct solver sometimes returns a wrong solution without an error: twice in about 50 solves for this
+issue (`rear_channel_hook`: SF 0.09, then 2.18 when solved again; `front_socket_side`: energy off by 37 %), and 8 times
+in 163 as reported from issue #124 (off by 3 % to 16000 %), where one more was off by 0.46 %. Good solves come within 0.01 %. The cause isn't known. Reports made before the check existed were not protected against it.
 
 **Geometry version.** Results carry the design revision, a hash of the parameter values and a hash of each part's STEP.
 `python3 fea_check.py out/b1 --check-version` fails when they no longer match the build.
@@ -76,6 +76,7 @@ Tests: `test_joint_checks.py`, `test_fea_check.py`.
 | Bottom hook in bending, proof load in PETG | M c / I on the hook's real cross-section at X -415: 17.3 MPa, SF 1.04 | FE gives 1.10, averaged over 2 mm |
 | Pressure on the real sockets | Force and bending moment of the outside load | 0.5 N, 0.3 N·m |
 | Stored energy | Hand values along, across and in shear on the layers; the soft-core bar | 0.1 % |
+| Right-handed stock's main body, all 7 cases | The left-handed one, a mirror image meshed apart | About 5 %: 1.57 against 1.56 at the socket, 1.88 against 1.95 |
 | Rear stock mesh, 78k against 217k elements | Same case, older stress averaging on the finer mesh | SF 10.15 against 10.57 |
 
 The weakest socket case (`rear_socket_hook_down`) against its assumptions, before the strength zones counted (#107; with them

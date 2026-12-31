@@ -3206,6 +3206,46 @@
    "unit": "mm",
    "value_mm": -242.5
   },
+  "tp_cp_len": {
+   "expression": "40 mm",
+   "unit": "mm",
+   "value_mm": 40.0
+  },
+  "tp_cp_wall": {
+   "expression": "8 mm",
+   "unit": "mm",
+   "value_mm": 8.0
+  },
+  "tp_cp_main_front_x0": {
+   "expression": "oc_fb_x0 - oc_end_gap - 9 mm",
+   "unit": "mm",
+   "value_mm": 130.5
+  },
+  "tp_cp_main_front_top": {
+   "expression": "oc_fb_y + oc_w / 2 + oc_fit + tp_cp_wall",
+   "unit": "mm",
+   "value_mm": -10.8
+  },
+  "tp_cp_main_rear_x0": {
+   "expression": "oc_rb_x1 + oc_end_gap + 9 mm - tp_cp_len",
+   "unit": "mm",
+   "value_mm": -98.5
+  },
+  "tp_cp_main_rear_top": {
+   "expression": "oc_rb_y + oc_w / 2 + oc_fit + tp_cp_wall",
+   "unit": "mm",
+   "value_mm": -17.8
+  },
+  "tp_cp_fore_x0": {
+   "expression": "oc_fb_x1 + oc_end_gap + 9 mm - tp_cp_len",
+   "unit": "mm",
+   "value_mm": 439.5
+  },
+  "tp_cp_rear_x0": {
+   "expression": "oc_rb_x0 - oc_end_gap - 7 mm",
+   "unit": "mm",
+   "value_mm": -243.5
+  },
   "bungee_d": {
    "expression": "8 mm",
    "unit": "mm",
