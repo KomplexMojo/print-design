@@ -59,3 +59,12 @@ parts:
     proto: {process: "Stock cradle 0.20 @H2S 0.4", material: pla}
   fit_cradle_short:
     proto: {process: "Stock cradle 0.20 @H2S 0.4", material: pla}
+  # beam-fit coupons (#106): the parents' prototype layers, walls and infill (no brim or tower), so the roofs bridge as they will on the part
+  coupon_main_front:
+    proto: {process: "Stock proto small 0.24 @H2S 0.4", material: pla}
+  coupon_main_rear:
+    proto: {process: "Stock proto small 0.24 @H2S 0.4", material: pla}
+  coupon_fore_end:
+    proto: {process: "Stock proto small 0.24 @H2S 0.4", material: pla}
+  coupon_rear_end:
+    proto: {process: "Stock proto small 0.24 @H2S 0.4", material: pla}

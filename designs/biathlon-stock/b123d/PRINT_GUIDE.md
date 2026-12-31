@@ -271,7 +271,13 @@ After printing (PAHT-CF):
 4. Check each beam slides in by hand, the hand stop key seats, the grip guard's top plugs into its pocket in the main body and its front tab hooks into its slot and the standing block slides onto its dovetail. If a roof bridge sagged, report the spot and the amount (no sanding: the fix goes into the CAD).
 5. Fit T-nuts (one more in the rear beam's bottom slot for the grip guard), beams, the action and both bedding bolts, then: push the printed bore plug up into the rear bolt's washer hole; slide the square nut into the mount's slot from its rear face, slide the block onto the guard from the front and fit the M5 x 20 up from the block's underside, then its cap; hook the guard's front tab into its slot by the magazine well, swing the grip up into its pocket and fit the M5 x 12 up through the rear tab, then its cap. Then the snap caps. Take the grip guard off before pulling the action.
 
-First print to run: a 40 mm long coupon of each socket and channel end (cut from the b1 export), PLA, to check bridge sag against the 0.1 and 0.2 mm fits before a full part.
+First print to run: the four beam-fit coupons, PLA, to check bridge sag against the 0.1 and 0.2 mm fits before a full part. Each is 40 mm of a b1 part across the closed end of a beam socket or channel, printed the same way up as its parent, with no supports; the main body's two are cut off 8 mm above the beam. Test: the real 20 x 20 bar slides in by hand.
+
+| Coupon | From | Slice it |
+| --- | --- | --- |
+| `coupon_main_front`, `coupon_main_rear` | main body's front and rear beam sockets | `printloop slice biathlon-stock coupon_main_front` (and `_rear`) |
+| `coupon_fore_end` | forestock channel's closed end | `printloop slice biathlon-stock coupon_fore_end` |
+| `coupon_rear_end` | rear stock channel's closed end | `printloop slice biathlon-stock coupon_rear_end` |
 
 ## Design changes for printing
 
