@@ -46,9 +46,10 @@ in 163 as reported from issue #124 (off by 3 % to 16000 %), where one more was o
 | Input | Value | Where it comes from |
 |---|---|---|
 | Every load | see `why` in `fea_cases.yaml` | Estimates. 250 N hook and 221 N harness are the project's own figures (JNT-9). None is measured |
-| Front bar yield | 110 MPa, 170 if T6 | **Unconfirmed.** Minimums for 6063-T5 and T6 from memory; web search results agree. The drawings name 6063 but no temper; the gate uses T5. At T4 (65 MPa) the front bar would give 1.09 for the side knock |
+| Front bar yield | 170 MPa | 6063-T6 by the seller's spec sheet (Darren 2027-01-01). 170 is the EN 755-2 minimum from web search results, the page not opened. No certificate. As T5 (110 MPa) the side knock would give 1.88 |
 | Rear bar yield (r69, solid) | 240 MPa | **Unconfirmed.** 6061-T6 (241) and 6082-T6 bar (250) minimums from web search results; the pages were not opened. The bar's own certificate settles it |
-| Front bar section modulus | 653 mm³ | **Unconfirmed.** Lowest of three makers' figures seen in a search summary. The CAD bar gives 875, without the cavity behind the slot lips; with it about 704 |
+| Front bar section modulus | 670 mm³ | The spec sheet's 0.67 cm⁴. The drawing's shape gives 681 and 162 mm², against 160 on the sheet |
+| Front bar's pressing width | 8.6 mm | 20 mm less the slot's mouth (7.35, scaled from the drawing) and two R2 corners. Was 10.8 for the V-slot |
 | PAHT-CF, PETG, PLA strengths | `materials:` | Already in the repo, "data sheet, dry, rounded down". Not re-checked against the sheets |
 | Layer shear strength `T_z` | 22 MPa PAHT-CF | In the repo without a source; data sheets do not give it |
 | Infill law | d², d^1.5 | General cellular-solid scaling. Not measured for these prints |

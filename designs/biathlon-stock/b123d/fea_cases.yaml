@@ -281,20 +281,20 @@ cases:
 joints:
   half_w: 10.0            # mm, half the bar
   mass: 4.5               # kg, whole rifle with sling and magazines (weight.json 4.2 kg + allowance; the 4.5 kg of JNT-7)
-  beam:                   # the aluminium V-slot bar, 20 x 20, slot 6
+  beam:                   # the aluminium T-slot bar, 20 x 20. SPEC = Darren's drawing and spec sheet, 2027-01-01
     E: 69000              # MPa, RECALL (any 6000-series aluminium)
-    I: 6530               # mm4, WEB: lowest of three makers' 2020 V-slot figures (6530, 6890, 7200)
-    W: 653                # mm3, I / 10, UNCONFIRMED. The CAD bar gives 875, but it has no undercut behind the lips; with
-                          # one added about 704 at 0.47 kg/m (catalogue 0.456), see test_joint_checks.py
-    A: 169                # mm2, WEB
-    Rp02: 110             # MPa, yield, UNCONFIRMED. RECALL: ASTM B221 6063-T5 minimum. The drawings say 6063, no temper
-    Rp02_T6: 170          # MPa, UNCONFIRMED. RECALL: EN 755-2 6063-T6 minimum. Shown beside the gate value, never gated on
-    Rp02_source: "6063-T5 minimum, unconfirmed: from memory, and the bar's temper is not known"
-    lip: 1.8              # mm, MODEL (oc_tip note, measured)
+    I: 6700               # mm4, SPEC 0.67 cm4. The drawing's shape gives 6820
+    W: 670                # mm3, I / 10
+    A: 160                # mm2, SPEC 1.60 cm2. The drawing's shape gives 162
+    Rp02: 170             # MPa, yield. The SPEC says 6063-T6; its minimum is WEB: EN 755-2 170, 80/20's own 6063-T6 bar 172
+    Rp02_T6: 170          # the same: the bar is T6
+    Rp02_source: "6063-T6 by the seller's spec sheet, minimum of EN 755-2 from web search results; no certificate"
+    lip: 1.8              # mm, MODEL oc_lip_t
     throat: 6.2           # MODEL oc_slot_w
-    mouth: 9.2            # MODEL oc_v_w
-    cavity: 11.0          # MODEL (oc_slot_d note)
-    bearing_w: 10.8       # mm of each 20 mm face that can press on the print: the slot's 9.2 mm mouth carries nothing
+    mouth: 7.35           # MODEL oc_mouth_w, scaled from the drawing
+    step: 0.9             # MODEL oc_mouth_d, scaled from the drawing
+    cavity: 10.9          # MODEL oc_cav_w
+    bearing_w: 8.6        # mm of each 20 mm face that can press on the print: less the slot's mouth and the two R2 corners
   solid_bar:              # r69's rear bar (#132): solid 20 x 20 in 6082-T6 or 6061-T6, drilled and tapped. What differs from `beam`
     threaded: true        # the screws go into the bar, no T-nuts
     I: 13333              # mm4, 20^4 / 12

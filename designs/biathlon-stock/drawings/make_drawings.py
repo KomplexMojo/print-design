@@ -24,6 +24,9 @@ from shapely.geometry import Polygon, LineString
 from shapely.ops import polygonize, unary_union
 import trimesh
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "b123d"))
+import joint_checks  # noqa: E402  (the bar's section)
+
 A3 = (420.0, 297.0)
 MM = 1 / 25.4
 INK = "#111111"
@@ -279,7 +282,7 @@ def main(exp_dir, out_pdf, png_dir=None):
 
     # ---------------- Sheet 1: assembly ----------------
     sh = Sheet(pdf, "Option C stock, assembly", "rear_stock + main_body + forestock + bungee_clamp + 2020 beams",
-               "PAHT-CF (final) / PLA, PETG (proto); 6063 Al 2020 V-slot", 1, total, rev, "1:5 (views)")
+               "PAHT-CF (final) / PLA, PETG (proto); 6063-T6 Al 2020 T-slot", 1, total, rev, "1:5 (views)")
     allm = trimesh.util.concatenate(list(parts.values()))
     s = 0.2
     sil, T = sh.draw_view(allm, "right", (20 + 455 * s, 262), s, "RIGHT SIDE (assembled, beams shown blue)",
@@ -314,9 +317,9 @@ def main(exp_dir, out_pdf, png_dir=None):
         ["2", "main_body (+ action_cradle, lower_unit)", "printed, PAHT-CF", "1", "the 'heart'; both beams bonded in"],
         ["3", "forestock (+ hand_stop)", "printed, PAHT-CF", "1", "prints upright on the joint face"],
         ["4", "bungee_clamp", "printed, PAHT-CF", "1", "print flat"],
-        ["5", "2020 V-slot, front beam", "6063 Al", "1", f"{P['oc_fb_len']:g} mm, X {P['oc_fb_x0']:g} to {P['oc_fb_x1']:g}, Y {P['oc_fb_y']:g}"],
-        ["6", "2020 V-slot, rear beam", "6063 Al", "1", f"{P['oc_rb_len']:g} mm (rest of 500 bar), X {P['oc_rb_x0']:g} to {P['oc_rb_x1']:g}, Y {P['oc_rb_y']:g}"],
-        ["7", "Slide-in T-nut M5, 2020 V-slot", "steel", "7", "slide in from beam free end"],
+        ["5", "2020 T-slot, front beam", "6063 Al", "1", f"{P['oc_fb_len']:g} mm, X {P['oc_fb_x0']:g} to {P['oc_fb_x1']:g}, Y {P['oc_fb_y']:g}"],
+        ["6", "2020 T-slot, rear beam", "6063 Al", "1", f"{P['oc_rb_len']:g} mm (rest of 500 bar), X {P['oc_rb_x0']:g} to {P['oc_rb_x1']:g}, Y {P['oc_rb_y']:g}"],
+        ["7", "Slide-in T-nut M5, 2020 T-slot", "steel", "7", "slide in from beam free end"],
         ["8", "DIN 7984 M5 (x10 1, x12 2, x16 1, x20 2, x35 1)", "A2", "7", "beam screws F1 F3 sling F4 R1 R2 R3"],
         ["9", "DIN 7984 M6 x 25", "A2", "2", "action bedding bolts"],
         ["10", "Al tube 10 x 1.5, cut 17", "Al", "2", "bedding pillars, bonded"],
@@ -342,7 +345,7 @@ def main(exp_dir, out_pdf, png_dir=None):
                    (215, "front joint"), (P["grip_front_x"], "grip front"), (P["blk_front_x"], "block front")],
              notes=["Joined with action_cradle and lower_unit for printing (one body, no fasteners).",
                     f"Front beam bonded X {P['oc_fb_x0']:g} to 215 (75 mm in heart), rear beam X -140 to {P['oc_rb_x1']:g}.",
-                    "Printed ribs fill all four V-slots; 0.2 mm epoxy line (oc_fit). Ribs cut only at T-nuts.",
+                    "Printed ribs stand into the slots; 0.2 mm epoxy line (oc_fit). Ribs cut only at T-nuts.",
                     "Bedding pillars Al 10 x 1.5 x 17 bonded, DIN 7984 M6 x 25 from below, heads recessed.",
                     "Fits H2S diagonally (355 long). Print orientation per stock-print presets.",
                     "IBU: keep marking panel X 150-200 clear; grip 100 exempt from 140 depth rule."]),
@@ -424,7 +427,7 @@ def main(exp_dir, out_pdf, png_dir=None):
         finish(sh, f"sheet{i}-{sp['n']}")
 
     # ---------------- Sheet 5: beams + bungee clamp ----------------
-    sh = Sheet(pdf, "Option C, beams and bungee clamp", "2020 V-slot front/rear beam, bungee_clamp",
+    sh = Sheet(pdf, "Option C, beams and bungee clamp", "2020 T-slot front/rear beam, bungee_clamp",
                "6063 Al V-slot / PAHT-CF", 5, total, rev, "1:2 (beams), 2:1 (clamp, profile)")
     for j, (bm, name, scr, yo) in enumerate(((front_beam, "FRONT BEAM", [(P["oc_f1_x"], "F1"), (P["oc_f3_x"], "F3"), (371.5, "sling"), (400, "F4")], 240),
                                             (rear_beam, "REAR BEAM", [(P["oc_r1_x"], "R1 (side)"), (P["oc_r2_x"], "R2"), (P["oc_r3_x"], "R3")], 160))):
@@ -439,25 +442,18 @@ def main(exp_dir, out_pdf, png_dir=None):
         sh.ordinates([(round(b[0], 1), "end"), (round(b[2], 1), "end")] + scr, T, b[1], T(0, b[1])[1] - 5)
         sh.ax.text(T(b[2], 0)[0] + 4, T(0, (b[1] + b[3]) / 2)[1],
                    f"bonded in heart: X {'140-215' if not j else '-140 to -68'}", fontsize=4.8, va="center")
-    # V-slot profile at 2:1 from params
+    # the slotted profile at 2:1, the section the model uses
     cx, cy, k = 80, 55, 2.0
-    w = P["oc_w"]
-    sq = Polygon([(-w / 2, -w / 2), (w / 2, -w / 2), (w / 2, w / 2), (-w / 2, w / 2)])
-    vw, tw, d = P["oc_v_w"], P["oc_slot_w"], P["oc_slot_d"]
-    cuts = []
-    for ang in range(4):
-        slot = Polygon([(-vw / 2, w / 2 + 0.01), (vw / 2, w / 2 + 0.01), (tw / 2, w / 2 - 1.8), (3.8, w / 2 - 3.0),
-                        (3.8, w / 2 - d + 0.7), (3.1, w / 2 - d), (-3.1, w / 2 - d), (-3.8, w / 2 - d + 0.7),
-                        (-3.8, w / 2 - 3.0), (-tw / 2, w / 2 - 1.8)])
-        cuts.append(shapely.affinity.rotate(slot, 90 * ang, origin=(0, 0)))
-    prof = sq.difference(unary_union(cuts)).difference(Polygon(LineString([(0, 0), (0, 0.001)]).buffer(2.1)))
+    w, tw, d = P["oc_w"], P["oc_slot_w"], P["oc_slot_d"]
+    prof = Polygon(joint_checks.model_section(w, tw, P["oc_mouth_w"], P["oc_mouth_d"], P["oc_lip_t"], P["oc_cav_w"], P["oc_core_w"],
+                                              P["oc_web_t"], P["oc_corner_r"]))
+    prof = prof.difference(Polygon(LineString([(0, 0), (0, 0.001)]).buffer(P["oc_bore_d"] / 2)))
     T = sh.tf((cx, cy), k)
     sh._poly(prof, T, lw=0.5, fill="#dbe8f5", color=HW)
     sh.hdim(T(-w / 2, 0)[0], T(w / 2, 0)[0], T(0, -w / 2)[1] - 5, f"{w:g}")
-    sh.hdim(T(-vw / 2, 0)[0], T(vw / 2, 0)[0], T(0, w / 2)[1] + 4, f"{vw:g} face")
-    sh.hdim(T(-tw / 2, 0)[0], T(tw / 2, 0)[0], T(0, w / 2)[1] - 1.8 * k - 3, f"{tw:g} throat")
+    sh.hdim(T(-tw / 2, 0)[0], T(tw / 2, 0)[0], T(0, w / 2)[1] + 4, f"{tw:g} slot")
     sh.vdim(T(0, w / 2 - d)[1], T(0, w / 2)[1], T(w / 2, 0)[0] + 5, f"{d:g} deep")
-    sh.ax.text(cx, cy - w * k / 2 - 14, "2020 V-SLOT PROFILE (2:1, nominal; centre bore 4.2, tapped M5)",
+    sh.ax.text(cx, cy - w * k / 2 - 14, "20 x 20 T-SLOT PROFILE (2:1, nominal; 6063-T6, centre bore 5)",
                ha="center", fontsize=5.8, weight="bold")
     sh.ax.text(cx, cy - w * k / 2 - 18, "Slot form simplified; caliper check of 9.2 face / 6.2 throat still open.",
                ha="center", fontsize=4.6, color="#a33")
@@ -471,7 +467,7 @@ def main(exp_dir, out_pdf, png_dir=None):
     b = sil.bounds
     sh.hdim(T(b[0], 0)[0], T(b[2], 0)[0], T(0, b[1])[1] - 5, f"{b[2]-b[0]:.1f}")
     sh.notes(250, 125, "CUTTING AND ASSEMBLY", [
-        "One 500 mm 2020 V-slot bar, ONE cut at 330 mm: front beam 330, rear beam = remainder (~168).",
+        "One 500 mm 2020 T-slot bar, ONE cut at 330 mm: front beam 330, rear beam = remainder (~168).",
         "Deburr cut ends; abrade and degrease the bonded lengths (front X 140-215, rear X -140 to -68).",
         "Bond both beams into the heart with structural epoxy; ribs fill the slots, 0.2 mm line.",
         "Slide the 7 M5 T-nuts in from the free ends (they do not drop in), then fit forestock / rear stock",

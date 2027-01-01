@@ -111,3 +111,16 @@ def test_spacers_clear_the_ribs():
     t = T.TN["t"] - 2 * P["fit_slide"]
     assert P["oc_rib_h"] < T.TN["lip"]
     assert T.TN["lip"] + t <= P["oc_slot_d"]
+
+
+def test_spacers_fit_the_t_slot():
+    """A spacer pressed against the lips keeps the slide fit to the slot's sides all the way down (Darren's drawing 2027-01-01)."""
+    assert (T.TN["lip"], T.TN["cav_w"], T.TN["core_w"], T.TN["web"]) == (P["oc_lip_t"], P["oc_cav_w"], P["oc_core_w"], P["oc_web_t"])
+    b = T.spacer(12.0, "")
+    w = T.TN["w"] - 2 * P["fit_slide"]
+    for v in b.vertices():
+        depth = T.TN["lip"] + (b.bounding_box().max.Z - v.Z)          # from the bar's face
+        room = min(P["oc_cav_w"] / 2, 10 - P["oc_web_t"] / 2 ** 0.5 - depth)
+        assert abs(v.Y) <= room - P["fit_slide"] + 1e-6, (v.Y, depth)
+    assert b.bounding_box().size.Y == pytest.approx(w)
+

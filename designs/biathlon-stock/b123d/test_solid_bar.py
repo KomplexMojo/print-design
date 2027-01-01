@@ -66,7 +66,7 @@ def test_r68_is_one_switch_away():
     old = json.loads(subprocess.run([sys.executable, "-c", code], cwd=HERE, env=dict(env, SOLID_BAR="0"), capture_output=True, text=True, check=True).stdout)
     assert old[:7] == ["r68", "r68", -140.0, 30.0, -158.0, -143.0, False]
     new = json.loads(subprocess.run([sys.executable, "-c", code], cwd=HERE, env=env, capture_output=True, text=True, check=True).stdout)
-    assert new[:7] == ["r69", "r69", -155.0, 5.0, -180.0, -157.0, True]
+    assert new[:7] == ["r70", "r70", -155.0, 5.0, -180.0, -157.0, True]
     assert new[7] == old[7]                                          # the length of pull it takes is r68's
 
 

@@ -136,14 +136,17 @@ def beam_stress(sec, Mz, My, N):
     return abs(Mz) / sec["W"] + abs(My) / sec["W"] + abs(N) / sec["A"]
 
 
-def model_section(w=20.0, throat=6.2, mouth=9.2, depth=6.0):
-    """The bar's section as sections.beam_points models it: a square with four slots, 45 degree mouths, no undercut."""
-    h, s, v, vd = w / 2, throat / 2, mouth / 2, (mouth - throat) / 2
-    side = [(-h, 0), (-v, 0), (-s, vd), (-s, depth), (s, depth), (s, vd), (v, 0)]
+def model_section(w=20.0, throat=6.2, mouth=7.35, step=0.9, lip=1.8, cavity=10.9, core=7.8, web=1.1, r=2.0):
+    """The bar's section as sections.beam_points models it, from the drawing's sizes; the centre bore is not in it."""
+    h, d, k = w / 2, (w - core) / 2, w / 2 - web / math.sqrt(2)
+    half = [(mouth / 2, 0), (mouth / 2, step), (throat / 2, step), (throat / 2, lip), (cavity / 2, lip),
+            (cavity / 2, k - cavity / 2), (k - d, d)]
+    corner = [(-h + r * (1 - math.cos(a)), r * (1 - math.sin(a))) for a in (math.radians(15 * i) for i in range(7))]
+    side = corner + [(-u, i) for u, i in half] + half[::-1]
     pts = []
-    for k in range(4):
-        c, d = [(1, 0), (0, 1), (-1, 0), (0, -1)][k]
-        pts += [(u * c - (i - h) * d, u * d + (i - h) * c) for u, i in side]
+    for q in range(4):
+        c, s = [(1, 0), (0, 1), (-1, 0), (0, -1)][q]
+        pts += [(u * c - (i - h) * s, u * s + (i - h) * c) for u, i in side]
     return pts
 
 
@@ -170,14 +173,14 @@ def tnut_engagement(tip, lip, nut):
     return max(0.0, min(tip - lip, nut))
 
 
-def lip_capacity(throat, mouth, cavity, lip, nut_w, nut_l, Rp02, spread=True):
+def lip_capacity(throat, mouth, cavity, lip, nut_w, nut_l, Rp02, spread=True, step=0.0):
     """Screw pull that brings the slot lips to yield: each lip is a cantilever from the cavity wall, half the pull
-    spread evenly where the nut touches it, thinner toward a 45 degree V mouth. `spread`: the load fans out at 45
+    spread evenly where the nut touches it, `step` thinner where the slot's edge is stepped back (out to `mouth`). `spread`: the load fans out at 45
     degrees along the bar on its way to the root."""
     s0, s1, root = throat / 2, nut_w / 2, cavity / 2
     worst = 0.0                                             # stress per N of pull
     for s in np.linspace(s0 + 0.05, root, 200):
-        t = lip - max(0.0, mouth / 2 - s)
+        t = lip - (step if s < mouth / 2 else 0.0)
         if t <= 0:
             continue
         end = min(s, s1)
@@ -360,7 +363,7 @@ def tnut(cfg, mat):
     nut_a, scr_a = thread_shear_areas(sc["d"], sc["pitch"], counted)
     cap = {"nut_thread": nut_a * 0.6 * t["Rm"], "screw_thread": scr_a * 0.6 * sc["Rm"],
            "screw_shank": sc["area"] * sc["Rp02"] * sc["head_factor"],
-           "slot_lips": lip_capacity(bm["throat"], bm["mouth"], bm["cavity"], bm["lip"], t["width"], t["length"], bm["Rp02"])}
+           "slot_lips": lip_capacity(bm["throat"], bm["mouth"], bm["cavity"], bm["lip"], t["width"], t["length"], bm["Rp02"], step=bm["step"])}
     ring = ring_area(sc["head_d"], sc["hole_d"])
     head = ring * mat["S_xy"]
     clamp0 = clamp_force(sc["torque"], sc["K"], sc["d"])

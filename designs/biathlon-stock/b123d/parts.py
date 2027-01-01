@@ -491,7 +491,7 @@ def beams(p, kit, solid=False):
     for pre in ("oc_fb",) if solid else ("oc_fb", "oc_rb"):
         pts = [(p.ev(u), p.ev(v)) for u, v in OC.beam_points(f"{pre}_y")]
         sec = face_yz_sketch(pts)
-        hole = bd.Face(bd.Wire([bd.Edge.make_circle(2.1)])).moved(
+        hole = bd.Face(bd.Wire([bd.Edge.make_circle(p.oc_bore_d / 2)])).moved(
             bd.Location(bd.Plane(origin=(0, p[f"{pre}_y"], 0), x_dir=(0, 0, -1), z_dir=(1, 0, 0))))
         kit.beams.append(prism_x(sec - hole, p[f"{pre}_x0"], p[f"{pre}_len"]))
     if solid:

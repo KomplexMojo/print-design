@@ -40,9 +40,10 @@ OPTION_C = os.environ.get("OPTION_C", "1") != "0"
 # stock_params.config_serial(every user parameter, name, club, STOCK_REVISION). DESIGN_HISTORY.md §15.
 # Solid rear bar (Darren 2026-12-30, #132; test design rb1 of #129): a drilled and tapped 20 x 20 bar in 6082-T6 or
 # 6061-T6 in place of the slotted rear beam, the rear joint face 15 mm further back, a deeper root on the bottom hook.
-# ON by default (r69); SOLID_BAR=0 builds r68 exactly as it was.
+# ON by default (r69); SOLID_BAR=0 builds r68's layout. r70 (Darren 2027-01-01): the bar is a T-slot, not a V-slot, so the
+# printed ribs and the modelled bar follow his drawing, in both layouts.
 SOLID_BAR = os.environ.get("SOLID_BAR", "1") != "0"
-REVISION = "r69" if SOLID_BAR else "r68"
+REVISION = "r70" if SOLID_BAR else "r68"
 STOCK_REVISION = os.environ.get("STOCK_REVISION", REVISION)
 MARKING = {"athlete_name": "Darren Ditto", "athlete_club": "CNSC"}   # prototype values; set to "" to use the fit record
 MARK_FONT = "Arial"
@@ -168,16 +169,23 @@ DEMO_PARAMS = [
     ("min_wall", "mm", "6 mm", "[demo] thinnest structural web allowed in PAHT-CF"),
     # ---- option C backbone (Darren 2026-12-08): sizes of the bought profile and where the two beams sit. Defined here,
     # above every row that uses them. Unused (but harmless) when OPTION_C is off.
-    ("oc_w", "mm", "20 mm", "[demo] option C backbone: 20 x 20 V-slot aluminium profile, nominal size (Darren 2026-12-08: use the manufacturer's sizes; his bar measures 19.85); M5 slide-in T-nuts 15 x 10 x 4.2"),
-    ("oc_slot_w", "mm", "6.2 mm", "[demo] option C: V-slot throat width, below the 45 degree lips (V-slot drawing value, rounded)"),
-    ("oc_v_w", "mm", "9.2 mm", "[demo] option C: V-slot opening width at the profile's face (V-slot drawing value, rounded)"),
-    ("oc_slot_d", "mm", "6 mm", "[demo] option C: slot depth from the face to its floor (as modelled; the real slot widens to 11 behind the 1.8 mm lips, where the 10 mm T-nut slides)"),
+    ("oc_w", "mm", "20 mm", "[demo] option C backbone: 20 x 20 T-slot aluminium profile, 6063-T6 (Darren's drawing and spec sheet 2027-01-01; before r70 a V-slot), nominal size (Darren 2026-12-08: use the manufacturer's sizes; his bar measures 19.85); M5 slide-in T-nuts 15 x 10 x 4.2"),
+    ("oc_slot_w", "mm", "6.2 mm", "[demo] option C: slot opening between the lips (Darren's drawing 2027-01-01)"),
+    ("oc_mouth_w", "mm", "7.35 mm", "[demo] option C: width of the small step at the slot's outer edge. Not dimensioned on the drawing, scaled from it; no printed part relies on it"),
+    ("oc_mouth_d", "mm", "0.9 mm", "[demo] option C: depth of that step, scaled from the drawing"),
+    ("oc_lip_t", "mm", "1.8 mm", "[demo] option C: thickness of the slot lips (drawing)"),
+    ("oc_cav_w", "mm", "10.9 mm", "[demo] option C: widest part of the slot, behind the lips, where the 10 mm T-nut slides (drawing)"),
+    ("oc_core_w", "mm", "7.8 mm", "[demo] option C: width of the bar's core between two opposite slot floors (drawing)"),
+    ("oc_web_t", "mm", "1.1 mm", "[demo] option C: thickness of the four diagonal webs (drawing)"),
+    ("oc_bore_d", "mm", "5 mm", "[demo] option C: centre bore (drawing)"),
+    ("oc_corner_r", "mm", "2 mm", "[demo] option C: radius of the bar's outer corners (drawing)"),
+    ("oc_slot_d", "mm", "(oc_w - oc_core_w) / 2", "[demo] derived option C: slot depth from the face to its floor, 6.1"),
     ("oc_fit", "mm", "0.2 mm", "[demo] option C: gap per side between the profile and its printed channel (the epoxy bond line in the heart, a close slide fit in the forestock and rear stock)"),
-    ("oc_rib_w", "mm", "oc_v_w - 2 * oc_fit", "[demo] derived option C: printed rib that fills a slot's V opening (Darren 2026-12-08: no gap between print and extrusion), width at its root"),
-    ("oc_rib_tip", "mm", "oc_slot_w - 2 * oc_fit", "[demo] derived option C: rib width at its tip (the V's 45 degree flanks, so it prints in any orientation)"),
-    ("oc_rib_h", "mm", "(oc_v_w - oc_slot_w) / 2", "[demo] derived option C: rib height = depth of the V"),
+    ("oc_rib_h", "mm", "1.5 mm", "[demo] option C: height of the printed rib that stands into a slot (Darren 2026-12-08: no gap between print and extrusion); inside the 1.8 lips, so it clears the T-nuts"),
+    ("oc_rib_w", "mm", "oc_slot_w - 2 * oc_fit", "[demo] derived option C: rib width at its root: the slot opening less the fit (r70; a V-slot rib was 8.8 wide and would not go into a T-slot)"),
+    ("oc_rib_tip", "mm", "oc_rib_w - 2 * oc_rib_h", "[demo] derived option C: rib width at its tip (45 degree flanks, so it prints in any orientation)"),
     ("oc_end_gap", "mm", "0.5 mm", "[demo] option C: room past each beam end in its channel"),
-    ("oc_tip", "mm", "5 mm", "[demo] option C: every beam screw ends this far inside the slot: through the 1.8 lip and the 4.2 mm T-nut (measured), 1 mm short of the slot floor"),
+    ("oc_tip", "mm", "5 mm", "[demo] option C: every beam screw ends this far inside the slot: through the 1.8 lip and the 4.2 mm T-nut (measured), 1.1 mm short of the slot floor"),
     ("oc_fb_len", "mm", "330 mm", "[demo] option C front beam: cut length; ONE cut of a 500 mm bar at 330 (Darren 2026-12-08), the rest is the rear beam"),
     ("oc_fb_x0", "mm", "anc_action_front_x + 7 mm", "[demo] option C front beam: rear end, 7 mm ahead of the cradle pocket (template anchor) (clear of the front bedding pillar); 3 -> 7 when the action front moved back 4 mm (2026-12-14), so the beam stays at X 140"),
     ("oc_fb_x1", "mm", "oc_fb_x0 + oc_fb_len", "[demo] derived option C: front beam front end"),

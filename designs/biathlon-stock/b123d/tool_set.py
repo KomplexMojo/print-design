@@ -34,10 +34,11 @@ import print_export as PE
 
 # Bought slide-in T-nut, PARTS item 19 (Darren measured 2026-12-08)
 TN = {"len": 15.0, "w": 10.0, "t": 4.2,
-      "lip": 1.8,            # depth of the slot lips the nut and spacers sit behind (V-slot section, oc_slot_d note)
+      "lip": 1.8,            # depth of the slot lips the nut and spacers sit behind (oc_lip_t)
       "end_gap": 0.5,        # the whole train (spacers + nuts) is this much shorter than the beam
       "len_fit": 0.1,        # each spacer printed this much shorter than its gap (so the train never runs long)
-      "chamfer": 1.2,        # 45 deg on the spacer's two top long edges (clears the V-slot lips' undersides)
+      "cav_w": 10.9, "core_w": 7.8, "web": 1.1,     # the slot behind its lips (oc_cav_w, oc_core_w, oc_web_t): it narrows to its floor
+      "chamfer": 1.2,        # 45 deg on the spacer's two top long edges (clears the lips' undersides)
       "min_len": 1.0}        # a gap shorter than this gets no spacer
 SAW = {"kerf": 1.2,          # saw slot width (hacksaw blade ~0.65 + set)
        "groove": 1.5,        # blade run-out groove in the floor under the slot
@@ -106,11 +107,20 @@ def label(text: str, size: float, x: float, y: float, z: float, along_x=True) ->
     return bd.extrude(t, TOOL["label_depth"] + 0.01).moved(bd.Location((x, y, z - TOOL["label_depth"])))
 
 
+def bottom_chamfer(w: float, t: float) -> float:
+    """45 deg cut on a spacer's two core-side edges: pressed against the lips, its bottom is lip + t deep, where the slot's
+    half width is (10 - web / sqrt 2) - depth. The slide fit stays free."""
+    half = 10.0 - TN["web"] / 2 ** 0.5 - (TN["lip"] + t)
+    return max(0.0, w / 2 - (half - FIT["slide"]))
+
+
 def spacer(length: float, text: str) -> bd.Part:
-    """One spacer lying on its core-side face: TN width less slide fit, TN thickness less slide fit, 45 deg top edges."""
+    """One spacer lying on its core-side face: TN width less slide fit, TN thickness less slide fit, 45 deg top edges.
+    Its core-side corners are cut back at 45 deg as far as the slot's own sloping sides need."""
     w, t = TN["w"] - 2 * FIT["slide"], TN["t"] - 2 * FIT["slide"]
     c = min(TN["chamfer"], t - 1.0)
-    prof = bd.Polygon((-w / 2, 0), (w / 2, 0), (w / 2, t - c), (w / 2 - c, t), (-w / 2 + c, t), (-w / 2, t - c), align=None)
+    b = bottom_chamfer(w, t)
+    prof = bd.Polygon((-w / 2 + b, 0), (w / 2 - b, 0), (w / 2, b), (w / 2, t - c), (w / 2 - c, t), (-w / 2 + c, t), (-w / 2, t - c), (-w / 2, b), align=None)
     body = bd.extrude(bd.Plane.YZ * prof, length)          # along +X
     top_w = w - 2 * c
     if length >= 8 and top_w >= 4:

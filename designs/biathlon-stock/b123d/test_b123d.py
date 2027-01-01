@@ -34,6 +34,7 @@ ACCEPTED = {
     "bcp_tail": 3.5,           # 96b0f1a (was 4)
     "chk_bcp_wall": 0.75,      # 96b0f1a: margin over the 2 mm wall, clamp bolt to cord channel (was 1.0)
     "chk_fork_bungee_win": 0.5,  # follows bcp_reach (was 0.25)
+    "oc_rib_w": 5.8, "oc_rib_tip": 2.8, "oc_slot_d": 6.1,   # r70, Darren's T-slot drawing 2027-01-01 (were 8.8, 5.8, 6.0)
 }
 # r69 (Darren 2026-12-30, #132): the joint, the hook's root and what follows from them, pinned to four decimals
 SOLID_BAR = {} if not SP.BP.SOLID_BAR else {
@@ -45,7 +46,7 @@ SOLID_BAR = {} if not SP.BP.SOLID_BAR else {
                  "fork_ul": 111.4792, "fork_win_low_x": -356.1081, "fork_win_r": 186.075, "hook_thickness": 5.0, "oc_hr_x":
                  -111.5, "oc_pad_x1": -175.0, "oc_r1_x": -172.0, "rear_split": -155.0, "rs_low_slope": 0.4415, "rs_strut_c":
                  18.5111, "rs_web_v": 13.1175, "rs_win_low_x": -320.5309, "strap_hole_x": -375.0962, "strap_hole_y": -157.0}
-LEGACY = ("oc_pin_", "oc_pf_x", "oc_pr", "oc_nut_", "chk_oc_pin", "chk_oc_pr", "chk_oc_pf")
+LEGACY = ("oc_v_w", "oc_pin_", "oc_pf_x", "oc_pr", "oc_nut_", "chk_oc_pin", "chk_oc_pr", "chk_oc_pf")
 
 
 def test_params_match_oc8_reference():

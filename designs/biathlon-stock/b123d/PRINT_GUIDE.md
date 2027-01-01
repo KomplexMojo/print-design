@@ -23,7 +23,7 @@ Where the supports came from, measured on the oc8 exports before the fix:
 | Main body, on its side | Front beam socket, X 140 to 215 | 20.2 mm wide flat roof | about 35 mm, along the full socket | Bridge, blocker |
 | Main body, on its side | Rear beam socket, X -140 to -68 | 20.2 mm wide flat roof | about 35 mm, along the full socket | Bridge, blocker |
 
-The channel ribs (V-slot fillers) are not the cause: their flanks are 45 degrees and print without support. They are why the old supports snagged: the trees wrapped round the ribs and locked in.
+The channel ribs (they stand into the bar's slots) are not the cause: their flanks are 45 degrees and print without support. They are why the old supports snagged: the trees wrapped round the ribs and locked in.
 
 ## Plates and placement
 
@@ -139,7 +139,7 @@ finished part, cut square across the bore (`tp_*` rows), so it is the same geome
 
 | Test print | Slice | Size (mm) | Prints | Test with |
 | --- | --- | --- | --- | --- |
-| test_harness | forestock X 349.5 to 425.5: harness boss, T-slot, beam channel, F4 hole, the spare-mag slots beside it | 64.0 x 49.0 x 76.0 | as the forestock, muzzle end up | the harness block; a short 20 x 20 bar, a T-nut and the F4 DIN 7984 M5 x 16 |
+| test_harness | forestock X 349.5 to 425.5: harness boss, T-slot, beam channel (**r70: ribs for the T-slot bar; a file sliced from r69 or before has wider ribs that don't enter the bar's slots, so slice it again**), F4 hole, the spare-mag slots beside it | 64.0 x 49.0 x 76.0 | as the forestock, muzzle end up | the harness block; a short 20 x 20 bar, a T-nut and the F4 DIN 7984 M5 x 16 |
 | test_bungee | rear stock X -289.75 to -242.5: cord slot, grooves, clamp pocket, nut pockets | 25.0 x 86.8 x 47.2 | as the rear stock, butt end up | two 8 mm cords, the printed `bungee_clamp`, 2 x DIN 7984 M5 x 20, 2 x ISO 4032 M5 nuts |
 
 Test print 1 results (Darren 2026-12-15): the bungee cords would not pass the angled grooves, fixed with a 10 mm

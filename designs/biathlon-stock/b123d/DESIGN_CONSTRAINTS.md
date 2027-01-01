@@ -161,7 +161,7 @@ Everything else is a fixed dimension. Rule: flag, never clamp.
 
 ## 9. Bought-part sizes in use (summary)
 
-See `PARTS.md` for the full list. Option C uses: 2020 V-slot bar (330, front), solid 20 × 20 bar (168, rear, tapped M5), M5 slide-in T-nuts (front), DIN 7984 M5
+See `PARTS.md` for the full list. Option C uses: 2020 T-slot bar in 6063-T6 (330, front), solid 20 × 20 bar (168, rear, tapped M5), M5 slide-in T-nuts (front), DIN 7984 M5
 screws (8 forestock / rear, 5 heart, 1 grip rear), DIN 7984 M6 × 25 bedding bolts with ISO 7089 M8 washers, Al 10 × 1 mm wall
 pillars cut 16, DIN 7984 M5 × 20 with a DIN 562 square nut in the mount (block lock), bungee clamp M5 × 20 with nuts,
 printed ASA bolt caps.
