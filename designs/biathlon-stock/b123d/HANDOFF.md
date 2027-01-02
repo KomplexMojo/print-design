@@ -298,7 +298,11 @@ zones, fit cradle), `outline.py` / `sections.py` (outline and beam-section expre
   22 mm deeper on its underside (`hook_root_drop`, `hook_thickness`), nose, tip width and armpit side unchanged; sling-cable tie-off moved
   with it. `parts.same_both_sides` mirrors the rear stock's better rounded half, because OCCT left one edge square on one side.
   Longest length of pull kept at r68's 369 (`chk_rear_plate`): longer would fit the plate but hasn't been checked for strength.
-  `SOLID_BAR=0 python3 stock.py --out out/r68` rebuilds r68 exactly. Front beam unchanged.
+  `SOLID_BAR=0 python3 stock.py --out out/r68` rebuilds r68's layout (with r70's ribs). Front beam unchanged.
+- **T-slot bar (Darren 2027-01-01, his drawing and spec sheet; design revision r70).** Supersedes the V-slot profile. `sections.beam_points` draws
+  the real section (slot 6.2, cavity 10.9, lips 1.8, core 7.8, webs 1.1, bore 5, corners R2); the small step at the slot's edge (`oc_mouth_*`) is scaled from the
+  drawing and no printed part relies on it. The ribs were 8.8 wide at the root for the V; now the slot less `oc_fit` per side (5.8), 1.5 high, 45 degree
+  flanks. T-nut comb spacers have their lower edges cut back to follow the slot. Strength inputs: 6063-T6, 170 MPa, I 6700 mm4.
 
 - Zero supports (Darren 2026-12-10, print guide "Option C print guide (Bambu H2S)", DESIGN_HISTORY §22): goal is a design that
   prints with no support. D1 45 degree roofs past both channel ends (`oc_end_roof_f`, `oc_end_roof_r`); D2 +0.2 mm on the

@@ -6,7 +6,7 @@ Every fastener is a standard catalogue size. Checked 2026-11-28 against r48; r49
 
 ## Fasteners and hardware to buy
 
-**What r69 (Option C, solid rear bar) uses:** item 1; item 8, the two M5 x 20 only; item 9, two nuts; item 10, the two 16 mm
+**What r70 (Option C, solid rear bar) uses:** item 1; item 8, the two M5 x 20 only; item 9, two nuts; item 10, the two 16 mm
 pillars; both item 21s (the bedding washers and the beam screws); items 18 to 20, 22 to 25, 29, 30 and 31. Items 2 to 7,
 11 to 17, 26, 27 and 28 belong to earlier builds and are not used. DIN 7984 M5 heads take a 3 mm key; M6, 4 mm.
 
@@ -30,8 +30,8 @@ pillars; both item 21s (the bedding washers and the beam screws); items 18 to 20
 | 15 | Structural epoxy (option B) | 2-part, for nylon/CF (e.g. 3M DP8005 or Loctite EA 9466 after a primer test) | about 10 ml | 1 | Cut faces of the three halves pairs and the four tube bores | |
 | 16 | ~~Structural epoxy (all builds)~~ | removed 2026-12-10 | | 0 | Darren: no epoxy on the action pillars. Item 21 (washer on a printed shoulder) holds the stock instead. The pillars are a plain press fit | |
 | 17 | Hand reamers (option B, tool) | 12 H7 and 8 H7 | | 1 each | Ream the face-side tube bores in the forestock and butt halves after printing (printed `ob_ream` 0.3 mm undersize, F-06) | `ob_ream`, `ob_tube_play` |
-| 18 | Aluminium V-slot profile (option C) | 20 x 20 V-slot (2020), nominal sizes: slot 6.2 at the throat, 9.2 at the face, 1.8 lips, 6 deep, 4.2 centre bore; Darren has it (measured 19.85 across, 2026-12-08) | cut to 330 mm | 1 | Front beam, X 140 to 470 at Y -29, screwed into the main body and the forestock. **Since r69 the rear beam is item 31, not the rest of this bar** (r68: rear beam about 168 from the same 500 mm bar). Its temper is unknown; whether to replace it with a certified one is still open (#129) | `oc_fb_len`, `oc_w`, `oc_slot_w` |
-| 19 | Slide-in T-nut (option C) | M5, 2020 V-slot, 15 x 10 x 4.2 (Darren has them, measured 2026-12-08) | | 4 (r68: 8) | One per forestock screw into the front beam: F1, F3, sling bolt, F4. The rear stock's screws go into the threads in item 31. They do not pass the slot opening: slide them in from the beam's free end before the forestock or rear stock goes on, and line each up through its screw hole | `oc_tip` |
+| 18 | Aluminium T-slot profile (option C) | 20 x 20 T-slot (2020), 6063-T6, clear anodised, 0.44 kg/m (Darren's drawing and spec sheet 2027-01-01; r69 and before assumed a V-slot): slot 6.2, 10.9 wide behind 1.8 lips, 6.1 deep, core 7.8, webs 1.1, bore 5, corners R2; Darren has it (measured 19.85 across, 2026-12-08) | cut to 330 mm | 1 | Front beam, X 140 to 470 at Y -29, screwed into the main body and the forestock. **Since r69 the rear beam is item 31, not the rest of this bar** (r68: rear beam about 168 from the same 500 mm bar). Its temper is unknown; whether to replace it with a certified one is still open (#129) | `oc_fb_len`, `oc_w`, `oc_slot_w` |
+| 19 | Slide-in T-nut (option C) | M5, 2020 T-slot, 15 x 10 x 4.2 (Darren has them, measured 2026-12-08). **Try one in the bar first:** the slot narrows toward its floor, so 10 mm wide and 4.2 mm thick only goes in if the nut's lower edges are bevelled or rounded (see the note below) | | 4 (r68: 8) | One per forestock screw into the front beam: F1, F3, sling bolt, F4. The rear stock's screws go into the threads in item 31. They do not pass the slot opening: slide them in from the beam's free end before the forestock or rear stock goes on, and line each up through its screw hole | `oc_tip` |
 | 20 | Low-head socket cap screw (option C) | DIN 7984, M5 x 10 (3), M5 x 12 (1), M5 x 16 (1), M5 x 20 (2), M5 x 35 (1), A2 | head 8.5 x 3.5 mm, 3 mm key | 8 | Forestock: F1 x 20 (X 228, underside), F3 x 10 (X 300, underside), sling bolt x 35 (up through the hand stop), F4 x 16 (through the harness track's floor). Rear stock, into the threads in item 31: R1 x 10 (2: X -172, one each side, r68 X -157; x 12 before the caps), R2 x 12 (X -190, underside), R3 x 20 (X -226, underside). All heads recessed | `oc_f1_len` ... `oc_r3_len`, `sling_bolt_len` |
 | 21 | Low-head socket cap screw (option C) | DIN 7984, M5 x 12 (4), M5 x 20 (1), A2 | head 8.5 x 3.5 mm, 3 mm key | 5 | Hold both beams in the heart (Darren 2026-12-09: no epoxy, nothing through the front extrusion; each screw comes in from outside). Side screws x 12: X 207 both sides (front beam, T-nuts), X -111.5 both sides (rear bar, its own threads since r69; r68 X -104); every side screw has a twin at the same X on the other side (Darren 2026-12-09). Underside x 20: X 150, front beam's bottom slot | `oc_hs_len`, `oc_hf_x`, `oc_hr1_x`, `oc_hr2_x`, `oc_tf_len` |
 | 22 | Slide-in T-nut (option C) | as item 19 | | 3 (r68: 5) | For item 21's three screws into the front beam; slide them into its heart end before fitting it | |
@@ -47,6 +47,9 @@ pillars; both item 21s (the bedding washers and the beam screws); items 18 to 20
 | 32 | Tools for item 31 | – | 4.2 mm drill, M5 x 0.8 tap, tapping fluid | 1 each | PRINT_GUIDE.md, "Rear bar and its test pieces" | |
 
 Notes:
+- **Item 19 in the T-slot bar (r70).** By the drawing the slot is 10.9 mm wide behind the lips down to 3.8 mm from the face, then
+  narrows at 45 degrees. A nut against the lips ends 6.0 mm deep, where the slot is 6.4 mm wide, so the nut's two lower long edges
+  must be cut back about 1.8 mm. Nuts sold for this profile are. A nut with square edges fits only up to 2.4 mm thick.
 - **Buying item 31.** It must say T6, T651 or T6511: not "aluminium" alone, not 6063, not without a temper. It must measure
   19.8 to 20.0 mm across, so not 3/4 inch (19.05). One listing found in a web search, not opened: RS PRO square bar 6082-T6,
   20 x 20 mm, 1 m, RS stock number 136-8736.

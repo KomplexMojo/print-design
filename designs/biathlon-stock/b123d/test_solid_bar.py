@@ -66,7 +66,7 @@ def test_r68_is_one_switch_away():
     old = json.loads(subprocess.run([sys.executable, "-c", code], cwd=HERE, env=dict(env, SOLID_BAR="0"), capture_output=True, text=True, check=True).stdout)
     assert old[:7] == ["r68", "r68", -140.0, 30.0, -158.0, -143.0, False]
     new = json.loads(subprocess.run([sys.executable, "-c", code], cwd=HERE, env=env, capture_output=True, text=True, check=True).stdout)
-    assert new[:7] == ["r69", "r69", -155.0, 5.0, -180.0, -157.0, True]
+    assert new[:7] == ["r70", "r70", -155.0, 5.0, -180.0, -157.0, True]
     assert new[7] == old[7]                                          # the length of pull it takes is r68's
 
 
@@ -120,9 +120,10 @@ def test_solid_bar_stress_by_hand():
     assert r["beam_sf"] == pytest.approx(240 / r["beam_MPa"], abs=0.02)
 
 
-def test_r68_joint_numbers_stay():
+def test_r68_layout_still_fails_at_the_hook_with_a_t6_bar():
+    """The slotted rear beam gave 0.92 as 6063-T5. With the spec sheet's 6063-T6 (r70) it is 1.47, still below 2: the solid rear bar stays."""
     r = J.run(F.load_config(), p68(), "PAHT-CF")
-    assert r["systems"]["hook_tip_hang"]["beam_sf"] == 0.92 and r["slip"]["rear_main_body"]["sf"] == 1.81
+    assert r["systems"]["hook_tip_hang"]["beam_sf"] == 1.47 and r["slip"]["rear_main_body"]["sf"] == 1.81
     assert "stop" not in r["slip"]["rear_main_body"]
 
 

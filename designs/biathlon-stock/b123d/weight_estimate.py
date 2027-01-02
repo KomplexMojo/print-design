@@ -9,7 +9,7 @@ What it adds up (about 5 s, no CAD kernel; reads the build's STL exports):
     files). Settings per part follow PRINT_GUIDE.md "Material and part"; three profiles: PLA prototype, PETG prototype,
     PAHT-CF final (ASA caps).
   - the bought hardware modelled in the build (hardware/*.stl): screws, nuts, washers in A2 steel, pillars in
-    aluminium; the 20x20 V-slot beams at the catalogue mass per metre (the modelled section is simplified); the
+    aluminium; the 20x20 T-slot beams at the spec-sheet mass per metre (the modelled section is simplified); the
     slide-in T-nuts, which are not modelled, by count.
   - the rifle: the Anschütz 1827F barrelled action (published), sights (estimate), magazines (published empty
     weight) and rounds, at their positions in the design frame (X forward from the trigger, Y up from the bore).
@@ -44,7 +44,7 @@ DENSITY = {
     "steel": (7.93, "A2 stainless"),
     "aluminium": (2.70, "6061 / 6063 aluminium"),
 }
-VSLOT_G_PER_M = 456.0        # 20x20 V-slot, 6 mm slot: 0.456 kg/m, 169 mm2 (systeal.com catalogue)
+TSLOT_G_PER_M = 440.0        # 20x20 T-slot: 0.44 kg/m, 160 mm2 (Darren's spec sheet 2027-01-01)
 TNUT_G = 3.0                 # M5 slide-in T-nut for 2020, 15 x 10 x 4.2 steel: estimate (not modelled in the build)
 TNUT_COUNT = 14              # PARTS.md items 19 (8), 22 (5), 26 (1), both bars slotted (r68 and before)
 REAR_TNUTS = 7               # of those, the ones the solid rear bar's threads replace (r69)
@@ -164,15 +164,15 @@ def hardware(build: Path) -> list[dict]:
         m = trimesh.load(f, force="mesh")
         ext = m.extents
         c = m.center_mass
-        if ext.max() > 100:                            # a V-slot beam: catalogue mass per metre
+        if ext.max() > 100:                            # a T-slot beam: spec-sheet mass per metre
             length = float(ext.max())
             if m.volume > 0.8 * float(np.prod(ext)):   # r69's solid rear bar: its own volume, holes and all
                 rows.append({"item": f"20x20 solid bar, {length:.0f} mm", "g": round(m.volume * DENSITY["aluminium"][0] / 1000, 1),
                              "material": "aluminium", "x": round(float(c[0]), 1), "y": round(float(c[1]), 1), "source": "modelled volume"})
                 continue
-            rows.append({"item": f"20x20 V-slot beam, {length:.0f} mm", "g": round(VSLOT_G_PER_M * length / 1000, 1),
+            rows.append({"item": f"20x20 T-slot beam, {length:.0f} mm", "g": round(TSLOT_G_PER_M * length / 1000, 1),
                          "material": "aluminium", "x": round(float(c[0]), 1), "y": round(float(c[1]), 1),
-                         "source": "0.456 kg/m catalogue (systeal.com 20x20 V-slot)"})
+                         "source": "0.44 kg/m, the seller's spec sheet"})
             continue
         fill = m.volume / float(np.prod(ext))
         sq = sorted(ext)
@@ -192,7 +192,7 @@ def hardware(build: Path) -> list[dict]:
                         "x": round(sum(r["g"] * r["x"] for r in grp) / g, 1),
                         "y": round(sum(r["g"] * r["y"] for r in grp) / g, 1), "source": "modelled volume"})
     # T-nuts sit with the beam screws: put them at the mean of the slotted beams
-    slotted = [r for r in beams if "V-slot" in r["item"]]
+    slotted = [r for r in beams if "T-slot" in r["item"]]
     if slotted:
         bx = sum(r["g"] * r["x"] for r in slotted) / sum(r["g"] for r in slotted)
         by = sum(r["g"] * r["y"] for r in slotted) / sum(r["g"] for r in slotted)

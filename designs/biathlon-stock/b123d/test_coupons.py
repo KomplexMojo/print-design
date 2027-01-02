@@ -58,7 +58,7 @@ def test_the_beam_fits_the_slot(name):
                 wall = trimesh.boolean.intersection([mesh(name), moved], engine="manifold")
                 assert wall.volume > 10.0, (axis, sign)
     else:
-        assert near.volume > 50.0                                                  # the ribs that reach into the V-slots
+        assert near.volume > 50.0                                                  # the ribs that reach into the slots
 
 
 def test_overhang_and_sliver_gates_cover_the_coupons():

@@ -1,4 +1,4 @@
-"""The documents say what the current design, r69, is (#109, #132)."""
+"""The documents say what the current design, r70, is (#109, #132)."""
 
 import re
 from pathlib import Path
@@ -17,7 +17,7 @@ def read(name):
 
 
 def test_revision_default():
-    assert DP.STOCK_REVISION == "r69"
+    assert DP.STOCK_REVISION == "r70"
 
 
 def test_weight_report_matches_the_committed_build(tmp_path):
@@ -47,7 +47,7 @@ def test_no_tpu_or_cross_dowels_in_the_print_settings():
 
 def test_brief_describes_the_current_revision():
     text = read("brief.md")
-    for word in ("r69", "b123d", "Option C", "1827F", "Not for live ammunition"):
+    for word in ("r70", "b123d", "Option C", "1827F", "Not for live ammunition"):
         assert word in text, word
     assert "cross-dowel" not in text and "dovetail, each with steel bolts" not in text
 

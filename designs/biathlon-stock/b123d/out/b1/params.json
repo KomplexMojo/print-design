@@ -1181,35 +1181,70 @@
    "unit": "mm",
    "value_mm": 6.2
   },
-  "oc_v_w": {
-   "expression": "9.2 mm",
+  "oc_mouth_w": {
+   "expression": "7.35 mm",
    "unit": "mm",
-   "value_mm": 9.2
+   "value_mm": 7.35
+  },
+  "oc_mouth_d": {
+   "expression": "0.9 mm",
+   "unit": "mm",
+   "value_mm": 0.9
+  },
+  "oc_lip_t": {
+   "expression": "1.8 mm",
+   "unit": "mm",
+   "value_mm": 1.8
+  },
+  "oc_cav_w": {
+   "expression": "10.9 mm",
+   "unit": "mm",
+   "value_mm": 10.9
+  },
+  "oc_core_w": {
+   "expression": "7.8 mm",
+   "unit": "mm",
+   "value_mm": 7.8
+  },
+  "oc_web_t": {
+   "expression": "1.1 mm",
+   "unit": "mm",
+   "value_mm": 1.1
+  },
+  "oc_bore_d": {
+   "expression": "5 mm",
+   "unit": "mm",
+   "value_mm": 5.0
+  },
+  "oc_corner_r": {
+   "expression": "2 mm",
+   "unit": "mm",
+   "value_mm": 2.0
   },
   "oc_slot_d": {
-   "expression": "6 mm",
+   "expression": "(oc_w - oc_core_w) / 2",
    "unit": "mm",
-   "value_mm": 6.0
+   "value_mm": 6.1
   },
   "oc_fit": {
    "expression": "0.2 mm",
    "unit": "mm",
    "value_mm": 0.2
   },
-  "oc_rib_w": {
-   "expression": "oc_v_w - 2 * oc_fit",
+  "oc_rib_h": {
+   "expression": "1.5 mm",
    "unit": "mm",
-   "value_mm": 8.8
+   "value_mm": 1.5
   },
-  "oc_rib_tip": {
+  "oc_rib_w": {
    "expression": "oc_slot_w - 2 * oc_fit",
    "unit": "mm",
    "value_mm": 5.8
   },
-  "oc_rib_h": {
-   "expression": "(oc_v_w - oc_slot_w) / 2",
+  "oc_rib_tip": {
+   "expression": "oc_rib_w - 2 * oc_rib_h",
    "unit": "mm",
-   "value_mm": 1.5
+   "value_mm": 2.8
   },
   "oc_end_gap": {
    "expression": "0.5 mm",
@@ -4245,7 +4280,7 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R69-6FKMVT",
-  "revision": "r69"
+  "serial": "R70-J5ZJZM",
+  "revision": "r70"
  }
 }

@@ -72,12 +72,22 @@ def test_corner_stress_adds_both_bending_planes_and_axial():
     assert J.beam_stress(sec, Mz=65300, My=-65300, N=1690) == pytest.approx(210.0)
 
 
-def test_modelled_section_is_near_the_published_one():
-    """The model's bar has no undercut behind the lips, so it is a little heavier than a real 2020 V-slot."""
+def test_modelled_section_matches_the_spec_sheet():
+    """Darren's drawing gives the shape, his spec sheet the area (160 mm2) and the stiffness (6700 mm4). They must agree."""
     A, I = J.polygon_section(J.model_section())
-    # hand check: 20 x 20 square less four slots (6.2 x 6, plus the 45 degree mouth 1.5 x 1.5 on both sides)
-    assert A == pytest.approx(400 - 4 * (6.2 * 6 + 1.5 * 1.5), rel=1e-6)
-    assert 1.0 < I / 6530.0 < 1.6
+    A, I = A - math.pi * 2.5 ** 2, I - math.pi * 5 ** 4 / 64          # less the centre bore
+    bm = F.load_config()["joints"]["beam"]
+    assert A == pytest.approx(bm["A"], rel=0.03)
+    assert I == pytest.approx(bm["I"], rel=0.03) and bm["I"] <= I       # the spec sheet's figure, the lower one, is used
+    assert bm["W"] == pytest.approx(bm["I"] / 10)
+
+
+def test_strength_inputs_are_the_models_sizes():
+    import stock_params_eval as SP
+    p = SP.from_export(Path(__file__).parent.parent / "exports" / "oc8")
+    bm = F.load_config()["joints"]["beam"]
+    assert (bm["lip"], bm["throat"], bm["mouth"], bm["step"], bm["cavity"]) == (p.oc_lip_t, p.oc_slot_w, p.oc_mouth_w, p.oc_mouth_d, p.oc_cav_w)
+    assert bm["bearing_w"] <= p.oc_w - p.oc_mouth_w - 2 * p.oc_corner_r
 
 
 # ------------------------------------------------------------------------------------------------ screw and T-nut
@@ -105,9 +115,11 @@ def test_plain_lip_matches_cantilever_formula():
     assert f == pytest.approx(1229, rel=0.01)
 
 
-def test_v_mouth_makes_the_lip_weaker_or_equal():
-    kw = dict(throat=6.2, cavity=11.0, lip=1.8, nut_w=10.0, nut_l=15.0, Rp02=110.0)
-    assert J.lip_capacity(mouth=9.2, **kw) <= J.lip_capacity(mouth=6.2, **kw) + 1e-6
+def test_a_step_at_the_slots_edge_makes_the_lip_weaker_or_equal():
+    kw = dict(throat=6.2, cavity=10.9, lip=1.8, nut_w=10.0, nut_l=15.0, Rp02=170.0)
+    plain = J.lip_capacity(mouth=6.2, **kw)
+    assert J.lip_capacity(mouth=7.35, step=0.9, **kw) <= plain + 1e-6
+    assert J.lip_capacity(mouth=10.0, step=0.9, **kw) < 0.9 * plain
 
 
 def test_clamp_force_torque_and_head_bearing():
@@ -190,29 +202,12 @@ def test_proof_prediction_adds_part_beam_and_play():
     assert r["beam_past_yield"]
 
 
-def test_catalogue_section_modulus_against_the_cad_bar():
-    """The bar in the build, cut across, has W = 875 mm3, but it is drawn without the cavity behind the lips. Cut that in
-    (11 wide, 1.8 to 6 deep, floor corners at 45 degrees) and W drops to about 704 at 0.47 kg/m. The catalogue value used
-    must sit just under that, never above it."""
+def test_the_built_bar_has_the_drawings_section():
     import trimesh
-    from shapely.affinity import rotate, translate
-    from shapely.geometry import Polygon
     f = Path(__file__).parent / "out" / "b1" / "hardware" / "hardware_beams_01.stl"
     if not f.exists():
         pytest.skip("no out/b1 build")
-
-    def modulus(g):
-        ring = lambda r: J.polygon_section(list(r.coords)[:-1])[1]
-        return (ring(g.exterior) - sum(ring(r) for r in g.interiors)) / 10
-    cut, _ = trimesh.load(f).section([1, 0, 0], [300, 0, 0]).to_2D()
-    g = max(cut.polygons_full, key=lambda q: q.area)
-    g = translate(g, -g.centroid.x, -g.centroid.y)
-    cad = modulus(g)
-    slot = Polygon([(-5.5, 8.2), (5.5, 8.2), (5.5, 6.6), (2.9, 4), (-2.9, 4), (-5.5, 6.6)])
-    for k in range(4):
-        g = g.difference(rotate(slot, 90 * k, origin=(0, 0)))
-    real, used = modulus(g), F.load_config()["joints"]["beam"]["W"]
-    assert cad == pytest.approx(875, abs=5)
-    assert real == pytest.approx(704, abs=5)
-    assert g.area * 2.7e-3 == pytest.approx(0.456, rel=0.05)      # kg/m, the catalogue weight in weight.json
-    assert 0.85 * real < used <= real
+    m = trimesh.load(f)
+    assert m.is_watertight
+    assert m.volume / 330 == pytest.approx(162.2, abs=0.5)
+    assert tuple(m.extents) == pytest.approx((330, 20, 20), abs=0.01)

@@ -1,5 +1,5 @@
 {
- "seconds": 187.9,
+ "seconds": 178.0,
  "parts": {
   "rear_stock": {
    "bodies": 1,
@@ -9,12 +9,12 @@
   "main_body": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 573926.3
+   "volume_mm3": 572915.3
   },
   "forestock": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 461429.7
+   "volume_mm3": 459135.9
   },
   "bungee_clamp": {
    "bodies": 1,
@@ -54,8 +54,8 @@
  "marking": {
   "athlete_name": "Darren Ditto",
   "athlete_club": "CNSC",
-  "serial": "R69-6FKMVT",
-  "revision": "r69"
+  "serial": "R70-J5ZJZM",
+  "revision": "r70"
  },
  "params_source": "oc8/params.json fit inputs + design_params.py",
  "choices": {},
@@ -73,7 +73,7 @@
   "test_harness": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 134040.3
+   "volume_mm3": 133359.4
   },
   "test_bungee": {
    "bodies": 1,
@@ -83,7 +83,7 @@
   "coupon_main_front": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 72336.9
+   "volume_mm3": 71922.6
   },
   "coupon_main_rear": {
    "bodies": 1,
@@ -93,7 +93,7 @@
   "coupon_fore_end": {
    "bodies": 1,
    "valid": true,
-   "volume_mm3": 54637.4
+   "volume_mm3": 54358.4
   },
   "coupon_rear_end": {
    "bodies": 1,

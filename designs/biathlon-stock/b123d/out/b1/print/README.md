@@ -10,8 +10,8 @@ Each part is also here as `<part>.step`, the exact CAD solid in the same orienta
 
 | Part | Orientation | Turned on plate | Size X x Y x Z (mm) | Material | Overhang > 45° (cm²) |
 |---|---|---|---|---|---|
-| main_body | bottom down | 34° | 334.7 x 248.4 x 61.0 | PAHT-CF | 171.6 |
-| forestock | upright on the joint face | 0° | 64.0 x 61.0 x 278.8 | PAHT-CF | 30.4 |
+| main_body | bottom down | 34° | 334.7 x 248.4 x 61.0 | PAHT-CF | 171.3 |
+| forestock | upright on the joint face | 0° | 64.0 x 61.0 x 278.8 | PAHT-CF | 30.3 |
 | rear_stock | upright on the joint face | 0° | 50.0 x 210.3 x 300.1 | PAHT-CF | 43.2 |
 | hand_stop | flat, least overhang | 0° | 45.0 x 29.0 x 80.0 | PAHT-CF | 8.5 |
 | grip_guard | upside down on its stock face | 0° | 173.2 x 36.0 x 106.0 | PAHT-CF | 23.1 |

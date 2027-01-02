@@ -9,7 +9,7 @@ inputs. Workflow and per-change checklist: [HANDOFF.md](HANDOFF.md). Design hist
 [DESIGN_HISTORY.md](DESIGN_HISTORY.md). Constraints every change and review is checked against:
 [DESIGN_CONSTRAINTS.md](DESIGN_CONSTRAINTS.md). Printing: [PRINT_GUIDE.md](PRINT_GUIDE.md).
 
-**Current design: r69** (r68 with a solid rear bar and a deeper bottom hook). `out/b1` is its committed build; its invariants report
+**Current design: r70** (r69 with the front bar and the ribs around it as on Darren's T-slot drawing; r69 is r68 with a solid rear bar and a deeper bottom hook). `out/b1` is its committed build; its invariants report
 says **112 of 112 pass** ([out/b1/invariants.md](out/b1/invariants.md)).
 
 ## Contents
@@ -60,7 +60,7 @@ To change the design, follow the per-change checklist in
 | **lower unit** | Grip guard plus standing block, under the main body. |
 | **1827F** | The Anschütz 1827 Fortner action. Its action and barrel interfaces are fixed and must fit exactly. |
 | **IBU** | International Biathlon Union. Its rules set the weight, depth and marking checks (`chk_*` and IBU rows in `stock_params.py`). |
-| **r-numbers** (r66 to r69) | Design revisions, written into each build's serial (`stock.py --revision`, default r69; r68 with `SOLID_BAR=0`). |
+| **r-numbers** (r66 to r70) | Design revisions, written into each build's serial (`stock.py --revision`, default r70; r68's layout with `SOLID_BAR=0`). |
 | **PR N**, **card A**, **D3/D4** | Pull requests in this repo, and Darren's decision cards and design items they came from. HANDOFF.md "Decided" has each. |
 | **`m_*`, `r_*`, `chk_*`, `lu_*`, `blk_*`, `tp_*`** | Parameter-name prefixes: measurements, fitted rows, check margins (mm, negative = broken), lower unit, standing block, test prints. See [PARAMETERS.md](PARAMETERS.md). |
 | **X, Y, Z** | Design frame: X forward along the bore (0 at the trigger), Y up, Z to the shooter's right. |
@@ -349,7 +349,7 @@ so `invariants.py` reads either) and `build_report.json` (validity, timing, ever
 
 ## Verification
 
-### Current design r69 (out/b1)
+### Current design r70 (out/b1)
 
 **Invariants: 112 of 112 pass** ([out/b1/invariants.md](out/b1/invariants.md)). How the current parts differ from
 oc8 is in [out/b1/diff_vs_oc8.md](out/b1/diff_vs_oc8.md); each change and its reason is in HANDOFF.md "Decided".
