@@ -22,7 +22,7 @@ LOAD_N, LOAD_X = 250.0, -450.1            # fea_cases.yaml hook_tip_hang, on b1'
 BAR_X0, BAR_X1 = -236.0, -68.0
 E_AL, E_ST = 69000.0, 205000.0
 RHO_AL, RHO_ST = 2.70e-3, 7.85e-3         # g/mm3
-VSLOT = (6530.0, 653.0, 0.456)            # I, W (fea_cases.yaml, unconfirmed), g/mm
+VSLOT = (6530.0, 653.0, 0.456)            # I, W as fea_cases.yaml had them for r68 and r69 (r70: 6700, 670), g/mm
 WALL = 0.5 * 2400.0                       # wall stiffness, the live nominal
 
 # Minimum yield, MPa. AA = Aluminum Association table 11.1 (inch sizes), EN = EN 755-2:2008 or a supplier's table quoting
