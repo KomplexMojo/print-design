@@ -1,14 +1,14 @@
 {
  "build": "b1",
  "geometry": {
-  "revision": "r69",
-  "params": "834f1667a2ea",
+  "revision": "r70",
+  "params": "374d2d49e269",
   "parts": {
    "bungee_clamp": "5668de5a790d",
-   "forestock": "8c171e70d5fb",
+   "forestock": "43c4ad0efd82",
    "grip_guard": "af071fe46093",
    "hand_stop": "3c6924544414",
-   "main_body": "d971af730e75",
+   "main_body": "31d29d8525d7",
    "rear_stock": "2c1e097f64fe",
    "standing_block": "9f71cfc8b07c"
   }
@@ -33,31 +33,31 @@
     "harness boss"
    ],
    "core_share": 0.246,
-   "held_nodes": 4999,
+   "held_nodes": 3783,
    "loaded_faces": 341,
-   "elements": 151914,
-   "design_peak_util": 0.0314,
-   "raw_max_util": 0.0607,
-   "safety_factor": 31.82,
+   "elements": 150148,
+   "design_peak_util": 0.0298,
+   "raw_max_util": 0.0595,
+   "safety_factor": 33.56,
    "pass": true,
    "worst_at": [
-    402.6,
-    -21.5,
-    27.0
+    404.8,
+    -23.7,
+    32.3
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 155.88,
+   "infill_safety_factor": 140.94,
    "infill_worst_at": [
-    420.2,
-    -33.1,
-    17.7
+    421.1,
+    -25.2,
+    18.7
    ],
-   "elements_averaged": 5,
+   "elements_averaged": 41,
    "max_disp_mm": 0.013,
-   "energy_Nmm": 0.61,
+   "energy_Nmm": 0.609,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 95.8
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 64.0
   },
   "sling_prone": {
    "part": "hand_stop",
@@ -74,10 +74,10 @@
    "core_share": 0.0,
    "held_nodes": 7782,
    "loaded_faces": 1017,
-   "elements": 39395,
+   "elements": 39418,
    "design_peak_util": 0.0314,
    "raw_max_util": 0.0891,
-   "safety_factor": 31.82,
+   "safety_factor": 31.83,
    "pass": true,
    "worst_at": [
     363.0,
@@ -91,8 +91,8 @@
    "max_disp_mm": 0.01,
    "energy_Nmm": 0.351,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 18.7
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 15.8
   },
   "butt_hook_proof": {
    "part": "rear_stock",
@@ -108,10 +108,10 @@
    "solid_zones": [
     "hook, comb arm and struts"
    ],
-   "core_share": 0.055,
+   "core_share": 0.056,
    "held_nodes": 4028,
    "loaded_faces": 1585,
-   "elements": 62693,
+   "elements": 62719,
    "design_peak_util": 0.1024,
    "raw_max_util": 0.1871,
    "safety_factor": 9.77,
@@ -122,18 +122,18 @@
     9.2
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 38.03,
+   "infill_safety_factor": 40.4,
    "infill_worst_at": [
-    -236.3,
-    -61.2,
-    0.4
+    -236.4,
+    -62.0,
+    0.9
    ],
    "elements_averaged": 29,
-   "max_disp_mm": 1.006,
-   "energy_Nmm": 60.06,
+   "max_disp_mm": 1.007,
+   "energy_Nmm": 60.065,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 25.6
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 141.7
   },
   "recoil": {
    "part": "main_body",
@@ -154,12 +154,12 @@
     "underside screw"
    ],
    "core_share": 0.167,
-   "held_nodes": 11804,
+   "held_nodes": 11340,
    "loaded_faces": 1448,
-   "elements": 126614,
+   "elements": 126149,
    "design_peak_util": 0.0022,
-   "raw_max_util": 0.0042,
-   "safety_factor": 447.61,
+   "raw_max_util": 0.0041,
+   "safety_factor": 446.78,
    "pass": true,
    "worst_at": [
     8.7,
@@ -167,18 +167,18 @@
     -20.3
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 853.63,
+   "infill_safety_factor": 908.91,
    "infill_worst_at": [
-    126.5,
-    -19.5,
-    -9.0
+    127.2,
+    -19.3,
+    -8.8
    ],
    "elements_averaged": 14,
    "max_disp_mm": 0.003,
    "energy_Nmm": 0.034,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 51.9
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 298.2
   },
   "forend_hand_prone": {
    "part": "forestock",
@@ -196,31 +196,31 @@
     "harness boss"
    ],
    "core_share": 0.246,
-   "held_nodes": 4999,
+   "held_nodes": 3783,
    "loaded_faces": 726,
-   "elements": 151914,
-   "design_peak_util": 0.0036,
-   "raw_max_util": 0.0094,
-   "safety_factor": 277.19,
+   "elements": 150148,
+   "design_peak_util": 0.0035,
+   "raw_max_util": 0.0102,
+   "safety_factor": 283.99,
    "pass": true,
    "worst_at": [
-    311.2,
-    -41.7,
-    -16.8
+    306.0,
+    -42.6,
+    -16.2
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 252.99,
+   "infill_safety_factor": 295.06,
    "infill_worst_at": [
-    326.4,
-    -44.4,
-    -10.9
+    324.8,
+    -43.6,
+    11.8
    ],
-   "elements_averaged": 13,
+   "elements_averaged": 3,
    "max_disp_mm": 0.002,
-   "energy_Nmm": 0.087,
+   "energy_Nmm": 0.091,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 95.5
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 116.9
   },
   "forend_side_knock": {
    "part": "forestock",
@@ -238,31 +238,31 @@
     "harness boss"
    ],
    "core_share": 0.246,
-   "held_nodes": 4999,
+   "held_nodes": 3783,
    "loaded_faces": 562,
-   "elements": 151914,
-   "design_peak_util": 0.0121,
-   "raw_max_util": 0.024,
-   "safety_factor": 82.46,
+   "elements": 150148,
+   "design_peak_util": 0.0137,
+   "raw_max_util": 0.0283,
+   "safety_factor": 73.01,
    "pass": true,
    "worst_at": [
-    472.0,
-    -18.2,
-    -0.7
+    471.9,
+    -18.1,
+    -0.1
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 93.3,
+   "infill_safety_factor": 99.26,
    "infill_worst_at": [
-    471.4,
-    -14.0,
-    11.0
+    473.3,
+    -19.8,
+    16.9
    ],
-   "elements_averaged": 2,
-   "max_disp_mm": 0.011,
-   "energy_Nmm": 0.329,
+   "elements_averaged": 1,
+   "max_disp_mm": 0.01,
+   "energy_Nmm": 0.324,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 96.2
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 72.4
   },
   "shoulder_push": {
    "part": "rear_stock",
@@ -278,32 +278,32 @@
    "solid_zones": [
     "hook, comb arm and struts"
    ],
-   "core_share": 0.055,
+   "core_share": 0.056,
    "held_nodes": 4028,
    "loaded_faces": 1413,
-   "elements": 62693,
-   "design_peak_util": 0.0487,
-   "raw_max_util": 0.0557,
-   "safety_factor": 20.52,
+   "elements": 62719,
+   "design_peak_util": 0.047,
+   "raw_max_util": 0.0512,
+   "safety_factor": 21.28,
    "pass": true,
    "worst_at": [
-    -336.1,
-    0.9,
-    2.3
+    -338.8,
+    3.3,
+    -3.8
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 111.32,
+   "infill_safety_factor": 114.2,
    "infill_worst_at": [
-    -237.4,
-    -20.6,
-    1.5
+    -236.2,
+    -20.9,
+    -0.7
    ],
-   "elements_averaged": 2,
+   "elements_averaged": 4,
    "max_disp_mm": 0.25,
-   "energy_Nmm": 13.968,
+   "energy_Nmm": 13.97,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 25.0
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 163.8
   },
   "cheek_press": {
    "part": "rear_stock",
@@ -319,32 +319,32 @@
    "solid_zones": [
     "hook, comb arm and struts"
    ],
-   "core_share": 0.055,
+   "core_share": 0.056,
    "held_nodes": 4028,
    "loaded_faces": 485,
-   "elements": 62693,
-   "design_peak_util": 0.0092,
-   "raw_max_util": 0.0404,
-   "safety_factor": 108.39,
+   "elements": 62719,
+   "design_peak_util": 0.0091,
+   "raw_max_util": 0.0446,
+   "safety_factor": 109.32,
    "pass": true,
    "worst_at": [
-    -277.6,
-    -24.2,
-    11.6
+    -277.1,
+    -23.0,
+    8.1
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 634.1,
+   "infill_safety_factor": 635.27,
    "infill_worst_at": [
-    -235.9,
-    -19.6,
-    -6.6
+    -234.9,
+    -20.7,
+    -1.6
    ],
-   "elements_averaged": 9,
+   "elements_averaged": 4,
    "max_disp_mm": 0.047,
    "energy_Nmm": 0.247,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 25.1
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 171.7
   },
   "grip_torque": {
    "part": "main_body",
@@ -365,31 +365,31 @@
     "underside screw"
    ],
    "core_share": 0.167,
-   "held_nodes": 11804,
+   "held_nodes": 11340,
    "loaded_faces": 427,
-   "elements": 126614,
-   "design_peak_util": 0.0168,
-   "raw_max_util": 0.0363,
-   "safety_factor": 59.62,
+   "elements": 126149,
+   "design_peak_util": 0.016,
+   "raw_max_util": 0.0376,
+   "safety_factor": 62.41,
    "pass": true,
    "worst_at": [
-    -74.3,
-    -50.4,
-    18.3
+    -79.3,
+    -51.1,
+    17.3
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 97.75,
+   "infill_safety_factor": 107.95,
    "infill_worst_at": [
-    -67.3,
-    -36.1,
-    -16.3
+    -66.8,
+    -38.6,
+    -16.1
    ],
-   "elements_averaged": 17,
+   "elements_averaged": 11,
    "max_disp_mm": 0.009,
-   "energy_Nmm": 0.464,
+   "energy_Nmm": 0.463,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 52.3
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 354.0
   },
   "hook_tip_up": {
    "part": "rear_stock",
@@ -405,32 +405,32 @@
    "solid_zones": [
     "hook, comb arm and struts"
    ],
-   "core_share": 0.055,
+   "core_share": 0.056,
    "held_nodes": 3252,
    "loaded_faces": 218,
-   "elements": 62693,
-   "design_peak_util": 0.2209,
-   "raw_max_util": 1.1713,
-   "safety_factor": 4.53,
+   "elements": 62719,
+   "design_peak_util": 0.2137,
+   "raw_max_util": 1.2339,
+   "safety_factor": 4.68,
    "pass": true,
    "worst_at": [
-    -236.3,
-    -61.2,
-    0.4
+    -374.3,
+    -135.6,
+    9.2
    ],
-   "worst_in": "infill",
-   "infill_safety_factor": 4.53,
+   "worst_in": "walls",
+   "infill_safety_factor": 4.77,
    "infill_worst_at": [
-    -236.3,
-    -61.2,
-    0.4
+    -236.4,
+    -62.0,
+    0.9
    ],
-   "elements_averaged": 4,
-   "max_disp_mm": 2.599,
-   "energy_Nmm": 282.834,
+   "elements_averaged": 29,
+   "max_disp_mm": 2.595,
+   "energy_Nmm": 282.355,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 27.2
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 219.4
   },
   "hook_tip_down": {
    "part": "rear_stock",
@@ -446,12 +446,12 @@
    "solid_zones": [
     "hook, comb arm and struts"
    ],
-   "core_share": 0.055,
+   "core_share": 0.056,
    "held_nodes": 3252,
    "loaded_faces": 218,
-   "elements": 62693,
+   "elements": 62719,
    "design_peak_util": 0.2137,
-   "raw_max_util": 0.5853,
+   "raw_max_util": 0.5994,
    "safety_factor": 4.68,
    "pass": true,
    "worst_at": [
@@ -460,18 +460,18 @@
     9.2
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 9.7,
+   "infill_safety_factor": 10.21,
    "infill_worst_at": [
-    -236.3,
-    -61.2,
-    0.4
+    -235.0,
+    -64.2,
+    -2.3
    ],
    "elements_averaged": 29,
-   "max_disp_mm": 2.599,
-   "energy_Nmm": 282.834,
+   "max_disp_mm": 2.595,
+   "energy_Nmm": 282.355,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 27.0
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 209.0
   },
   "proof_hook_tip": {
    "part": "rear_stock",
@@ -487,12 +487,12 @@
    "solid_zones": [
     "hook, comb arm and struts"
    ],
-   "core_share": 0.055,
+   "core_share": 0.056,
    "held_nodes": 3252,
    "loaded_faces": 218,
-   "elements": 62693,
-   "design_peak_util": 0.4139,
-   "raw_max_util": 1.0626,
+   "elements": 62719,
+   "design_peak_util": 0.4138,
+   "raw_max_util": 1.0383,
    "safety_factor": 2.42,
    "pass": true,
    "worst_at": [
@@ -501,18 +501,18 @@
     9.2
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 4.26,
+   "infill_safety_factor": 4.46,
    "infill_worst_at": [
     -235.0,
-    -62.9,
-    -0.1
+    -64.2,
+    -2.3
    ],
    "elements_averaged": 29,
-   "max_disp_mm": 4.479,
-   "energy_Nmm": 487.843,
+   "max_disp_mm": 4.471,
+   "energy_Nmm": 487.076,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 27.4
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 178.4
   },
   "proof_top_hook": {
    "part": "rear_stock",
@@ -528,32 +528,32 @@
    "solid_zones": [
     "hook, comb arm and struts"
    ],
-   "core_share": 0.055,
+   "core_share": 0.056,
    "held_nodes": 3252,
    "loaded_faces": 367,
-   "elements": 62693,
-   "design_peak_util": 0.3164,
-   "raw_max_util": 0.8585,
-   "safety_factor": 3.16,
+   "elements": 62719,
+   "design_peak_util": 0.3153,
+   "raw_max_util": 0.8382,
+   "safety_factor": 3.17,
    "pass": true,
    "worst_at": [
-    -382.6,
-    32.1,
-    -0.2
+    -382.0,
+    32.0,
+    6.4
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 5.32,
+   "infill_safety_factor": 5.57,
    "infill_worst_at": [
     -235.0,
-    -62.9,
-    -0.1
+    -64.2,
+    -2.3
    ],
    "elements_averaged": 3,
-   "max_disp_mm": 1.932,
-   "energy_Nmm": 205.455,
+   "max_disp_mm": 1.928,
+   "energy_Nmm": 204.962,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 28.2
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 176.6
   },
   "butt_side_knock": {
    "part": "rear_stock",
@@ -569,37 +569,37 @@
    "solid_zones": [
     "hook, comb arm and struts"
    ],
-   "core_share": 0.055,
+   "core_share": 0.056,
    "held_nodes": 3252,
    "loaded_faces": 1413,
-   "elements": 62693,
-   "design_peak_util": 0.2413,
-   "raw_max_util": 0.3775,
-   "safety_factor": 4.14,
+   "elements": 62719,
+   "design_peak_util": 0.2667,
+   "raw_max_util": 0.3471,
+   "safety_factor": 3.75,
    "pass": true,
    "worst_at": [
-    -251.5,
-    -19.0,
-    11.6
+    -250.5,
+    -20.8,
+    9.8
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 9.66,
+   "infill_safety_factor": 8.64,
    "infill_worst_at": [
-    -233.4,
-    -64.1,
-    8.7
+    -238.9,
+    -19.3,
+    8.2
    ],
-   "elements_averaged": 6,
+   "elements_averaged": 4,
    "max_disp_mm": 2.651,
-   "energy_Nmm": 153.24,
+   "energy_Nmm": 153.2,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 28.0
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 186.1
   },
   "rear_channel_hook": {
    "part": "rear_stock",
    "why": "the beam prying in the rear stock's channel, 250 N up at the bottom hook's tip",
-   "inputs": "4a6ef7612788",
+   "inputs": "8839ad17dbf1",
    "force_N": [
     0.0,
     250.0,
@@ -610,38 +610,38 @@
    "solid_zones": [
     "hook, comb arm and struts"
    ],
-   "core_share": 0.055,
+   "core_share": 0.056,
    "held_nodes": 3,
    "loaded_faces": 218,
-   "elements": 62693,
-   "design_peak_util": 0.2862,
-   "raw_max_util": 0.3921,
-   "safety_factor": 3.49,
+   "elements": 62719,
+   "design_peak_util": 0.2743,
+   "raw_max_util": 0.3881,
+   "safety_factor": 3.65,
    "pass": true,
    "worst_at": [
-    -224.9,
-    -67.4,
-    5.4
+    -226.4,
+    -66.4,
+    -4.8
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 5.17,
+   "infill_safety_factor": 7.06,
    "infill_worst_at": [
-    -233.4,
-    -64.1,
-    8.7
+    -234.8,
+    -61.0,
+    3.1
    ],
-   "elements_averaged": 11,
+   "elements_averaged": 25,
    "max_disp_mm": 1.6,
-   "energy_Nmm": 365.098,
+   "energy_Nmm": 364.911,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 57.9,
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 272.0,
    "pressure_rescale": 0.04
   },
   "front_channel_side": {
    "part": "forestock",
    "why": "the beam prying in the forestock's channel, 150 N sideways at the nose",
-   "inputs": "f63bcb89b07d",
+   "inputs": "c8e2addcfcdd",
    "force_N": [
     0.0,
     0.0,
@@ -656,35 +656,35 @@
    "core_share": 0.246,
    "held_nodes": 3,
    "loaded_faces": 562,
-   "elements": 151914,
-   "design_peak_util": 0.0333,
-   "raw_max_util": 0.2548,
-   "safety_factor": 30.04,
+   "elements": 150148,
+   "design_peak_util": 0.0316,
+   "raw_max_util": 0.2619,
+   "safety_factor": 31.66,
    "pass": true,
    "worst_at": [
-    350.6,
-    -38.8,
-    21.2
+    418.6,
+    -35.6,
+    24.1
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 40.59,
+   "infill_safety_factor": 35.51,
    "infill_worst_at": [
-    338.6,
-    -44.3,
-    16.9
+    427.4,
+    -43.0,
+    20.6
    ],
-   "elements_averaged": 8,
-   "max_disp_mm": 0.13,
-   "energy_Nmm": 11.48,
+   "elements_averaged": 4,
+   "max_disp_mm": 0.131,
+   "energy_Nmm": 11.224,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 112.4,
-   "pressure_rescale": 0.075
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 879.0,
+   "pressure_rescale": 0.343
   },
   "rear_socket_hook_up": {
    "part": "main_body",
    "why": "the rear beam prying in the main body's socket, 250 N up at the bottom hook's tip",
-   "inputs": "a94a089781da",
+   "inputs": "0ec2683be1de",
    "force_N": [
     0.0,
     250.0,
@@ -702,35 +702,35 @@
    "core_share": 0.167,
    "held_nodes": 529,
    "loaded_faces": 0,
-   "elements": 126614,
-   "design_peak_util": 0.3834,
-   "raw_max_util": 0.9529,
-   "safety_factor": 2.61,
+   "elements": 126149,
+   "design_peak_util": 0.4057,
+   "raw_max_util": 0.9893,
+   "safety_factor": 2.47,
    "pass": true,
    "worst_at": [
-    -154.3,
-    -26.4,
-    10.4
+    4.4,
+    -17.7,
+    -19.7
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 5.61,
+   "infill_safety_factor": 5.82,
    "infill_worst_at": [
-    -29.6,
-    -46.7,
+    -30.6,
+    -50.0,
     16.5
    ],
-   "elements_averaged": 35,
-   "max_disp_mm": 3.626,
-   "energy_Nmm": 1479.963,
+   "elements_averaged": 23,
+   "max_disp_mm": 3.635,
+   "energy_Nmm": 1483.506,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 61.9,
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 660.9,
    "pressure_rescale": 0.065
   },
   "rear_socket_hook_down": {
    "part": "main_body",
    "why": "the same, 25 kg hung from the hook's tip",
-   "inputs": "709c675dfe78",
+   "inputs": "1f566e62d3d7",
    "force_N": [
     0.0,
     -250.0,
@@ -748,35 +748,35 @@
    "core_share": 0.167,
    "held_nodes": 529,
    "loaded_faces": 0,
-   "elements": 126614,
-   "design_peak_util": 0.4144,
-   "raw_max_util": 0.9864,
-   "safety_factor": 2.41,
+   "elements": 126149,
+   "design_peak_util": 0.4064,
+   "raw_max_util": 1.0016,
+   "safety_factor": 2.46,
    "pass": true,
    "worst_at": [
-    -154.7,
-    -45.3,
-    10.4
+    4.4,
+    -17.7,
+    -19.7
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 5.58,
+   "infill_safety_factor": 5.8,
    "infill_worst_at": [
-    -29.6,
-    -46.7,
+    -30.6,
+    -50.0,
     16.5
    ],
-   "elements_averaged": 31,
-   "max_disp_mm": 3.685,
-   "energy_Nmm": 1443.253,
+   "elements_averaged": 23,
+   "max_disp_mm": 3.693,
+   "energy_Nmm": 1446.564,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 60.8,
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 656.4,
    "pressure_rescale": 0.065
   },
   "rear_socket_side": {
    "part": "main_body",
    "why": "the rear beam prying in its socket, 150 N sideways at the butt",
-   "inputs": "064fc02717bb",
+   "inputs": "2374244d5661",
    "force_N": [
     0.0,
     0.0,
@@ -794,35 +794,35 @@
    "core_share": 0.167,
    "held_nodes": 529,
    "loaded_faces": 0,
-   "elements": 126614,
-   "design_peak_util": 0.1815,
-   "raw_max_util": 0.2461,
-   "safety_factor": 5.51,
+   "elements": 126149,
+   "design_peak_util": 0.1824,
+   "raw_max_util": 0.2535,
+   "safety_factor": 5.48,
    "pass": true,
    "worst_at": [
-    2.6,
-    -18.1,
-    -22.3
+    3.9,
+    -17.9,
+    -22.8
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 11.15,
+   "infill_safety_factor": 12.44,
    "infill_worst_at": [
-    31.8,
-    -29.3,
-    -13.0
+    31.1,
+    -32.0,
+    12.6
    ],
-   "elements_averaged": 43,
-   "max_disp_mm": 1.513,
-   "energy_Nmm": 267.616,
+   "elements_averaged": 39,
+   "max_disp_mm": 1.51,
+   "energy_Nmm": 267.17,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 60.7,
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 753.4,
    "pressure_rescale": 0.073
   },
   "front_socket_hand": {
    "part": "main_body",
    "why": "the front beam prying in its socket, support hand 250 N up",
-   "inputs": "58276333dece",
+   "inputs": "7bc8108cd0a6",
    "force_N": [
     0.0,
     250.0,
@@ -840,35 +840,35 @@
    "core_share": 0.167,
    "held_nodes": 529,
    "loaded_faces": 0,
-   "elements": 126614,
-   "design_peak_util": 0.2071,
-   "raw_max_util": 0.5176,
-   "safety_factor": 4.83,
+   "elements": 126149,
+   "design_peak_util": 0.2081,
+   "raw_max_util": 0.5454,
+   "safety_factor": 4.8,
    "pass": true,
    "worst_at": [
-    214.2,
+    214.7,
     -18.5,
-    9.7
+    9.1
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 14.04,
+   "infill_safety_factor": 15.4,
    "infill_worst_at": [
-    132.4,
-    -26.2,
-    -3.8
+    130.8,
+    -26.5,
+    -4.2
    ],
-   "elements_averaged": 15,
-   "max_disp_mm": 0.301,
-   "energy_Nmm": 76.848,
+   "elements_averaged": 18,
+   "max_disp_mm": 0.31,
+   "energy_Nmm": 78.153,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 61.0,
-   "pressure_rescale": 0.121
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 456.9,
+   "pressure_rescale": 0.356
   },
   "front_socket_side": {
    "part": "main_body",
    "why": "the front beam prying in its socket, 150 N sideways at the nose",
-   "inputs": "06b7d4c3876b",
+   "inputs": "3514e71ef45f",
    "force_N": [
     0.0,
     0.0,
@@ -886,30 +886,30 @@
    "core_share": 0.167,
    "held_nodes": 529,
    "loaded_faces": 0,
-   "elements": 126614,
-   "design_peak_util": 0.1779,
-   "raw_max_util": 0.3444,
-   "safety_factor": 5.62,
+   "elements": 126149,
+   "design_peak_util": 0.1689,
+   "raw_max_util": 0.3388,
+   "safety_factor": 5.92,
    "pass": true,
    "worst_at": [
-    214.7,
-    -19.9,
-    -10.7
-   ],
-   "worst_in": "walls",
-   "infill_safety_factor": 14.26,
-   "infill_worst_at": [
-    125.6,
-    -30.1,
+    214.2,
+    -38.8,
     -12.4
    ],
-   "elements_averaged": 17,
-   "max_disp_mm": 0.407,
-   "energy_Nmm": 121.982,
+   "worst_in": "walls",
+   "infill_safety_factor": 11.43,
+   "infill_worst_at": [
+    209.4,
+    -38.9,
+    -15.5
+   ],
+   "elements_averaged": 13,
+   "max_disp_mm": 0.411,
+   "energy_Nmm": 122.902,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 61.2,
-   "pressure_rescale": 0.094
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 648.2,
+   "pressure_rescale": 0.339
   },
   "grip_pull": {
    "part": "grip_guard",
@@ -928,7 +928,7 @@
    "loaded_faces": 1950,
    "elements": 47347,
    "design_peak_util": 0.1164,
-   "raw_max_util": 0.9153,
+   "raw_max_util": 0.9152,
    "safety_factor": 8.59,
    "pass": true,
    "worst_at": [
@@ -947,8 +947,8 @@
    "max_disp_mm": 0.82,
    "energy_Nmm": 16.395,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 19.2
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 222.2
   },
   "guard_side_knock": {
    "part": "grip_guard",
@@ -986,8 +986,8 @@
    "max_disp_mm": 0.847,
    "energy_Nmm": 24.208,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 19.2
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 212.6
   },
   "block_palm": {
    "part": "standing_block",
@@ -1007,7 +1007,7 @@
    "elements": 30522,
    "design_peak_util": 0.0068,
    "raw_max_util": 0.0214,
-   "safety_factor": 146.0,
+   "safety_factor": 146.69,
    "pass": true,
    "worst_at": [
     41.1,
@@ -1015,7 +1015,7 @@
     7.5
    ],
    "worst_in": "infill",
-   "infill_safety_factor": 146.0,
+   "infill_safety_factor": 146.69,
    "infill_worst_at": [
     41.1,
     -104.7,
@@ -1023,10 +1023,10 @@
    ],
    "elements_averaged": 8,
    "max_disp_mm": 0.003,
-   "energy_Nmm": 0.218,
+   "energy_Nmm": 0.217,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 16.5
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 16.4
   },
   "block_side": {
    "part": "standing_block",
@@ -1044,9 +1044,9 @@
    "held_nodes": 2127,
    "loaded_faces": 726,
    "elements": 30522,
-   "design_peak_util": 0.017,
-   "raw_max_util": 0.0727,
-   "safety_factor": 58.89,
+   "design_peak_util": 0.0169,
+   "raw_max_util": 0.0726,
+   "safety_factor": 59.02,
    "pass": true,
    "worst_at": [
     43.5,
@@ -1054,208 +1054,37 @@
     15.8
    ],
    "worst_in": "walls",
-   "infill_safety_factor": 72.94,
+   "infill_safety_factor": 72.87,
    "infill_worst_at": [
-    43.1,
-    -104.1,
-    10.8
+    49.7,
+    -104.0,
+    -12.1
    ],
    "elements_averaged": 6,
    "max_disp_mm": 0.016,
-   "energy_Nmm": 0.779,
+   "energy_Nmm": 0.777,
    "energy_error": 0.0,
-   "solver": "SPOOLES",
-   "seconds": 16.2
+   "solver": "ITERATIVE CHOLESKY",
+   "seconds": 20.5
   }
  },
  "parts": {
-  "forestock": {
-   "volume_cm3": 461.7,
-   "sf": 30.04,
-   "candidate_cm3": 143.4,
-   "groups": [
-    {
-     "cm3": 66.8,
-     "centre": [
-      288.8,
-      -32.5,
-      7.0
-     ],
-     "min": [
-      235.0,
-      -59.8,
-      -25.8
-     ],
-     "max": [
-      374.5,
-      -3.0,
-      23.0
-     ],
-     "lever": {
-      "what": "forend depth / belly",
-      "params": [
-       "forend_fore_depth",
-       "belly_h"
-      ],
-      "locked": false
-     }
-    },
-    {
-     "cm3": 56.6,
-     "centre": [
-      461.2,
-      -26.1,
-      -2.2
-     ],
-     "min": [
-      416.2,
-      -47.8,
-      -23.0
-     ],
-     "max": [
-      491.5,
-      -3.0,
-      23.0
-     ],
-     "lever": {
-      "what": "forend nose",
-      "params": [
-       "forend_tip",
-       "tip_rake"
-      ],
-      "locked": false
-     }
-    },
-    {
-     "cm3": 20.1,
-     "centre": [
-      396.5,
-      -28.5,
-      4.5
-     ],
-     "min": [
-      358.8,
-      -48.0,
-      -22.7
-     ],
-     "max": [
-      434.3,
-      -3.3,
-      30.4
-     ],
-     "lever": {
-      "what": "harness boss walls and lip",
-      "params": [
-       "mini_wall",
-       "mini_boss_h",
-       "mini_lip_t"
-      ],
-      "locked": false
-     }
-    }
-   ],
-   "hot_spots": [
-    {
-     "cm3": 9.3,
-     "centre": [
-      399.8,
-      -26.6,
-      18.7
-     ],
-     "min": [
-      357.7,
-      -47.2,
-      -27.9
-     ],
-     "max": [
-      434.9,
-      -1.2,
-      32.3
-     ],
-     "lever": {
-      "what": "harness boss walls and lip",
-      "params": [
-       "mini_wall",
-       "mini_boss_h",
-       "mini_lip_t"
-      ],
-      "locked": false
-     },
-     "util_max": 0.0526
-    },
-    {
-     "cm3": 6.4,
-     "centre": [
-      337.5,
-      -28.6,
-      19.8
-     ],
-     "min": [
-      215.7,
-      -48.6,
-      -30.8
-     ],
-     "max": [
-      364.6,
-      -3.3,
-      24.9
-     ],
-     "lever": {
-      "what": "forend depth / belly",
-      "params": [
-       "forend_fore_depth",
-       "belly_h"
-      ],
-      "locked": false
-     },
-     "util_max": 0.038
-    },
-    {
-     "cm3": 1.0,
-     "centre": [
-      445.4,
-      -29.1,
-      19.6
-     ],
-     "min": [
-      434.5,
-      -44.4,
-      -22.7
-     ],
-     "max": [
-      492.4,
-      -5.0,
-      24.4
-     ],
-     "lever": {
-      "what": "forend nose",
-      "params": [
-       "forend_tip",
-       "tip_rake"
-      ],
-      "locked": false
-     },
-     "util_max": 0.0247
-    }
-   ],
-   "moves": []
-  },
   "hand_stop": {
    "volume_cm3": 55.9,
-   "sf": 31.82,
+   "sf": 31.83,
    "candidate_cm3": 0.0,
    "groups": [],
    "hot_spots": [
     {
      "cm3": 0.2,
      "centre": [
-      368.2,
-      -63.6,
-      0.1
+      368.3,
+      -63.5,
+      -0.1
      ],
      "min": [
       362.6,
-      -68.2,
+      -68.0,
       -21.9
      ],
      "max": [
@@ -1276,26 +1105,197 @@
    ],
    "moves": []
   },
-  "rear_stock": {
-   "volume_cm3": 454.2,
-   "sf": 3.49,
-   "candidate_cm3": 116.6,
+  "forestock": {
+   "volume_cm3": 459.4,
+   "sf": 31.66,
+   "candidate_cm3": 145.9,
    "groups": [
     {
-     "cm3": 56.0,
+     "cm3": 68.8,
      "centre": [
-      -288.1,
-      -37.5,
-      0.0
+      288.0,
+      -32.2,
+      7.3
      ],
      "min": [
-      -334.0,
+      235.0,
+      -59.7,
+      -26.0
+     ],
+     "max": [
+      374.5,
+      -3.1,
+      23.2
+     ],
+     "lever": {
+      "what": "forend depth / belly",
+      "params": [
+       "forend_fore_depth",
+       "belly_h"
+      ],
+      "locked": false
+     }
+    },
+    {
+     "cm3": 57.2,
+     "centre": [
+      461.9,
+      -25.8,
+      -2.7
+     ],
+     "min": [
+      415.7,
+      -47.5,
+      -23.0
+     ],
+     "max": [
+      491.9,
+      -3.0,
+      23.0
+     ],
+     "lever": {
+      "what": "forend nose",
+      "params": [
+       "forend_tip",
+       "tip_rake"
+      ],
+      "locked": false
+     }
+    },
+    {
+     "cm3": 19.9,
+     "centre": [
+      395.2,
+      -29.1,
+      4.6
+     ],
+     "min": [
+      358.5,
+      -48.0,
+      -22.7
+     ],
+     "max": [
+      434.3,
+      -3.3,
+      30.5
+     ],
+     "lever": {
+      "what": "harness boss walls and lip",
+      "params": [
+       "mini_wall",
+       "mini_boss_h",
+       "mini_lip_t"
+      ],
+      "locked": false
+     }
+    }
+   ],
+   "hot_spots": [
+    {
+     "cm3": 10.9,
+     "centre": [
+      399.6,
+      -25.7,
+      15.7
+     ],
+     "min": [
+      357.8,
+      -48.0,
+      -28.1
+     ],
+     "max": [
+      434.5,
+      -1.2,
+      32.3
+     ],
+     "lever": {
+      "what": "harness boss walls and lip",
+      "params": [
+       "mini_wall",
+       "mini_boss_h",
+       "mini_lip_t"
+      ],
+      "locked": false
+     },
+     "util_max": 0.0514
+    },
+    {
+     "cm3": 7.5,
+     "centre": [
+      335.7,
+      -29.0,
+      19.4
+     ],
+     "min": [
+      215.9,
+      -48.8,
+      -30.7
+     ],
+     "max": [
+      365.1,
+      -3.0,
+      25.5
+     ],
+     "lever": {
+      "what": "forend depth / belly",
+      "params": [
+       "forend_fore_depth",
+       "belly_h"
+      ],
+      "locked": false
+     },
+     "util_max": 0.038
+    },
+    {
+     "cm3": 2.0,
+     "centre": [
+      445.9,
+      -26.0,
+      16.5
+     ],
+     "min": [
+      434.3,
+      -44.2,
+      -22.8
+     ],
+     "max": [
+      492.4,
+      -4.6,
+      24.4
+     ],
+     "lever": {
+      "what": "forend nose",
+      "params": [
+       "forend_tip",
+       "tip_rake"
+      ],
+      "locked": false
+     },
+     "util_max": 0.0306
+    }
+   ],
+   "moves": []
+  },
+  "rear_stock": {
+   "volume_cm3": 454.2,
+   "sf": 3.65,
+   "candidate_cm3": 116.2,
+   "groups": [
+    {
+     "cm3": 56.1,
+     "centre": [
+      -287.6,
+      -37.3,
+      -0.0
+     ],
+     "min": [
+      -334.2,
       -86.5,
       -14.0
      ],
      "max": [
-      -217.6,
-      -2.4,
+      -219.1,
+      -1.8,
       14.0
      ],
      "lever": {
@@ -1308,21 +1308,21 @@
      }
     },
     {
-     "cm3": 32.4,
+     "cm3": 31.9,
      "centre": [
-      -190.1,
-      -31.5,
-      0.1
+      -189.7,
+      -31.6,
+      0.2
      ],
      "min": [
-      -248.4,
-      -61.2,
+      -249.3,
+      -60.8,
       -22.9
      ],
      "max": [
       -160.0,
       -4.0,
-      22.7
+      22.8
      ],
      "lever": {
       "what": "rear stock body width",
@@ -1335,7 +1335,7 @@
     {
      "cm3": 28.2,
      "centre": [
-      -322.1,
+      -322.0,
       -68.8,
       0.1
      ],
@@ -1346,7 +1346,7 @@
      ],
      "max": [
       -294.7,
-      -1.6,
+      -1.5,
       10.5
      ],
      "lever": {
@@ -1361,47 +1361,20 @@
    ],
    "hot_spots": [
     {
-     "cm3": 2.5,
+     "cm3": 3.1,
      "centre": [
-      -238.3,
-      -51.0,
-      3.9
-     ],
-     "min": [
-      -270.4,
-      -69.5,
-      -12.1
-     ],
-     "max": [
-      -218.5,
-      -3.6,
-      12.0
-     ],
-     "lever": {
-      "what": "rear stock teardrop windows",
-      "params": [
-       "fork_drop_r",
-       "fork_drops_r"
-      ],
-      "locked": false
-     },
-     "util_max": 0.3695
-    },
-    {
-     "cm3": 2.3,
-     "centre": [
-      -387.1,
-      -144.0,
+      -387.9,
+      -144.9,
       0.3
      ],
      "min": [
-      -436.0,
-      -171.2,
+      -437.5,
+      -171.5,
       -12.9
      ],
      "max": [
       -350.6,
-      -127.8,
+      -127.0,
       12.6
      ],
      "lever": {
@@ -1416,21 +1389,74 @@
      "util_max": 0.3173
     },
     {
-     "cm3": 0.2,
+     "cm3": 2.9,
      "centre": [
-      -348.6,
-      -136.2,
-      0.6
+      -239.4,
+      -50.2,
+      4.0
      ],
      "min": [
-      -350.1,
-      -138.0,
-      -7.1
+      -302.8,
+      -69.5,
+      -12.1
      ],
      "max": [
-      -347.0,
-      -134.1,
-      9.0
+      -217.2,
+      -3.6,
+      12.1
+     ],
+     "lever": {
+      "what": "rear stock teardrop windows",
+      "params": [
+       "fork_drop_r",
+       "fork_drops_r"
+      ],
+      "locked": false
+     },
+     "util_max": 0.3656
+    },
+    {
+     "cm3": 0.4,
+     "centre": [
+      -215.5,
+      -16.8,
+      6.7
+     ],
+     "min": [
+      -251.0,
+      -28.2,
+      -11.7
+     ],
+     "max": [
+      -155.7,
+      -3.6,
+      11.7
+     ],
+     "lever": {
+      "what": "rear stock body width",
+      "params": [
+       "butt_w"
+      ],
+      "locked": false
+     },
+     "util_max": 0.2253
+    },
+    {
+     "cm3": 0.3,
+     "centre": [
+      -348.1,
+      -135.4,
+      0.3
+     ],
+     "min": [
+      -351.0,
+      -138.0,
+      -10.9
+     ],
+     "max": [
+      -345.7,
+      -132.5,
+      9.7
      ],
      "lever": {
       "what": "fork lower arm into the hook root",
@@ -1441,32 +1467,6 @@
       "locked": false
      },
      "util_max": 0.1543
-    },
-    {
-     "cm3": 0.2,
-     "centre": [
-      -214.8,
-      -17.0,
-      6.6
-     ],
-     "min": [
-      -252.6,
-      -61.5,
-      -11.7
-     ],
-     "max": [
-      -155.7,
-      -4.6,
-      11.7
-     ],
-     "lever": {
-      "what": "rear stock body width",
-      "params": [
-       "butt_w"
-      ],
-      "locked": false
-     },
-     "util_max": 0.2214
     }
    ],
    "moves": [
@@ -1480,9 +1480,9 @@
       "locked": false
      },
      "at": [
-      -238.3,
-      -51.0,
-      3.9
+      -239.4,
+      -50.2,
+      4.0
      ],
      "trim": {
       "what": "rear stock body width",
@@ -1492,12 +1492,12 @@
       "locked": false
      },
      "trim_at": [
-      -190.1,
-      -31.5,
-      0.1
+      -189.7,
+      -31.6,
+      0.2
      ],
-     "cm3": 2.5,
-     "sf_now": 3.49
+     "cm3": 2.9,
+     "sf_now": 3.65
     },
     {
      "thicken": {
@@ -1510,8 +1510,8 @@
       "locked": false
      },
      "at": [
-      -387.1,
-      -144.0,
+      -387.9,
+      -144.9,
       0.3
      ],
      "trim": {
@@ -1523,36 +1523,36 @@
       "locked": false
      },
      "trim_at": [
-      -322.1,
+      -322.0,
       -68.8,
       0.1
      ],
-     "cm3": 2.3,
-     "sf_now": 3.49
+     "cm3": 3.1,
+     "sf_now": 3.65
     }
    ]
   },
   "main_body": {
-   "volume_cm3": 573.9,
-   "sf": 2.41,
-   "candidate_cm3": 14.1,
+   "volume_cm3": 572.8,
+   "sf": 2.46,
+   "candidate_cm3": 14.2,
    "groups": [
     {
-     "cm3": 12.5,
+     "cm3": 12.3,
      "centre": [
-      133.6,
-      -45.8,
-      -1.1
+      134.1,
+      -46.2,
+      -0.3
      ],
      "min": [
-      -35.3,
+      -35.9,
       -60.0,
-      -22.7
+      -22.5
      ],
      "max": [
-      148.8,
-      -3.2,
-      23.0
+      147.0,
+      -3.3,
+      22.7
      ],
      "lever": {
       "what": "action bed",
@@ -1565,21 +1565,21 @@
    ],
    "hot_spots": [
     {
-     "cm3": 3.1,
+     "cm3": 3.4,
      "centre": [
-      -113.3,
-      -41.8,
-      2.4
+      -111.8,
+      -41.9,
+      2.8
      ],
      "min": [
       -154.8,
       -54.6,
-      -19.6
+      -20.5
      ],
      "max": [
-      -35.5,
-      -1.8,
-      24.3
+      -35.8,
+      -2.1,
+      24.7
      ],
      "lever": {
       "what": "wrist behind the action",
@@ -1588,24 +1588,24 @@
       ],
       "locked": false
      },
-     "util_max": 0.7602
+     "util_max": 0.7698
     },
     {
-     "cm3": 2.1,
+     "cm3": 2.7,
      "centre": [
-      15.4,
-      -25.5,
-      -9.6
+      16.8,
+      -26.0,
+      -9.0
      ],
      "min": [
-      -39.7,
+      -39.5,
       -54.7,
-      -24.7
+      -24.6
      ],
      "max": [
       214.7,
-      -1.9,
-      23.9
+      -1.8,
+      24.3
      ],
      "lever": {
       "what": "action bed",
@@ -1614,7 +1614,7 @@
       ],
       "locked": true
      },
-     "util_max": 0.4667
+     "util_max": 0.4688
     }
    ],
    "moves": []
@@ -1622,10 +1622,10 @@
   "grip_guard": {
    "volume_cm3": 216.0,
    "sf": 6.53,
-   "candidate_cm3": 156.2,
+   "candidate_cm3": 156.3,
    "groups": [
     {
-     "cm3": 156.2,
+     "cm3": 156.3,
      "centre": [
       -36.0,
       -90.7,
@@ -1670,7 +1670,7 @@
   },
   "standing_block": {
    "volume_cm3": 55.3,
-   "sf": 58.89,
+   "sf": 59.02,
    "candidate_cm3": 34.6,
    "groups": [
     {
@@ -1697,9 +1697,9 @@
     {
      "cm3": 8.8,
      "centre": [
-      43.8,
+      43.9,
       -104.4,
-      0.3
+      0.2
      ],
      "min": [
       6.1,
@@ -1739,13 +1739,13 @@
     "material": "PAHT-CF",
     "converged": true,
     "moment_Nm": 12.6,
-    "beam_MPa": 20.5,
-    "beam_sf": 5.36,
-    "beam_sf_T6": 8.28,
-    "bearing_MPa": 8.12,
-    "bearing_sf": 8.62,
-    "move_mm": 1.42,
-    "move_max_mm": 1.6,
+    "beam_MPa": 20.1,
+    "beam_sf": 8.45,
+    "beam_sf_T6": 8.45,
+    "bearing_MPa": 10.17,
+    "bearing_sf": 6.88,
+    "move_mm": 1.41,
+    "move_max_mm": 1.59,
     "of_which_play_mm": 0.78,
     "opening_pull_N": 200.0,
     "twist_Nm": 0.0,
@@ -1767,13 +1767,13 @@
     "material": "PAHT-CF",
     "converged": true,
     "moment_Nm": 23.3,
-    "beam_MPa": 35.7,
-    "beam_sf": 3.08,
-    "beam_sf_T6": 4.76,
-    "bearing_MPa": 11.03,
-    "bearing_sf": 6.35,
-    "move_mm": 1.69,
-    "move_max_mm": 1.93,
+    "beam_MPa": 34.8,
+    "beam_sf": 4.88,
+    "beam_sf_T6": 4.88,
+    "bearing_MPa": 13.81,
+    "bearing_sf": 5.07,
+    "move_mm": 1.67,
+    "move_max_mm": 1.91,
     "of_which_play_mm": 0.66,
     "opening_pull_N": 0.0,
     "twist_Nm": 0.0,
@@ -1795,12 +1795,12 @@
     "material": "PAHT-CF",
     "converged": true,
     "moment_Nm": 24.9,
-    "beam_MPa": 38.3,
-    "beam_sf": 2.87,
-    "beam_sf_T6": 4.44,
-    "bearing_MPa": 13.41,
-    "bearing_sf": 5.22,
-    "move_mm": 1.12,
+    "beam_MPa": 37.3,
+    "beam_sf": 4.56,
+    "beam_sf_T6": 4.56,
+    "bearing_MPa": 16.78,
+    "bearing_sf": 4.17,
+    "move_mm": 1.11,
     "move_max_mm": 1.33,
     "of_which_play_mm": 0.42,
     "opening_pull_N": 0.0,
@@ -1823,17 +1823,17 @@
     "material": "PAHT-CF",
     "converged": true,
     "moment_Nm": 39.1,
-    "beam_MPa": 59.9,
-    "beam_sf": 1.84,
-    "beam_sf_T6": 2.84,
-    "bearing_MPa": 15.85,
-    "bearing_sf": 4.42,
-    "move_mm": 3.72,
-    "move_max_mm": 4.31,
+    "beam_MPa": 58.4,
+    "beam_sf": 2.91,
+    "beam_sf_T6": 2.91,
+    "bearing_MPa": 19.82,
+    "bearing_sf": 3.53,
+    "move_mm": 3.68,
+    "move_max_mm": 4.27,
     "of_which_play_mm": 1.1,
     "opening_pull_N": 0.0,
     "twist_Nm": -0.0,
-    "pass": false
+    "pass": true
    },
    "butt_hook_proof": {
     "joint": "rear",
@@ -2092,9 +2092,9 @@
    "sling_bolt": {
     "why": "sling_prone on the hand stop's M5 x 35",
     "pull_N": 261,
-    "weakest": "slot_lips",
-    "capacity_N": 1467,
-    "sf": 5.62,
+    "weakest": "head_on_print",
+    "capacity_N": 2309,
+    "sf": 8.85,
     "pass": true
    },
    "grip_screw": {
@@ -2189,12 +2189,12 @@
     "why": "straight down on the butt plate",
     "case": "shoulder_push",
     "limit": "rear_stock",
-    "stiffness_N_mm": 3221.6,
-    "height_sf1_mm": 133.2,
-    "height_sf2_mm": 33.3,
+    "stiffness_N_mm": 3221.2,
+    "height_sf1_mm": 143.3,
+    "height_sf2_mm": 35.8,
     "target_mm": 1000,
-    "force_at_target_N": 16910,
-    "sf_at_target": 0.36,
+    "force_at_target_N": 16908,
+    "sf_at_target": 0.38,
     "pass": false
    },
    "hook_tip": {
@@ -2202,8 +2202,8 @@
     "case": "hook_tip_up",
     "limit": "beam",
     "stiffness_N_mm": 50.4,
-    "height_sf1_mm": 262.2,
-    "height_sf2_mm": 65.6,
+    "height_sf1_mm": 262.0,
+    "height_sf2_mm": 65.5,
     "target_mm": 1000,
     "force_at_target_N": 2154,
     "sf_at_target": 0.5,
@@ -2213,12 +2213,12 @@
     "why": "falls over sideways onto the nose",
     "case": "forend_side_knock",
     "limit": "beam",
-    "stiffness_N_mm": 57.2,
-    "height_sf1_mm": 15.1,
-    "height_sf2_mm": 3.8,
+    "stiffness_N_mm": 58.0,
+    "height_sf1_mm": 37.2,
+    "height_sf2_mm": 9.3,
     "target_mm": 500,
-    "force_at_target_N": 1633,
-    "sf_at_target": 0.17,
+    "force_at_target_N": 1645,
+    "sf_at_target": 0.27,
     "pass": false
    },
    "butt_side": {
@@ -2226,22 +2226,22 @@
     "case": "butt_side_knock",
     "limit": "rear_stock",
     "stiffness_N_mm": 49.5,
-    "height_sf1_mm": 88.3,
-    "height_sf2_mm": 22.1,
+    "height_sf1_mm": 72.5,
+    "height_sf2_mm": 18.1,
     "target_mm": 500,
     "force_at_target_N": 1522,
-    "sf_at_target": 0.41,
+    "sf_at_target": 0.37,
     "pass": false
    },
    "block_down": {
     "why": "down on the standing block",
     "case": "block_palm",
     "limit": "standing_block",
-    "stiffness_N_mm": 143348.6,
-    "height_sf1_mm": 105.3,
-    "height_sf2_mm": 26.3,
+    "stiffness_N_mm": 144009.2,
+    "height_sf1_mm": 105.8,
+    "height_sf2_mm": 26.4,
     "target_mm": 500,
-    "force_at_target_N": 79594,
+    "force_at_target_N": 79777,
     "sf_at_target": 0.46,
     "pass": false
    }
@@ -2254,10 +2254,10 @@
     "nut_thread": 7917,
     "screw_thread": 9818,
     "screw_shank": 5112,
-    "slot_lips": 1467
+    "slot_lips": 2334
    },
    "weakest": "slot_lips",
-   "weakest_N": 1467,
+   "weakest_N": 2334,
    "head_on_print_N": 2309,
    "assumed_torque_Nm": 1.0,
    "clamp_N": 1000,
@@ -2312,8 +2312,8 @@
     "part_flex_mm": 3.9,
     "beam_and_walls_mm": 2.25,
     "play_mm": 1.46,
-    "total_tight_mm": 6.2,
-    "total_loose_mm": 8.5,
+    "total_tight_mm": 6.1,
+    "total_loose_mm": 8.4,
     "part_sf": 2.42,
     "beam_sf": 4.06,
     "beam_past_yield": false
@@ -2326,7 +2326,7 @@
     "play_mm": 1.26,
     "total_tight_mm": 2.9,
     "total_loose_mm": 4.8,
-    "part_sf": 3.16,
+    "part_sf": 3.17,
     "beam_sf": 5.0,
     "beam_past_yield": false
    }

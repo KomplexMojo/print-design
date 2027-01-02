@@ -10,17 +10,17 @@
 | main_body | bottom down | 15.64 | 45.5..215 / -62..-57.4 / 13.1..23.3 | ok: bottom down (Darren card 2026-12-14, "as is"): lower part of the bottom edge rounds ahead of the grip, support or slight droop accepted |
 | main_body | bottom down | 15.61 | 45.5..215 / -62..-57.4 / -23.3..-13.1 | ok: bottom down (Darren card 2026-12-14, "as is"): lower part of the bottom edge rounds ahead of the grip, support or slight droop accepted |
 | main_body | bottom down | 7.93 | 20.6..54.2 / -48.8..-48.8 / -16.2..16.2 | ok: hidden face (internal or facing other material within 40 mm): support OK |
-| main_body | bottom down | 4.53 | 139.5..215 / -20.4..-20.4 / -3..3 | ok: hidden face (internal or facing other material within 40 mm): support OK |
-| main_body | bottom down | 4.38 | 139.5..215 / -18.9..-18.9 / -10.3..-4.5 | ok: hidden face (internal or facing other material within 40 mm): support OK |
-| main_body | bottom down | 4.23 | 139.5..215 / -18.9..-18.9 / 4.5..10.1 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| main_body | bottom down | 5.51 | 139.5..215 / -18.9..-18.9 / -10.3..-3 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| main_body | bottom down | 5.36 | 139.5..215 / -18.9..-18.9 / 3..10.1 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| main_body | bottom down | 2.27 | 139.5..215 / -20.4..-20.4 / -1.5..1.5 | ok: hidden face (internal or facing other material within 40 mm): support OK |
 | main_body | bottom down | 1.32 | 27.1..43.7 / -31.1..-31.1 / -8.2..8.2 | ok: hidden face (internal or facing other material within 40 mm): support OK |
 | main_body | bottom down | 1.01 | 115..129 / -31.1..-31.1 / -8.2..8.2 | ok: bottom down (Darren card 2026-12-14, "as is"): roof inside the action inlet, under the action (hidden), accepted |
 | main_body | bottom down | 0.47 | 145.3..154.8 / -54..-54 / -4.7..4.7 | ok: short bridge, 9.5 mm wall to wall (<= 10) |
-| main_body | bottom down | 0.35 | 205..208.8 / -27.1..-26.3 / 8.6..17 | ok: hidden face (internal or facing other material within 40 mm): support OK |
 | main_body | bottom down | 0.32 | -114.7..-108.1 / -32.7..-31.3 / 17..21.4 | ok: hidden face (internal or facing other material within 40 mm): support OK |
 | main_body | bottom down | 0.32 | -114.7..-108.1 / -32.7..-31.3 / -21.4..-17 | ok: hidden face (internal or facing other material within 40 mm): support OK |
-| main_body | bottom down | 0.32 | 203.8..210.4 / -25.7..-24.3 / 17..21.4 | ok: hidden face (internal or facing other material within 40 mm): support OK |
 | main_body | bottom down | 0.32 | 203.8..210.4 / -25.7..-24.3 / -21.4..-17 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| main_body | bottom down | 0.32 | 205..209.1 / -27.2..-26.3 / 8.9..17 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| main_body | bottom down | 0.32 | 203.8..210.4 / -25.7..-24.3 / 17..21.4 | ok: hidden face (internal or facing other material within 40 mm): support OK |
 | forestock | upright on the joint face | 4.04 | 277.2..283 / -44.6..-1.1 / -26.9..-17.8 | ok: spare-mag slot front end (roof when printed upright), inside the slot and covered by the mag; accepted as before PR 61, re-sized to the caliper slot 30.76 x 9.68 with 1 mm corners (2026-12-15, pending Darren's OK) |
 | forestock | upright on the joint face | 4.04 | 316..321.7 / -44.6..-1.1 / -26.9..-17.8 | ok: spare-mag slot front end (roof when printed upright), inside the slot and covered by the mag; accepted as before PR 61, re-sized to the caliper slot 30.76 x 9.68 with 1 mm corners (2026-12-15, pending Darren's OK) |
 | forestock | upright on the joint face | 4.04 | 354.8..360.5 / -44.6..-1.1 / -26.9..-17.8 | ok: spare-mag slot front end (roof when printed upright), inside the slot and covered by the mag; accepted as before PR 61, re-sized to the caliper slot 30.76 x 9.68 with 1 mm corners (2026-12-15, pending Darren's OK) |
@@ -93,9 +93,9 @@
 | test_bungee | upright, butt end up (as the rear stock) | 0.33 | -274.1..-274.1 / -58.9..-54.1 / 5.7..12.5 | ok: existing before PR 61 (b1 at 2532e32); accepted bridge, round or locked geometry per PRINT_GUIDE |
 | coupon_main_front | bottom down | 3.61 | 130.5..170.5 / -61.8..-57.7 / 15..23.1 | ok: bottom down (Darren card 2026-12-14, "as is"): lower part of the bottom edge rounds ahead of the grip, support or slight droop accepted |
 | coupon_main_front | bottom down | 3.61 | 130.5..170.5 / -61.8..-57.7 / -23.1..-15 | ok: bottom down (Darren card 2026-12-14, "as is"): lower part of the bottom edge rounds ahead of the grip, support or slight droop accepted |
-| coupon_main_front | bottom down | 1.86 | 139.5..170.5 / -20.4..-20.4 / -3..3 | ok: hidden face (internal or facing other material within 40 mm): support OK |
-| coupon_main_front | bottom down | 1.8 | 139.5..170.5 / -18.9..-18.9 / -10.3..-4.5 | ok: hidden face (internal or facing other material within 40 mm): support OK |
-| coupon_main_front | bottom down | 1.74 | 139.5..170.5 / -18.9..-18.9 / 4.5..10.1 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| coupon_main_front | bottom down | 2.26 | 139.5..170.5 / -18.9..-18.9 / -10.3..-3 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| coupon_main_front | bottom down | 2.2 | 139.5..170.5 / -18.9..-18.9 / 3..10.1 | ok: hidden face (internal or facing other material within 40 mm): support OK |
+| coupon_main_front | bottom down | 0.93 | 139.5..170.5 / -20.4..-20.4 / -1.5..1.5 | ok: hidden face (internal or facing other material within 40 mm): support OK |
 | coupon_main_front | bottom down | 0.47 | 145.2..154.8 / -54..-54 / -4.7..4.7 | ok: short bridge, 9.5 mm wall to wall (<= 10) |
 | coupon_main_rear | bottom down | 13.08 | -98.5..-58.5 / -48.8..-48.8 / -18.2..18.2 | ok: bottom down (Darren card 2026-12-14, "as is"): wrist underside behind the grip sits 7-11 mm above the plate, printed on support (accepted) |
 | coupon_main_rear | bottom down | 6.32 | -98.5..-67.5 / -25.9..-25.9 / -10.3..10.1 | ok: hidden face (internal or facing other material within 40 mm): support OK |

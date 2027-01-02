@@ -116,6 +116,7 @@ def test_spacers_clear_the_ribs():
 def test_spacers_fit_the_t_slot():
     """A spacer pressed against the lips keeps the slide fit to the slot's sides all the way down (Darren's drawing 2027-01-01)."""
     assert (T.TN["lip"], T.TN["cav_w"], T.TN["core_w"], T.TN["web"]) == (P["oc_lip_t"], P["oc_cav_w"], P["oc_core_w"], P["oc_web_t"])
+    T.FIT["slide"] = P["fit_slide"]
     b = T.spacer(12.0, "")
     w = T.TN["w"] - 2 * P["fit_slide"]
     for v in b.vertices():

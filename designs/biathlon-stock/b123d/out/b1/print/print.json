@@ -9,7 +9,7 @@
    61.0
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 171.6,
+  "overhang_cm2": 171.3,
   "watertight": true,
   "step": true,
   "strength_zones": [
@@ -31,7 +31,7 @@
    278.8
   ],
   "material": "PAHT-CF",
-  "overhang_cm2": 30.4,
+  "overhang_cm2": 30.3,
   "watertight": true,
   "step": true,
   "strength_zones": [
